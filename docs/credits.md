@@ -30,6 +30,16 @@ redistributing them, which includes anyone running or forking Prism.
 Self-hosted from your own instance. Prism never asks a third-party font host
 for it, so a display on a private network renders the same as one online.
 
+## Emoji font — Noto Color Emoji
+
+- Copyright 2022 Google Inc.
+- [SIL Open Font License 1.1](https://openfontlicense.org/)
+- Source: <https://github.com/googlefonts/noto-emoji> (the COLRv1 build)
+
+A fallback for clients with no emoji font of their own. Split by unicode-range
+so a display downloads only the pieces it actually draws, and never downloaded
+on a device that has an emoji font.
+
 ## Star data: d3-celestial
 
 - Copyright © 2015, Olaf Frohn

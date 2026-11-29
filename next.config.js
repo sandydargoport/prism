@@ -16,7 +16,20 @@ const withPWA = require('next-pwa')({
   // kiosk that data outlived the session. Static assets are still handled by
   // next-pwa's precache; dynamic API data is intentionally never cached.
   runtimeCaching: [],
-  // MapLibre's worker chunks (public/maplibre, written by
+  // Keep the colour-emoji font OUT of the precache manifest.
+  //
+  // next-pwa builds that manifest from everything in the build, which swept in
+  // every bundled emoji font piece, ~2 MB downloaded on service-worker install,
+  // on every client, unconditionally. That would undo the design in
+  // src/styles/emoji-font.css: the font is split by unicode-range so a display
+  // with no emoji font of its own fetches only the pieces for emoji it
+  // renders, and a display that has one fetches none.
+  //
+  // Excluded here rather than removed: the emoji still resolve, they are just
+  // fetched on demand the way the stylesheet already intended. Scoped to the
+  // emoji font by name so ordinary text fonts keep their precache.
+  buildExcludes: [/prism-emoji-.*\.woff2$/],
+  // Same reasoning for MapLibre's worker chunks (public/maplibre, written by
   // scripts/copy-maplibre-worker.mjs). They are ~500 kB and are only ever
   // fetched by the travel globe; precaching them would download the pair onto
   // every display on service-worker install, including ones that never open
@@ -33,8 +46,8 @@ const withPWA = require('next-pwa')({
   //
   // A page renders a few dozen emoji, not 3846. They are <img> tags
   // (components/ui/Emoji.tsx) and the browser caches them normally on first
-  // use, which is the same on-demand behaviour ordinary font assets already
-  // get. The trade is that emoji not yet seen will not render with no
+  // use, which is the same on-demand behaviour the Noto font exclusion above
+  // restored. The trade is that emoji not yet seen will not render with no
   // network at all; the displays are always-on and wired, and 18MB on every
   // install is the worse end of that bargain.
   publicExcludes: ['!noprecache/**/*', '!maplibre/**/*', '!twemoji/**/*'],

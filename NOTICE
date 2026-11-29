@@ -42,6 +42,19 @@ from the application's own origin, so a running instance makes no request to a
 third-party font host. Inter carries no Reserved Font Name.
 
 --------------------------------------------------------------------------
+Noto Color Emoji  —  SIL Open Font License 1.1
+--------------------------------------------------------------------------
+Source:    https://github.com/googlefonts/noto-emoji (Noto-COLRv1.ttf,
+           release v2026-09-24-unicode18_0)
+Licence:   third-party/noto-color-emoji/OFL.txt
+Copyright 2022 Google Inc.
+
+Colour emoji for a client with no emoji font of its own, typically a minimal
+kiosk build. Subset into pieces by scripts/build-emoji-font.py and self-hosted,
+split by unicode-range so a display fetches only the pieces it draws; a device
+with its own emoji font fetches none.
+
+--------------------------------------------------------------------------
 d3-celestial star data  -  BSD 3-Clause
 --------------------------------------------------------------------------
 Package:   d3-celestial 0.7.35 (data files only)
