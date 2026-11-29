@@ -4,6 +4,32 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * The platform emoji face, range-limited to emoji codepoints.
+ *
+ * Emoji in titles are drawn with a colour font, and on Linux that has to be
+ * named explicitly: a generic family can claim a symbol first and paint it
+ * monochrome. But the platform emoji fonts also carry glyphs for ASCII — Noto
+ * Color Emoji has '0'–'9', '#' and '*' for keycaps — so naming them in a text
+ * stack means that whenever a real text face fails to load, the clock's
+ * figures and the temperature are drawn by the bitmap emoji face: grey, soft,
+ * wide and quite unlike the type around them.
+ *
+ * unicode-range closes that hole. This face is only ever selected for emoji,
+ * so digits, letters and punctuation keep their text face (or the system's
+ * own text fallback) however the webfonts behave. Add ranges here, never a
+ * whole block that includes ASCII.
+ */
+@font-face {
+  font-family: 'Prism Emoji';
+  src:
+    local('Apple Color Emoji'), local('Segoe UI Emoji'), local('Noto Color Emoji'),
+    local('Noto Emoji');
+  unicode-range:
+    u+200d, u+203c, u+2049, u+20e3, u+2300-23ff, u+2600-27bf, u+2b00-2bff, u+fe0f,
+    u+1f000-1faff;
+}
+
 /* `inline` is required, not cosmetic. Every colour here resolves through a
    variable the theme system rewrites at runtime (--background, --radius,
    --theme-font and the rest), and a plain @theme snapshots those against
@@ -82,14 +108,16 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  /* Use the operating system's emoji fonts. Do not bundle Noto Color Emoji as
-     a webfont: on Linux Chromium that face shadows the working local font but
-     paints its emoji glyphs blank. */
+  /* Use the operating system's emoji fonts, but only for emoji codepoints: the
+     face is range-limited above so it can never claim a digit, a letter or
+     punctuation. Do not bundle Noto Color Emoji as a webfont: on Linux
+     Chromium that face shadows the working local font but paints its emoji
+     glyphs blank. */
+  --font-emoji: 'Prism Emoji', emoji;
   --font-sans:
     var(--theme-font, var(--font-inter, Inter)), Inter Fallback, system-ui,
     -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Helvetica Neue, Arial,
-    sans-serif, Apple Color Emoji, Segoe UI Emoji, Segoe UI Symbol,
-    Noto Color Emoji;
+    sans-serif, var(--font-emoji), Segoe UI Symbol;
   /* Digits on the clock (#800). The theme's face unless a theme names a
      numeral face of its own (--theme-font-numeral, set by applyTheme). */
   --font-numeral: var(--theme-font-numeral, var(--font-sans));
@@ -99,11 +127,11 @@
      theme names a numeral face of its own (--theme-font-display, set by
      applyTheme). Everything else stays sans. */
   --font-display:
-    var(--theme-font-display, var(--font-serif, Literata)), Apple Color Emoji,
-    Segoe UI Emoji, Noto Color Emoji, emoji, Georgia, Times New Roman, serif;
+    var(--theme-font-display, var(--font-serif, Literata)), var(--font-emoji),
+    Georgia, Times New Roman, serif;
   --font-mono:
     JetBrains Mono, Menlo, Monaco, Consolas, Liberation Mono, Courier New,
-    Apple Color Emoji, Segoe UI Emoji, Noto Color Emoji, emoji, monospace;
+    var(--font-emoji), monospace;
 
   /* Type roles (docs/DESIGN.md, src/lib/design/tokens.ts). rem at
      the 20px wall root: caption 14, body 20, title 28, display 48, clock 100.

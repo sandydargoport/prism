@@ -100,7 +100,7 @@ describe('display face role', () => {
   it('keeps emoji fallback ahead of generic serif faces', () => {
     const css = readFileSync(join(__dirname, '../../../styles/globals.css'), 'utf8');
     expect(css).toMatch(
-      /--font-display:\s*var\(--theme-font-display, var\(--font-serif, Literata\)\), Apple Color Emoji,\s*Segoe UI Emoji, Noto Color Emoji, emoji, Georgia,/,
+      /--font-display:\s*var\(--theme-font-display, var\(--font-serif, Literata\)\),\s*var\(--font-emoji\),\s*Georgia,/,
     );
   });
 });
@@ -111,7 +111,24 @@ describe('emoji font delivery', () => {
     const css = readFileSync(join(__dirname, '../../../styles/globals.css'), 'utf8');
 
     expect(layout).not.toContain('@fontsource/noto-color-emoji');
-    expect(css).toMatch(/Segoe UI Symbol,\s*Noto Color Emoji;/);
+    expect(css).toMatch(/--font-emoji: 'Prism Emoji', emoji;/);
+  });
+
+  // The platform emoji fonts carry ASCII glyphs (Noto Color Emoji has the
+  // keycap '0'-'9'), so a range-limited face is what stops a failed text face
+  // from handing the clock's figures to the bitmap emoji font.
+  it('limits the emoji face to emoji codepoints', () => {
+    const css = readFileSync(join(__dirname, '../../../styles/globals.css'), 'utf8');
+    const face = css.match(/@font-face\s*{[^}]*font-family:\s*'Prism Emoji'[^}]*}/s);
+
+    expect(face).not.toBeNull();
+    expect(face![0]).toMatch(/local\('Noto Color Emoji'\)/);
+    expect(face![0]).toMatch(/u\+1f000-1faff/);
+    // Never claim all of Latin-1 (or any ASCII): digits and letters must stay
+    // with the text faces.
+    expect(face![0]).not.toMatch(/u\+00\?\?/);
+    expect(face![0]).not.toMatch(/u\+0000-00ff/);
+    expect(face![0]).not.toMatch(/u\+0030/);
   });
 });
 
