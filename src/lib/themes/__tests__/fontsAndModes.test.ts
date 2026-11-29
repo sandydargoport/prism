@@ -97,9 +97,89 @@ describe('display face role', () => {
     expect(themeCss(theme({ font: 'sans', numeralFont: 'mono' }))).toContain('--theme-font-display:var(--font-mono-theme), var(--font-serif)');
   });
 
-  it('falls back to the serif face, never to the text face', () => {
+  it('keeps emoji fallback ahead of generic serif faces', () => {
     const css = readFileSync(join(__dirname, '../../../styles/globals.css'), 'utf8');
-    expect(css).toMatch(/--font-display:\s*var\(--theme-font-display, var\(--font-serif, Literata\)\), Georgia,/);
+    expect(css).toMatch(
+      /--font-display:\s*var\(--theme-font-display, var\(--font-serif, Literata\)\),\s*var\(--font-emoji\),\s*Georgia,/,
+    );
+  });
+});
+
+describe('emoji font delivery', () => {
+  const styles = join(__dirname, '../../../styles');
+  const emojiCss = () => readFileSync(join(styles, 'emoji-font.css'), 'utf8');
+  const faces = () => [...emojiCss().matchAll(/@font-face\s*{[^}]*}/g)].map((m) => m[0]);
+
+  // Table tags in a WOFF2 file's directory (known-tag indices from the WOFF2
+  // spec), enough to tell a COLR colour font from an OT-SVG one.
+  const KNOWN = ['cmap', 'head', 'hhea', 'hmtx', 'maxp', 'name', 'OS/2', 'post', 'cvt ', 'fpgm',
+    'glyf', 'loca', 'prep', 'CFF ', 'VORG', 'EBDT', 'EBLC', 'gasp', 'hdmx', 'kern', 'LTSH',
+    'PCLT', 'VDMX', 'vhea', 'vmtx', 'BASE', 'GDEF', 'GPOS', 'GSUB', 'EBSC', 'JSTF', 'MATH',
+    'CBDT', 'CBLC', 'COLR', 'CPAL', 'SVG '];
+  function woff2Tables(file: string): string[] {
+    const b = readFileSync(file);
+    expect(b.toString('latin1', 0, 4)).toBe('wOF2');
+    const tags: string[] = [];
+    let at = 48;
+    const base128 = () => { let v = 0; for (;;) { const x = b[at++]!; v = v * 128 + (x & 0x7f); if (!(x & 0x80)) return v; } };
+    for (let n = b.readUInt16BE(12); n > 0; n--) {
+      const flags = b[at++]!;
+      let tag = KNOWN[flags & 0x3f] ?? '';
+      if ((flags & 0x3f) === 63) { tag = b.toString('latin1', at, at + 4); at += 4; }
+      base128();
+      const version = flags >> 6;
+      const nullTransform = tag === 'glyf' || tag === 'loca' ? version === 3 : version === 0;
+      if (!nullTransform) base128();
+      tags.push(tag);
+    }
+    return tags;
+  }
+
+  it('is not the fontsource face registered under the platform font name', () => {
+    const layout = readFileSync(join(__dirname, '../../../app/layout.tsx'), 'utf8');
+    expect(layout).not.toContain('@fontsource/noto-color-emoji');
+    expect(layout).toContain("import '@/styles/emoji-font.css'");
+    expect(readFileSync(join(styles, 'globals.css'), 'utf8')).toMatch(/--font-emoji: 'Prism Emoji', emoji;/);
+    expect(faces().length).toBeGreaterThan(0);
+    for (const face of faces()) expect(face).toMatch(/font-family: 'Prism Emoji';/);
+  });
+
+  // A device with its own emoji font (a Raspberry Pi) must use it and download
+  // nothing; a device with none must still get colour emoji from the bundle.
+  it('tries the device emoji font first and the bundled piece last', () => {
+    for (const face of faces()) {
+      const src = face.match(/src:([^;]*);/)![1]!;
+      const local = src.indexOf("local('Noto Color Emoji')");
+      const url = src.indexOf('url(');
+      expect(local).toBeGreaterThan(-1);
+      expect(src.indexOf("local('Apple Color Emoji')")).toBeGreaterThan(-1);
+      expect(url).toBeGreaterThan(local);
+    }
+  });
+
+  // Chromium does not draw OT-SVG glyphs: it paints the empty outlines under
+  // them, so an SVG emoji font renders blank. The bundle has to be COLR.
+  it('bundles a colour format Chromium draws', () => {
+    for (const face of faces()) {
+      const file = join(styles, face.match(/url\('\.\/([^']+)'\)/)![1]!);
+      const tables = woff2Tables(file);
+      expect(tables).toEqual(expect.arrayContaining(['COLR', 'CPAL']));
+      expect(tables).not.toContain('SVG ');
+    }
+  });
+
+  // The emoji fonts carry ASCII glyphs (Noto Color Emoji has the keycap
+  // '0'-'9'), so a face that claimed them would hand the clock's figures to
+  // the emoji font whenever a text face failed to load.
+  it('limits every face to emoji codepoints', () => {
+    for (const face of faces()) {
+      const ranges = face.match(/unicode-range:([^;]*);/)![1]!.split(',').map((r) => r.trim());
+      expect(ranges.join(',')).toMatch(/u\+/);
+      for (const r of ranges) {
+        const lo = parseInt(r.replace(/^u\+/, '').split('-')[0]!, 16);
+        expect(lo).toBeGreaterThanOrEqual(0x200d);
+      }
+    }
   });
 });
 

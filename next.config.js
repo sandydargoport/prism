@@ -19,16 +19,16 @@ const withPWA = require('next-pwa')({
   // Keep the colour-emoji font OUT of the precache manifest.
   //
   // next-pwa builds that manifest from everything in the build, which swept in
-  // all ten Noto Color Emoji chunks — ~3.8 MB downloaded on service-worker
-  // install, on every client, unconditionally. That silently undid the design
-  // in src/app/layout.tsx: the font is split by unicode-range precisely so a
-  // display fetches only the chunks for emoji it actually renders. The CSS did
-  // that correctly and the service worker then grabbed the lot anyway.
+  // every bundled emoji font piece, ~2 MB downloaded on service-worker install,
+  // on every client, unconditionally. That would undo the design in
+  // src/styles/emoji-font.css: the font is split by unicode-range so a display
+  // with no emoji font of its own fetches only the pieces for emoji it
+  // renders, and a display that has one fetches none.
   //
   // Excluded here rather than removed: the emoji still resolve, they are just
   // fetched on demand the way the stylesheet already intended. Scoped to the
   // emoji font by name so ordinary text fonts keep their precache.
-  buildExcludes: [/noto-color-emoji.*\.woff2$/],
+  buildExcludes: [/prism-emoji-.*\.woff2$/],
   // Same reasoning for MapLibre's worker chunks (public/maplibre, written by
   // scripts/copy-maplibre-worker.mjs). They are ~500 kB and are only ever
   // fetched by the travel globe; precaching them would download the pair onto

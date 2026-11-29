@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **Emoji in event titles and headings show in colour on a Raspberry Pi kiosk.** They were blank: Chromium preferred Prism's bundled emoji font over the Pi's own, and could not draw the bundled one. Prism now uses the device's emoji font when it has one and downloads nothing extra. A screen with no emoji font gets a new bundled font that Chromium draws, half the size of the old one. Clock digits never switch to the emoji font. ([#1393](https://github.com/sandydargoport/prism/pull/1393))
+
 ## [1.31.1] – 2026-11-29
 
 ### Fixed

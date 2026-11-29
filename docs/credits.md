@@ -32,12 +32,13 @@ for it, so a display on a private network renders the same as one online.
 
 ## Emoji font — Noto Color Emoji
 
-- Copyright 2021 Google Inc.
+- Copyright 2022 Google Inc.
 - [SIL Open Font License 1.1](https://openfontlicense.org/)
-- Source: <https://github.com/fontsource/font-files>
+- Source: <https://github.com/googlefonts/noto-emoji> (the COLRv1 build)
 
 A fallback for clients with no emoji font of their own. Split by unicode-range
-so a display downloads only the ranges it actually draws.
+so a display downloads only the pieces it actually draws, and never downloaded
+on a device that has an emoji font.
 
 ## Star data: d3-celestial
 
