@@ -41,12 +41,11 @@ fi
 # package.json, the release pipeline pushes an image to the wrong tag
 # and HA shows users a stale "Update available" badge that doesn't move.
 #
-# It may also sit one release behind: HA reads it from master and pulls
-# the image of that version, which only exists once the release is tagged.
-# So between the release commit and the tag it stays on the last tagged
-# version, or every install fails with a 404 (#751).
-PREV_RELEASE=$(grep -E '^## \[[0-9]+\.[0-9]+\.[0-9]+\]' docs/CHANGELOG.md | sed -n 2p \
-  | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)
+# It must equal package.json, never sit a release behind. check-ha-image.sh
+# fails until the add-on's version has published images, which only happens
+# once the release is tagged, so the two checks together keep package.json
+# on master at a tagged version. A build from master then never names a
+# release it is not (#1392); a release PR stays red until its tag is built.
 HA_CONFIG=ha-app/config.yaml
 if [[ -f "$HA_CONFIG" ]]; then
   HA_VERSION=$(grep -E '^version:' "$HA_CONFIG" | head -1 \
@@ -55,14 +54,13 @@ if [[ -f "$HA_CONFIG" ]]; then
     echo "ERROR: ha-app/config.yaml has no parseable version: field."
     exit 1
   fi
-  if [[ "$HA_VERSION" != "$VERSION" && "$HA_VERSION" != "$PREV_RELEASE" ]]; then
+  if [[ "$HA_VERSION" != "$VERSION" ]]; then
     echo "ERROR: version drift detected."
     echo "  package.json:           $VERSION"
-    echo "  previous release:       ${PREV_RELEASE:-none}"
     echo "  ha-app/config.yaml:     $HA_VERSION"
     echo ""
-    echo "ha-app/config.yaml must be package.json's version once it is tagged,"
-    echo "or the previous release until then."
+    echo "Both must name the same version. Bump them together with"
+    echo "'bash scripts/release.sh <new-version>' in the PR that is tagged."
     exit 1
   fi
 fi
