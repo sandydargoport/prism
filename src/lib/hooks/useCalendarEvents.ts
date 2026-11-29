@@ -19,6 +19,7 @@ import { navCacheGet, navCacheSet } from '@/lib/utils/navCache';
 import { useLocalDateKey } from '@/lib/hooks/useLocalDateKey';
 import { useFetchOnMount } from './useFetchOnMount';
 import { sharedGet } from '@/lib/utils/sharedGet';
+import { MAX_CALENDAR_EVENTS } from '@/lib/utils/calendarRange';
 
 interface UseCalendarEventsOptions {
   /** Number of days to fetch events for (used only when rangeStart/rangeEnd are omitted). */
@@ -30,7 +31,11 @@ interface UseCalendarEventsOptions {
    */
   rangeStart?: Date;
   rangeEnd?: Date;
-  /** Max events to request. Defaults to 500; the calendar page raises this. */
+  /**
+   * Max events to request. Defaults to MAX_CALENDAR_EVENTS, the cap sized so a
+   * window never truncates. The API returns the oldest events first, so a
+   * lower cap spent on the past month left no upcoming events (#1395).
+   */
   limit?: number;
   /** Auto-refresh interval in milliseconds (0 = disabled) */
   refreshInterval?: number;
@@ -56,7 +61,7 @@ interface UseCalendarEventsResult {
 export function useCalendarEvents(
   options: UseCalendarEventsOptions = {}
 ): UseCalendarEventsResult {
-  const { daysToShow = 7, rangeStart, rangeEnd, limit = 500, refreshInterval = 5 * 60 * 1000, useDemoFallback = true, autoSyncMinutes = 10, enabled = true } = options;
+  const { daysToShow = 7, rangeStart, rangeEnd, limit = MAX_CALENDAR_EVENTS, refreshInterval = 5 * 60 * 1000, useDemoFallback = true, autoSyncMinutes = 10, enabled = true } = options;
 
   // The request URL doubles as the cache key. When an explicit range is given
   // it wins; otherwise fall back to the today-anchored daysToShow window.

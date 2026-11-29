@@ -4,6 +4,13 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.31.1] – 2026-11-29
+
+### Fixed
+- **Manage calendars can be opened on a phone from the Calendar page.** A phone has no View menu, so Manage calendars is in the header menu there. The wall and desktop keep it in the View menu. ([#1314](https://github.com/sandydargoport/prism/issues/1314))
+- **The version in Settings > About is the release the install is built from.** A build from master between a release being prepared and being tagged showed the coming version. Master now moves to a new version only once that version is tagged. ([#1392](https://github.com/sandydargoport/prism/issues/1392))
+- **The dashboard's calendar shows upcoming events however busy the past month was.** With more than 500 events in the last 30 days, the widget said "No upcoming events" while the Calendar page listed them. Dashboard widgets now fetch up to the same 5,000 events as the Calendar page. ([#1395](https://github.com/sandydargoport/prism/issues/1395))
+
 ## [1.31.0] – 2026-11-25
 
 Ships 24 database migrations, applied automatically on start.
