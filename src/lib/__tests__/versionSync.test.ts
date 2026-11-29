@@ -7,8 +7,9 @@ import os from 'os';
 import path from 'path';
 
 // scripts/check-version-sync.sh, run against throwaway copies of the three
-// version files. The HA add-on may stay on the last tagged release while a
-// release is held, since HA pulls the image of that version (#751).
+// version files. package.json and the HA add-on must name the same version:
+// check-ha-image.sh keeps that version off master until it is tagged, so a
+// build from master never reports a release it is not (#1392).
 
 const SCRIPT = path.join(__dirname, '../../../scripts/check-version-sync.sh');
 
@@ -34,8 +35,8 @@ describe('check-version-sync.sh', () => {
     expect(run('2.1.0', '2.1.0')).toBe(0);
   });
 
-  it('passes with the add-on one release behind, while the release is untagged', () => {
-    expect(run('2.1.0', '2.0.0')).toBe(0);
+  it('fails with package.json a release ahead of the add-on (#1392)', () => {
+    expect(run('2.1.0', '2.0.0')).toBe(1);
   });
 
   it('fails with the add-on on any other version', () => {

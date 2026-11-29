@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **Manage calendars can be opened on a phone from the Calendar page.** A phone has no View menu, so Manage calendars is in the header menu there. The wall and desktop keep it in the View menu. ([#1314](https://github.com/sandydargoport/prism/issues/1314))
+- **The version in Settings > About is the release the install is built from.** A build from master between a release being prepared and being tagged showed the coming version. Master now moves to a new version only once that version is tagged. ([#1392](https://github.com/sandydargoport/prism/issues/1392))
 
 ## [1.31.0] – 2026-11-25
 
