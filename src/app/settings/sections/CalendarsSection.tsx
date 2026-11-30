@@ -357,8 +357,8 @@ export function CalendarsSection({ onSynced }: { onSynced?: () => void } = {}) {
                     !cal.enabled && "opacity-60"
                   )}
                 >
-                  <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center gap-3">
+                  <div className="flex items-center justify-between gap-2 mb-2">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <CalendarColorPicker
                         color={cal.color || '#3B82F6'}
                         onChange={async (c) => {
@@ -443,7 +443,9 @@ export function CalendarsSection({ onSynced }: { onSynced?: () => void } = {}) {
                           </div>
                         ) : (
                           <div className="flex items-center gap-1">
-                            <div className="font-medium">{cal.dashboardCalendarName}</div>
+                            {/* A calendar's name can be one long word, such as an
+                                email address, wider than a phone: break it. */}
+                            <div className="font-medium min-w-0 break-words">{cal.dashboardCalendarName}</div>
                             <Button
                               variant="ghost"
                               size="icon"
@@ -457,7 +459,7 @@ export function CalendarsSection({ onSynced }: { onSynced?: () => void } = {}) {
                             </Button>
                           </div>
                         )}
-                        <div className="text-xs text-muted-foreground">
+                        <div className="text-xs text-muted-foreground break-words">
                           {cal.provider === 'google'
                             ? 'Google Calendar'
                             : cal.provider === 'ical'
@@ -492,8 +494,10 @@ export function CalendarsSection({ onSynced }: { onSynced?: () => void } = {}) {
                         )}
                       </div>
                     </div>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <span className="text-xs text-muted-foreground">
+                    <label className="flex items-center gap-2 cursor-pointer shrink-0">
+                      {/* The switch says on or off; on a phone the word gives
+                          its room to the calendar's name. */}
+                      <span className="sr-only sm:not-sr-only text-xs text-muted-foreground">
                         {cal.enabled ? 'Enabled' : 'Disabled'}
                       </span>
                       <Switch
