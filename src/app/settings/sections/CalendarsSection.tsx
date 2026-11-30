@@ -352,6 +352,7 @@ export function CalendarsSection({ onSynced }: { onSynced?: () => void } = {}) {
                 .map((cal) => (
                 <div
                   key={cal.id}
+                  data-calendar-card=""
                   className={cn(
                     "p-3 rounded-md border border-border",
                     !cal.enabled && "opacity-60"

@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **Manage calendars fits on a phone.** Each calendar's card was cut off on the right, hiding its switches. Sheets now keep their content inside their width, and a long calendar name wraps. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
+- **Sheets give a phone more of its width.** A sheet's padding on a phone is 20px instead of 32px, and Manage calendars sits 8px from each edge, so a calendar's rows have about 15% more room. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
 
 ## [1.31.1] – 2026-11-29
 
