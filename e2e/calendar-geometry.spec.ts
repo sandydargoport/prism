@@ -345,17 +345,20 @@ async function quietDay(page: Page, now: Date): Promise<number> {
   const busy = (d: number) => {
     const a = Date.UTC(y, m, d - 1, 15);
     const b = Date.UTC(y, m, d + 1, 6);
-    return events.some((e) => {
+    return events.filter((e) => {
       const s = new Date(e.startTime).getTime();
       const t = new Date(e.endTime ?? e.startTime).getTime();
       return s < b && t > a;
-    });
+    }).length;
   };
+  // The quietest day, nearest today on a tie. The seed is relative to the
+  // real clock, so late in a month its recurring events can cover every day
+  // (they did on 2026-11-30); the callers already count seeded events in.
   const today = now.getDate();
-  const days = Array.from({ length: last - 3 }, (_, i) => i + 2).sort((p, q) => Math.abs(q - today) - Math.abs(p - today));
-  const day = days.find((d) => !busy(d));
-  expect(day, 'premise: some day this month is free of seeded events').toBeDefined();
-  return day!;
+  const days = Array.from({ length: last - 3 }, (_, i) => i + 2)
+    .map((d) => ({ d, n: busy(d) }))
+    .sort((p, q) => p.n - q.n || Math.abs(p.d - today) - Math.abs(q.d - today));
+  return days[0]!.d;
 }
 
 async function openCalendarView(page: Page, view: string) {
