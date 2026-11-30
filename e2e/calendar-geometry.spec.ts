@@ -871,3 +871,55 @@ test.describe('Manage calendars on a phone', () => {
     }
   });
 });
+
+// View > Grid lines (#1406): off means no line between days in any
+// view, on means a 1px line. Month draws its lines as 1px gaps, 2 Weeks in
+// Cards as each card's border, Week as each day column's left border.
+test.describe('Grid lines turn on and off', () => {
+  async function openWithLines(page: Page, view: string, mode: 'cards' | 'inline', on: boolean) {
+    if (HAS_TEST_DB) {
+      const login = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+      expect(login.ok(), 'precondition: login must succeed before measuring').toBe(true);
+    }
+    await page.addInitScript(([v, m, b]) => {
+      localStorage.setItem('prism-calendar-view-type', v as string);
+      localStorage.setItem('prism-calendar-display-mode', m as string);
+      localStorage.setItem('prism-calendar-bordered', b as string);
+    }, [view, mode, String(on)]);
+    await page.goto('/calendar');
+    await waitForQuiet(page);
+  }
+
+  for (const on of [true, false]) {
+    const want = on ? 1 : 0;
+
+    test(`Month: ${on ? '1px' : 'no'} gap between days with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'month', 'cards', on);
+      const cells = page.locator('[data-month-day]');
+      await expect(cells.first()).toBeVisible({ timeout: 30000 });
+      const gap = await page.evaluate(() => {
+        const [a, b] = [...document.querySelectorAll('[data-month-day]')].map((el) => el.getBoundingClientRect());
+        return Math.round(b!.left - a!.right);
+      });
+      expect(gap).toBe(want);
+    });
+
+    test(`2 Weeks (Cards): ${on ? 'a' : 'no'} card border with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'multiWeek', 'cards', on);
+      await expect(page.locator('[data-multiweek-day]').first()).toBeVisible({ timeout: 30000 });
+      const widths = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-multiweek-day]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)));
+      expect(Math.max(...widths)).toBe(want);
+      expect(Math.min(...widths)).toBe(want);
+    });
+
+    test(`Week: ${on ? 'a' : 'no'} line between day columns with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'week', 'inline', on);
+      await expect(page.locator('[data-week-column]').first()).toBeVisible({ timeout: 30000 });
+      const widths = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-week-column]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)));
+      expect(widths).toHaveLength(7);
+      expect(new Set(widths)).toEqual(new Set([want]));
+    });
+  }
+});

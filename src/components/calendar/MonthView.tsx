@@ -144,8 +144,10 @@ export function MonthView({
       {/* Auto-scaling calendar grid */}
       <div
         className={cn(
-          'flex-1 min-h-0 grid grid-cols-7 gap-px overflow-hidden bg-border/45',
-          bordered && 'bg-border/80',
+          'flex-1 min-h-0 grid grid-cols-7 overflow-hidden',
+          // The lines are the 1px gaps showing the border colour, so with
+          // grid lines off there are no gaps at all (#1406).
+          bordered ? 'gap-px bg-border/80' : 'gap-0',
         )}
         style={{ gridTemplateRows: `repeat(${numWeeks}, minmax(0, 1fr))` }}
       >
