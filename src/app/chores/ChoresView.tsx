@@ -52,6 +52,7 @@ export function ChoresView() {
     filterCategory, setFilterCategory,
     showDisabled, setShowDisabled,
     hideCompleted, setHideCompleted,
+    now,
     showCompletions, setShowCompletions,
     completions, completionsLoading,
     sortBy, setSortBy,
@@ -248,7 +249,7 @@ export function ChoresView() {
           ) : !manage && !error ? (
             <ChoresDoList
               chores={effectiveFilteredChores}
-              today={new Date()}
+              today={now}
               timeZone={displayTimezone}
               onTick={(c) => tick(c, () => completeChore(c.id))}
               onApprove={(c) => void completeChore(c.id)}
