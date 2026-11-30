@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Security
+- **Every npm package version is at least 14 days old before it lands.** Dependabot now waits 14 days instead of 7, and a new check reads every version a pull request adds to a lockfile, including ones pulled in indirectly. A younger version passes only as a checked security fix: a reviewed GitHub advisory names that exact version, its provenance matches the release it replaces, and it adds no install script and no dependency. ([#1404](https://github.com/sandydargoport/prism/issues/1404))
+
 ### Fixed
 - **Events and chores land on the right day right after the household time zone is learned.** The first time a parent signs in and Prism saves the household's zone, cached events and chores are refreshed, as saving the zone in Settings already did; before, they could keep days from the server's zone for a while. ([#1247](https://github.com/sandydargoport/prism/issues/1247))
 - **The dashboard's Chores widget turns a chore Late when its time passes.** It used to wait for new data, so on a wall nobody touched a chore due at 5 PM still read as due at 5:30. ([#1248](https://github.com/sandydargoport/prism/issues/1248))
