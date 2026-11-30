@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
+- **Events and chores land on the right day right after the household time zone is learned.** The first time a parent signs in and Prism saves the household's zone, cached events and chores are refreshed, as saving the zone in Settings already did; before, they could keep days from the server's zone for a while. ([#1247](https://github.com/sandydargoport/prism/issues/1247))
 - **Manage calendars fits on a phone.** Each calendar's card was cut off on the right, hiding its switches. Sheets now keep their content inside their width, and a long calendar name wraps. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
 
 ## [1.31.1] – 2026-11-29
