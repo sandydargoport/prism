@@ -471,7 +471,7 @@ function CalendarViewHydrated() {
                 ) : undefined}
                 onReset={() => {
                   setDisplayMode('inline');
-                  setWeeksBordered(false);
+                  setWeeksBordered(true);
                   setHideWeekends(false);
                   setShowNotes(false);
                   setMergedView(false);
@@ -584,6 +584,7 @@ function CalendarViewHydrated() {
                 <AgendaView
                   events={visibleEvents}
                   days={30}
+                  bordered={weeksBordered}
                   onEventClick={setSelectedEvent}
                   displayMode={displayMode}
                   bucketsByDate={overlaysActive ? filteredBucketsByDate : undefined}

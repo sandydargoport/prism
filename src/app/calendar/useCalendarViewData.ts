@@ -24,6 +24,8 @@ import { useResetOn } from '@/lib/hooks/useResetOn';
 import { toDisplayDate } from '@/lib/utils/timeFormat';
 import { migrateSubpageView, type SubpageView } from '@/lib/utils/retiredCalendarViews';
 
+export const GRID_LINES_KEY = 'prism-calendar-grid-lines';
+
 export type CalendarViewType = SubpageView;
 
 export type { CalendarGroup } from '@/lib/hooks';
@@ -65,15 +67,18 @@ export function useCalendarViewData() {
   const [showAddEvent, setShowAddEvent] = useState(false);
   const [editingEvent, setEditingEvent] = useState<CalendarEvent | null>(null);
   const [mergedView, setMergedView] = useState(false);
+  // Grid lines, on unless turned off (#1406). A new key: every device had
+  // stored the old one as "false", when off still drew lines.
   const [weeksBordered, setWeeksBordered] = useState(() => {
     if (typeof window !== 'undefined') {
-      return localStorage.getItem('prism-calendar-bordered') === 'true';
+      return localStorage.getItem(GRID_LINES_KEY) !== 'false';
     }
-    return false;
+    return true;
   });
 
   useEffect(() => {
-    localStorage.setItem('prism-calendar-bordered', String(weeksBordered));
+    localStorage.setItem(GRID_LINES_KEY, String(weeksBordered));
+    localStorage.removeItem('prism-calendar-bordered');
   }, [weeksBordered]);
 
   const [hideWeekends, setHideWeekends] = useState<boolean>(() => {

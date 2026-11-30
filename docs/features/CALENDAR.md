@@ -208,6 +208,7 @@ Tasks, chores and meals on the calendar widget open their own edit windows, the 
 The gear next to the view dropdown opens View Options. Which toggles you see depends on the view:
 
 - **Hide weekends**: multi-week views only, since those are the only views where hiding weekends makes sense.
+- **Grid lines**: on unless you turn it off. Draws the lines between days and hours in every view, and in Agenda the line beside each day's events and a line between days. Off draws none.
 - **Merge calendars**: puts all events in one column in Day and List views instead of one column per person.
 - **Show notes column**: Day and Schedule views only. Shows the calendar notes panel beside the events.
 - **Overlay toggles**: show or hide events, meals, chores and tasks separately. A badge on the View Options button tells you when any of these is changed from its default.

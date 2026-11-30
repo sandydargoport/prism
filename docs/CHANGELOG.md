@@ -5,7 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
-- **View > Grid lines turns the lines off on the Calendar page.** Month kept faint lines between days, 2 Weeks with Cards kept a border on every card, and Week kept the line between day columns. With Grid lines off, all three now draw none. ([#1406](https://github.com/sandydargoport/prism/issues/1406))
+- **View > Grid lines turns the lines on and off in every Calendar view, and is on unless you turn it off.** Off used to leave faint lines in Month, a border on each 2 Weeks card and the line between Week's day columns, and Agenda ignored it. Now on draws the lines in every view, Agenda included (its line beside each day and a line between days), and off draws none. Every device starts with it on, the look Month and 2 Weeks already had. ([#1406](https://github.com/sandydargoport/prism/issues/1406))
 - **Events and chores land on the right day right after the household time zone is learned.** The first time a parent signs in and Prism saves the household's zone, cached events and chores are refreshed, as saving the zone in Settings already did; before, they could keep days from the server's zone for a while. ([#1247](https://github.com/sandydargoport/prism/issues/1247))
 - **The dashboard's Chores widget turns a chore Late when its time passes.** It used to wait for new data, so on a wall nobody touched a chore due at 5 PM still read as due at 5:30. ([#1248](https://github.com/sandydargoport/prism/issues/1248))
 - **Manage calendars fits on a phone.** Each calendar's card was cut off on the right, hiding its switches. Sheets now keep their content inside their width, and a long calendar name wraps. ([#1399](https://github.com/sandydargoport/prism/issues/1399))

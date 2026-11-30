@@ -134,7 +134,7 @@ export function ViewOptionsMenu({
   // with the Reset-to-defaults handlers in CalendarView and CalendarWidgetControls.
   const nonDefaultCount =
     (displayMode === 'inline' ? 0 : 1) +
-    (weeksBordered ? 1 : 0) +
+    (weeksBordered ? 0 : 1) +
     (hideWeekends ? 1 : 0) +
     (showNotes ? 1 : 0) +
     (mergedView ? 1 : 0) +
