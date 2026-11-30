@@ -93,7 +93,8 @@ export function useChoresViewData() {
   useFetchOnMount(loadCompletionsWhenShown);
 
 
-  // Ticks, so "hide completed" lets a chore back in once its 24 hours are up.
+  // Ticks each minute, so "hide completed" lets a chore back in once its 24
+  // hours are up and the list turns a chore Late when its time passes (#1248).
   const now = useNow();
   const filteredChores = useMemo(() => {
     let result = [...chores];
@@ -299,6 +300,7 @@ export function useChoresViewData() {
   }, [refreshChores, showCompletions, fetchCompletions]);
 
   return {
+    now,
     loading, error, refreshChores: handleRefreshChores, familyMembers,
     filterPerson, setFilterPerson,
     filterCategory, setFilterCategory,

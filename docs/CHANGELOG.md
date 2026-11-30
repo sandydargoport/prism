@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
+- **The dashboard's Chores widget turns a chore Late when its time passes.** It used to wait for new data, so on a wall nobody touched a chore due at 5 PM still read as due at 5:30. ([#1248](https://github.com/sandydargoport/prism/issues/1248))
 - **Manage calendars fits on a phone.** Each calendar's card was cut off on the right, hiding its switches. Sheets now keep their content inside their width, and a long calendar name wraps. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
 
 ## [1.31.1] – 2026-11-29
