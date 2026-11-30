@@ -14,6 +14,8 @@ name: Repo hygiene
 on:
   pull_request:
     branches: [master]
+    # labeled/unlabeled: the age-gate-override label re-runs the age gate.
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [master]
 
@@ -23,6 +25,7 @@ concurrency:
 
 permissions:
   contents: read
+  pull-requests: read
 
 jobs:
   hygiene:
@@ -37,6 +40,30 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           fetch-depth: 0
+
+      # Every npm version this pull request adds to a lockfile, transitive ones
+      # included, must be 14 days old (#1404). A younger one passes only as a
+      # checked security fix (reviewed advisory names it, provenance matches,
+      # no new install script, no new dependency) or with the
+      # age-gate-override label. Runs before any npm install, on Node's own
+      # TypeScript support, so nothing from the dependencies executes first.
+      # The labels are read live, not from the event, so a re-run sees a
+      # label added after the run started.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        if: github.event_name == 'pull_request'
+        with:
+          node-version: 24
+      - name: Lockfile age gate (14 days)
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_LABELS=$(gh api "repos/$REPO/issues/$PR/labels" --jq '.[].name')
+          export PR_LABELS
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/supply-chain/age-gate.ts "$BASE"
 
       # Two secret scanners, deliberately. Ours knows two shapes that are
       # secrets because of who runs this instance, not because of how they look:
