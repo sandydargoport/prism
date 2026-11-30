@@ -1,4 +1,5 @@
-const mockOnConflictDoNothing = jest.fn();
+const mockReturning = jest.fn();
+const mockOnConflictDoNothing = jest.fn(() => ({ returning: mockReturning }));
 const mockValues = jest.fn(() => ({ onConflictDoNothing: mockOnConflictDoNothing }));
 const mockInsert = jest.fn(() => ({ values: mockValues }));
 const mockWhere = jest.fn();
@@ -7,6 +8,8 @@ jest.mock('@/lib/db/client', () => ({
   db: { insert: () => mockInsert(), select: (...a: unknown[]) => mockSelect(...(a as [])) },
 }));
 jest.mock('@/lib/db/schema', () => ({ settings: { key: 'key', value: 'value' } }));
+const mockInvalidateEntities = jest.fn();
+jest.mock('@/lib/cache/cacheKeys', () => ({ invalidateEntities: (...a: unknown[]) => mockInvalidateEntities(...a) }));
 const mockLogError = jest.fn();
 jest.mock('@/lib/utils/logError', () => ({ logError: (...a: unknown[]) => mockLogError(...a) }));
 
@@ -21,7 +24,7 @@ const processZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
 describe('saveHouseholdTimezoneIfMissing', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    mockOnConflictDoNothing.mockResolvedValue(undefined);
+    mockReturning.mockResolvedValue([{ key: 'timezone' }]);
   });
 
   it('inserts the zone without overwriting an existing one', async () => {
@@ -38,8 +41,21 @@ describe('saveHouseholdTimezoneIfMissing', () => {
     },
   );
 
+  // #1247: events and chores cached before the zone was known carry days
+  // worked out in the process zone.
+  it('clears cached events and chores when it stores the zone', async () => {
+    await saveHouseholdTimezoneIfMissing('America/Denver');
+    expect(mockInvalidateEntities).toHaveBeenCalledWith('events', 'chores');
+  });
+
+  it('leaves the caches alone when a zone was already stored', async () => {
+    mockReturning.mockResolvedValue([]);
+    await saveHouseholdTimezoneIfMissing('America/Denver');
+    expect(mockInvalidateEntities).not.toHaveBeenCalled();
+  });
+
   it('swallows a database error so the sign-in still succeeds', async () => {
-    mockOnConflictDoNothing.mockRejectedValue(new Error('db down'));
+    mockReturning.mockRejectedValue(new Error('db down'));
     await expect(saveHouseholdTimezoneIfMissing('Asia/Tokyo')).resolves.toBeUndefined();
     expect(mockLogError).toHaveBeenCalled();
   });
@@ -99,7 +115,7 @@ describe('getHouseholdTimezone', () => {
   it('re-reads after a sign-in stores a zone', async () => {
     mockWhere.mockResolvedValue([]);
     await getHouseholdTimezone();
-    mockOnConflictDoNothing.mockResolvedValue(undefined);
+    mockReturning.mockResolvedValue([{ key: 'timezone' }]);
     await saveHouseholdTimezoneIfMissing('America/Denver');
     mockWhere.mockResolvedValue([{ value: 'America/Denver' }]);
     await expect(getHouseholdTimezone()).resolves.toBe('America/Denver');

@@ -3,6 +3,7 @@ import { db } from '@/lib/db/client';
 import { settings } from '@/lib/db/schema';
 import { isHouseholdZoneCandidate, isValidTimezone } from '@/lib/utils/timezone';
 import { logError } from '@/lib/utils/logError';
+import { invalidateEntities } from '@/lib/cache/cacheKeys';
 
 /**
  * How long a read of the household zone is trusted. Writes through the
@@ -62,15 +63,22 @@ export function invalidateHouseholdTimezoneCache(): void {
  *
  * Never overwrites an existing value, never stores UTC or Etc/*, and never
  * throws: a sign-in must not fail over this.
+ *
+ * When it does store a zone, cached events and chores are cleared, as a save
+ * in Settings does: their days were worked out in the process zone (#1247).
  */
 export async function saveHouseholdTimezoneIfMissing(zone: unknown): Promise<void> {
   if (!isHouseholdZoneCandidate(zone)) return;
   try {
-    await db
+    const inserted = await db
       .insert(settings)
       .values({ key: 'timezone', value: zone })
-      .onConflictDoNothing({ target: settings.key });
+      .onConflictDoNothing({ target: settings.key })
+      .returning({ key: settings.key });
     invalidateHouseholdTimezoneCache();
+    // Only when this sign-in stored the zone: every later one is a no-op and
+    // must not empty the caches.
+    if (inserted.length > 0) await invalidateEntities('events', 'chores');
   } catch (error) {
     logError('Saving the household time zone at sign-in failed:', error);
   }
