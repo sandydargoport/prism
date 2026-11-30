@@ -819,7 +819,8 @@ test.describe('clock fits its tile', () => {
 });
 
 /**
- * Manage calendars on a phone: every calendar card fits inside the sheet.
+ * Manage calendars on a phone: every calendar card fits inside the sheet,
+ * and has most of the phone's width.
  *
  * The sheet is a grid, and a grid's implicit column is as wide as its widest
  * content, so a card full of rows pushed the column past the sheet's edge and
@@ -855,11 +856,15 @@ test.describe('Manage calendars on a phone', () => {
       const m = await sheet.evaluate((d) => {
         const box = d.getBoundingClientRect();
         const switches = [...d.querySelectorAll('[role="switch"]')].map((s) => s.getBoundingClientRect().right);
-        return { scrollWidth: d.scrollWidth, clientWidth: d.clientWidth, right: box.right, switches };
+        const card = d.querySelector('[data-calendar-card]')!.getBoundingClientRect().width;
+        return { scrollWidth: d.scrollWidth, clientWidth: d.clientWidth, right: box.right, switches, card };
       });
       expect(m.switches.length, 'premise: the card shows its switches').toBeGreaterThan(3);
       expect(m.scrollWidth, 'nothing in the sheet is wider than the sheet').toBeLessThanOrEqual(m.clientWidth);
       expect(Math.max(...m.switches), 'every switch is inside the sheet').toBeLessThanOrEqual(m.right);
+      // The sheet's margins and padding leave the card most of the phone: at
+      // the desk's 32px padding and 16px margins it had two thirds (260 of 390).
+      expect(m.card, 'a calendar card has most of the phone\'s width').toBeGreaterThanOrEqual(390 * 0.72);
     } finally {
       await browser.close();
       runSQL(`DELETE FROM calendar_sources WHERE source_calendar_id = 'e2e-${tag}@example.com';`);

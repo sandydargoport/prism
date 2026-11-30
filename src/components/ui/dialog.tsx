@@ -114,7 +114,8 @@ const DialogContent = React.forwardRef<
         'grid-cols-[minmax(0,1fr)]',
         'translate-x-[-50%] translate-y-[-50%] gap-4',
         // A solid warm sheet, no blur: the Paper card in light, warm near-black in dark.
-        'bg-card dark:bg-[rgb(22_17_13)] p-8 shadow-2xl',
+        // Less padding on a phone, where every pixel of width is a row's room.
+        'bg-card dark:bg-[rgb(22_17_13)] p-5 sm:p-8 shadow-2xl',
         'max-h-[85vh] md:max-h-[90vh] overflow-y-auto',
         'mb-16 md:mb-0',
         'duration-200',
