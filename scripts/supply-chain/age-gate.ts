@@ -221,7 +221,7 @@ export function networkLookups(token?: string): Lookups {
   const packuments = new Map<string, Promise<Packument>>();
   return {
     packument(name) {
-      if (!packuments.has(name)) packuments.set(name, getJson(REGISTRY + name.replace('/', '%2f')));
+      if (!packuments.has(name)) packuments.set(name, getJson(REGISTRY + name.replaceAll('/', '%2f')));
       return packuments.get(name)!;
     },
     async patchedVersions(name) {
