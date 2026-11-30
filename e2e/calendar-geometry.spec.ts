@@ -1,6 +1,7 @@
 import { test, expect, type Page, type TestInfo, type BrowserType } from '@playwright/test';
 import { getSeededParentId } from './helpers/auth';
 import { waitForQuiet } from './helpers/network';
+import { runSQL } from './helpers/reset';
 
 /**
  * Geometry checks for the calendar grid.
@@ -815,4 +816,53 @@ test.describe('clock fits its tile', () => {
       }
     });
   }
+});
+
+/**
+ * Manage calendars on a phone: every calendar card fits inside the sheet.
+ *
+ * The sheet is a grid, and a grid's implicit column is as wide as its widest
+ * content, so a card full of rows pushed the column past the sheet's edge and
+ * the sheet cut off every switch on the right. Measured at an iPhone's width
+ * with a synced calendar whose card has every row.
+ */
+test.describe('Manage calendars on a phone', () => {
+  test('every calendar card and switch fits inside the sheet', async ({ playwright }, info) => {
+    test.skip(!HAS_TEST_DB, 'Set E2E_HAS_TEST_DB=1 against a fresh-seeded DB');
+    test.setTimeout(180_000);
+    // Each project runs in parallel against one database: its own calendar.
+    const tag = `${info.project.name}-${Date.now()}`;
+    const name = `School band e2e ${tag}`;
+    runSQL(
+      `INSERT INTO calendar_sources (provider, source_calendar_id, dashboard_calendar_name, display_name, color, last_synced) ` +
+      `VALUES ('google', 'e2e-${tag}@example.com', '${name}', '${name}', '#F59E0B', now());`,
+    );
+    const browser = await playwright.chromium.launch();
+    try {
+      const context = await browser.newContext({
+        viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true,
+        baseURL: info.project.use.baseURL, timezoneId: info.project.use.timezoneId,
+      });
+      const page = await context.newPage();
+      const login = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+      expect(login.ok(), 'precondition: login must succeed').toBe(true);
+      await page.goto('/calendar');
+      await page.getByRole('button', { name: 'More options', exact: true }).click({ timeout: 60_000 });
+      await page.getByRole('menuitem', { name: 'Manage calendars' }).click();
+      const sheet = page.getByRole('dialog');
+      await expect(sheet.getByText(name)).toBeVisible({ timeout: 60_000 });
+
+      const m = await sheet.evaluate((d) => {
+        const box = d.getBoundingClientRect();
+        const switches = [...d.querySelectorAll('[role="switch"]')].map((s) => s.getBoundingClientRect().right);
+        return { scrollWidth: d.scrollWidth, clientWidth: d.clientWidth, right: box.right, switches };
+      });
+      expect(m.switches.length, 'premise: the card shows its switches').toBeGreaterThan(3);
+      expect(m.scrollWidth, 'nothing in the sheet is wider than the sheet').toBeLessThanOrEqual(m.clientWidth);
+      expect(Math.max(...m.switches), 'every switch is inside the sheet').toBeLessThanOrEqual(m.right);
+    } finally {
+      await browser.close();
+      runSQL(`DELETE FROM calendar_sources WHERE source_calendar_id = 'e2e-${tag}@example.com';`);
+    }
+  });
 });
