@@ -43,6 +43,7 @@ import type { Chore } from '@/types';
 import { isLate, formatReminderTime, petTickLine, householdClock } from '@/lib/utils/reminders';
 import { addDaysToKey } from '@/lib/utils/zonedDate';
 import { useDisplayToday } from '@/components/providers';
+import { useNow } from '@/lib/hooks/useNow';
 export type { Chore };
 
 /**
@@ -102,10 +103,12 @@ export const ChoresWidget = React.memo(function ChoresWidget({
   titleHref,
   className,
 }: ChoresWidgetProps) {
-  // Re-render at midnight so "Today" and "Tomorrow" move on with the date;
-  // the item labels below are computed from the clock on each render, in the
-  // household's zone, not the device's (#1227).
+  // The household's zone, not the device's, decides Today and Late (#1227).
   const { timeZone } = useDisplayToday();
+  // A clock that ticks each minute: the widget is memoized and only redraws
+  // when its data changes, so a chore due at 5 pm would not read Late at 5:30
+  // on a wall that nobody touched (#1248).
+  const now = useNow();
   // Use provided chores (no demo data fallback in production)
   const allChores = externalChores || [];
 
@@ -191,6 +194,7 @@ export const ChoresWidget = React.memo(function ChoresWidget({
                 onComplete={() => handleComplete(chore.id)}
                 onEdit={onChoreClick ? () => onChoreClick(chore) : undefined}
                 timeZone={timeZone}
+                now={now}
               />
             ))}
           </div>
@@ -218,6 +222,7 @@ function ChoreItem({
   onComplete,
   onEdit,
   timeZone,
+  now,
 }: {
   chore: Chore;
   completing: boolean;
@@ -225,8 +230,10 @@ function ChoreItem({
   onEdit?: () => void;
   /** The household's zone: its date and clock decide Due today and Late. */
   timeZone?: string;
+  /** Now, from the widget's ticking clock. */
+  now: Date;
 }) {
-  const clock = householdClock(timeZone);
+  const clock = householdClock(timeZone, now);
 
   // Format next due date
   const dueDateDisplay = chore.nextDue ? formatDueDate(chore.nextDue, clock.today) : null;

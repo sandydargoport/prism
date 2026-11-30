@@ -14,7 +14,7 @@
  */
 
 import * as React from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
 import type { Chore } from '@/types';
 import type { Task } from '@/types';
 import type { ShoppingList } from '@/types';
@@ -132,6 +132,17 @@ describe('ChoresWidget', () => {
       expect(container.querySelector('[data-chore-late]')).toBeNull();
       expect(screen.getByText('7:00 PM')).toBeTruthy();
       expect(screen.getByText('Due today')).toBeTruthy();
+    });
+
+    // #1248: the wall is left alone, so nothing redraws the widget; its own
+    // clock has to turn a chore Late once the time passes.
+    it('turns a chore Late when its time passes, with no new data', () => {
+      const { container } = render(<ChoresWidget chores={[
+        { ...mockChore, id: 'r1', title: 'Allergy tablet', kind: 'reminder', nextDue: '2026-11-12', nextDueTime: '13:45' },
+      ]} />);
+      expect(container.querySelector('[data-chore-late]')).toBeNull();
+      act(() => { jest.advanceTimersByTime(16 * 60_000); });
+      expect(container.querySelector('[data-chore-late]')?.textContent).toBe('Late · 1:45 PM');
     });
 
     it('says when a pet was fed on the household clock', () => {
