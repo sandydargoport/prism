@@ -324,13 +324,26 @@ async function postEvent(page: Page, data: Record<string, unknown>) {
 }
 
 /**
- * A day this month for a test to fill with its own events, clear of anything
- * the seed put near it. The seed places events relative to the day it runs, so
- * a fixed date (the 12th) collided with them some days and the busy day held
- * more than the test made (#1102). Days far from today come first, and one is
- * taken only if no seeded event touches that date in any zone CI uses: Tokyo's
- * day starts at 15:00 UTC the day before, Chicago's ends at 06:00 UTC the day
- * after. Returns the day of the month.
+ * Noon UTC on 15 March 2031: the same date in every zone CI uses (Tokyo,
+ * Chicago, UTC), years past the seed's dated events, so only its weekly ones
+ * are there. The busy-day tests fix the browser clock here. On the real clock
+ * they needed a free day this month, and late in a month the seed can cover
+ * every day (it did on 2026-11-30). A fixed date, not one that moves with the
+ * clock, so the month's shape, and so every cell's height, is the same on
+ * every run.
+ */
+function farMidMonth(): Date {
+  return new Date(Date.UTC(2031, 2, 15, 12));
+}
+
+/**
+ * A day of `now`'s month for a test to fill with its own events, as clear as
+ * possible of seeded ones. The seed places events relative to the day it runs,
+ * so a fixed date collided with them some days (#1102). A seeded event counts
+ * against a day if it touches that date in any zone CI uses: Tokyo's day
+ * starts at 15:00 UTC the day before, Chicago's ends at 06:00 UTC the day
+ * after. Callers pass farMidMonth(), where only weekly events remain, and
+ * count any that are left. Returns the day of the month.
  */
 async function quietDay(page: Page, now: Date): Promise<number> {
   const y = now.getFullYear();
@@ -351,14 +364,13 @@ async function quietDay(page: Page, now: Date): Promise<number> {
       return s < b && t > a;
     }).length;
   };
-  // The quietest day, nearest today on a tie. The seed is relative to the
-  // real clock, so late in a month its recurring events can cover every day
-  // (they did on 2026-11-30); the callers already count seeded events in.
+  // The quietest day, nearest `now`'s day on a tie. The first and last
+  // days are left out: in another zone they belong to the next or last month.
   const today = now.getDate();
-  const days = Array.from({ length: last - 3 }, (_, i) => i + 2)
+  const near = Array.from({ length: last - 3 }, (_, i) => i + 2)
     .map((d) => ({ d, n: busy(d) }))
     .sort((p, q) => p.n - q.n || Math.abs(p.d - today) - Math.abs(q.d - today));
-  return days[0]!.d;
+  return near[0]!.d;
 }
 
 async function openCalendarView(page: Page, view: string) {
@@ -530,9 +542,10 @@ test.describe('busy days page on the wall', () => {
     const { browser, page } = await pointerPage(playwright, info, 1, { width: 1920, height: 1080 });
     const login = await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } });
     expect(login.ok(), 'precondition: login must succeed').toBe(true);
-    // A day of the current month is always in the month grid. Each project
+    // A mid-month day is always in the month grid. Each project
     // runs in parallel against one database, so the titles carry its name.
-    const now = new Date();
+    const T = farMidMonth();
+    const now = new Date(T.getUTCFullYear(), T.getUTCMonth(), 15, 12);
     const dom = await quietDay(page, now);
     const busyDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dom).padStart(2, '0')}`;
     const tag = info.project.name;
@@ -551,7 +564,7 @@ test.describe('busy days page on the wall', () => {
         expect(res.status()).toBe(201);
         created.push((await res.json()).id);
       }
-      await page.clock.install({ time: now });
+      await page.clock.install({ time: T });
       for (const mode of ['inline', 'cards'] as const) {
         await page.addInitScript((m) => {
           localStorage.setItem('prism-calendar-view', 'month');
@@ -628,7 +641,7 @@ test.describe('Now & Next widget', () => {
         expect(res.status()).toBe(201);
         created.push((await res.json()).id);
       }
-      await page.clock.setFixedTime(T);
+      await page.clock.install({ time: T });
       await page.goto(`/d/${layout.slug}`, { waitUntil: 'load' });
       const cell = page.locator('.widget-cell[data-widget="nowNext"]');
       await expect(cell.locator('[data-now-next="now"]', { hasText: nowTitle })).toBeVisible({ timeout: 60_000 });
