@@ -70,7 +70,7 @@ export function CalendarWidgetControls({
 
   const resetAll = () => {
     setDisplayMode('inline');
-    setWidgetBordered(false);
+    setWidgetBordered(true);
     setShowNotes(false);
     setHideWeekends(false);
     setOverlays({ events: true, meals: true, chores: true, tasks: true });

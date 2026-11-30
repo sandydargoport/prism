@@ -33,7 +33,7 @@ async function openCalendar(page: Page, mode: 'cards' | 'inline', view = 'multiW
   await page.addInitScript(([m, v]) => {
     localStorage.setItem('prism-calendar-view-type', v as string);
     localStorage.setItem('prism-calendar-display-mode', m as string);
-    localStorage.setItem('prism-calendar-bordered', 'true');
+    localStorage.setItem('prism-calendar-grid-lines', 'true');
   }, [mode, view]);
   await page.goto('/calendar');
   await waitForQuiet(page);
@@ -885,5 +885,90 @@ test.describe('Manage calendars on a phone', () => {
       await browser.close();
       runSQL(`DELETE FROM calendar_sources WHERE source_calendar_id = 'e2e-${tag}@example.com';`);
     }
+  });
+});
+
+// View > Grid lines (#1406): off means no line between days in any
+// view, on means a 1px line. Month draws its lines as 1px gaps, 2 Weeks in
+// Cards as each card's border, Week as each day column's left border.
+test.describe('Grid lines turn on and off', () => {
+  async function openWithLines(page: Page, view: string, mode: 'cards' | 'inline', on: boolean) {
+    if (HAS_TEST_DB) {
+      const login = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+      expect(login.ok(), 'precondition: login must succeed before measuring').toBe(true);
+    }
+    await page.addInitScript(([v, m, b]) => {
+      localStorage.setItem('prism-calendar-view-type', v as string);
+      localStorage.setItem('prism-calendar-display-mode', m as string);
+      localStorage.setItem('prism-calendar-grid-lines', b as string);
+    }, [view, mode, String(on)]);
+    await page.goto('/calendar');
+    await waitForQuiet(page);
+  }
+
+  for (const on of [true, false]) {
+    const want = on ? 1 : 0;
+
+    test(`Month: ${on ? '1px' : 'no'} gap between days with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'month', 'cards', on);
+      const cells = page.locator('[data-month-day]');
+      await expect(cells.first()).toBeVisible({ timeout: 30000 });
+      const gap = await page.evaluate(() => {
+        const [a, b] = [...document.querySelectorAll('[data-month-day]')].map((el) => el.getBoundingClientRect());
+        return Math.round(b!.left - a!.right);
+      });
+      expect(gap).toBe(want);
+    });
+
+    test(`2 Weeks (Cards): ${on ? 'a' : 'no'} card border with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'multiWeek', 'cards', on);
+      await expect(page.locator('[data-multiweek-day]').first()).toBeVisible({ timeout: 30000 });
+      const widths = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-multiweek-day]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)));
+      expect(Math.max(...widths)).toBe(want);
+      expect(Math.min(...widths)).toBe(want);
+    });
+
+    test(`Week: ${on ? 'a' : 'no'} line between day columns with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'week', 'inline', on);
+      await expect(page.locator('[data-week-column]').first()).toBeVisible({ timeout: 30000 });
+      const widths = await page.evaluate(() =>
+        [...document.querySelectorAll('[data-week-column]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)));
+      expect(widths).toHaveLength(7);
+      expect(new Set(widths)).toEqual(new Set([want]));
+    });
+
+    test(`Agenda: ${on ? 'a' : 'no'} rail and line between days with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+      await openWithLines(page, 'agenda', 'cards', on);
+      await expect(page.locator('[data-agenda-day]').nth(1)).toBeVisible({ timeout: 30000 });
+      const lines = await page.evaluate(() => ({
+        rails: [...document.querySelectorAll('[data-agenda-rail]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)),
+        dividers: [...document.querySelectorAll('[data-agenda-day]')].slice(1).map((el) => parseFloat(getComputedStyle(el).borderTopWidth)),
+      }));
+      expect(new Set(lines.rails)).toEqual(new Set([on ? 2 : 0]));
+      expect(new Set(lines.dividers)).toEqual(new Set([want]));
+    });
+  }
+
+  test('Grid lines are on for a device that never chose', async ({ page }) => {
+    if (HAS_TEST_DB) {
+      const login = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+      expect(login.ok()).toBe(true);
+    }
+    // A device from before #1406 stored the old key as "false", when off
+    // still drew lines: it must not turn the lines off now.
+    await page.addInitScript(() => {
+      localStorage.setItem('prism-calendar-view-type', 'month');
+      localStorage.removeItem('prism-calendar-grid-lines');
+      localStorage.setItem('prism-calendar-bordered', 'false');
+    });
+    await page.goto('/calendar');
+    await waitForQuiet(page);
+    await expect(page.locator('[data-month-day]').first()).toBeVisible({ timeout: 30000 });
+    const gap = await page.evaluate(() => {
+      const [a, b] = [...document.querySelectorAll('[data-month-day]')].map((el) => el.getBoundingClientRect());
+      return Math.round(b!.left - a!.right);
+    });
+    expect(gap).toBe(1);
   });
 });

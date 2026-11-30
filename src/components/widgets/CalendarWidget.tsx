@@ -373,6 +373,7 @@ export const CalendarWidget = React.memo(function CalendarWidget({
                 maxEventsPerDay={0}
                 onEventClick={handleEventClick}
                 displayMode={displayMode}
+                bordered={widgetBordered}
                 bucketsByDate={overlaysActive ? bucketsByDate : undefined}
                 enableDnd={enableDnd}
                 // Opens at the next event, the ones that are over above it (#1369).

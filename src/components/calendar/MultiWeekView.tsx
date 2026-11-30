@@ -278,6 +278,7 @@ function DayCell({
     <div
       ref={cards && enableDnd ? droppable.setNodeRef : undefined}
       data-droppable-day={cards && enableDnd ? droppable.droppableId : undefined}
+      data-multiweek-day=""
       className={cn(
         'relative flex flex-col overflow-visible rounded-md',
         // In 1W mode (showAll=true) the column sizes to its content. In
@@ -286,8 +287,9 @@ function DayCell({
         cards && (showAll ? 'min-h-0' : 'min-h-0 h-full'),
         // Cards mode: every cell gets a subtle border, today gets the month's
         // seasonal-accent ring (lavender in April, etc.).
-        cards && !cellBgStyle && 'border border-border bg-card/85 backdrop-blur-xs',
-        cards && cellBgStyle && 'border border-border',
+        // With grid lines off (#1406) a card keeps its fill and loses the line.
+        cards && !cellBgStyle && 'bg-card/85 backdrop-blur-xs',
+        cards && bordered && 'border border-border',
         cards && (today || (enableDnd && droppable.isOver)) && 'border-transparent',
         cards && enableDnd && droppable.isOver && 'shadow-lg',
         // Inline mode keeps the legacy bordered look.

@@ -81,7 +81,8 @@ export function useCalendarWidgetPrefs(gridW: number, gridH: number, scope = '')
   useResetOn(displayTimezone, () => setCurrentDate(toDisplayDate(new Date(), displayTimezone)));
   useFollowToday(currentDate, setCurrentDate, displayTimezone);
   const [widgetBordered, setWidgetBordered] = useState(
-    () => typeof window !== 'undefined' && localStorage.getItem(`prism-calendar-bordered${suffix}`) === 'true'
+    // Grid lines, on unless turned off (#1406); new key, see useCalendarViewData.
+    () => typeof window === 'undefined' || localStorage.getItem(`prism-calendar-grid-lines${suffix}`) !== 'false'
   );
   const [mergedView, setMergedView] = useState(false);
   const [showNotes, setShowNotes] = useState(
@@ -116,7 +117,10 @@ export function useCalendarWidgetPrefs(gridW: number, gridH: number, scope = '')
 
   // Persist prefs (keyed by scope)
   useEffect(() => { localStorage.setItem(`prism-calendar-view${suffix}`, viewType); }, [viewType, suffix]);
-  useEffect(() => { localStorage.setItem(`prism-calendar-bordered${suffix}`, String(widgetBordered)); }, [widgetBordered, suffix]);
+  useEffect(() => {
+    localStorage.setItem(`prism-calendar-grid-lines${suffix}`, String(widgetBordered));
+    localStorage.removeItem(`prism-calendar-bordered${suffix}`);
+  }, [widgetBordered, suffix]);
   useEffect(() => { localStorage.setItem(`prism-calendar-notes-visible${suffix}`, String(showNotes)); }, [showNotes, suffix]);
   useEffect(() => { localStorage.setItem(`prism-calendar-display-mode${suffix}`, displayMode); }, [displayMode, suffix]);
   useEffect(() => { localStorage.setItem(`prism-calendar-hide-weekends${suffix}`, String(hideWeekends)); }, [hideWeekends, suffix]);
