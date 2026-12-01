@@ -1,12 +1,15 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
 import { getSeededParentId } from './helpers/auth';
+import { runTestDb } from './helpers/testDb';
 
 /**
  * The live bus map on a phone (#1416). While a trip is live, the Bus Tracker
  * card of a grid dashboard shows a small map with the bus on it under its
  * summary line, and a tap on the card (or the tile) opens the full map in a
- * sheet. The bus feed and the map style are served by the test: the trip is
- * fictional, and the map draws a plain background, so it needs no network.
+ * sheet. The first tests serve the bus feed from the test; the last ones feed
+ * a fictional trip through the real ingest endpoint and read it back through
+ * the real /api/bus-tracking endpoints, signed in. The map style is always a
+ * plain background, so the map needs no network.
  *
  * Its own file: no other browser spec renders the bus widget.
  */
@@ -74,7 +77,11 @@ async function serveLiveTrip(page: Page) {
     }],
   } }));
   await page.route('**/api/bus-tracking/live*', (route) => route.fulfill({ json: liveResponse() }));
-  // A background-only style: the map lays out and the marker is placed without tiles.
+  await stubMapStyle(page);
+}
+
+/** A background-only style: the map lays out and the marker is placed without tiles. */
+async function stubMapStyle(page: Page) {
   await page.route('https://tiles.openfreemap.org/**', (route) => {
     if (!/\/styles\//.test(route.request().url())) return route.fulfill({ status: 404, body: '' });
     return route.fulfill({ json: {
@@ -187,5 +194,159 @@ test.describe('the live bus map on a phone (#1416)', () => {
       const m = await measure(page, '[data-bus-sheet]');
       return !!(m.marker && m.map && m.map.height > 400 && inside(m.marker, m.map));
     }, { message: 'the bus is on the full map', timeout: 30_000 }).toBe(true);
+  });
+});
+
+/** The provider name the real-feed tests bind their route to; nothing else uses it. */
+const FEED = 'e2e-phone-feed';
+const FEED_TRIP_ID = 'E2E-PHONE';
+const FEED_TOKEN = 'e2e phone feed';
+
+function clearFeed() {
+  runTestDb(
+    `DELETE FROM vehicle_tracks WHERE provider = '${FEED}'; ` +
+    `DELETE FROM bus_routes WHERE trip_id = '${FEED_TRIP_ID}'; ` +
+    `DELETE FROM api_tokens WHERE name = '${FEED_TOKEN}'`,
+  );
+}
+
+/**
+ * Signs in as the seeded parent and sets up a fictional route bound to FEED,
+ * and a token such as a provider holds. The trip goes in through
+ * POST /api/bus-tracking/live/ingest, the path a real provider pushes to.
+ */
+async function setUpFeed(page: Page, request: APIRequestContext) {
+  clearFeed();
+  expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+  const route = await page.request.post('/api/bus-tracking/routes', { data: {
+    studentName: 'Sam', tripId: FEED_TRIP_ID, direction: 'AM', label: 'Prairie bus', scheduledTime: '07:30',
+    activeDays: [0, 1, 2, 3, 4, 5, 6], stopName: 'Maple Street', schoolName: 'School',
+  } });
+  expect(route.ok(), await route.text()).toBe(true);
+  // Bound to the provider's trip (creating a route does not take the binding).
+  const { id: routeId } = await route.json() as { id: string };
+  const bind = await page.request.patch(`/api/bus-tracking/routes/${routeId}`, { data: {
+    liveMatch: { provider: FEED, label: 'Prairie bus', direction: 'AM' },
+  } });
+  expect(bind.ok(), await bind.text()).toBe(true);
+  const token = await page.request.post('/api/auth/tokens', { data: { name: FEED_TOKEN, scopes: ['bus:ingest'] } });
+  expect(token.ok(), await token.text()).toBe(true);
+  const { token: bearer } = await token.json() as { token: string };
+  // The trip's date is the household's, which is what the live endpoint reads.
+  const { today } = await (await page.request.get('/api/household-time')).json() as { today: string };
+
+  let n = 0;
+  const iso = (ms: number) => new Date(ms).toISOString();
+  const ingest = async (body: object) => {
+    const res = await request.post('/api/bus-tracking/live/ingest', {
+      headers: { authorization: `Bearer ${bearer}` },
+      data: { provider: FEED, ...body },
+    });
+    expect(res.ok(), await res.text()).toBe(true);
+  };
+  const fix = (ts: number) => {
+    n += 1;
+    return { track: 'trip-am', eventId: `fix-${n}`, ts: iso(ts), lat: 40 + n * 0.0003, lng: -100 + n * 0.0002, heading: 30, speed: 8, moving: true };
+  };
+  return {
+    /** Today's trip, set off 25 minutes ago, with a fix every 10s for the last 3. */
+    async startTrip({ plannedEndMin }: { plannedEndMin: number }) {
+      const now = Date.now();
+      await ingest({ tracks: [{
+        key: 'trip-am', date: today, direction: 'AM', label: 'Prairie bus', status: 'live',
+        plannedStart: iso(now - 25 * 60_000), plannedEnd: iso(now + plannedEndMin * 60_000),
+        stops: [
+          { key: 'stop-home', name: 'Maple Street', order: 1, lat: 40.02, lng: -99.98, plannedAt: iso(now - 10 * 60_000), rider: true },
+          { key: 'stop-school', name: 'School', order: 2, kind: 'school', lat: 40.05, lng: -99.95, plannedAt: iso(now + plannedEndMin * 60_000) },
+        ],
+      }] });
+      const fixes = [];
+      for (let t = now - 3 * 60_000; t <= now; t += 10_000) fixes.push(fix(t));
+      await ingest({ fixes });
+    },
+    /** One more position, as the bus moves on. */
+    async nextFix() {
+      await ingest({ fixes: [fix(Date.now())] });
+    },
+  };
+}
+
+/** Lets the test send the page to the background and back, as a phone does with an app. */
+async function controllableVisibility(page: Page) {
+  await page.addInitScript(() => {
+    let hidden = false;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden });
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (hidden ? 'hidden' : 'visible') });
+    (window as unknown as { __setHidden: (h: boolean) => void }).__setHidden = (h) => {
+      hidden = h;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+}
+
+const setHidden = (page: Page, hidden: boolean) =>
+  page.evaluate((h) => (window as unknown as { __setHidden: (h: boolean) => void }).__setHidden(h), hidden);
+
+test.describe('the live bus map on a phone, fed through the real endpoints', () => {
+  test.skip(!HAS_TEST_DB, 'needs the seeded test database');
+  // One route and one trip at a time.
+  test.describe.configure({ mode: 'serial' });
+  test.setTimeout(180_000);
+  test.afterEach(() => clearFeed());
+
+  test('a live trip past its planned end shows on the card and stays as new fixes arrive', async ({ page, request }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const feed = await setUpFeed(page, request);
+    // The bus runs late: its planned end has passed, and positions still arrive.
+    await feed.startTrip({ plannedEndMin: -5 });
+    await page.addInitScript(() => localStorage.setItem('prism-mobile-layout', 'rows'));
+    await stubMapStyle(page);
+    await page.goto('/');
+    await expect(page.locator('[data-mobile-cards]')).toBeVisible({ timeout: 90_000 });
+    const card = page.locator('[data-mobile-cards] button', { has: page.locator('[data-bus-mini-map]') });
+    await expect(card.getByText('Prairie bus')).toBeVisible({ timeout: 30_000 });
+    const marker = card.locator('[data-bus-mini-map] .maplibregl-marker[aria-label="Bus"]');
+    await expect(marker).toHaveCount(1, { timeout: 30_000 });
+
+    // Later polls bring the new positions through the `since` cursor; the map stays.
+    for (let i = 0; i < 2; i++) {
+      const polled = page.waitForResponse((r) => r.url().includes('/api/bus-tracking/live?since='), { timeout: 30_000 });
+      await feed.nextFix();
+      await polled;
+      await expect(marker).toHaveCount(1);
+    }
+  });
+
+  test('back in the app, the map shows within seconds even when the first refresh fails', async ({ page, request }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    const feed = await setUpFeed(page, request);
+    await page.addInitScript(() => localStorage.setItem('prism-mobile-layout', 'rows'));
+    await controllableVisibility(page);
+    await stubMapStyle(page);
+    // A phone waking up: its first request often fails before the network is back.
+    let failNext = false;
+    await page.route('**/api/bus-tracking/live*', (route) => {
+      if (!failNext) return route.continue();
+      failNext = false;
+      return route.abort('internetdisconnected');
+    });
+    // Opened before the bus sets off: no live trip yet.
+    const loaded = page.waitForResponse((r) => r.url().includes('/api/bus-tracking/live'), { timeout: 90_000 });
+    await page.goto('/');
+    await expect(page.locator('[data-mobile-cards]')).toBeVisible({ timeout: 90_000 });
+    await loaded;
+    await expect(page.locator('[data-bus-mini-map]')).toHaveCount(0);
+
+    // Put away; the bus sets off; the app is opened again.
+    await setHidden(page, true);
+    await feed.startTrip({ plannedEndMin: 20 });
+    failNext = true;
+    const opened = Date.now();
+    await setHidden(page, false);
+
+    // The next check for a trip is a minute away; a failed refresh must not wait for it.
+    await expect(page.locator('[data-bus-mini-map] .maplibregl-marker[aria-label="Bus"]')).toHaveCount(1, { timeout: 20_000 });
+    expect(failNext, 'the refresh on coming back was the one that failed').toBe(false);
+    expect(Date.now() - opened).toBeLessThan(20_000);
   });
 });
