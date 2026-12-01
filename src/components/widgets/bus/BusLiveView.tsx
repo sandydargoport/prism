@@ -186,6 +186,41 @@ export function BusLiveView({ track, speedUnit, clockOffsetMs, mapStyle, camera 
   );
 }
 
+/**
+ * The map alone, small and still, for the phone's bus card (#1416): the bus
+ * and the road around it, with no buttons and no drag, so a tap opens the
+ * full map. Its height comes from className.
+ */
+export function BusLiveMiniMap({ track, clockOffsetMs, mapStyle, camera, className }: {
+  track: LiveTrack;
+  clockOffsetMs: number;
+  mapStyle: BusMapStyle;
+  camera: BusMapCamera;
+  className?: string;
+}) {
+  const { timeFormat, displayTimezone } = useTimeFormat();
+  const { resolvedTheme } = useTheme();
+  const reducedMotion = useShouldSkipMotion();
+  const formatTime = React.useCallback(
+    (iso: string) => formatDisplayTime(new Date(iso), timeFormat, {}, displayTimezone),
+    [timeFormat, displayTimezone],
+  );
+  return (
+    <div className={cn('pointer-events-none w-full', className)} data-bus-mini-map>
+      <BusLiveMap
+        track={track}
+        formatTime={formatTime}
+        darkMode={resolvedTheme === 'dark'}
+        reducedMotion={reducedMotion}
+        clockOffsetMs={clockOffsetMs}
+        mapStyle={mapStyle}
+        camera={camera}
+        interactive={false}
+      />
+    </div>
+  );
+}
+
 /** Which rows the card over the map keeps: how late, how fresh, how far along, and what the bus is doing. */
 const CARD_ROWS = new Set(['Running', 'Updated', 'Stops', 'Now']);
 
