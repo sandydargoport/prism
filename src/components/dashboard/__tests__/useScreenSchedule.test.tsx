@@ -17,10 +17,13 @@ jest.mock('@/components/providers/TimeFormatProvider', () => ({
   useTimeFormat: () => ({ householdTimezone: 'UTC' }),
 }));
 jest.mock('@/lib/hooks/usePerformanceMode', () => ({ usePerformanceLevel: () => 'full' }));
-// The check runs when the test says, not on a timer.
-let check: () => void = () => {};
+// The check runs when the test says, not on a timer. The hook polls twice
+// each render: the bus times, then the check.
+let polls: Array<() => void> = [];
+const check = () => polls[polls.length - 1]!();
+const readBusTimesAgain = () => polls[polls.length - 2]!();
 jest.mock('@/lib/hooks/useVisibilityPolling', () => ({
-  useVisibilityPolling: (callback: () => void) => { check = callback; },
+  useVisibilityPolling: (callback: () => void) => { polls.push(callback); },
 }));
 
 // Whether the screen has gone idle, as the Screensaver publishes it; the test says when.
@@ -71,6 +74,7 @@ beforeEach(() => {
   localStorage.clear();
   plan({ dashboardId: null, switches: [{ when: 'times', days: [1, 2, 3, 4, 5], from: '07:00', to: '08:00', dashboardId: MORNING }] });
   routes = [];
+  polls = [];
   mockIdle.value = false;
   global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ routes }) })) as never;
 });
@@ -245,6 +249,45 @@ describe('useScreenSchedule', () => {
     expect(result.current.slug).toBe('morning');
     tick('15:46');
     expect(result.current.slug).toBeUndefined();
+  });
+
+  describe('loaded at bus time, and in use (#1431)', () => {
+    // Due at the stop at 7:45: bus time is 7:15 to 8:00.
+    beforeEach(() => {
+      plan({ dashboardId: null, switches: [{ when: 'bus', dashboardId: MORNING }] });
+      routes = [{ scheduledTime: '07:45', activeDays: [1, 2, 3, 4, 5] }];
+    });
+    const touch = () => act(() => { window.dispatchEvent(new Event('pointerdown')); });
+
+    it('keeps the dashboard the page opened until the bus times arrive, then follows them', async () => {
+      const { result } = open('morning', '07:30');
+      // The times are on their way: what the server opened stays.
+      expect(result.current.slug).toBe('morning');
+      touch();
+      await act(async () => {});
+      expect(result.current.slug).toBe('morning');
+      tick('07:31');
+      expect(result.current.slug).toBe('morning');
+    });
+
+    it('with the bus times unreadable it follows the rest of its plan, and puts it right, touched or not, once they come', async () => {
+      const ok = global.fetch;
+      global.fetch = jest.fn(async () => { throw new Error('offline'); }) as never;
+      const { result } = open('morning', '07:30');
+      await act(async () => {});
+      expect(result.current.slug).toBeUndefined();
+      touch();
+      global.fetch = ok;
+      await act(async () => { readBusTimesAgain(); });
+      expect(result.current.slug).toBe('morning');
+      // A change of plan after that still waits for the screen to be left alone.
+      jest.setSystemTime(at('08:01'));
+      touch();
+      tick('08:01');
+      expect(result.current.slug).toBe('morning');
+      tick('08:02');
+      expect(result.current.slug).toBeUndefined();
+    });
   });
 
   it('reads no bus times when it has no bus switch', async () => {

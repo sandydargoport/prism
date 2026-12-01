@@ -73,22 +73,33 @@ async function readBusTimes(): Promise<BusTime[] | null> {
   }
 }
 
-/** The bus routes' times at the stop, read when a switch needs them and every so often after. */
-function useBusTimes(wanted: boolean): BusTime[] {
-  const [times, setTimes] = useState<BusTime[]>([]);
+/**
+ * The bus routes' times at the stop, and whether they have been read:
+ * 'unread' until the first read answers, 'failed' while no read has worked
+ * yet, 'read' once one has.
+ */
+type BusTimes = { times: BusTime[]; state: 'unread' | 'failed' | 'read' };
+
+/**
+ * The bus routes' times, read when a switch needs them and every so often
+ * after; tried again at each check while no read has worked.
+ */
+function useBusTimes(wanted: boolean): BusTimes {
+  const [bus, setBus] = useState<BusTimes>({ times: [], state: 'unread' });
+  // Offline for a moment: the times read last stand.
+  const apply = useCallback((read: BusTime[] | null) => setBus((prev) => (read
+    ? { times: read, state: 'read' }
+    : prev.state === 'read' ? prev : { ...prev, state: 'failed' })), []);
   useEffect(() => {
     if (!wanted) return;
     let live = true;
-    void (async () => {
-      const read = await readBusTimes();
-      if (live && read) setTimes(read);
-    })();
+    void readBusTimes().then((read) => { if (live) apply(read); });
     return () => { live = false; };
-  }, [wanted]);
+  }, [wanted, apply]);
   useVisibilityPolling(() => {
-    if (wanted) void readBusTimes().then((read) => { if (read) setTimes(read); });
-  }, BUS_TIMES_MS, { pollWhileIdle: true });
-  return times;
+    if (wanted) void readBusTimes().then(apply);
+  }, bus.state === 'failed' ? CHECK_MS : BUS_TIMES_MS, { pollWhileIdle: true });
+  return bus;
 }
 
 /** When someone last touched the screen. Module-wide, so a remount does not forget it. */
@@ -142,7 +153,13 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // Read once the page is in the browser: a change to it reloads the page.
   const hydrated = useHydrated();
   const plan = useMemo<ScreenPlan | null>(() => (hydrated ? screenPlan() : null), [hydrated]);
-  const busTimes = useBusTimes(hydrated && !!plan?.switches.some((s) => s.when === 'bus'));
+  const busSwitch = !!plan?.switches.some((s) => s.when === 'bus');
+  const bus = useBusTimes(hydrated && busSwitch);
+  const busTimes = bus.times;
+  // Whether the plan can be followed yet: a bus switch needs the bus times
+  // first (#1431). A failed read holds nothing back: the screen then follows
+  // its plan without them, and puts it right once they arrive.
+  const planReady = !busSwitch || bus.state !== 'unread';
   const { householdTimezone } = useTimeFormat();
   const perfLevel = usePerformanceLevel();
 
@@ -174,6 +191,22 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // the address says: it is the screen starting up, or reloading at an
   // address an earlier change over left behind. Any later one was opened from
   // inside the app, so someone chose it.
+  //
+  // With a bus switch it waits for the bus times, showing what the page
+  // opened meanwhile (the server chose it with the times in hand). Deciding
+  // without them saw no bus, so a screen loaded at bus time flipped to its
+  // own dashboard, and stayed there while anyone touched it (#1431).
+  const firstPending = useRef(false);
+  // The first choice was made without the bus times, their read having
+  // failed: it is put right as soon as they arrive, touched or not, since it
+  // was the screen's own guess, not a change of plan.
+  const provisional = useRef(false);
+  const decideFirst = () => {
+    firstPending.current = false;
+    holdRule.current = null;
+    provisional.current = busSwitch && bus.state !== 'read';
+    setShownId(wanted(Date.now()).id);
+  };
   const instance = useId();
   const openKey = loading || !hydrated ? null : `${routeSlug ?? ''}|${routeLayout?.id ?? ''}`;
   useResetOn(openKey, () => {
@@ -181,10 +214,27 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
     // Keyed, not a flag, so rendering twice (React's development checks) still counts as one open.
     firstOpen ??= `${instance}|${openKey}`;
     if (firstOpen === `${instance}|${openKey}`) {
-      holdRule.current = null;
-      setShownId(wanted(Date.now()).id);
+      if (planReady) {
+        decideFirst();
+      } else {
+        firstPending.current = true;
+        holdRule.current = null;
+        setShownId(null);
+      }
     } else {
+      firstPending.current = false;
       showByHand(routeLayout?.id ?? null);
+    }
+  });
+  useResetOn(planReady, () => {
+    if (!planReady || openKey === null) return;
+    if (firstPending.current) {
+      decideFirst();
+    } else if (holdRule.current !== null) {
+      // Picked by hand while the bus times were on their way: held against
+      // the switch really in force.
+      const now = wanted(Date.now());
+      holdRule.current = shownId === now.id ? null : now.rule;
     }
   });
 
@@ -197,12 +247,14 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // Which dashboard to show now.
   const follow = useCallback((idleNow: boolean, now: number, { rule, id }: { rule: number; id: string | null }) => {
     if (loading || editing.current) return;
+    const correcting = provisional.current && bus.state === 'read';
+    if (correcting) provisional.current = false;
     if (holdRule.current !== null) {
       if (!idleNow && rule === holdRule.current) return;
       holdRule.current = null;
     }
     if (id === shownId) return;
-    if (!idleNow && now - lastInputAt < IN_USE_MS) return;
+    if (!correcting && !idleNow && now - lastInputAt < IN_USE_MS) return;
     if (perfLevel === 'minimal') {
       setShownId(id);
       return;
@@ -211,13 +263,15 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
       addTransitionType(SCHEDULE_TRANSITION);
       setShownId(id);
     });
-  }, [loading, editing, shownId, perfLevel]);
+  }, [loading, editing, shownId, perfLevel, bus.state]);
 
   // A switch that stays awake and starts while the screen is idle wakes it
   // once its dashboard is up, so the wall wakes on the bus board, not on
   // what it showed before.
   const wakeOnShown = useRef(false);
   const check = useCallback((idleNow: boolean) => {
+    // Nothing to follow before the first dashboard is chosen.
+    if (firstPending.current) return;
     const now = Date.now();
     const want = wanted(now);
     follow(idleNow, now, want);
@@ -231,6 +285,11 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
     wakeOnShown.current = false;
     setStayAwake(true);
   }, [shownId]);
+
+  // A first choice made without the bus times is put right when they arrive.
+  useEffect(() => {
+    if (bus.state === 'read' && provisional.current) check(idle);
+  }, [bus.state, check, idle]);
 
   // Nothing keeps the screen awake once this page is gone.
   useEffect(() => () => setStayAwake(false), []);
