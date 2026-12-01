@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import type { CalendarEvent } from '@/types/calendar';
-import { useCardCapacity } from '@/lib/hooks/useCardCapacity';
+import { useCardCapacity, useMeasuredHeight } from '@/lib/hooks/useCardCapacity';
 import { splitDay, useDayPageTick, useDayPagingEnabled } from '@/lib/hooks/useDayPaging';
 import { InlineCalendarEvent } from './InlineCalendarEvent';
 import { DayOverflowPopover } from './DayOverflowPopover';
@@ -97,9 +97,14 @@ export function DayEventList({
   triggerClassName?: string;
   className?: string;
 }) {
+  // The "+N" row is reserved at its own rendered height once it is drawn. It
+  // is shorter than an event row in most views, and reserving a whole event
+  // row for it could fold an event that fits (#1414). Until it is drawn, an
+  // event row's height stands in for one render.
+  const { ref: triggerRef, height: triggerHeight } = useMeasuredHeight();
   const { cellRef, fitWithOverflow, fitWithoutOverflow } = useCardCapacity({
     cardHeight: chip?.height,
-    popoverHeight: chip?.height,
+    popoverHeight: triggerHeight && triggerHeight > 0 ? triggerHeight : chip?.height,
     gap: chip?.gap ?? 0,
     minVisible: 0,
   });
@@ -127,7 +132,7 @@ export function DayEventList({
         </ul>
       )}
       {chip && rest.length > 0 && (
-        <div onClick={(e) => e.stopPropagation()}>
+        <div ref={triggerRef} onClick={(e) => e.stopPropagation()}>
           <DayOverflowPopover
             date={date}
             hiddenEvents={rest}
