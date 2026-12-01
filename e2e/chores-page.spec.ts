@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import { getSeededParentId, getFirstParent, verifySettingsPinViaAPI } from './helpers/auth';
 
 /**
@@ -10,6 +10,17 @@ import { getSeededParentId, getFirstParent, verifySettingsPinViaAPI } from './he
  */
 const HAS_TEST_DB = process.env.E2E_HAS_TEST_DB === '1';
 const PIN = process.env.E2E_PIN || '1234';
+
+/**
+ * Today where the household is: the server's "today" for a due date. The
+ * stored zone when there is one, else the server's own zone, which is this
+ * machine's (the test server runs here, as in CI).
+ */
+async function householdToday(page: Page): Promise<string> {
+  const stored = (await (await page.request.get('/api/settings')).json())?.settings?.timezone;
+  const zone = typeof stored === 'string' && stored ? stored : Intl.DateTimeFormat().resolvedOptions().timeZone;
+  return new Intl.DateTimeFormat('en-CA', { timeZone: zone }).format(new Date());
+}
 
 test.describe('the Chores page', () => {
   test.skip(!HAS_TEST_DB, 'needs the seeded test database');
@@ -25,7 +36,7 @@ test.describe('the Chores page', () => {
       return ((res.completions ?? res) as Array<{ choreId: string }>).filter((c) => c.choreId === choreId).length;
     };
     // Its own chore, due today, so the test never depends on what earlier runs left ticked.
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    const today = await householdToday(page);
     const title = `Water the ferns ${Date.now()}`;
     const created = await page.request.post('/api/chores', {
       data: { title, category: 'cleaning', frequency: 'daily', pointValue: 3, requiresApproval: false, nextDue: today },
@@ -83,7 +94,7 @@ test.describe('the Chores page', () => {
   test('a chore done twice a day stays until its second tick', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    const today = await householdToday(page);
     const title = `Feed the cat ${Date.now()}`;
     const res = await page.request.post('/api/chores', { data: { title, category: 'pets', frequency: 'daily', timesPerDay: 2, pointValue: 0, requiresApproval: false, nextDue: today } });
     expect(res.status()).toBe(201);
@@ -161,7 +172,7 @@ test.describe('the Chores page', () => {
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     await verifySettingsPinViaAPI(page, (await getFirstParent(page)).name);
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    const today = await householdToday(page);
     const petName = `Biscuit ${Date.now() % 100000}`;
     const title = `Walk the dog ${Date.now()}`;
     let petId: string | undefined, choreId: string | undefined;
@@ -225,7 +236,7 @@ test.describe('the Chores page', () => {
     const fam = await (await page.request.get('/api/family')).json();
     const [a, b] = ((fam.members ?? fam) as Array<{ id: string; name: string }>).filter((m) => m.id);
     if (!a || !b) throw new Error('needs two seeded members');
-    const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Chicago' }).format(new Date());
+    const today = await householdToday(page);
     const stamp = Date.now();
     const made: string[] = [];
     const make = async (title: string, who: string) => {

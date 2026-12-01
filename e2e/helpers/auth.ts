@@ -15,6 +15,19 @@ export interface FamilyMember {
 }
 
 /**
+ * Signed out, /api/family hides member ids (id is ''), and these helpers are
+ * called before a spec signs in. A spec that sends the id (createdBy,
+ * completedBy) needs the real one: on the seeded test database, read it by
+ * name. Without a test database the member is returned as it came.
+ */
+export function withSeededId(member: FamilyMember): FamilyMember {
+  if (member.id || process.env.E2E_HAS_TEST_DB !== '1') return member;
+  const name = member.name.replace(/'/g, "''");
+  const id = runTestDb(`SELECT id FROM users WHERE name = '${name}' ORDER BY created_at LIMIT 1`, { tuplesOnly: true });
+  return id ? { ...member, id } : member;
+}
+
+/**
  * Get all family members from the API.
  */
 export async function getFamilyMembers(page: Page): Promise<FamilyMember[]> {
@@ -40,7 +53,7 @@ export async function getFirstParent(page: Page): Promise<FamilyMember> {
   const members = await getFamilyMembers(page);
   const parent = members.find((m: FamilyMember) => m.role === 'parent');
   if (!parent) throw new Error('No parent found');
-  return parent;
+  return withSeededId(parent);
 }
 
 /**
@@ -50,7 +63,7 @@ export async function getFirstChild(page: Page): Promise<FamilyMember> {
   const members = await getFamilyMembers(page);
   const child = members.find((m: FamilyMember) => m.role === 'child');
   if (!child) throw new Error('No child found');
-  return child;
+  return withSeededId(child);
 }
 
 /** Default PIN — override via E2E_PIN environment variable. */
@@ -60,14 +73,21 @@ const DEFAULT_PIN = process.env.E2E_PIN || '1234';
 const MODAL_SELECTOR = '[data-testid="pin-modal"]';
 
 /**
- * Login via the UI — clicks "Log in", selects member, enters PIN digit by digit.
+ * The dock's own sign button on a wide screen: "Sign in" while signed out,
+ * the member's name while signed in (a phone has it in More instead).
+ */
+export function dockSignButton(page: Page) {
+  return page.locator('nav[data-dock] > button[data-dock-sign]');
+}
+
+/**
+ * Login via the UI: clicks the dock's "Sign in", selects member, enters PIN digit by digit.
  */
 export async function loginViaUI(page: Page, name: string, pin = DEFAULT_PIN) {
   await page.goto('/');
   await waitForQuiet(page);
 
-  // Click the "Log in" button in the nav
-  await page.click('button[aria-label="Log in"]');
+  await dockSignButton(page).click();
 
   // QuickPinModal opens (title is "Login" when triggered from nav)
   const modal = page.locator(MODAL_SELECTOR);

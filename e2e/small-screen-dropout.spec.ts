@@ -139,10 +139,13 @@ test.describe('a widget with no surface (#803)', () => {
   test('the fill picker names the choice in words', async ({ page }) => {
     const cleanup = await surfaceLayout(page, false);
     try {
+      // With Auto-hide navigation on, the dock waits behind the Menu tab;
+      // off (the default without the scenery look, #1232), it is on screen.
       const menu = page.locator('[data-dock-menu]');
-      await expect(menu).toBeVisible({ timeout: 60_000 });
-      await menu.click();
-      await page.locator('[data-dock-more]').click();
+      const more = page.locator('[data-dock-more]');
+      await expect(menu.or(more).first()).toBeVisible({ timeout: 60_000 });
+      if (await menu.isVisible()) await menu.click();
+      await more.click();
       await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
       // Edit opens the canvas (#1283): the widget is in the frame, and its
       // settings are in the Widgets panel beside it (#1323), which comes

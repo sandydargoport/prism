@@ -118,7 +118,9 @@ test.describe('canvas editor (#1265)', () => {
       await expect.poll(() => frameSize(page), { timeout: 30_000 }).toEqual([1080, 1920]);
       const tall = await rect(page, '[data-remote-picture]');
       expect(tall.width / tall.height).toBeCloseTo(1080 / 1920, 2);
-      expect(Math.abs(tall.height - room.height)).toBeLessThan(2);
+      // The room also holds what the frame draws under the picture (#1348).
+      const below = await rect(page, '[data-canvas-below]');
+      expect(Math.abs(tall.height + below.height - room.height)).toBeLessThan(2);
 
       // Cancel goes back to the dashboard.
       await page.locator('[data-editor-cancel]').click();
@@ -224,7 +226,7 @@ test.describe('canvas editor (#1265)', () => {
       await expect(frame.locator('[data-editor-widget="clock"]')).not.toHaveClass(/ring-blue-500/);
 
       // A tap on a row in the list selects that widget, on the canvas too.
-      await page.locator('[data-widget-row="tasks"]').getByRole('button', { name: 'Tasks' }).click();
+      await page.locator('[data-widget-row="tasks"]').getByRole('button', { name: 'Tasks', exact: true }).click();
       await expect(page.locator('[data-widget-row="tasks"]')).toHaveAttribute('aria-selected', 'true');
       await expect(page.locator('[data-editor-sheet="widgets"] [data-widget-settings="tasks"]')).toBeVisible();
       await expect(frame.locator('[data-editor-widget="tasks"]')).toHaveClass(/ring-blue-500/);
@@ -291,7 +293,8 @@ test.describe('canvas editor (#1265)', () => {
     try {
       await page.goto(`/d/${layout.slug}`);
       await expect.poll(
-        () => page.evaluate(() => JSON.parse(localStorage.getItem('prism:display-sync-base') ?? 'null')?.displayId ?? null),
+        // The page reloads itself once it knows its screen; a read during that is a miss, not an error.
+        () => page.evaluate(() => JSON.parse(localStorage.getItem('prism:display-sync-base') ?? 'null')?.displayId ?? null).catch(() => null),
         { timeout: 60_000 },
       ).toBe(display.id);
       const before = await page.evaluate(() => localStorage.getItem('prism-perf-mode'));
@@ -417,7 +420,8 @@ test.describe('canvas editor (#1265)', () => {
     try {
       await page.goto(`/d/${layout.slug}`);
       await expect.poll(
-        () => page.evaluate(() => JSON.parse(localStorage.getItem('prism:display-sync-base') ?? 'null')?.displayId ?? null),
+        // The page reloads itself once it knows its screen; a read during that is a miss, not an error.
+        () => page.evaluate(() => JSON.parse(localStorage.getItem('prism:display-sync-base') ?? 'null')?.displayId ?? null).catch(() => null),
         { timeout: 60_000 },
       ).toBe(display.id);
 

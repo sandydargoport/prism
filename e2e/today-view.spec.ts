@@ -41,6 +41,16 @@ test.describe('the Today view', () => {
     lastUpdated: day.toISOString(),
   };
 
+  // With Auto-hide navigation on, the dock waits behind the Menu tab; off
+  // (the default without the scenery look, #1232), it is on screen.
+  async function openMore(page: Page) {
+    const menu = page.locator('[data-dock-menu]');
+    const more = page.locator('[data-dock-more]');
+    await expect(menu.or(more).first()).toBeVisible({ timeout: 30_000 });
+    if (await menu.isVisible()) await menu.click();
+    await more.click();
+  }
+
   async function login(page: Page) {
     const res = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
     expect(res.ok(), 'precondition: login must succeed').toBe(true);
@@ -690,8 +700,7 @@ test.describe('the Today view', () => {
       const scene = page.locator('[data-today-scene]');
       await expect(scene).toBeVisible({ timeout: 60_000 });
       await expect(scene, '10 am is day').not.toHaveAttribute('data-today-night', 'true');
-      await page.locator('[data-dock-menu]').click();
-      await page.locator('[data-dock-more]').click();
+      await openMore(page);
       await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
       // Edit opens the canvas (#1283): Today in the frame, the panels beside it.
       const frame = await onCanvas(page);
@@ -751,8 +760,7 @@ test.describe('the Today view', () => {
       await page.route('**/api/weather*', (route) => route.fulfill({ json: WEATHER }));
       await page.goto(`/d/${layout.slug}`);
       await expect(page.locator('[data-today-scene]')).toBeVisible({ timeout: 60_000 });
-      await page.locator('[data-dock-menu]').click();
-      await page.locator('[data-dock-more]').click();
+      await openMore(page);
       await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
       const frame = await onCanvas(page);
       await expect(frame.locator('[data-today-scene]'), 'Today stays the scene while editing').toBeVisible();
@@ -791,8 +799,7 @@ test.describe('the Today view', () => {
       await page.route('**/api/weather*', (route) => route.fulfill({ json: WEATHER }));
       await page.goto(`/d/${layout.slug}`);
       await expect(page.locator('[data-today-scene]')).toBeVisible({ timeout: 60_000 });
-      await page.locator('[data-dock-menu]').click();
-      await page.locator('[data-dock-more]').click();
+      await openMore(page);
       await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
       await onCanvas(page);
       await page.locator('[data-dashboard-jobs]').click({ timeout: 60_000 });

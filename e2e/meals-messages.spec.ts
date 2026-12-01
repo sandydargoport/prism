@@ -44,7 +44,12 @@ test.describe('Meals and Messages pages', () => {
     }
     try {
       await page.goto('/meals');
-      await expect(page.locator('[data-meals-tonight]')).toHaveText(`Tonight: ${name}`, { timeout: 60_000 });
+      // The seed may already plan a dinner tonight, and Tonight names the
+      // first, so it names a dinner, not necessarily this one.
+      const tonight = page.locator('[data-meals-tonight]');
+      await expect(tonight).toHaveText(/^Tonight: \S/, { timeout: 60_000 });
+      const first = (await tonight.textContent())!.replace(/^Tonight: /, '');
+      await expect(page.locator('[data-meal-row]').filter({ hasText: first }).first(), 'Tonight names a planned dinner').toBeVisible();
       const row = page.locator('[data-meal-row]').filter({ hasText: name }).first();
       await expect(row.locator('[data-meal-photo]')).toBeVisible();
       const heights = await page.locator('[data-meal-row]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect().height));

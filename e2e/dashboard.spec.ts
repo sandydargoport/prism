@@ -34,21 +34,30 @@ test.describe('Dashboard', () => {
     expect(await widgets.count()).toBeGreaterThan(0);
   });
 
-  test('sidebar nav links navigate to correct pages', async ({ page }) => {
+  test('the dock and its More reach each page', async ({ page }) => {
+    // Three pages, each compiled on first visit by the dev server.
+    test.setTimeout(180_000);
     await page.goto('/');
     await waitForQuiet(page);
 
-    // Click Calendar nav link
-    await page.click('a[href="/calendar"]');
-    await expect(page).toHaveURL(/\/calendar/);
+    // A page is on the dock, or under More > Pages; which is a setting. On a
+    // dashboard the dock links stay inside it (/d/<slug>/calendar).
+    const go = async (href: string) => {
+      await expect(page.locator('nav[data-dock] [data-dock-more]')).toBeVisible({ timeout: 30_000 });
+      const onDock = page.locator(`nav[data-dock] a[data-dock-item="${href}"]`);
+      if (await onDock.count()) {
+        await onDock.click();
+      } else {
+        await page.locator('nav[data-dock] [data-dock-more]').click();
+        await page.locator(`[data-dock-more-panel] a[data-dock-item="${href}"]`).click();
+      }
+      // A first visit compiles the page on the dev server.
+      await expect(page).toHaveURL(new RegExp(`${href}$`), { timeout: 45_000 });
+    };
 
-    // Click Tasks nav link
-    await page.click('a[href="/tasks"]');
-    await expect(page).toHaveURL(/\/tasks/);
-
-    // Click Shopping nav link
-    await page.click('a[href="/shopping"]');
-    await expect(page).toHaveURL(/\/shopping/);
+    await go('/calendar');
+    await go('/tasks');
+    await go('/shopping');
   });
 
   test('direct URL routing works for feature pages', async ({ page }) => {

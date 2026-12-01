@@ -19,58 +19,34 @@ test.describe('Calendar Notes', () => {
     await logout(page);
   });
 
-  test('calendar page loads in day view with notes button', async ({ page }) => {
+  // The notes column is a row in the View options menu, in Day and List only.
+  const viewOptions = (page: import('@playwright/test').Page) =>
+    page.getByRole('button', { name: 'View options' });
+  const notesRow = (page: import('@playwright/test').Page) =>
+    page.getByRole('button', { name: 'Notes column' });
+
+  test('Day view offers the notes column in View options', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('prism-calendar-view-type', 'day'));
     await page.goto('/calendar');
     await waitForQuiet(page);
 
-    // Switch to Day view (notes are supported in day and weekVertical views)
-    const viewSwitcher = page.locator('.border.rounded-md');
-    const dayBtn = viewSwitcher.getByRole('button', { name: 'Day' });
-    if (await dayBtn.isVisible({ timeout: 3000 })) {
-      await dayBtn.click();
-      await page.waitForTimeout(1000);
-    }
-
-    // Notes toggle button should be visible (StickyNote icon button)
-    const notesBtn = page.getByTitle(/notes/i).first();
-    await expect(notesBtn).toBeVisible({ timeout: 10000 });
+    await viewOptions(page).click();
+    await expect(notesRow(page)).toBeVisible({ timeout: 10000 });
   });
 
-  test('toggle notes panel via sticky note button in day view', async ({ page }) => {
+  test('turning on the notes column shows an editable note beside the day', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('prism-calendar-view-type', 'day'));
     await page.goto('/calendar');
     await waitForQuiet(page);
 
-    // Switch to Day view
-    const viewSwitcher = page.locator('.border.rounded-md');
-    const dayBtn = viewSwitcher.getByRole('button', { name: 'Day' });
-    if (await dayBtn.isVisible({ timeout: 3000 })) {
-      await dayBtn.click();
-      await page.waitForTimeout(1000);
-    }
+    const editor = page.locator('[contenteditable="true"][data-placeholder]');
+    await expect(editor).toHaveCount(0);
 
-    // Click the notes toggle button
-    const notesBtn = page.getByTitle(/notes/i).first();
-    await expect(notesBtn).toBeVisible({ timeout: 5000 });
-    await notesBtn.click();
-    await page.waitForTimeout(1000);
+    await viewOptions(page).click();
+    await notesRow(page).click();
+    await page.keyboard.press('Escape');
 
-    // The notes column/panel should now be visible — look for the notes area
-    // CalendarNotesColumn renders note cells with textarea or content areas
-    const notesArea = page.locator('[data-testid="calendar-notes"]').or(
-      page.locator('textarea[placeholder*="note" i]').first()
-    ).or(
-      page.getByText(/click to add/i).first()
-    );
-
-    // At least one notes-related element should appear after toggle
-    // If none found, the button variant change indicates activation
-    const btnVariant = await notesBtn.getAttribute('data-state') || '';
-    const isActive = btnVariant === 'active' ||
-      (await notesBtn.evaluate((el) => el.classList.contains('bg-secondary')));
-
-    // Either the notes area is visible or the button shows active state
-    const notesVisible = await notesArea.isVisible().catch(() => false);
-    expect(notesVisible || isActive).toBeTruthy();
+    await expect(editor.first()).toBeVisible({ timeout: 5000 });
   });
 
   test('calendar notes API returns expected shape', async ({ page }) => {
@@ -127,21 +103,14 @@ test.describe('Calendar Notes', () => {
     expect(apiRes.status()).toBe(400);
   });
 
-  test('notes button not visible in month view', async ({ page }) => {
+  test('Month view does not offer the notes column', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('prism-calendar-view-type', 'month'));
     await page.goto('/calendar');
     await waitForQuiet(page);
 
-    // Switch to Month view (notes not supported)
-    const viewSwitcher = page.locator('.border.rounded-md');
-    const monthBtn = viewSwitcher.getByRole('button', { name: 'Month' });
-    if (await monthBtn.isVisible({ timeout: 3000 })) {
-      await monthBtn.click();
-      await page.waitForTimeout(1000);
-    }
-
-    // Notes button should NOT be visible in month view
-    const notesBtn = page.getByTitle(/notes/i).first();
-    const isVisible = await notesBtn.isVisible().catch(() => false);
-    expect(isVisible).toBe(false);
+    await viewOptions(page).click();
+    // The menu is open (Grid lines is in every view), and has no notes row.
+    await expect(page.getByRole('button', { name: 'Grid lines' })).toBeVisible({ timeout: 10000 });
+    await expect(notesRow(page)).toHaveCount(0);
   });
 });

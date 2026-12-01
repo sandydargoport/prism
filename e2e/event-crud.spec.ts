@@ -54,22 +54,18 @@ test.describe('Event CRUD', () => {
     await expect(addBtn).toBeVisible({ timeout: 10000 });
     await addBtn.click();
 
-    const dialog = page.locator('[role="dialog"]');
+    const dialog = page.getByRole('dialog', { name: 'New Event' });
     await expect(dialog).toBeVisible({ timeout: 5000 });
 
-    // Fill event title
-    await dialog.locator('#event-title').fill(TEST_TITLE);
+    await dialog.getByPlaceholder('Add title').fill(TEST_TITLE);
 
-    // Fill start and end times
+    // Tomorrow, at the times the form proposes.
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    const startVal = formatDatetimeLocal(tomorrow, 14, 0);
-    const endVal = formatDatetimeLocal(tomorrow, 15, 0);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    await dialog.locator('input[type="date"]').first()
+      .fill(`${tomorrow.getFullYear()}-${pad(tomorrow.getMonth() + 1)}-${pad(tomorrow.getDate())}`);
 
-    await dialog.locator('#event-start').fill(startVal);
-    await dialog.locator('#event-end').fill(endVal);
-
-    // Submit
     await dialog.locator('button[type="submit"]').click();
     await expect(dialog).not.toBeVisible({ timeout: 5000 });
   });
@@ -136,13 +132,3 @@ test.describe('Event CRUD', () => {
     expect(updated.allDay).toBe(true);
   });
 });
-
-/** Format a Date as yyyy-MM-ddTHH:mm for datetime-local inputs */
-function formatDatetimeLocal(date: Date, hours: number, minutes: number): string {
-  const y = date.getFullYear();
-  const m = String(date.getMonth() + 1).padStart(2, '0');
-  const d = String(date.getDate()).padStart(2, '0');
-  const h = String(hours).padStart(2, '0');
-  const min = String(minutes).padStart(2, '0');
-  return `${y}-${m}-${d}T${h}:${min}`;
-}
