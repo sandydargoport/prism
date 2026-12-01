@@ -420,7 +420,7 @@ function MobileDashboardHelp() {
   return (
     <>
       <P>On a phone, Glance shows a page of its own: the time and the weather on top, then today as a list (Next, then Later today), the coming days as sentences, and the chores and shopping lines. Tap an event to open it.</P>
-      <P>Any other dashboard shows a single column of summary cards for weather, calendar, chores, tasks, shopping, meals, messages, and birthdays. Tap a card to open the full page for that feature.</P>
+      <P>Any other dashboard shows a single column of summary cards for weather, calendar, chores, tasks, shopping, meals, messages, and birthdays. Tap a card to open the full page for that feature. While the bus is moving, the Bus Tracker card shows it on a small map, and a tap opens the full live map.</P>
       <P>The round button at the bottom right is the page&apos;s Add and nothing else. A page with nothing to add, the dashboard among them, has no round button.</P>
       <P>On a dashboard of cards, More &gt; This phone &gt; <strong>Cards</strong> lists every card so you can hide the ones you do not use or bring back a hidden one, and choose <strong>Rows</strong> or <strong>Tiles</strong>. More &gt; This phone &gt; <strong>Reorder</strong> lets you drag the cards into a new order; tap <strong>Done</strong> on the bar above the dock when finished. Both are saved on that phone only.</P>
       <P>Sign in is in More.</P>
@@ -934,6 +934,7 @@ function BusHelp() {
       <H2>Live Map</H2>
       <P>With a live position provider set up (a small program you run that posts the bus&apos;s position to Prism), the widget turns into a map while a trip runs: the route driven so far as a solid line, the road still to come as a dashed one, each stop with its actual or projected time, and the bus as a dot pointing the way it is heading. A card over the map shows the arrival time at your stop, how late the bus is running, and how many stops are done. A small widget shows the card alone.</P>
       <Ul>
+        <Li><strong>On a phone</strong>: While the bus is moving, the Bus Tracker card on a dashboard of cards shows a small map with the bus under its arrival line. Tap the card, or the Bus tile, to open the full map. Before the trip starts and once it is done, the card shows the arrival line alone</Li>
         <Li><strong>Camera and map style</strong>: In Settings &gt; Bus Tracking &gt; Live Tracking, choose whether the map follows the bus or shows the whole route</Li>
         <Li><strong>Trip history</strong>: Each finished trip is kept as a one-line summary; set how long history is kept under <strong>Keep history</strong></Li>
         <Li><strong>Arrival time accuracy</strong>: Shows how far off the predicted arrival time typically was at 20, 15, 10, 5 and 2 minutes out</Li>

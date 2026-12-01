@@ -258,15 +258,17 @@ export function PhotosTile() {
   );
 }
 
-export function BusTrackingTile({ routes, live, provider }: {
+export function BusTrackingTile({ routes, live, provider, onOpen }: {
   routes: BusRouteStatus[] | null;
   live?: LiveTrack | null;
   /** Whether a live provider feeds the routes; then the email status is never shown. Null until known. */
   provider?: boolean | null;
+  /** While the bus is moving: opens the live map (#1416). */
+  onOpen?: () => void;
 }) {
   if (live) {
     return (
-      <TileShell icon={<Bus className="h-4 w-4 text-amber-500" />} title="Bus">
+      <TileShell icon={<Bus className="h-4 w-4 text-amber-500" />} title="Bus" onOpen={onOpen}>
         <TileLine><LiveBusSummary track={live} /></TileLine>
         <TileLine dim>{live.routeLabel}</TileLine>
       </TileShell>
