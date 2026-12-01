@@ -135,6 +135,10 @@ The BusTracker widget shows a row for each route. Each row has:
 
 With six or more checkpoints, the dots wrap onto two rows that read in order, left to right on the top row and then left to right on the bottom row, joined by a U-turn on the right. This keeps the widget from getting too wide.
 
+#### On a phone
+
+On a phone, a dashboard of cards shows a Bus Tracker card (or a Bus tile) with the arrival line at your stop. While the bus is moving, the card also shows a small map with the bus on it, under that line. Tap the card, or the tile, to open the full map in a sheet, with the same card of arrival time and lateness as on the wall and its + and - buttons. Before the trip starts and once it is done, the card shows the arrival line alone and a tap does nothing. Glance's phone page has no bus line.
+
 #### On the photo frame
 
 You can also put the Bus Tracker widget on a dashboard's photo frame arrangement (More > Edit layout > Screen > When idle > **Arrange the photo frame**; it's hidden there by default). It shows the same full train-map widget, with no cut-down version. It helps when a child checks the wall screen on the way out of the door.

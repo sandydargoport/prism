@@ -85,7 +85,7 @@ The page is one screen tall, so a drag springs back. It shows the parts that are
 
 A dashboard with a grid layout keeps its cards on a phone: a single column of summary cards, or tiles. In their usual order they are Weather, Calendar, Bus Tracker (once a route is set up), Chores, Tasks, Shopping, Meals, Recipes, Messages, Birthdays (when one is coming up), Goals (when there are goals) and Wishes. **Clock** and **Photos** are off until you turn them on in **More > This phone > Cards**.
 
-Tap a card to open the full page for that feature. You can reorder the cards and hide any of them from **More > This phone**.
+Tap a card to open the full page for that feature. While the bus is moving, the Bus Tracker card shows a small map of it, and a tap opens the full map in a sheet (see [Bus Tracking](BUS.md#on-a-phone)). You can reorder the cards and hide any of them from **More > This phone**.
 
 ### Calendar on mobile
 

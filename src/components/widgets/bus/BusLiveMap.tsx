@@ -23,6 +23,11 @@ interface BusLiveMapProps {
   camera: BusMapCamera;
   /** Pixels hidden by something drawn over the map's left or top edge, kept clear by the camera. */
   cover?: { left: number; top: number };
+  /**
+   * False for a small map inside something that opens on a tap (the phone's
+   * bus card): no zoom buttons and no drag, so a tap reaches what holds it.
+   */
+  interactive?: boolean;
 }
 
 const NO_COVER = { left: 0, top: 0 };
@@ -169,7 +174,7 @@ function addLayers(map: maplibregl.Map) {
  * by hand holds the camera for a minute, then it frames the trip again.
  */
 export function BusLiveMap({
-  track, formatTime, darkMode, reducedMotion, clockOffsetMs, mapStyle, camera, cover = NO_COVER,
+  track, formatTime, darkMode, reducedMotion, clockOffsetMs, mapStyle, camera, cover = NO_COVER, interactive = true,
 }: BusLiveMapProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -447,7 +452,7 @@ export function BusLiveMap({
       // Drag to pan, beside the zoom buttons. Every other gesture stays off:
       // a wall screen gets brushed and leaned on, and a stray wheel or pinch
       // should not move the map.
-      dragPan: true,
+      dragPan: interactive,
       scrollZoom: false,
       boxZoom: false,
       dragRotate: false,
@@ -458,7 +463,7 @@ export function BusLiveMap({
       attributionControl: false,
     });
     map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-left');
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    if (interactive) map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
     // A tap on + or - is someone looking closer: hold the camera for a while.
     containerRef.current.querySelectorAll('.maplibregl-ctrl-zoom-in, .maplibregl-ctrl-zoom-out').forEach((button) => {
       button.addEventListener('click', () => { manualUntilRef.current = Date.now() + MANUAL_HOLD_MS; });
