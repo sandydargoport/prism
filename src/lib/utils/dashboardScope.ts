@@ -95,6 +95,10 @@ export function scopedHref(
  * on the raw href left every item unhighlighted the moment you were in a
  * dashboard. Settings is matched on its path alone, since the return token is
  * navigation state, not part of which page is open.
+ *
+ * A plain page can carry the token too: the calendars bounce from Settings
+ * lands on `/calendar?from=kitchen`. The page open there is the plain path,
+ * so it is matched as well as the scoped one (#1426).
  */
 export function isNavActive(
   href: string,
@@ -105,7 +109,7 @@ export function isNavActive(
   if (href === '/settings') return path === '/settings';
   const slug = effectiveSlug(path, search);
   if (href === '/') return path === (slug ? `/d/${slug}` : '/');
-  const target =
-    slug && (SCOPED_ROUTES as readonly string[]).includes(href) ? `/d/${slug}${href}` : href;
-  return path === target || path.startsWith(`${target}/`);
+  const at = (target: string) => path === target || path.startsWith(`${target}/`);
+  const scoped = slug && (SCOPED_ROUTES as readonly string[]).includes(href) ? `/d/${slug}${href}` : href;
+  return at(scoped) || (!dashboardSlug(path) && at(href));
 }
