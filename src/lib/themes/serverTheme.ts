@@ -5,6 +5,7 @@ import { BUILTIN_THEMES, getBuiltinTheme, DEFAULT_THEME_ID } from './appThemes';
 import { isInstallableTheme, type Theme } from './tokens';
 import { DEFAULT_MODE_SETTING_KEY, isDefaultMode, type DefaultMode } from '@/lib/looks';
 import { SCREEN_SETTING_KEYS } from '@/lib/displays/screenSettings';
+import { DARK_AT_NIGHT, NIGHT_HINT_KEY } from './themeMode';
 
 /**
  * Where the editor page puts the screen being edited, for its frame (#1153).
@@ -67,8 +68,12 @@ export async function getServerDefaultMode(): Promise<DefaultMode> {
 
 /**
  * The blocking script that sets the dark and performance classes before the
- * first paint. `defaultMode` is one of three fixed words (checked above), so it
+ * first paint. `defaultMode` is one of four fixed words (checked above), so it
  * is safe to place in the script.
+ *
+ * Light by day, dark at night (#1415) needs the screen's night rule and the
+ * household location, which the app works out once it runs; until then the
+ * first frame goes by the last answer this browser worked out (NIGHT_HINT_KEY).
  *
  * In the editor's frame for a named screen (#1340), the screen's own settings
  * are read from the editor page, as remoteEdit's storage does once the app
@@ -83,5 +88,5 @@ export function firstPaintScript(defaultMode: DefaultMode, perfScript: string): 
     `var s=localStorage;try{var h=window.parent!==window&&window.parent['${FIRST_PAINT_HOST_GLOBAL}'];` +
     `if(h&&h.displayId){var v=h.settings||{},k=${keys};` +
     `s={getItem:function(n){return k.indexOf(n)<0?localStorage.getItem(n):typeof v[n]==='string'?v[n]:null}}}}catch(e){}`;
-  return `(function(){try{${store}(function(localStorage){var t=localStorage.getItem('prism-theme')||'${fallback}';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);if(d)document.documentElement.classList.add('dark');${perfScript}})(s)}catch(e){}})()`;
+  return `(function(){try{${store}(function(localStorage){var t=localStorage.getItem('prism-theme')||'${fallback}';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches)||(t==='${DARK_AT_NIGHT}'&&localStorage.getItem('${NIGHT_HINT_KEY}')==='1');if(d)document.documentElement.classList.add('dark');${perfScript}})(s)}catch(e){}})()`;
 }

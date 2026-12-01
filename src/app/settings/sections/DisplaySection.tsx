@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { Sun, Moon, Monitor, Share2, Store, ChevronDown } from 'lucide-react';
+import { Sun, Moon, Monitor, Share2, Store, ChevronDown, SunMoon } from 'lucide-react';
+import { DARK_AT_NIGHT } from '@/lib/themes/themeMode';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
@@ -99,7 +100,7 @@ export function DisplaySection() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex gap-3" role="group" aria-label="Light or dark">
+          <div className="flex flex-wrap gap-3" role="group" aria-label="Light or dark">
             <Button
               variant={theme === 'light' ? 'default' : 'outline'}
               onClick={() => setTheme('light')}
@@ -115,6 +116,15 @@ export function DisplaySection() {
             >
               <Moon className="h-4 w-4 mr-2" />
               Dark
+            </Button>
+            {/* The screen's own night (#1415), which a laptop can know too. */}
+            <Button
+              variant={theme === DARK_AT_NIGHT ? 'default' : 'outline'}
+              onClick={() => setTheme(DARK_AT_NIGHT)}
+              className="flex-1"
+            >
+              <SunMoon className="h-4 w-4 mr-2" />
+              Light by day, dark at night
             </Button>
             {/* A named screen keeps Light or Dark (#1340): a laptop editing it
                 cannot know what the screen's own system prefers. */}
@@ -507,10 +517,17 @@ function AuroraToggle() {
   );
 }
 
+/** What a new screen can start as: one a named screen keeps (#1340, #1415). */
+const START_MODES = [
+  ['light', 'Light', Sun], ['dark', 'Dark', Moon], [DARK_AT_NIGHT, 'Light by day, dark at night', SunMoon],
+] as const;
+type StartMode = (typeof START_MODES)[number][0];
+
 /**
  * The household's starting light or dark (#1340): a screen named with no
  * choice of its own copies it once, and a browser nobody named uses it until
- * it chooses. Light or Dark only, as a named screen keeps; a household that
+ * it chooses. Light, Dark or Light by day, dark at night (#1415), as a named
+ * screen keeps; a household that
  * never chose follows each device's system, as before.
  */
 export function NewScreensStartAs() {
@@ -525,7 +542,7 @@ export function NewScreensStartAs() {
     return () => { live = false; };
   }, []);
 
-  const save = useCallback(async (next: 'light' | 'dark') => {
+  const save = useCallback(async (next: StartMode) => {
     setMode(next);
     try {
       await fetch('/api/settings', {
@@ -541,17 +558,17 @@ export function NewScreensStartAs() {
   return (
     <div className="mt-6" data-new-screens-start-as>
       <h4 className="text-sm font-medium" id="new-screens-start-as">New screens start as</h4>
-      <div className="mt-2 flex gap-3" role="group" aria-labelledby="new-screens-start-as">
-        {(['light', 'dark'] as const).map((m) => (
+      <div className="mt-2 flex flex-wrap gap-3" role="group" aria-labelledby="new-screens-start-as">
+        {START_MODES.map(([m, label, Icon]) => (
           <Button key={m} variant={mode === m ? 'default' : 'outline'} aria-pressed={mode === m}
             onClick={() => void save(m)} className="flex-1">
-            {m === 'light' ? <Sun className="h-4 w-4 mr-2" /> : <Moon className="h-4 w-4 mr-2" />}
-            {m === 'light' ? 'Light' : 'Dark'}
+            <Icon className="h-4 w-4 mr-2" />
+            {label}
           </Button>
         ))}
       </div>
       <p className="text-xs text-muted-foreground mt-1">
-        {mode === 'light' || mode === 'dark'
+        {START_MODES.some(([m]) => m === mode)
           ? 'A screen named from now on starts as this, unless its browser already chose. Browsers that are not named use it too. Screens already named keep theirs.'
           : 'Not chosen: a new screen starts as its own system prefers.'}
       </p>

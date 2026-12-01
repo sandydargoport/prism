@@ -35,6 +35,7 @@ import { useIdleDimSetting } from '@/components/screensaver/idleDim';
 import { useSkyLocation } from '@/components/screensaver/useIdleBackground';
 import { SCREENSAVER_TIMEOUT_OPTIONS, useScreensaverTimeout } from '@/lib/hooks/useScreensaverTimeout';
 import { useStoredString, writeStored } from '@/lib/hooks/useStoredValue';
+import { DARK_AT_NIGHT } from '@/lib/themes/themeMode';
 import { sameIdleBackground, tonight, type IdleBackground, type IdleSource, type IdleSwitch } from '@/lib/idleBackground';
 import { backgroundOf, DEFAULT_SCREEN_DAY, NIGHT_LEVELS } from '@/lib/screenDay';
 import { asDayAndNight, DEFAULT_NIGHT } from '@/lib/throughTheDay';
@@ -66,6 +67,9 @@ const DEFAULT_WALLPAPER_INTERVAL = 60;
 const WALLPAPER_INTERVALS: [number, string][] = [
   [30, '30 seconds'], [60, '1 minute'], [120, '2 minutes'], [300, '5 minutes'], [600, '10 minutes'], [3600, '1 hour'],
 ];
+
+/** Light or dark as a named screen keeps it (#1340), and light by day, dark at night (#1415). */
+const SCREEN_MODES = [['light', 'Light'], ['dark', 'Dark'], [DARK_AT_NIGHT, 'Light by day, dark at night']] as const;
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const DAY_FULL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -209,7 +213,7 @@ export function ScreenSheet({
   const { level: dim, setLevel: setDim } = useIdleDimSetting();
   // Light or dark: what the screen keeps, or what it shows now until it keeps one.
   const storedMode = useStoredString(THEME_KEY);
-  const mode = storedMode === 'light' || storedMode === 'dark' ? storedMode
+  const mode = storedMode === 'light' || storedMode === 'dark' || storedMode === DARK_AT_NIGHT ? storedMode
     : typeof document !== 'undefined' && document.documentElement.classList.contains('dark') ? 'dark' : 'light';
   // As WallpaperBackground reads them: on unless turned off, 60 seconds unless set.
   const photosOn = useStoredString(WALLPAPER_KEY) !== 'false';
@@ -640,17 +644,20 @@ export function ScreenSheet({
         <Disclosure label="This screen: light or dark, photos behind the dashboard" defaultOpen data-screen-look>
             <div className="grid grid-cols-1 items-center gap-x-3 gap-y-1 text-body sm:grid-cols-[10rem_minmax(0,1fr)]">
               <span id={fieldId('mode')}>Light or dark</span>
-              <div role="radiogroup" aria-labelledby={fieldId('mode')} className="flex w-fit rounded-lg bg-muted p-0.5" data-screen-mode>
-                {(['light', 'dark'] as const).map((m) => (
+              <div role="radiogroup" aria-labelledby={fieldId('mode')} className="flex w-fit flex-wrap rounded-lg bg-muted p-0.5" data-screen-mode>
+                {SCREEN_MODES.map(([m, label]) => (
                   <button key={m} type="button" role="radio" aria-checked={mode === m} data-mode={m}
                     onClick={() => writeStored(THEME_KEY, m)}
                     className={cn('min-h-[40px] rounded-md px-4 text-body pointer-fine:min-h-8 pointer-fine:px-3',
                       mode === m ? 'bg-background font-medium text-foreground shadow-sm' : 'text-muted-foreground')}>
-                    {m === 'light' ? 'Light' : 'Dark'}
+                    {label}
                   </button>
                 ))}
               </div>
             </div>
+            {mode === DARK_AT_NIGHT && (
+              <p className={note} data-screen-mode-night>Dark from when night starts to when it ends, as set in When idle &gt; Advanced &gt; Night is.</p>
+            )}
             <label className="grid grid-cols-1 items-center gap-x-3 gap-y-1 text-body sm:grid-cols-[10rem_minmax(0,1fr)]">
               <span>Photos behind the dashboard</span>
               <Switch aria-label="Photos behind the dashboard" checked={photosOn} data-screen-photos

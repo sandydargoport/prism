@@ -348,15 +348,15 @@ describe('PATCH /api/settings', () => {
       expect(mockInsert).not.toHaveBeenCalled();
     });
 
-    // Placed in the first-paint script by the root layout, so only the three
-    // known words may be stored (#808).
+    // Placed in the first-paint script by the root layout, so only the four
+    // known words may be stored (#808, #1415).
     it.each(['sepia', "dark';alert(1)//", 1, null])('rejects the default mode %p', async (value) => {
       const res = await PATCH(makePatchRequest({ key: 'defaultThemeMode', value }));
       expect(res.status).toBe(400);
       expect(mockInsert).not.toHaveBeenCalled();
     });
 
-    it.each(['light', 'dark', 'system'])('accepts the default mode %s', async (value) => {
+    it.each(['light', 'dark', 'system', 'dark-at-night'])('accepts the default mode %s', async (value) => {
       const res = await PATCH(makePatchRequest({ key: 'defaultThemeMode', value }));
       expect(res.status).toBe(200);
     });

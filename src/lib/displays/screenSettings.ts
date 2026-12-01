@@ -21,7 +21,8 @@
  * off, how often they change, matched to the screen's shape), the pinned
  * photos and which time zone it shows joined 2026-11-24 (#1340), so a laptop
  * editing a screen draws it as the screen does. A named screen stores Light or
- * Dark, never `system`: see `concreteThemeMode` in displaySettingsSync.
+ * Dark (or `dark-at-night`, #1415), never `system`: see `concreteThemeMode` in
+ * displaySettingsSync.
  * The screen's day (idle look by day and at night, when night is, how much
  * darker) joined 2026-11-24 (#1345), taking over from the dashboard's idle
  * background and from `prism-screensaver-dim`, which stays listed so 0057's

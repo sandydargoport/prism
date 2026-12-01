@@ -5,7 +5,8 @@
  *
  * HOW IT WORKS:
  * 1. On mount, checks localStorage for saved preference
- * 2. If "system", listens for OS dark mode changes
+ * 2. If "system", listens for OS dark mode changes; if "dark-at-night",
+ *    follows the screen's own night, checked each minute (#1415)
  * 3. Applies "dark" class to <html> element when dark mode is active
  * 4. Provides context for components to read/change theme
  *
@@ -22,17 +23,16 @@ import { isInstallableTheme, MAX_INSTALLED_THEMES, type Theme } from '@/lib/them
 import { BUILTIN_THEMES, getBuiltinTheme, DEFAULT_THEME_ID } from '@/lib/themes/appThemes';
 import { applyThemeVars, applyThemeChrome, themeTokens } from '@/lib/themes/applyTheme';
 import { sharedGet } from '@/lib/utils/sharedGet';
+import { useScreenNight } from '@/components/screensaver/useScreenNight';
+import { DARK_AT_NIGHT, isThemeMode, NIGHT_HINT_KEY, noteHouseholdDefaultMode, resolveThemeMode, type ThemeMode } from '@/lib/themes/themeMode';
 
-/**
- * Theme modes
- */
-export type ThemeMode = 'light' | 'dark' | 'system';
+export type { ThemeMode };
 
 /**
  * Theme context value
  */
 interface ThemeContextValue {
-  /** Current theme setting (light, dark, or system) */
+  /** Current theme setting (light, dark, system, or dark-at-night) */
   theme: ThemeMode;
   /** Resolved theme (light or dark - what's actually shown) */
   resolvedTheme: 'light' | 'dark';
@@ -92,10 +92,6 @@ function useSystemDark(): boolean {
   );
 }
 
-function isThemeMode(v: string | null): v is ThemeMode {
-  return v === 'light' || v === 'dark' || v === 'system';
-}
-
 /**
  * Theme Provider Props
  */
@@ -123,7 +119,11 @@ export function ThemeProvider({
   const storedMode = useStoredString(STORAGE_KEY);
   const theme: ThemeMode = isThemeMode(storedMode) ? storedMode : defaultTheme;
   const systemDark = useSystemDark();
-  const resolvedTheme: 'light' | 'dark' = theme === 'system' ? (systemDark ? 'dark' : 'light') : theme;
+  // Light by day, dark at night (#1415): the screen's own night, the one its
+  // idle night sky and dimming go by, whether or not it is idle.
+  const byNight = theme === DARK_AT_NIGHT;
+  const night = useScreenNight(byNight);
+  const resolvedTheme = resolveThemeMode(theme, { systemDark, night });
   const mounted = useHydrated();
   const [installedThemes, setInstalledThemes] = useState<Theme[]>([]);
   const [palette, setPaletteState] = useState<Theme>(
@@ -136,7 +136,14 @@ export function ThemeProvider({
   useEffect(() => {
     if (!mounted) return;
     document.documentElement.classList.toggle('dark', resolvedTheme === 'dark');
-  }, [resolvedTheme, mounted]);
+    // For the first-paint script: a reload at night paints dark from the first frame.
+    if (byNight) {
+      try { localStorage.setItem(NIGHT_HINT_KEY, night ? '1' : '0'); } catch { /* storage refused: a light first frame */ }
+    }
+  }, [resolvedTheme, mounted, byNight, night]);
+
+  // The household's starting mode, for a screen being named to copy (#1415).
+  useEffect(() => { noteHouseholdDefaultMode(defaultTheme); }, [defaultTheme]);
 
   // Update theme and persist to localStorage
   const setTheme = (newTheme: ThemeMode) => writeStored(STORAGE_KEY, newTheme);

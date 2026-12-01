@@ -264,7 +264,7 @@ describe('the Screen tab (#1326, #1349)', () => {
   it("This screen sets the screen's Light or Dark, and its photos behind the dashboard, never System", async () => {
     await show();
     const mode = screen.getByRole('radiogroup', { name: 'Light or dark' });
-    expect(within(mode).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Light', 'Dark']);
+    expect(within(mode).getAllByRole('radio').map((r) => r.textContent)).toEqual(['Light', 'Dark', 'Light by day, dark at night']);
     fireEvent.click(within(mode).getByRole('radio', { name: 'Dark' }));
     expect(localStorage.getItem('prism-theme')).toBe('dark');
     expect(within(mode).getByRole('radio', { name: 'Dark' }).getAttribute('aria-checked')).toBe('true');
@@ -273,6 +273,16 @@ describe('the Screen tab (#1326, #1349)', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Photos behind the dashboard' }));
     expect(localStorage.getItem('prism-wallpaper-enabled')).toBe('false');
     expect(screen.queryByLabelText('New photo every')).toBeNull();
+  });
+
+  it('This screen can be Light by day, dark at night, and says night is When idle > Advanced > Night is (#1415)', async () => {
+    await show();
+    const mode = screen.getByRole('radiogroup', { name: 'Light or dark' });
+    expect(document.querySelector('[data-screen-mode-night]')).toBeNull();
+    fireEvent.click(within(mode).getByRole('radio', { name: 'Light by day, dark at night' }));
+    expect(localStorage.getItem('prism-theme')).toBe('dark-at-night');
+    expect(within(mode).getByRole('radio', { name: 'Light by day, dark at night' }).getAttribute('aria-checked')).toBe('true');
+    expect(document.querySelector('[data-screen-mode-night]')!.textContent).toContain('When idle > Advanced > Night is');
   });
 
   it('its Advanced holds orientation, performance, keyboard, auto-hide, sign out', async () => {

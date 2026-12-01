@@ -77,17 +77,17 @@ describe('Appearance: light or dark', () => {
     document.cookie = 'prism_display_named=; max-age=0';
   });
 
-  it('on a named screen offers Light and Dark only, and says it is kept with the screen', () => {
+  it('on a named screen offers Light, Dark and Light by day, dark at night, never System, and says it is kept with the screen', () => {
     document.cookie = 'prism_display_named=1';
     const { container } = render(<DisplaySection />);
     const group = screen.getByRole('group', { name: 'Light or dark' });
-    expect(group.textContent).toBe('LightDark');
+    expect(group.textContent).toBe('LightDarkLight by day, dark at night');
     expect(container.querySelector('[data-color-scheme-scope]')!.textContent).toContain('this screen, kept with it');
   });
 
   it('on a browser nobody named also offers System, for this browser', () => {
     const { container } = render(<DisplaySection />);
-    expect(screen.getByRole('group', { name: 'Light or dark' }).textContent).toBe('LightDarkSystem');
+    expect(screen.getByRole('group', { name: 'Light or dark' }).textContent).toBe('LightDarkLight by day, dark at nightSystem');
     expect(container.querySelector('[data-color-scheme-scope]')!.textContent).toBe('Light or dark for this browser.');
   });
 
@@ -110,5 +110,22 @@ describe('Appearance: light or dark', () => {
     const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')!;
     expect(JSON.parse(String(patch[1]!.body))).toEqual({ key: 'defaultThemeMode', value: 'light' });
     expect(screen.getByRole('button', { name: 'Light' }).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('New screens start as offers Light by day, dark at night and saves it (#1415)', async () => {
+    const fetchMock = jest.fn(async (_url: string, init?: RequestInit) => ({
+      ok: true,
+      json: async () => (init?.method === 'PATCH' ? {} : { settings: { defaultThemeMode: 'light' } }),
+    }));
+    global.fetch = fetchMock as unknown as typeof fetch;
+    render(<NewScreensStartAs />);
+    const group = await screen.findByRole('group', { name: 'New screens start as' });
+    expect(group.textContent).toBe('LightDarkLight by day, dark at night');
+    await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Light by day, dark at night' })); });
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledWith('/api/settings', expect.objectContaining({ method: 'PATCH' })));
+    const patch = fetchMock.mock.calls.find(([, init]) => init?.method === 'PATCH')!;
+    expect(JSON.parse(String(patch[1]!.body))).toEqual({ key: 'defaultThemeMode', value: 'dark-at-night' });
+    expect(screen.getByRole('button', { name: 'Light by day, dark at night' }).getAttribute('aria-pressed')).toBe('true');
+    expect(document.querySelector('[data-new-screens-start-as]')!.textContent).toContain('A screen named from now on starts as this');
   });
 });

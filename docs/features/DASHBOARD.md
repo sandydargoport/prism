@@ -32,7 +32,7 @@ Each tab opens with a line that says whose settings it holds: "Hallway · This s
   - A strip of today: night shaded by the screen's own night, each time it shows another dashboard a band in the colour of the swatch on that row (never narrower than 12 pixels, so a short one still shows), and a line at now. The exact times are in the rows.
   - **Shows**: **Normally**, then the screen's times, in the order that decides an overlap, each with **Edit**.
   - **When idle**: **Idle after**, then **By day** and **At night**: what it shows, and how much **Darker** at night. **Advanced** has when night is and the photo frame's motion.
-  - **This screen: light or dark, photos behind the dashboard**: **Light or dark**, **Photos behind the dashboard** and **New photo every**.
+  - **This screen: light or dark, photos behind the dashboard**: **Light or dark** (Light, Dark, or Light by day, dark at night, which is dark through the night set under **When idle > Advanced > Night is**), **Photos behind the dashboard** and **New photo every**.
   - **Advanced**: **Orientation**, **Performance**, **On-screen keyboard**, **Auto-hide navigation**, **Sign out after** and **Notices**.
 
   On a device with no name, the idle rows work and apply to that device; **Normally** and **Add a time** ask for a name first, in place. Editing a dashboard with no screen, from a laptop say, there is no Screen tab, so nothing in the editor can change that device's own settings.

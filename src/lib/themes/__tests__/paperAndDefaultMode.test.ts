@@ -8,6 +8,7 @@ jest.mock('@/lib/db/client', () => ({ db: {} }));
 import { FIRST_PAINT_HOST_GLOBAL, firstPaintScript } from '../serverTheme';
 import { PERF_CLASS, PERF_CLASS_SCRIPT } from '@/lib/perfLevel';
 import { REMOTE_EDIT_GLOBAL } from '@/lib/displays/remoteEdit';
+import type { DefaultMode } from '@/lib/looks';
 
 // #808: new installs start on the Paper palette, and the Night look makes dark
 // the household default for displays that never chose.
@@ -21,10 +22,11 @@ describe('Paper palette', () => {
 });
 
 describe('first-paint script', () => {
-  const run = (defaultMode: 'light' | 'dark' | 'system', stored: string | null, systemDark = false) => {
+  const run = (defaultMode: DefaultMode, stored: string | null, systemDark = false, nightHint: string | null = null) => {
     document.documentElement.className = '';
     localStorage.clear();
     if (stored) localStorage.setItem('prism-theme', stored);
+    if (nightHint) localStorage.setItem('prism-theme-night-hint', nightHint);
     window.matchMedia = ((q: string) => ({ matches: systemDark && q.includes('dark') })) as unknown as typeof window.matchMedia;
     new Function(firstPaintScript(defaultMode, ''))();
     return document.documentElement.classList.contains('dark');
@@ -43,6 +45,15 @@ describe('first-paint script', () => {
   it('with no household default, follows the system as before', () => {
     expect(run('system', null, true)).toBe(true);
     expect(run('system', null, false)).toBe(false);
+  });
+
+  // #1415: night needs the screen's rule and location, worked out once the app
+  // runs; until then the first frame goes by the last night this browser saw.
+  it('light by day, dark at night paints the last night it worked out, whatever the system says', () => {
+    expect(run('light', 'dark-at-night', false, '1')).toBe(true);
+    expect(run('light', 'dark-at-night', true, '0')).toBe(false);
+    expect(run('light', 'dark-at-night', true, null)).toBe(false);
+    expect(run('dark-at-night', null, false, '1')).toBe(true);
   });
 
   it('never places anything but a known mode in the script', () => {
