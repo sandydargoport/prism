@@ -15,7 +15,7 @@ Name each spec in backticks, one per line; the job reads the names from here.
 
 ## Not in CI
 
-- `dock.spec.ts`: the dock marks no page as current on a page opened as `/chores?from=<slug>`; out until that is fixed.
+- `dock.spec.ts`: one phone test ("Shopping's round button is its one Add") fails locally, with or without the #1426 fix (#1434): Shopping's Add often leaves the add field unfocused, and when it is focused the Chores header's parts overlap at 390px wide; out until that is fixed.
 - `today-view.spec.ts`: the two idle tests force idle with `prism:screensaver`, which no longer idles Today since the screen owns its idle (#1345); the tests need rewriting.
 - `phone-today.spec.ts`: Today on a phone scrolls (955px page in an 844px window) where the test says it fits, and the status-bar sweep visits nine pages, past the time limit on a cold dev server; needs triage.
 - `page-change-requests.spec.ts`: counts API requests per page change, which a dev server compiling each page on first visit inflates; needs a warm or production server.
