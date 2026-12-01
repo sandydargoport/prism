@@ -456,38 +456,46 @@ for (const pointer of POINTERS) {
 test.describe('3 Months folds a busy day', () => {
   test('at 1080p and 720p a busy day shows "+N" and keeps every event inside its cell', async ({ playwright }, info) => {
     test.skip(!HAS_TEST_DB, 'Set E2E_HAS_TEST_DB=1 against a fresh-seeded DB');
-    test.setTimeout(180_000);
+    test.setTimeout(300_000);
     const parentId = getSeededParentId();
-    // One set of events for both sizes: creating events is rate limited per user.
     const { browser, page } = await pointerPage(playwright, info, 1, { width: 1920, height: 1080 });
     const login = await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } });
     expect(login.ok(), 'precondition: login must succeed').toBe(true);
-    // A day of the current month is always in the middle mini month. Six is
-    // more than a 1080p cell holds (four) and needs no other events that day.
-    const now = new Date();
-    const dom = await quietDay(page, now);
-    const busyDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dom).padStart(2, '0')}`;
+    // Each size on a fixed far clock, so its month, and so every cell's height,
+    // is the same on every run, and the busy day (a day of the middle mini
+    // month, the quietest there) holds only this test's six events (#1414).
+    // 1080p on farMidMonth(), a six-week month: the case seen folding there.
+    // 720p on April 2031, a five-week month whichever day the week starts on:
+    // a six-week month at 720p leaves a day no room for even the "+N" row.
+    const cases = [
+      { width: 1920, height: 1080, T: farMidMonth() },
+      { width: 1280, height: 720, T: new Date(Date.UTC(2031, 3, 15, 12)) },
+    ];
     const created: string[] = [];
     try {
-      for (let i = 0; i < 6; i++) {
-        // In UTC, 07:00-12:30 on a day is that day in every zone CI uses: the
-        // runner and server in Tokyo, the browser in Chicago or Tokyo.
-        const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), dom, 7 + i));
-        const res = await postEvent(page, {
-          title: `Busy day e2e ${i + 1}`,
-          startTime: start.toISOString(),
-          endTime: new Date(start.getTime() + 30 * 60_000).toISOString(),
-          allDay: false,
-          createdBy: parentId,
-        });
-        expect(res.status()).toBe(201);
-        created.push((await res.json()).id);
-      }
-      for (const [width, height] of [[1920, 1080], [1280, 720]] as const) {
+      for (const [n, { width, height, T }] of cases.entries()) {
+        const now = new Date(T.getUTCFullYear(), T.getUTCMonth(), 15, 12);
+        const dom = await quietDay(page, now);
+        const busyDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dom).padStart(2, '0')}`;
+        for (let i = 0; i < 6; i++) {
+          // In UTC, 07:00-12:30 on a day is that day in every zone CI uses: the
+          // runner and server in Tokyo, the browser in Chicago or Tokyo.
+          const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), dom, 7 + i));
+          const res = await postEvent(page, {
+            title: `Busy day e2e ${i + 1}`,
+            startTime: start.toISOString(),
+            endTime: new Date(start.getTime() + 30 * 60_000).toISOString(),
+            allDay: false,
+            createdBy: parentId,
+          });
+          expect(res.status()).toBe(201);
+          created.push((await res.json()).id);
+        }
+        if (n === 0) await page.clock.install({ time: T });
+        else await page.clock.setSystemTime(T);
         await page.setViewportSize({ width, height });
         await openCalendarView(page, 'threeMonth');
-        // Found by date, not by title: at 720p the cell shows one event, and a
-        // seeded event that sorts first (all-day, or earlier) may take that spot.
+        // Found by date, not by title: a day at 720p may show no event at all.
         const day = page.locator(`[data-three-month-day="${busyDate}"]`);
         await expect(day, `${width}x${height}: the busy day`).toHaveCount(1);
         // The cell is drawn before its events arrive: wait for the fold, or
@@ -505,6 +513,7 @@ test.describe('3 Months folds a busy day', () => {
             triggerFont: trigger ? parseFloat(getComputedStyle(trigger).fontSize) : 0,
             chips: chips.length,
             chipHeight: chips.length ? Math.max(...chips.map((c) => c.height)) : 0,
+            gap: trigger?.parentElement?.parentElement ? parseFloat(getComputedStyle(trigger.parentElement.parentElement).rowGap) || 0 : 0,
             spill: [...chips, ...(t ? [t] : [])].filter((c) => c.bottom > r.bottom + 0.5 || c.right > r.right + 0.5).length,
             free: t && list ? list.bottom - t.bottom : 0,
           };
@@ -514,11 +523,12 @@ test.describe('3 Months folds a busy day', () => {
         expect(box.name, `${at}: the short label keeps its full accessible name`).toMatch(/\d/);
         expect(box.triggerFont, `${at}: +N at the floor`).toBeGreaterThanOrEqual(13.95);
         expect(box.spill, `${at}: nothing drawn past the cell`).toBe(0);
-        // Shown plus folded is every event that day (6 added, plus any seeded).
-        expect(box.chips + Number(box.label!.slice(1))).toBeGreaterThanOrEqual(6);
+        // Shown plus folded is every event that day: only the six added, the
+        // case that folded with room to spare (#1414).
+        expect(box.chips + Number(box.label!.slice(1)), `${at}: premise: the day holds only this test's events`).toBe(6);
         // Folding only when out of room: the space left under the trigger is
-        // less than one more event would need.
-        if (box.chips > 0) expect(box.free, `${at}: folded with room to spare`).toBeLessThan(box.chipHeight);
+        // less than one more event would need, its row and the gap above it.
+        if (box.chips > 0) expect(box.free, `${at}: folded with room to spare`).toBeLessThan(box.chipHeight + box.gap);
       }
     } finally {
       for (const id of created) await page.request.delete(`/api/events/${id}`);
