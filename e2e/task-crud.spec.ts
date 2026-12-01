@@ -35,8 +35,7 @@ test.describe('Task CRUD', () => {
     await expect(addBtn).toBeVisible({ timeout: 10000 });
     await addBtn.click();
 
-    // Wait for custom modal overlay (not shadcn Dialog — uses fixed div)
-    const modal = page.locator('.fixed.inset-0.bg-black\\/50');
+    const modal = page.getByRole('dialog', { name: 'Add Task' });
     await expect(modal).toBeVisible({ timeout: 5000 });
 
     // Fill in the title

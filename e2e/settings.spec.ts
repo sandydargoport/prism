@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginViaAPI, logout, getFirstParent, getFamilyMembers, FamilyMember } from './helpers/auth';
+import { verifySettingsPinViaAPI, logout, getFirstParent, getFamilyMembers, FamilyMember } from './helpers/auth';
 import { waitForQuiet } from './helpers/network';
 
 test.describe('Settings', () => {
@@ -14,7 +14,8 @@ test.describe('Settings', () => {
   });
 
   test.beforeEach(async ({ page }) => {
-    await loginViaAPI(page, parent.name);
+    // Settings asks for a parent PIN on top of the session.
+    await verifySettingsPinViaAPI(page, parent.name);
   });
 
   test.afterEach(async ({ page }) => {
@@ -36,8 +37,8 @@ test.describe('Settings', () => {
     await page.goto('/settings');
     await waitForQuiet(page);
 
-    // Click "Display" section
-    const displayBtn = page.getByRole('button', { name: /Display/i });
+    // Click the "Appearance" section
+    const displayBtn = page.getByRole('button', { name: 'Appearance', exact: true });
     await expect(displayBtn).toBeVisible({ timeout: 10000 });
     await displayBtn.click();
 
@@ -64,7 +65,7 @@ test.describe('Settings', () => {
     await page.goto('/settings');
     await waitForQuiet(page);
 
-    const aboutBtn = page.getByRole('button', { name: /About/i });
+    const aboutBtn = page.getByRole('button', { name: 'About', exact: true });
     await expect(aboutBtn).toBeVisible({ timeout: 10000 });
     await aboutBtn.click();
 

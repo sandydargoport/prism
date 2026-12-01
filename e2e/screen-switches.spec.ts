@@ -78,7 +78,9 @@ test.describe('a screen\'s dashboard and switches (#1282)', () => {
     const setup = await browser.newPage();
     await signIn(setup);
     const settings = await (await setup.request.get('/api/settings')).json();
-    const zone: string = settings?.settings?.timezone || 'America/Chicago';
+    // No stored zone: the server's own, which is this machine's (the test
+    // server runs here, as in CI).
+    const zone: string = settings?.settings?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone;
     // A route due at the stop in ten minutes, every day.
     const soon = wallTime(Date.now() + 10 * 60_000, zone);
     test.skip(soon < wallTime(Date.now(), zone), 'the window would run past midnight');

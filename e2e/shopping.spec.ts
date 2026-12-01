@@ -33,15 +33,8 @@ test.describe('Shopping', () => {
     await waitForQuiet(page);
     await expect(page.locator('h1')).toContainText('Shopping', { timeout: 10000 });
 
-    // Category columns have data-category or data-column attributes
-    const categories = page.locator('[data-category]');
-    const columns = page.locator('[data-column]');
-
-    const catCount = await categories.count();
-    const colCount = await columns.count();
-
-    // At least one type of column layout should be present
-    expect(catCount + colCount).toBeGreaterThan(0);
+    // The list groups its items under a heading per category.
+    await expect(page.locator('[data-shopping-category]').first()).toBeVisible({ timeout: 10000 });
   });
 
   test('checking an item updates progress', async ({ page }) => {

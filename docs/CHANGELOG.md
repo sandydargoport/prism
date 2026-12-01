@@ -18,6 +18,9 @@ All notable changes to Prism are documented in this file.
 - **Manage calendars fits on a phone.** Each calendar's card was cut off on the right, hiding its switches. Sheets now keep their content inside their width, and a long calendar name wraps. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
 - **Sheets give a phone more of its width.** A sheet's padding on a phone is 20px instead of 32px, and Manage calendars sits 8px from each edge, so a calendar's rows have about 15% more room. ([#1399](https://github.com/sandydargoport/prism/issues/1399))
 
+### Internal
+- **CI runs every browser spec, or says why not.** A new E2E pages job, in two halves, runs each `e2e/*.spec.ts` that `e2e/NOT_IN_CI.md` does not name; that file gives each spec left out a one-line reason. Specs that had fallen behind the app (the dock, dialogs, the settings PIN, the household time zone) were brought up to date. ([#1420](https://github.com/sandydargoport/prism/issues/1420))
+
 ## [1.31.1] – 2026-11-29
 
 ### Fixed
