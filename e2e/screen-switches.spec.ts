@@ -106,8 +106,10 @@ test.describe('a screen\'s dashboard and switches (#1282)', () => {
 
       // Within 30 minutes of the route: the bus dashboard.
       expect(await opensOn()).toBe(`/d/${school.slug}`);
-      // A switch that starts 5 minutes before the bus: not yet (#1291).
-      await switchTo({ before: 5 });
+      // A switch that starts 5 minutes before the bus: not yet (#1291). It
+      // follows only this route: the seeded routes have bus times of their
+      // own, and near one of them any switch on every route is due.
+      await switchTo({ routeIds: [routeId], before: 5 });
       expect(await opensOn()).toBe(`/d/${kitchen.slug}`);
       // One that follows only another route: not this one's time either.
       await switchTo({ routeIds: ['00000000-0000-4000-8000-000000000000'] });
