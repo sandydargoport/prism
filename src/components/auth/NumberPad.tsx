@@ -51,7 +51,9 @@ export function NumberPad({ onKeyPress, onBackspace, disabled = false, size = 'c
   const quietKey = 'bg-muted hover:bg-muted/80 active:bg-accent active:scale-95 text-muted-foreground';
 
   if (letters && abc) {
-    const h = size === 'large' ? 'h-14' : 'h-11';
+    // In px, not rem: the app's root is 14px, so h-11 drew 38.5px keys, under
+    // the 44px touch targets the rest of the app uses (#1425).
+    const h = size === 'large' ? 'h-14' : 'h-[44px]';
     return (
       <div className={cn('flex w-full flex-col gap-1.5', className)} data-pin-pad={size} data-pin-letters>
         {LETTER_ROWS.map((row) => (

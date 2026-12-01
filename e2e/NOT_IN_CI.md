@@ -15,7 +15,6 @@ Name each spec in backticks, one per line; the job reads the names from here.
 
 ## Not in CI
 
-- `auth.spec.ts`: the passcode letter keys are 38.5px tall where the test asks for 40px; out until that is fixed.
 - `dock.spec.ts`: the dock marks no page as current on a page opened as `/chores?from=<slug>`; out until that is fixed.
 - `today-view.spec.ts`: the two idle tests force idle with `prism:screensaver`, which no longer idles Today since the screen owns its idle (#1345); the tests need rewriting.
 - `phone-today.spec.ts`: Today on a phone scrolls (955px page in an 844px window) where the test says it fits, and the status-bar sweep visits nine pages, past the time limit on a cold dev server; needs triage.
