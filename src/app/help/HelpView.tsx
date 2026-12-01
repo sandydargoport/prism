@@ -297,13 +297,20 @@ function ScreensHelp() {
         palette applies to every screen in the house. Light or dark is set for each
         screen, since that depends on the room it is in: in its editor, More &gt; Edit
         layout &gt; Screen &gt; <strong>Light or dark</strong>, or on the screen in
-        Settings &gt; Appearance. A named screen is Light or Dark, never following a
-        system setting, so a laptop editing it draws it as the screen does. A browser
-        that is not named can also follow its system.
+        Settings &gt; Appearance. A named screen is Light, Dark or Light by day, dark
+        at night, never following a system setting, so a laptop editing it draws it as
+        the screen does. A browser that is not named can also follow its system.
       </P>
       <P>
-        Settings &gt; Appearance &gt; <strong>New screens start as</strong> (Light or Dark)
-        is what a screen named with no choice of its own starts as, and what a browser
+        <strong>Light by day, dark at night</strong> makes the screen dark through its
+        night, whether or not anyone is using it, and light again when night ends. Night
+        is the screen&apos;s own, set in More &gt; Edit layout &gt; Screen &gt; When idle
+        &gt; Advanced &gt; <strong>Night is</strong>: dusk to dawn at the household
+        location with its offsets, or set times. It is the same night the screen idles by.
+      </P>
+      <P>
+        Settings &gt; Appearance &gt; <strong>New screens start as</strong> (Light, Dark or
+        Light by day, dark at night) is what a screen named with no choice of its own starts as, and what a browser
         nobody named uses. Screens already named keep theirs.
       </P>
       <P>
@@ -744,7 +751,7 @@ function SettingsHelp() {
       <H3>Appearance</H3>
       <P>Three groups:</P>
       <Ul>
-        <Li><strong>Look</strong>: Color Scheme (this screen&apos;s Light or Dark, System too on a browser that is not named, New screens start as, and the palette) and Seasonal Theme</Li>
+        <Li><strong>Look</strong>: Color Scheme (this screen&apos;s Light, Dark or Light by day, dark at night, System too on a browser that is not named, New screens start as, and the palette) and Seasonal Theme</Li>
         <Li><strong>Background and away</strong>: Background Wallpaper, Away mode and Night sky</Li>
         <Li><strong>All screens</strong>: Units and Language</Li>
       </Ul>

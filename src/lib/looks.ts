@@ -1,5 +1,6 @@
 import { FIRST_SCREEN_TEMPLATE } from '@/lib/constants/layoutTemplates';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
+import { isThemeMode, type ThemeMode } from '@/lib/themes/themeMode';
 
 /**
  * The three looks the setup wizard offers a new install (#808). Each is built
@@ -41,10 +42,11 @@ export function isLookId(v: unknown): v is LookId {
   return typeof v === 'string' && (LOOK_IDS as readonly string[]).includes(v);
 }
 
-export type DefaultMode = 'light' | 'dark' | 'system';
+/** Light, dark, the device's system, or light by day and dark at night (#1415). */
+export type DefaultMode = ThemeMode;
 
 export function isDefaultMode(v: unknown): v is DefaultMode {
-  return v === 'light' || v === 'dark' || v === 'system';
+  return isThemeMode(v);
 }
 
 /** The first screen's widgets with this look's card fill. */

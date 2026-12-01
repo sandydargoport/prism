@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **A screen can be light by day and dark at night.** More > Edit layout > Screen > **Light or dark** (and Settings > Appearance) has a third choice, **Light by day, dark at night**. The screen is dark through its own night, the one set in When idle > Advanced > **Night is** (dusk to dawn at the household location, or set times), whether or not anyone is using it, and changes over at the edge on its own. Settings > Appearance > **New screens start as** offers it too. ([#1415](https://github.com/sandydargoport/prism/issues/1415))
+
 ### Security
 - **Every npm package version is at least 14 days old before it lands.** Dependabot now waits 14 days instead of 7, and a new check reads every version a pull request adds to a lockfile, including ones pulled in indirectly. A younger version passes only as a checked security fix: a reviewed GitHub advisory names that exact version, its provenance matches the release it replaces, and it adds no install script and no dependency. ([#1404](https://github.com/sandydargoport/prism/issues/1404))
 

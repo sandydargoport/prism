@@ -20,9 +20,11 @@ The palette is set for the whole house. If you change it on a phone, the kitchen
 
 Light or dark is set for each screen, because that choice depends on the room the screen is in. A hallway display at night and a tablet in a bright kitchen need different answers, and both are right at the same time. Set it in the screen's editor, *More > Edit layout > Screen > Light or dark* (also from a phone, through *Settings > Screens > Edit*), or on the screen itself in *Settings > Appearance > Color Scheme*.
 
-A named screen is Light or Dark, never "follow the system": a laptop or phone editing it cannot know the screen's own system setting, so the screen keeps what it shows. A screen that followed its system before keeps the one it was showing. A browser nobody named can still choose **System**.
+A named screen is Light, Dark or **Light by day, dark at night**, never "follow the system": a laptop or phone editing it cannot know the screen's own system setting, so the screen keeps what it shows. A screen that followed its system before keeps the one it was showing. A browser nobody named can still choose **System**.
 
-*Settings > Appearance > New screens start as* (Light or Dark) is the household's starting value. A screen named with no choice of its own takes it once, and a browser nobody named uses it until it chooses. Screens already named keep theirs. On an install that never chose, a new screen starts as its system prefers, or dark if the **Night** look was picked during setup.
+**Light by day, dark at night** makes the screen dark through its night and light by day, whether or not anyone is using it, checked every minute. Night is the screen's own, from *More > Edit layout > Screen > When idle > Advanced > Night is*: dusk to dawn at the household location (with the Starts and Ends offsets), or set times such as 21:00 to 06:30. It is the same night the screen's night sky and dimming go by, so a laptop or phone can set it for the wall: it depends only on the household location and the screen's own setting.
+
+*Settings > Appearance > New screens start as* (Light, Dark or Light by day, dark at night) is the household's starting value. A screen named with no choice of its own takes it once, and a browser nobody named uses it until it chooses. Screens already named keep theirs. On an install that never chose, a new screen starts as its system prefers, or dark if the **Night** look was picked during setup.
 
 The seasonal theme, the photos behind the dashboard (on or off, how often they change, matched to the screen's shape), the pinned photos, which time zone the screen shows and when it goes idle are kept with each screen as well.
 
