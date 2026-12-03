@@ -207,6 +207,19 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
       if (timer.current) clearTimeout(timer.current);
     };
   }, [mode]);
+  // Idle now (#1441): More and the dock go with the screen, whichever page
+  // put the job in More. Left open, More covered the idle scene, so the tap
+  // seemed to do nothing.
+  React.useEffect(() => {
+    const goIdle = () => {
+      setMoreOpen(false);
+      if (mode !== 'wall') return;
+      if (timer.current) clearTimeout(timer.current);
+      setShown(false);
+    };
+    window.addEventListener('prism:screensaver', goIdle);
+    return () => window.removeEventListener('prism:screensaver', goIdle);
+  }, [mode]);
   const visible = mode === 'page' || shown || moreOpen;
   // The tab's nub (#989): full when the dock has just gone or after a touch,
   // a nub after MENU_NUB_MS of quiet.
