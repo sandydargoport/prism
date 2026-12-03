@@ -127,6 +127,47 @@ describe('combineTraces', () => {
     expect(gap(pooled, corner)).toBeLessThan(8);
   });
 
+  it('pools every trip of a route that ends where it began', () => {
+    // A square loop 400 m a side from the depot and back to it; `s` is the distance along it.
+    const loop = (s: number): LngLat =>
+      s <= 400 ? xy(s, 0) : s <= 800 ? xy(400, s - 400) : s <= 1200 ? xy(1200 - s, 400) : xy(0, 1600 - s);
+    const depot = xy(0, 0);
+    const along = (from: number, every: number) =>
+      Array.from({ length: Math.floor((1599 - from) / every) + 1 }, (_, i) => loop(from + i * every));
+    // The trip with the most fixes started recording out on the road and ended at the depot;
+    // the others start at the depot, so their first fix is nearest the end of that trip.
+    const trips = [
+      [...along(30, 100), depot],
+      ...[20, 60, 90, 120, 140].map((o) => [depot, ...along(o, 150), depot]),
+    ];
+    const pooled = combineTraces(trips);
+    // No one trip has a fix within 10 m of a corner; pooled, the path turns each one.
+    for (const corner of [xy(400, 0), xy(400, 400), xy(0, 400)]) {
+      expect(Math.min(...trips.map((t) => gap(t, corner)))).toBeGreaterThan(8);
+      expect(gap(pooled, corner)).toBeLessThan(15);
+    }
+  });
+
+  it('does not zigzag on the spot where the bus waited at a stop', () => {
+    // A road east 300 m; each day the bus waits at 150 m, its fixes scattered 15 m round the stop.
+    let seed = 1;
+    const wander = () => ((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1;
+    const day = (o: number) => [
+      ...Array.from({ length: 5 }, (_, i) => xy(o + i * 30, 0)),
+      ...Array.from({ length: 12 }, () => xy(150 + wander() * 15, wander() * 10)),
+      ...Array.from({ length: 5 }, (_, i) => xy(180 + o + i * 30, 0)),
+    ];
+    const pooled = combineTraces([0, 10, 20, 5, 15].map(day));
+    const heading = (a: LngLat, b: LngLat) => (Math.atan2(b[0] - a[0], b[1] - a[1]) * 180) / Math.PI;
+    // No short step out and straight back: drawn, that is a scribble on the spot.
+    for (let i = 2; i < pooled.length; i++) {
+      const [a, b, c] = [pooled[i - 2]!, pooled[i - 1]!, pooled[i]!];
+      if (metres(a, b) >= 20 || metres(b, c) >= 20) continue;
+      const turn = Math.abs(((heading(b, c) - heading(a, b) + 540) % 360) - 180);
+      expect(turn).toBeLessThanOrEqual(150);
+    }
+  });
+
   it('keeps a street driven out and back in order', () => {
     const outAndBack = (o: number) => [
       ...Array.from({ length: 15 }, (_, i) => xy(o + i * 20, 0)),
@@ -271,6 +312,35 @@ describe('alongUsualPath', () => {
     };
     for (const p of line.slice(0, -1)) expect(toPooled(p)).toBeLessThan(1);
     expect(line.at(-1)).toEqual(wobbly.at(-1));
+  });
+
+  it('joins a loop where the trip starts, though the path ends at the same place', () => {
+    // The usual path round a square loop 400 m a side, from just out of the depot back into it.
+    const loop: LngLat[] = [];
+    for (let s = 30; s <= 1600; s += 10) {
+      loop.push(s <= 400 ? xy(s, 0) : s <= 800 ? xy(400, s - 400) : s <= 1200 ? xy(1200 - s, 400) : xy(0, 1600 - s));
+    }
+    // Today: a fix at the depot, then one every 150 m, either side of the first corner.
+    const today = [xy(0, 0), xy(130, 0), xy(280, 0), xy(400, 30), xy(400, 180)];
+    const line = alongUsualPath(today, loop);
+    const passes = (p: LngLat) => line.some((q) => metres(p, q) < 1);
+    expect(passes(xy(400, 0))).toBe(true);
+    expect(line.at(-1)).toEqual(today.at(-1));
+  });
+
+  it('keeps to the pass heading the way the bus does on a street used twice', () => {
+    // East along the street, back west along it 20 m over, then north.
+    const twice: LngLat[] = [
+      ...Array.from({ length: 41 }, (_, i) => xy(i * 10, 0)),
+      ...Array.from({ length: 41 }, (_, i) => xy(400 - i * 10, 20)),
+      ...Array.from({ length: 28 }, (_, i) => xy(0, 30 + i * 10)),
+    ];
+    // Heading east, a little nearer the westbound pass.
+    const today = [xy(40, 12), xy(80, 12), xy(120, 12)];
+    const line = alongUsualPath(today, twice);
+    for (const p of line.slice(0, -1)) expect(Math.abs(p[1] / M)).toBeLessThan(1);
+    expect(line.some((p) => metres(p, xy(80, 0)) < 1)).toBe(true);
+    expect(line.at(-1)).toEqual(today.at(-1));
   });
 
   it('is the trace as reported without a usual path', () => {
