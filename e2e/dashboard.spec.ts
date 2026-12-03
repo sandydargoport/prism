@@ -169,3 +169,52 @@ test.describe('Idle now from the dock\'s More, by touch, at the wall\'s size', (
     }
   });
 });
+
+/**
+ * #1442: on a Glass card the Calendar widget's events are as see-through as
+ * the card, not solid blocks of the card colour. Measured with no photo
+ * behind the card, where the event's ground used to be the solid card colour.
+ */
+test.describe('Calendar widget events on a Glass card', () => {
+  test.skip(process.env.E2E_HAS_TEST_DB !== '1', 'needs the seeded test database');
+  test.setTimeout(90_000);
+
+  test('an event is see-through like its card, not an opaque block', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.addInitScript(() => {
+      localStorage.setItem('prism-wallpaper-enabled', 'false');
+      localStorage.setItem('prism-calendar-view', 'agenda');
+      localStorage.setItem('prism-calendar-display-mode', 'inline');
+    });
+    const parentId = getSeededParentId();
+    expect((await page.request.post('/api/auth/login', { data: { userId: parentId, pin: process.env.E2E_PIN || '1234' } })).ok()).toBe(true);
+    const start = new Date(); start.setDate(start.getDate() + 1); start.setHours(15, 0, 0, 0);
+    const title = `Glass event ${Date.now()}`;
+    const created = await page.request.post('/api/events', { data: { createdBy: parentId, title, startTime: start.toISOString(), endTime: new Date(start.getTime() + 3_600_000).toISOString(), allDay: false } });
+    expect(created.status(), 'precondition: the event is created').toBe(201);
+    const eventId = (await created.json()).id as string;
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `Glass events ${Date.now()}`, widgets: [{ i: 'calendar', x: 0, y: 0, w: 30, h: 20, backgroundColor: 'glass' }] } })).json();
+    const alpha = (c: string) => {
+      const slash = /\/\s*([\d.]+)\s*\)$/.exec(c);
+      if (slash) return Number(slash[1]);
+      const rgba = /^rgba\([^,]+,[^,]+,[^,]+,\s*([\d.]+)\)$/.exec(c);
+      return rgba ? Number(rgba[1]) : 1;
+    };
+    try {
+      await page.goto(`/d/${layout.slug}`);
+      const cell = page.locator('.widget-cell[data-widget="calendar"][data-fill="glass"]');
+      const chip = cell.locator('[data-scroll-anchor*=":"]').filter({ hasText: title }).first();
+      await chip.waitFor({ timeout: 60_000 });
+      await expect(page.locator('html'), 'premise: no photo behind the card').not.toHaveAttribute('data-wallpaper', /.*/);
+      const card = alpha(await cell.evaluate((el) => getComputedStyle(el).backgroundColor));
+      expect(card, 'premise: the Glass card is see-through').toBeLessThan(1);
+      const event = alpha(await chip.evaluate((el) => getComputedStyle(el).backgroundColor));
+      expect(event, 'the event is see-through, not an opaque block').toBeLessThan(0.99);
+      // A tint on a layer of the same glass: never thinner than the card.
+      expect(event).toBeGreaterThanOrEqual(card);
+    } finally {
+      await page.request.delete(`/api/layouts/${layout.id}`);
+      await page.request.delete(`/api/events/${eventId}`);
+    }
+  });
+});
