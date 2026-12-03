@@ -193,6 +193,9 @@ function zonedTimeToUtc(localIso: string, timeZone: string): Date {
 // ---------------------------------------------------------------------------
 
 
+/** How long one Open-Meteo request may take before it counts as failed. */
+export const OPEN_METEO_TIMEOUT_MS = 5_000;
+
 export async function fetchWeatherData(
   location?: LocationParam,
   options?: WeatherOptions,
@@ -238,7 +241,9 @@ export async function fetchWeatherData(
 
   let response: Response;
   try {
-    response = await fetch(url, { next: { revalidate: 1800 } }); // cache 30 min
+    // A hung service must not hold the request: the cache layer tries a
+    // failed fetch a second time, and a screen waits on both.
+    response = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(OPEN_METEO_TIMEOUT_MS) }); // cache 30 min
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     throw new Error(`Open-Meteo network error: ${msg}`);

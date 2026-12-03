@@ -84,6 +84,19 @@ function buildResponse(timezone = 'America/Chicago') {
 }
 
 describe('openmeteo.fetchWeatherData', () => {
+  it('gives up on a request that hangs, after OPEN_METEO_TIMEOUT_MS', async () => {
+    // A fetch that never answers unless its signal aborts it.
+    jest.spyOn(global, 'fetch' as never).mockImplementation(((_url: string, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(init.signal!.reason));
+      })) as never);
+    const { fetchWeatherData, OPEN_METEO_TIMEOUT_MS } = await import('../openmeteo');
+    expect(OPEN_METEO_TIMEOUT_MS).toBeLessThanOrEqual(5_000);
+    const started = Date.now();
+    await expect(fetchWeatherData({ lat: 40.7128, lon: -74.006 })).rejects.toThrow(/Open-Meteo network error/);
+    expect(Date.now() - started).toBeLessThan(OPEN_METEO_TIMEOUT_MS + 2_000);
+  }, 15_000);
+
   it('passes lat/lon from LocationParam to the request URL', async () => {
     const fetchSpy = jest
       .spyOn(global, 'fetch' as never)
