@@ -128,9 +128,12 @@ test.describe('Authentication', () => {
       for (const d of ['4', '2']) await modal.getByRole('button', { name: d, exact: true }).click();
       await expect(dockSignButton(page)).toHaveText(child.name, { timeout: 10_000 });
     } finally {
-      await logout(page);
+      // The child's own PIN goes back whatever happened above, and at its
+      // own length: a retry after a failed restore would otherwise read the
+      // passcode's 6 and leave every later child sign-in failing.
+      await logout(page).catch(() => undefined);
       await loginViaAPI(page, parent.name);
-      await set({ pinKind: 'digits', pinLength: kid.pinLength ?? PIN.length, pin: PIN });
+      expect((await set({ pinKind: 'digits', pinLength: PIN.length, pin: PIN })).ok()).toBe(true);
     }
   });
 
