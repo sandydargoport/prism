@@ -2,6 +2,7 @@ import { test, expect } from '@playwright/test';
 import { loginViaAPI, logout, getFirstParent, getSeededParentId, FamilyMember } from './helpers/auth';
 import { resetAll } from './helpers/reset';
 import { waitForQuiet } from './helpers/network';
+import { DEFAULT_TEMPLATE } from '../src/lib/constants/layoutTemplates';
 
 test.describe('Dashboard', () => {
   let parent: FamilyMember;
@@ -119,6 +120,50 @@ test.describe('widget Outline: None on a dashboard', () => {
       const none = await border('messages');
       expect(none.alpha, 'Outline None: no border is drawn').toBe(0);
       expect(none.shadow).toBe('none');
+    } finally {
+      await page.request.delete(`/api/layouts/${layout.id}`);
+    }
+  });
+});
+
+/**
+ * #1441: on a dashboard, a tap on More > This screen > Idle now goes idle,
+ * with More and the dock gone, and the screen stays idle. More used to stay
+ * open over the idle scene, so the tap looked like it did nothing.
+ */
+test.describe('Idle now from the dock\'s More, by touch, at the wall\'s size', () => {
+  test.skip(process.env.E2E_HAS_TEST_DB !== '1', 'needs the seeded test database');
+  test.setTimeout(90_000);
+  test.use({ viewport: { width: 1920, height: 1080 }, hasTouch: true });
+
+  test('the idle scene shows, More and the dock are gone, and it stays idle', async ({ page }) => {
+    await page.addInitScript(() => {
+      // This screen's Auto-hide navigation is on: the dock tucks behind Menu.
+      window.localStorage.setItem('prism:auto-hide-ui', 'true');
+      // The screen rests as its dashboard: the unticked widgets fade out.
+      window.localStorage.setItem('prism-screen-day', JSON.stringify({
+        day: 'dashboard', night: 'dashboard', switch: { by: 'sun', duskOffset: 30, dawnOffset: -30 }, nightLevel: 0,
+      }));
+    });
+    expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: process.env.E2E_PIN || '1234' } })).ok(), 'precondition: login must succeed').toBe(true);
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `Idle now ${Date.now()}`, widgets: DEFAULT_TEMPLATE.widgets } })).json() as { id: string; slug: string };
+    const shopping = page.locator('.widget-cell[data-widget="shopping"]');
+    const opacity = () => shopping.evaluate((el) => Number(getComputedStyle(el).opacity));
+    try {
+      await page.goto(`/d/${layout.slug}`);
+      await shopping.waitFor({ timeout: 60_000 });
+      expect(await opacity(), 'premise: awake, Shopping shows').toBe(1);
+      await page.locator('[data-dock-menu]').tap();
+      await page.locator('[data-dock-more]').tap();
+      const panel = page.locator('[data-dock-more-panel]');
+      await expect(panel).toBeVisible();
+      await panel.locator('[data-dock-screen-jobs] [data-screen-job="screensaver"]').tap();
+      await expect(panel, 'More closes').toHaveCount(0);
+      await expect.poll(opacity, { message: 'the idle scene shows: Shopping fades out' }).toBe(0);
+      await expect(page.locator('[data-dock]'), 'the dock goes with it').toHaveAttribute('aria-hidden', 'true');
+      await page.waitForTimeout(3000);
+      expect(await opacity(), 'still idle three seconds on').toBe(0);
+      await expect(page.locator('[data-dock-more-panel]')).toHaveCount(0);
     } finally {
       await page.request.delete(`/api/layouts/${layout.id}`);
     }
