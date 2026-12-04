@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
+- **On the wall, the dock stays out of sight until someone reaches for it.** With Auto-hide navigation on, a dashboard shows nothing at the bottom edge at rest. A tap anywhere brings up the **Menu** tab and presses nothing else; a tap on the tab, or pulling it up, slides the dock up as a drawer. The tab goes after 8 quiet seconds, the dock after ten. A tap that wakes an idle screen, or one in Away or Babysitter mode, only wakes it. ([#1446](https://github.com/sandydargoport/prism/issues/1446))
 - **A screen can be light by day and dark at night.** More > Edit layout > Screen > **Light or dark** (and Settings > Appearance) has a third choice, **Light by day, dark at night**. The screen is dark through its own night, the one set in When idle > Advanced > **Night is** (dusk to dawn at the household location, or set times), whether or not anyone is using it, and changes over at the edge on its own. Settings > Appearance > **New screens start as** offers it too. ([#1415](https://github.com/sandydargoport/prism/issues/1415))
 
 ### Security

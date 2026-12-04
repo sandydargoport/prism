@@ -10,7 +10,7 @@ A parent arranges layouts in the editor: the dashboard drawn on a canvas at the 
 
 ### Entering the editor
 
-Open **More** on the dock, the row of pages at the bottom of the screen, and choose **Edit layout** under **This screen**. If the dock is tucked behind the small **Menu** tab on the bottom edge, tap the tab first. Signed out, **Edit layout** asks for a parent's PIN, and while a child is signed in it isn't there. From a page other than the dashboard it opens the screen's dashboard with the editor open.
+Open **More** on the dock, the row of pages at the bottom of the screen, and choose **Edit layout** under **This screen**. If the dock is out of sight, tap the screen to bring up the small **Menu** tab on the bottom edge, then tap the tab. Signed out, **Edit layout** asks for a parent's PIN, and while a child is signed in it isn't there. From a page other than the dashboard it opens the screen's dashboard with the editor open.
 
 The editor looks the same on every device. It opens on a canvas: the dashboard laid out at the size of the screen that shows it, scaled to fit the window, so what you arrange is what the wall shows. A header above the canvas says which screen you are editing and which dashboard the canvas has open, for example "Hallway screen · Editing Main dashboard", with a **...** menu for the dashboard's jobs. The controls sit in a column beside the canvas (below it on a phone), with one panel always open, and none of them covers the canvas: three tabs, **Screen**, **Widgets** and **Look**, with **Cancel** and **Done** above them.
 
@@ -199,7 +199,7 @@ Pick a widget on the screen or in the list in the **Widgets** panel (**More > Ed
 
 Press **Ctrl+Shift+M** to hide the editor's controls for a moment and see the board as it will really look. Click **Exit Preview** to go back. **Show Nav** and **Hide Nav** let you check it with and without the dock, which helps when tuning a layout for a wall display.
 
-Each screen chooses how its dock behaves on a dashboard with **Auto-hide navigation**, in More > Edit layout > Screen > Advanced. On, the dock tucks behind a small **Menu** tab on the bottom edge and comes back with a tap. Off, it stays on screen and the dashboard ends above it.
+Each screen chooses how its dock behaves on a dashboard with **Auto-hide navigation**, in More > Edit layout > Screen > Advanced. On, the dock is out of sight. A tap anywhere brings up a small **Menu** tab on the bottom edge and presses nothing else; a tap on the tab, or pulling it up, brings the dock up as a drawer. The tab goes after 8 quiet seconds, the dock after ten. A tap that wakes an idle screen, or one in Away or Babysitter mode, only wakes it. Off, it stays on screen and the dashboard ends above it.
 
 ### Photo frame arrangement
 

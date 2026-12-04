@@ -66,6 +66,14 @@ export function useDashboardShown(): boolean {
 /** Publish whether a calm display is idle. Called by the Screensaver. */
 export const setCalmIdle = calmIdle.set;
 
+/**
+ * Whether the screen is resting: idle, Away or Babysitter (#1446). Read at the
+ * moment of a tap, so the tap that wakes the screen only wakes it.
+ */
+const screenResting = createStore(false);
+export const setScreenResting = screenResting.set;
+export const isScreenResting = (): boolean => screenResting.get();
+
 export function useCalmIdle(): boolean {
   return useSyncExternalStore(calmIdle.subscribe, calmIdle.get, calmIdle.initial);
 }

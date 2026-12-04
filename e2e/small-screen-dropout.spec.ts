@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openDock } from './helpers/dock';
 import path from 'path';
 import { getSeededParentId } from './helpers/auth';
 import { onCanvas, openPanel } from './helpers/canvasEditor';
@@ -141,11 +142,8 @@ test.describe('a widget with no surface (#803)', () => {
     try {
       // With Auto-hide navigation on, the dock waits behind the Menu tab;
       // off (the default without the scenery look, #1232), it is on screen.
-      const menu = page.locator('[data-dock-menu]');
-      const more = page.locator('[data-dock-more]');
-      await expect(menu.or(more).first()).toBeVisible({ timeout: 60_000 });
-      if (await menu.isVisible()) await menu.click();
-      await more.click();
+      await openDock(page);
+      await page.locator('[data-dock-more]').click();
       await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
       // Edit opens the canvas (#1283): the widget is in the frame, and its
       // settings are in the Widgets panel beside it (#1323), which comes
