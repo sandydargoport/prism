@@ -174,3 +174,34 @@ describe('formatBytes (via listBackups internals)', () => {
     expect(backups[1]!.filename).toBe('old.sql.gz');
   });
 });
+
+describe('seedDatabase', () => {
+  type ExecCallback = (err: Error | null, result?: { stdout: string; stderr: string }) => void;
+
+  it('reports a failed seed as a failure, without running npm', async () => {
+    const { exec } = await import('child_process');
+    const execMock = exec as unknown as jest.Mock;
+    execMock.mockImplementationOnce((_cmd: string, _opts: unknown, cb: ExecCallback) => {
+      cb(new Error('duplicate key value violates unique constraint "settings_key_unique"'));
+    });
+    const { seedDatabase } = await import('../backup');
+
+    const result = await seedDatabase();
+
+    expect(result.success).toBe(false);
+    expect(result.error).toBeTruthy();
+    const commands = execMock.mock.calls.map((call) => String(call[0]));
+    expect(commands).toEqual(['node /app/dist/db/seed.cjs']);
+  });
+
+  it('reports success when the bundled seed succeeds', async () => {
+    const { exec } = await import('child_process');
+    const execMock = exec as unknown as jest.Mock;
+    const { seedDatabase } = await import('../backup');
+
+    const result = await seedDatabase();
+
+    expect(result).toEqual({ success: true });
+    expect(execMock).toHaveBeenCalledTimes(1);
+  });
+});

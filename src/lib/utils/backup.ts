@@ -292,28 +292,12 @@ export async function seedDatabase(): Promise<{ success: boolean; error?: string
 
     return { success: true };
   } catch (error) {
+    // No fallback: `npm run db:seed` needs tsx and src/, neither of which is in
+    // the production image, and its `|| echo` made a failed seed report success.
     console.error('Error seeding database:', error);
-    // Try alternative approach - direct execution
-    try {
-      const dbPassword = process.env.DB_PASSWORD;
-      if (!dbPassword) {
-        return { success: false, error: 'Database password not configured' };
-      }
-
-      // Run seed via ts-node or compiled version
-      const altCommand = `cd /app && npm run db:seed 2>&1 || echo "Seed may need to run manually"`;
-      const result = await execAsync(altCommand, {
-        shell: '/bin/sh',
-        timeout: 120000,
-        env: { ...process.env },
-      });
-
-      return { success: true };
-    } catch (altError) {
-      return {
-        success: false,
-        error: 'Seed script not available in production build. Please run "npm run db:seed" manually.'
-      };
-    }
+    return {
+      success: false,
+      error: 'Seeding the database failed. See the server log for details.',
+    };
   }
 }
