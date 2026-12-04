@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
+- **A device with no name has a Name this screen button.** More > Edit layout > Screen starts with **Name this screen** on a device nobody named. It asks for the name, with **Or it is** for a device that had a name before, and is gone once the device is named. Before, the only way to name a device was **Edit** on **Normally** or **+ Add a time**. Settings > Screens now says under its list how to add a screen. ([#1448](https://github.com/sandydargoport/prism/issues/1448))
 - **A screen can be light by day and dark at night.** More > Edit layout > Screen > **Light or dark** (and Settings > Appearance) has a third choice, **Light by day, dark at night**. The screen is dark through its own night, the one set in When idle > Advanced > **Night is** (dusk to dawn at the household location, or set times), whether or not anyone is using it, and changes over at the edge on its own. Settings > Appearance > **New screens start as** offers it too. ([#1415](https://github.com/sandydargoport/prism/issues/1415))
 
 ### Security

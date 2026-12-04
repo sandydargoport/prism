@@ -47,7 +47,7 @@ async function namingInfo(): Promise<{ named: Named[] | null; trust: boolean }> 
   return { named, trust };
 }
 
-export function NameThisDevice({ shows, onNamed, chip, field, autoOpen = false }: {
+export function NameThisDevice({ shows, onNamed, chip, field, autoOpen = false, onCancel }: {
   /** The dashboard this device shows while it has no name: the default. */
   shows: string;
   /** Named, or now a screen named before: its id. */
@@ -57,6 +57,8 @@ export function NameThisDevice({ shows, onNamed, chip, field, autoOpen = false }
   field: string;
   /** Open on the form at once: what needs a name was just asked for (#1349). */
   autoOpen?: boolean;
+  /** Cancel hands back to whatever opened it, rather than folding to its own button (#1448). */
+  onCancel?: () => void;
 }) {
   const [open, setOpen] = useState(autoOpen);
   const [name, setName] = useState('');
@@ -144,7 +146,7 @@ export function NameThisDevice({ shows, onNamed, chip, field, autoOpen = false }
           autoFocus
         />
         <button type="submit" className={chip(true)} disabled={busy || !name.trim()}>Name it</button>
-        <button type="button" className={chip(false)} onClick={() => setOpen(false)}>Cancel</button>
+        <button type="button" className={chip(false)} onClick={() => (onCancel ? onCancel() : setOpen(false))}>Cancel</button>
       </div>
       {screens.length > 0 && (
         <div className="flex flex-wrap items-center gap-2 text-body">

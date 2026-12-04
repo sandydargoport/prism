@@ -222,8 +222,8 @@ export function ScreenSheet({
   // Every row folded when the tab opens.
   const [openRow, setOpenRow] = useState<number | 'normally' | null>(null);
   const toggle = (row: number | 'normally') => setOpenRow((o) => (o === row ? null : row));
-  /** On a device with no name: where a name was asked for, before what needs one. */
-  const [askName, setAskName] = useState<'normally' | 'add' | null>(null);
+  /** On a device with no name: where a name was asked for, before what needs one, or at the top (#1448). */
+  const [askName, setAskName] = useState<'top' | 'normally' | 'add' | null>(null);
   /** A switch row making a new dashboard to switch to, and its name so far. */
   const [making, setMaking] = useState<{ row: number; name: string; busy: boolean } | null>(null);
 
@@ -497,6 +497,16 @@ export function ScreenSheet({
   return (
     <div className="flex flex-col gap-5 pointer-fine:gap-4" data-screen-sheet>
       <p className={HEADING} data-screen-scope>{scope}</p>
+      {unnamed && onDeviceNamed && (askName === 'top' ? (
+        <div className="rounded-xl bg-muted/50 p-3" data-name-top>
+          <NameThisDevice shows={dashboardName(defaultId)} onNamed={onDeviceNamed} chip={chip} field={field} autoOpen
+            onCancel={() => setAskName(null)} />
+        </div>
+      ) : (
+        <button type="button" className={cn(chip(true), 'self-start')} onClick={() => setAskName('top')} data-name-this-screen>
+          Name this screen
+        </button>
+      ))}
       {ownsDay && (
         <>
           <p className="m-0 rounded-xl bg-muted/60 px-3.5 py-3 text-body leading-relaxed" aria-live="polite" data-screen-sentence>{sentence}</p>
