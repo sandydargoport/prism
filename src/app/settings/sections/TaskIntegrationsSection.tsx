@@ -91,6 +91,7 @@ export function TaskIntegrationsSection({
    * public https address or localhost.
    */
   const connectGoogleTasks = async (entityId: string, returnSection?: 'integrations') => {
+    let reason: string | undefined;
     try {
       const res = await fetch('/api/task-sources/google-stored-token', {
         method: 'POST',
@@ -103,16 +104,20 @@ export function TaskIntegrationsSection({
           navigateTo(data.pickerUrl);
           return;
         }
+        if (typeof data.reason === 'string') reason = data.reason;
       }
     } catch {
       // Fall through to the browser sign-in.
     }
     if (!browserFlowUsableHere) {
+      // Only the signed-in parent's own token is used, so say which case it is.
       toast({
-        title: 'Google needs a new token',
-        description:
-          'The stored Google token cannot read Google Tasks. Paste a token that includes the Tasks scope with ' +
-          '"Connect without a public URL (advanced)" on the Google card.',
+        title: reason === 'no_stored_token' ? 'Your Google account is not connected' : 'Google needs a new token',
+        description: reason === 'no_stored_token'
+          ? 'Another parent connected Google here. Sign in as them to add a list, or paste your own token that ' +
+            'includes the Tasks scope with "Connect without a public URL (advanced)" on the Google card.'
+          : 'The stored Google token cannot read Google Tasks. Paste a token that includes the Tasks scope with ' +
+            '"Connect without a public URL (advanced)" on the Google card.',
         variant: 'destructive',
       });
       return;

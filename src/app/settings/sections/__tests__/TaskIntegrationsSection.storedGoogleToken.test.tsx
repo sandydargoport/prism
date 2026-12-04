@@ -165,6 +165,16 @@ describe('Google Tasks Connect with a stored token (#1439)', () => {
     expect(assignMock).not.toHaveBeenCalled();
   });
 
+  it('on a LAN address, when another parent connected Google, says so rather than blaming the token', async () => {
+    respondWith({ usable: false, reason: 'no_stored_token' });
+    render(<TaskIntegrationsSection embedded providerFilter="google_tasks" />);
+
+    fireEvent.click(connectButtonForSecondList());
+    await waitFor(() => expect(toastMock).toHaveBeenCalled());
+    expect(toastMock.mock.calls[0][0]).toEqual(expect.objectContaining({ title: 'Your Google account is not connected' }));
+    expect(assignMock).not.toHaveBeenCalled();
+  });
+
   it('on a LAN address with no Google Tasks list connected yet, still says "Not from this address"', () => {
     mockSources = [];
     respondWith({ usable: false, reason: 'no_stored_token' });
