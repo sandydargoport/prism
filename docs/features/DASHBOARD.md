@@ -199,7 +199,7 @@ Pick a widget on the screen or in the list in the **Widgets** panel (**More > Ed
 
 Press **Ctrl+Shift+M** to hide the editor's controls for a moment and see the board as it will really look. Click **Exit Preview** to go back. **Show Nav** and **Hide Nav** let you check it with and without the dock, which helps when tuning a layout for a wall display.
 
-Each screen chooses how its dock behaves on a dashboard with **Auto-hide navigation**, in More > Edit layout > Screen > Advanced. On, the dock is out of sight. A tap anywhere brings up a small **Menu** tab on the bottom edge and presses nothing else; a tap on the tab, or pulling it up, brings the dock up as a drawer. The tab goes after 8 quiet seconds, the dock after ten. A tap that wakes an idle screen, or one in Away or Babysitter mode, only wakes it. Off, it stays on screen and the dashboard ends above it.
+Each screen chooses how its dock behaves on a dashboard with **Auto-hide navigation**, in More > Edit layout > Screen > Advanced. On, the dock is out of sight. A tap anywhere brings up a small **Menu** tab on the bottom edge and presses nothing else; a tap on the tab, or pulling it up, brings the dock up as a drawer. The tab goes after 8 quiet seconds, the dock after ten. A tap that wakes the screen from Idle, Away or Babysitter mode only wakes it. Off, it stays on screen and the dashboard ends above it.
 
 ### Photo frame arrangement
 
