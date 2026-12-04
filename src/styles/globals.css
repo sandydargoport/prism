@@ -530,11 +530,12 @@ html[data-wallpaper] .widget-cell[data-fill="none"] svg { filter: drop-shadow(0 
    wash out on a light photo, so it gets the corner tiles' soft shadow. */
 html[data-wallpaper] [data-sun-arc] { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.55)); }
 
-/* Events on a Glass card (#1442, docs/DESIGN.md "Events"): the tint sits on a
-   layer of the same glass, not on the solid card colour, so an event is as
-   see-through as the card it is on. Water, below, clears the ground fully. */
-.widget-cell[data-fill="glass"] {
-  --ds-event-ground: hsl(var(--card) / var(--ds-glass-alpha));
+/* Events on a see-through card (#1442, docs/DESIGN.md "Events"): Glass,
+   Frosted or None. The event is only a tint of the person's colour, with no
+   ground of its own, so it fades with the card. A ground of the same glass
+   stacked a second layer and read as a white block. */
+.widget-cell:is([data-fill="glass"], [data-fill="frosted"], [data-fill="none"]) {
+  --ds-event-ground: transparent;
 }
 
 /* Water (#799, docs/DESIGN.md "Water"). While a wallpaper shows, the clock and
