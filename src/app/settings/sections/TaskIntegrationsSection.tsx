@@ -35,6 +35,7 @@ import {
 } from './integrations/components';
 import { browserOAuthUsable } from '@/lib/utils/googleRedirectSupport';
 import { useOrigin } from '@/lib/hooks/useOrigin';
+import { navigateTo } from '@/lib/utils/navigateTo';
 
 interface TaskIntegrationsSectionProps {
   /** Hide the section header (h2 + description) when rendered inside a card sub-section. */
@@ -76,14 +77,55 @@ export function TaskIntegrationsSection({
   // the redirect URI before showing a consent screen. Checked after mount so
   // the server render does not disagree with the client.
   const origin = useOrigin();
+  const browserFlowUsableHere = origin === null || browserOAuthUsable(origin);
+  // A connected Google Tasks list means a stored token that can open the
+  // picker on the server (#1439), so Connect works on any address.
+  const hasStoredGoogleTasks = integration.sources.some((s) => s.provider === 'google_tasks');
   const googleBrowserFlowUnusable =
-    providerFilter === 'google_tasks' && origin !== null && !browserOAuthUsable(origin);
+    providerFilter === 'google_tasks' && !browserFlowUsableHere && !hasStoredGoogleTasks;
+
+  /**
+   * Connect a Prism list to Google Tasks. A stored token with the Tasks scope
+   * opens the list picker directly, with no sign-in and no re-paste (#1439).
+   * Otherwise fall back to the browser sign-in, which Google only allows on a
+   * public https address or localhost.
+   */
+  const connectGoogleTasks = async (entityId: string, returnSection?: 'integrations') => {
+    try {
+      const res = await fetch('/api/task-sources/google-stored-token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ taskListId: entityId }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data.usable && typeof data.pickerUrl === 'string') {
+          navigateTo(data.pickerUrl);
+          return;
+        }
+      }
+    } catch {
+      // Fall through to the browser sign-in.
+    }
+    if (!browserFlowUsableHere) {
+      toast({
+        title: 'Google needs a new token',
+        description:
+          'The stored Google token cannot read Google Tasks. Paste a token that includes the Tasks scope with ' +
+          '"Connect without a public URL (advanced)" on the Google card.',
+        variant: 'destructive',
+      });
+      return;
+    }
+    const section = returnSection ? `&returnSection=${returnSection}` : '';
+    navigateTo(`/api/auth/google-tasks?taskListId=${entityId}${section}`);
+  };
 
   const handleConnectEntity = (entityId: string) => {
     if (providerFilter === 'microsoft_todo') {
       window.location.assign(`/api/auth/microsoft-tasks?taskListId=${entityId}&returnSection=integrations`);
     } else if (providerFilter === 'google_tasks') {
-      window.location.assign(`/api/auth/google-tasks?taskListId=${entityId}&returnSection=integrations`);
+      void connectGoogleTasks(entityId, 'integrations');
     } else {
       integration.handleConnectProvider(entityId);
     }
@@ -485,7 +527,7 @@ export function TaskIntegrationsSection({
         onSelectGoogleTasks={googleConfigured ? () => {
           integration.setShowProviderPickerModal(false);
           if (integration.connectingEntityId) {
-            window.location.assign(`/api/auth/google-tasks?taskListId=${integration.connectingEntityId}`);
+            void connectGoogleTasks(integration.connectingEntityId);
           }
         } : undefined}
         disabledProviders={[
