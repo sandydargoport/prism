@@ -510,6 +510,13 @@ function TasksHelp() {
         <Li><strong>Sync</strong> with Microsoft To Do or Google Tasks (configure per-list in Settings &gt; Integrations)</Li>
         <Li><strong>Subtasks</strong>: Google Tasks subtasks and Microsoft To Do steps come in indented under their task, and ticking one in either place ticks it in the other</Li>
       </Ul>
+      <H2>On the dashboard</H2>
+      <P>
+        The Tasks widget shows overdue tasks first, then the rest by priority (high,
+        medium, low) and then by due date, with undated tasks last. If more tasks are
+        open than fit, the footer counts the rest, so an overdue task is never among them
+        while there is room for it.
+      </P>
       <H2>Removed tasks are held for review</H2>
       <P>
         If a task disappears from the app you sync with, Prism keeps it and shows a
