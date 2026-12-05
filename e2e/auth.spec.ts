@@ -180,7 +180,9 @@ test.describe('Signed-in devices', () => {
       };
       expect(await cookieDays()).toBeLessThanOrEqual(7.01);
       await card.locator('[data-keep-signed-in]').click();
-      await expect(card.locator('[data-keep-signed-in]')).toHaveAttribute('aria-pressed', 'true');
+      // The click is the first request to its route, which the dev server
+      // compiles then: on CI that took longer than the default 5 seconds.
+      await expect(card.locator('[data-keep-signed-in]')).toHaveAttribute('aria-pressed', 'true', { timeout: 30_000 });
       expect(await cookieDays()).toBeGreaterThan(360);
 
       // The phone shows by name; signing it out ends its session.

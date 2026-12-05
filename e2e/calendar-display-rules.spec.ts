@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { getSeededParentId } from './helpers/auth';
+import { waitForQuiet } from './helpers/network';
 
 /**
  * Per-calendar display rules (#877): a calendar shown only as Busy never
@@ -98,7 +99,11 @@ test.describe('per-calendar display rules', () => {
           await page.clock.setFixedTime(t);
           await page.goto('/calendar');
           await expect(page.locator('h1').first()).toBeVisible({ timeout: 60_000 });
-          await page.waitForTimeout(1500);
+          // Every time checked shows at least one copy (tomorrow's, if not
+          // today's), so wait for one, then for loading to finish, and count.
+          // A fixed 1.5 s wait counted 0 on CI before the events had loaded.
+          await expect(page.getByText(title).first()).toBeVisible({ timeout: 30_000 });
+          await waitForQuiet(page);
           return page.getByText(title).count();
         };
         expect(await at(10, 59), 'there before 11:00').toBeGreaterThan(0);
