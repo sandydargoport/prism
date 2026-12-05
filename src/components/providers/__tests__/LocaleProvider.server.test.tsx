@@ -25,7 +25,7 @@ describe('LocaleProvider', () => {
   it('gives next-intl a time zone, the one the page runs in', () => {
     renderToString(<LocaleProvider><span /></LocaleProvider>);
     expect(received).toHaveLength(1);
-    expect(received[0].timeZone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
-    expect(typeof received[0].timeZone).toBe('string');
+    expect(received[0]!.timeZone).toBe(Intl.DateTimeFormat().resolvedOptions().timeZone);
+    expect(typeof received[0]!.timeZone).toBe('string');
   });
 });
