@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Internal
+- **The browser tests open the busiest pages before the first test.** On CI the first test in a run sometimes timed out while the dev server compiled the page it opened, and passed on a rerun. Playwright's global setup now opens the sign-in page, the dashboard, Calendar and Settings first, and waits until they finish loading.
+
 ## [1.32.0] – 2026-12-05
 
 ### Added
