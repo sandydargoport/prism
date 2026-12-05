@@ -796,6 +796,7 @@ function IntegrationsHelp() {
       <P>Bidirectional sync for Tasks, Shopping Lists, and Wish Lists, with newest-wins conflict resolution. Connect the Microsoft card, then turn on sync per-list inside that card. A task&apos;s steps come in as subtasks.</P>
       <H2>Google Tasks</H2>
       <P>An alternative task provider. Connect Google Tasks from the Google card and map it to a task list. Subtasks come in under their task.</P>
+      <P>On an install with no public web address, connect the first list with <strong>Connect without a public URL (advanced)</strong> on the Google card. After that, <strong>Connect</strong> on any other list in Settings &gt; Integrations &gt; Google opens the list picker with the token Prism already has, so there is nothing to paste again.</P>
       <H2>Apple iCloud / CalDAV</H2>
       <P>Connect iCloud (or any CalDAV server) for calendars, Reminders, and optional contact birthdays. See the <strong>Apple iCloud (CalDAV)</strong> help section for setup. New events and edits you make in Prism, repeating events too, are written to the calendar, and deleting a single (non-recurring) synced event removes it there too.</P>
       <H2>Kroger / Mariano&apos;s Cart</H2>
