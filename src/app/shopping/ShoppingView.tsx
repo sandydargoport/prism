@@ -124,15 +124,23 @@ export function ShoppingView() {
   const { showCelebration, setShowCelebration } = useShoppingCelebration(activeListId, checkedItems, totalItems);
 
   const isMobile = useIsMobile();
-  // On a phone the round button adds an item (#1028): it brings up the list's add field.
-  usePageAdd('Add item', () => {
-    const field = document.querySelector<HTMLInputElement>('[data-shopping-add]');
-    field?.scrollIntoView({ block: 'center' });
-    field?.focus();
-  });
   const [shoppingMode, setShoppingMode] = useState(false);
   // The page opens on one calm list (#881); the category cards are behind Manage.
   const [manage, setManage] = useState(false);
+  // On a phone the round button adds an item (#1028): it brings up the list's add field.
+  // A tap before the list has loaded, or in Manage, finds no field (#1434): it
+  // asks for the list, and the field takes focus once it is there.
+  const [addRequested, setAddRequested] = useState(false);
+  usePageAdd('Add item', () => {
+    const field = document.querySelector<HTMLInputElement>('[data-shopping-add]');
+    if (!field) {
+      setManage(false);
+      setAddRequested(true);
+      return;
+    }
+    field.scrollIntoView({ block: 'center' });
+    field.focus();
+  });
 
   // Mobile-only: swipe to switch lists. The pill bar collapses into a
   // compact prev/dots/next indicator when there's more than one list.
@@ -366,6 +374,8 @@ export function ShoppingView() {
                 }}
                 label={(id) => dynamicCategories.find((c) => c.id === id)?.name ?? (id === 'other' ? 'Other' : id.charAt(0).toUpperCase() + id.slice(1))}
                 color={getDynCategoryColor}
+                focusAdd={addRequested}
+                onAddFocused={() => setAddRequested(false)}
               />
             </div>
           ) : activeList ? (
