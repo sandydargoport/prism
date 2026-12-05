@@ -640,6 +640,43 @@ describe('a device nobody named (#1267, #1349)', () => {
     expect(named).toHaveBeenCalledWith('den');
   });
 
+  it('starts with Name this screen, which asks for the name, with Or it is, and names it (#1448)', async () => {
+    await show({ screenId: null, plan: null, deviceNamed: false });
+    const button = screen.getByRole('button', { name: 'Name this screen' });
+    // At the top: straight after the scope line, before the sentence and Shows.
+    expect(document.querySelector('[data-screen-scope]')!.nextElementSibling).toBe(button);
+    await act(async () => { press('Name this screen'); });
+    expect(screen.queryByRole('button', { name: 'Name this screen' })).toBeNull();
+    const form = document.querySelector<HTMLElement>('[data-name-top] [data-name-device-form]')!;
+    // A screen named before can be picked instead, after a browser reset.
+    expect(within(form).getByText(/Or it is/)).toBeTruthy();
+    expect(within(form).getByRole('option', { name: 'Hall' })).toBeTruthy();
+    // Cancel goes back to the button.
+    fireEvent.click(within(form).getByRole('button', { name: 'Cancel' }));
+    await act(async () => { press('Name this screen'); });
+    const again = document.querySelector<HTMLElement>('[data-name-top] [data-name-device-form]')!;
+    fireEvent.change(within(again).getByLabelText('Name for this screen'), { target: { value: 'Hallway' } });
+    await act(async () => { press('Name it'); });
+    expect(posted).toEqual([{ name: 'Hallway' }]);
+    expect(named).toHaveBeenCalledWith('den');
+  });
+
+  it('Name this screen\'s Or it is takes back a name it had before (#1448)', async () => {
+    await show({ screenId: null, plan: null, deviceNamed: false });
+    await act(async () => { press('Name this screen'); });
+    const form = document.querySelector<HTMLElement>('[data-name-top] [data-name-device-form]')!;
+    fireEvent.change(within(form).getByLabelText('Existing screen'), { target: { value: 'hall' } });
+    await act(async () => { press('Use its name and settings'); });
+    expect(posted).toEqual([{ id: 'hall' }]);
+  });
+
+  it('a named device has no Name this screen (#1448)', async () => {
+    await show({ screenId: 'kitchen', deviceNamed: true });
+    expect(screen.queryByRole('button', { name: 'Name this screen' })).toBeNull();
+    await show({ screenId: null, plan: null, deviceNamed: true });
+    expect(screen.queryByRole('button', { name: 'Name this screen' })).toBeNull();
+  });
+
   it('a screen being edited is not asked for a name', async () => {
     await show({ deviceNamed: false });
     press('Add a time');
