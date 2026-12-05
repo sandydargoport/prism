@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { cn } from '@/lib/utils';
 import type { CalendarEvent } from '@/types/calendar';
 import { useCardCapacity, useMeasuredHeight } from '@/lib/hooks/useCardCapacity';
@@ -86,6 +87,7 @@ export function DayEventList({
   short = false,
   triggerClassName,
   className,
+  foldSlot,
 }: {
   date: Date;
   events: CalendarEvent[];
@@ -96,13 +98,19 @@ export function DayEventList({
   short?: boolean;
   triggerClassName?: string;
   className?: string;
+  /**
+   * A selector for a place in the day cell, beside the day number, where the
+   * "+N" row goes when the list has no room even for it (#1443). Left out, it
+   * stays at the foot of the list.
+   */
+  foldSlot?: string;
 }) {
   // The "+N" row is reserved at its own rendered height once it is drawn. It
   // is shorter than an event row in most views, and reserving a whole event
   // row for it could fold an event that fits (#1414). Until it is drawn, an
   // event row's height stands in for one render.
   const { ref: triggerRef, height: triggerHeight } = useMeasuredHeight();
-  const { cellRef, fitWithOverflow, fitWithoutOverflow } = useCardCapacity({
+  const { cellRef, fitWithOverflow, fitWithoutOverflow, cellHeight } = useCardCapacity({
     cardHeight: chip?.height,
     popoverHeight: triggerHeight && triggerHeight > 0 ? triggerHeight : chip?.height,
     gap: chip?.gap ?? 0,
@@ -116,8 +124,34 @@ export function DayEventList({
     ? splitDay(events, fitWithoutOverflow, fitWithOverflow, paging, tick)
     : { shown: [] as CalendarEvent[], rest: [] as CalendarEvent[], page: null };
 
+  // The slot is found from the list's own cell once it is on the page.
+  const [listNode, setListNode] = useState<HTMLElement | null>(null);
+  const listRef = useCallback((node: HTMLElement | null) => {
+    cellRef(node);
+    setListNode(node);
+  }, [cellRef]);
+  const slot = foldSlot ? listNode?.parentElement?.querySelector<HTMLElement>(foldSlot) ?? null : null;
+  // No room for one event row means no room for the "+N" row under the
+  // events either: the event row (from the probe) is the taller, and unlike
+  // the "+N" row it measures the same wherever "+N" is drawn, so the choice
+  // cannot flip back and forth.
+  const foldUp = !!slot && cellHeight !== null && chip !== undefined && cellHeight < chip.height;
+
+  const trigger = chip && rest.length > 0 && (
+    <div ref={triggerRef} onClick={(e) => e.stopPropagation()} data-day-overflow-folded-up={foldUp || undefined}>
+      <DayOverflowPopover
+        date={date}
+        hiddenEvents={rest}
+        onEventClick={onEventClick}
+        short={short}
+        page={page}
+        triggerClassName={triggerClassName}
+      />
+    </div>
+  );
+
   return (
-    <div ref={cellRef} className={cn('flex min-h-0 flex-1 flex-col gap-(--event-gap) overflow-hidden', className)}>
+    <div ref={listRef} className={cn('flex min-h-0 flex-1 flex-col gap-(--event-gap) overflow-hidden', className)}>
       {shown.length > 0 && (
         <ul className="list-none m-0 p-0 flex flex-col gap-(--event-gap)">
           {shown.map((event) => (
@@ -131,18 +165,7 @@ export function DayEventList({
           ))}
         </ul>
       )}
-      {chip && rest.length > 0 && (
-        <div ref={triggerRef} onClick={(e) => e.stopPropagation()}>
-          <DayOverflowPopover
-            date={date}
-            hiddenEvents={rest}
-            onEventClick={onEventClick}
-            short={short}
-            page={page}
-            triggerClassName={triggerClassName}
-          />
-        </div>
-      )}
+      {foldUp && slot ? createPortal(trigger, slot) : trigger}
     </div>
   );
 }
