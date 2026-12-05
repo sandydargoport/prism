@@ -1,3 +1,4 @@
+import { resolve } from 'path';
 import { defineConfig, devices } from '@playwright/test';
 
 // The port the test server runs on. Locally, an existing server on it is
@@ -51,6 +52,9 @@ export default defineConfig({
     // `npm run dev` is Turbopack for day-to-day work (see devBundler.test.ts).
     command: `npm run dev:webpack -- -p ${port} -H localhost`,
     url: baseURL,
+    // Keep idle connections for 10 minutes, not Node's 5 seconds: an API
+    // request that reused one as the server closed it failed with ECONNRESET.
+    env: { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${resolve(__dirname, 'e2e/keep-alive.js')}`.trim() },
     reuseExistingServer: !process.env.CI && process.env.E2E_REUSE_SERVER === '1',
   },
 });
