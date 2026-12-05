@@ -112,6 +112,10 @@ test.describe('the Calendar page', () => {
       await page.addInitScript(() => localStorage.setItem('prism-calendar-view-type', 'month'));
       await page.goto('/calendar');
       await expect(page.locator('[data-calendar-add-pill]')).toBeVisible({ timeout: 60_000 });
+      // The grid, not just the page around it: the month view's code loads
+      // after the page, behind its own spinner, and an observer started
+      // before then saw that spinner and failed the test.
+      await expect(page.locator('[data-month-day]').first()).toBeVisible({ timeout: 60_000 });
       await expect.poll(() => spans.length, { timeout: 15_000 }).toBeGreaterThan(0);
       expect(Math.max(...spans), 'days asked for at once').toBeLessThan(300);
       // Paging into the next quarter loads its window behind the events on
