@@ -27,6 +27,7 @@ test.describe('Task CRUD', () => {
   });
 
   test('create a task via modal', async ({ page }) => {
+    test.setTimeout(60_000);
     await page.goto('/tasks');
     await waitForQuiet(page);
 
@@ -41,8 +42,11 @@ test.describe('Task CRUD', () => {
     // Fill in the title
     await modal.locator('input[placeholder="Task title..."]').fill(TEST_TITLE);
 
-    // Submit
+    // Submit. The modal closes once the save answers, so wait for that answer
+    // rather than a fixed 5 seconds, and a failed save says why.
+    const saved = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/tasks' && r.request().method() === 'POST', { timeout: 30_000 });
     await modal.locator('button[type="submit"]').click();
+    expect((await saved).status(), 'the task is saved').toBe(201);
 
     // Modal should close
     await expect(modal).not.toBeVisible({ timeout: 5000 });

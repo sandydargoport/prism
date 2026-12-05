@@ -37,6 +37,12 @@ test.describe('everyday jobs without a PIN', () => {
     const layout = await (await parent.post('/api/layouts', { data: { name: `Wall tick e2e ${Date.now()}`, widgets: [{ i: 'chores', x: 0, y: 0, w: 48, h: 27 }] } })).json();
     const wallContext = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
     const screenId = await nameThisScreen(wallContext.request, parentId, `Wall tick e2e ${Date.now()}`);
+    // Its own chore, due long ago so it sorts first. The widget shows the 8
+    // due soonest, and when other tests had ticked those (a chore that needs
+    // approval then reads "Approve", not "Complete"), there was none to tap.
+    const chore = await (await parent.post('/api/chores', {
+      data: { title: `Wall tick chore ${Date.now()}`, category: 'other', frequency: 'daily', requiresApproval: false, pointValue: 1, createdBy: parentId, nextDue: '2020-01-01' },
+    })).json();
     const completions = async (choreId: string) => {
       const res = await (await parent.get('/api/chores/completions?days=2&limit=100')).json();
       return ((res.completions ?? res) as Array<{ choreId: string }>).filter((c) => c.choreId === choreId).length;
@@ -45,11 +51,8 @@ test.describe('everyday jobs without a PIN', () => {
       await parent.patch('/api/settings', { data: { key: 'security', value: { ...original, requirePinForEveryChange: false } } });
       const wall = await wallContext.newPage();
       await wall.goto(`/d/${layout.slug}`);
-      const tick = wall.locator('[aria-label^="Complete "]').first();
+      const tick = wall.locator(`[aria-label="Complete ${chore.title}"]`);
       await tick.waitFor({ timeout: 60_000 });
-      const title = (await tick.getAttribute('aria-label'))!.replace(/^Complete /, '');
-      const chores = await (await parent.get('/api/chores')).json();
-      const chore = (chores.chores ?? chores).find((c: { title: string }) => c.title === title);
       const before = await completions(chore.id);
 
       await tick.click();
@@ -68,6 +71,7 @@ test.describe('everyday jobs without a PIN', () => {
       await parent.patch('/api/settings', { data: { key: 'security', value: original } });
       await parent.delete(`/api/layouts/${layout.id}`);
       await parent.delete(`/api/displays/${screenId}`);
+      await parent.delete(`/api/chores/${chore.id}`);
       await wallContext.close();
     }
   });
