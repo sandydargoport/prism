@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **The sign-in page is drawn on the server again.** Its open PIN box needed the browser's page to draw into, so the server's render of the page failed every time and the browser drew it from scratch. The box now opens once the page is in the browser. ([#1467](https://github.com/sandydargoport/prism/issues/1467))
+
 ### Internal
 - **The browser tests open the busiest pages before the first test.** On CI the first test in a run sometimes timed out while the dev server compiled the page it opened, and passed on a rerun. Playwright's global setup now opens the sign-in page, the dashboard, Calendar and Settings first, and waits until they finish loading.
 

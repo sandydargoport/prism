@@ -26,6 +26,12 @@ export const APP_LOCALES: { value: AppLocale; label: string }[] = [
 ];
 
 const DEFAULT_LOCALE: AppLocale = 'en';
+
+// next-intl only translates strings here; it formats no dates or times.
+// Without a zone it logged ENVIRONMENT_FALLBACK on every server render, so it
+// gets the one the page runs in. Pass the household zone instead if next-intl
+// ever formats a date.
+const RUNTIME_TIME_ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone;
 const SETTING_KEY = 'locale';
 
 function isAppLocale(value: unknown): value is AppLocale {
@@ -103,7 +109,7 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <LocaleContext.Provider value={value}>
-      <NextIntlClientProvider locale={locale} messages={messages}>
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone={RUNTIME_TIME_ZONE}>
         {children}
       </NextIntlClientProvider>
     </LocaleContext.Provider>
