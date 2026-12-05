@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **The sign-in page is drawn on the server again.** Its open PIN box needed the browser's page to draw into, so the server's render of the page failed every time and the browser drew it from scratch. The box now opens once the page is in the browser. ([#1467](https://github.com/sandydargoport/prism/issues/1467))
+- **On a phone, Shopping's round Add always opens the add field.** A tap while the lists were still loading, or while Manage was open, did nothing. Now it waits for the list, or leaves Manage, and puts the cursor in the add field. ([#1434](https://github.com/sandydargoport/prism/issues/1434))
 
 ### Internal
 - **The browser-test server keeps idle connections for 10 minutes.** Node closes an idle connection after 5 seconds, and a test request that reused one just then failed with ECONNRESET now and then on CI.
