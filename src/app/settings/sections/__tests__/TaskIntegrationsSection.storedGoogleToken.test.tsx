@@ -21,7 +21,7 @@ jest.mock('@/components/providers/TimeFormatProvider', () => ({
   useDisplayTimestampFormat: () => ({ dateTime: () => '', date: () => '' }),
 }));
 
-let mockOrigin: string | null = 'http://192.168.0.20:3000';
+let mockOrigin: string | null = 'http://192.168.77.10:3000';
 jest.mock('@/lib/hooks/useOrigin', () => ({ useOrigin: () => mockOrigin }));
 
 jest.mock('@/lib/hooks/useTaskLists', () => ({
@@ -110,7 +110,7 @@ function connectButtonForSecondList() {
 
 beforeEach(() => {
   jest.clearAllMocks();
-  mockOrigin = 'http://192.168.0.20:3000';
+  mockOrigin = 'http://192.168.77.10:3000';
   mockSources = [connectedGroceries];
 });
 
