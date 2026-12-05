@@ -65,6 +65,10 @@ The test server runs on `E2E_PORT` (default 3000). A server already running
 there is reused only with `E2E_REUSE_SERVER=1`; otherwise Playwright stops, so
 a run never drives an install that holds the port.
 
+On CI, before the first test, Playwright opens the sign-in page, the dashboard,
+Calendar and Settings once, so no test waits while the dev server compiles
+them. Set `E2E_WARM_UP=1` to do the same locally, or `E2E_WARM_UP=0` to skip it.
+
 ### Every fix and feature comes with its test
 
 A `fix:` or `feat:` pull request includes a test that fails if the change is
