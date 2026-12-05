@@ -95,6 +95,13 @@ describe('Settings > Screens rows', () => {
     expect(r.queryByRole('combobox')).toBeNull();
     expect(row('Hallway').querySelector('[data-screen-dashboard]')).toBeNull();
   });
+
+  it('says under the list how to add a screen (#1448)', async () => {
+    await shown();
+    const list = screen.getAllByTestId('display-row')[0]!.closest('ul')!;
+    const line = list.nextElementSibling!;
+    expect(line.textContent).toBe('To add a screen, open Prism on that device and choose More > Edit layout > Screen > Name this screen.');
+  });
 });
 
 describe('New and unnamed screens show', () => {

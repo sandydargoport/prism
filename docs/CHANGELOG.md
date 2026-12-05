@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
+- **A device with no name has a Name this screen button.** More > Edit layout > Screen starts with **Name this screen** on a device nobody named. It asks for the name, with **Or it is** for a device that had a name before, and is gone once the device is named. Before, the only way to name a device was **Edit** on **Normally** or **+ Add a time**. Settings > Screens now says under its list how to add a screen. ([#1448](https://github.com/sandydargoport/prism/issues/1448))
 - **A screen can be light by day and dark at night.** More > Edit layout > Screen > **Light or dark** (and Settings > Appearance) has a third choice, **Light by day, dark at night**. The screen is dark through its own night, the one set in When idle > Advanced > **Night is** (dusk to dawn at the household location, or set times), whether or not anyone is using it, and changes over at the edge on its own. Settings > Appearance > **New screens start as** offers it too. ([#1415](https://github.com/sandydargoport/prism/issues/1415))
 
 ### Security
@@ -12,6 +13,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **Overdue tasks show at the top of the dashboard Tasks widget.** The widget listed tasks by priority first and showed only the first few, so an overdue medium-priority task could sit behind high-priority tasks due weeks later and be counted in "+N more tasks" instead of shown. Overdue tasks now come first, then the rest by priority and due date, and a task with a due date now comes before one without. ([#1445](https://github.com/sandydargoport/prism/issues/1445))
+- **A dashboard agenda opens at today when today has only all-day events.** A Calendar widget showing the agenda opened at the first day with a timed event, skipping today and any following days that held only all-day events, and went back there 30 seconds after you scrolled up. It now opens at the first day with anything not yet over, all-day events included, at that day's heading. ([#1453](https://github.com/sandydargoport/prism/issues/1453))
 - **Weather answers within seconds when the weather service hangs.** A request to the weather service now gives up after 5 seconds. Before, a hung service held a screen's weather request for 20 seconds or more, since a failed request is tried a second time.
 - **More > This screen > Idle now works on a dashboard.** On a screen's dashboard the tap made the screen idle but left More open over it, so it looked like nothing happened. More and the dock now close and the screen shows its idle scene straight away. ([#1441](https://github.com/sandydargoport/prism/issues/1441))
 - **Calendar events on a Glass card are see-through like the card.** On a dashboard whose Calendar widget is set to Glass, each event was drawn on the solid card colour, so it showed as a white block on the glass (a dark one in dark mode). An event is now a tint of the person's colour on the same glass, and its text still reaches the usual contrast over any photo. ([#1442](https://github.com/sandydargoport/prism/issues/1442))
