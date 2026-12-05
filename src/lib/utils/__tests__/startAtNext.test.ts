@@ -26,6 +26,13 @@ describe('startAnchor', () => {
     expect(startAnchor([e('a', 'tue', false, false), e('t1', 'tue', false)])).toBe('tue');
   });
 
+  it('opens at a day that has only all-day items left, never skipping it (#1453)', () => {
+    // Today and the next day hold only all-day items; a later day has a timed one.
+    expect(startAnchor([e('a1', 'fri', false, false), e('a2', 'mon', false, false), e('a3', 'wed', false, false), e('t1', 'wed', false)])).toBe('fri');
+    // Today's timed items are over but its all-day item is not: stay on today.
+    expect(startAnchor([e('a1', 'fri', false, false), e('t1', 'fri', true), e('t2', 'sat', false)])).toBe('fri');
+  });
+
   it('opens at the end when everything is over, and nowhere when empty', () => {
     expect(startAnchor([e('m1', 'mon', true)])).toBe(START_AT_END);
     expect(startAnchor([])).toBeNull();

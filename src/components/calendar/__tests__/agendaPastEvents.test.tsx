@@ -197,6 +197,22 @@ describe('AgendaView starts at the next event (#1369)', () => {
     expect(lastAnchor()).toBe('day-2026-11-04');
   });
 
+  it('opens at today when today and the next days hold only all-day events (#1453)', async () => {
+    // All-day events are stored as UTC-midnight dates with an exclusive end.
+    const allDay = (id: string, title: string, day: string, next: string): CalendarEvent => (
+      { ...event(id, title, `${day}T00:00:00Z`, `${next}T00:00:00Z`), allDay: true });
+    const list = [
+      allDay('spirit', 'Pajama day', '2026-12-04', '2026-12-05'),
+      allDay('fair', 'Book fair', '2026-12-07', '2026-12-08'),
+      allDay('drive', 'Food drive', '2026-12-08', '2026-12-09'),
+      allDay('trip', 'Field trip', '2026-12-09', '2026-12-10'),
+      event('recital', 'Piano recital', '2026-12-09T23:00:00Z', '2026-12-10T00:00:00Z'), // 5-6 PM
+    ];
+    jest.setSystemTime(new Date('2026-12-04T11:33:00.000Z')); // 5:33 AM, Friday 4 Dec
+    await renderStart(list);
+    expect(lastAnchor()).toBe('day-2026-12-04');
+  });
+
   it('does nothing on the Calendar page (no startAtNext)', () => {
     mockAnchors.length = 0;
     render(<AgendaView events={events} days={7} onEventClick={() => {}} />);

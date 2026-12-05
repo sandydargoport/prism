@@ -3,11 +3,13 @@
  * #1370): at the next item, with the items that are over above it.
  *
  * Entries come in the order the list draws them, each tagged with the group
- * (day) it sits in. The next item is the first entry that is not over and is
- * allowed to be the start. It opens at:
+ * (day) it sits in. The list opens on the first group (day) holding anything
+ * that is not over, all-day events included, so a day of only all-day events
+ * is never skipped (#1453). Within that day, the next item is the first entry
+ * that is not over and is allowed to be the start. It opens at:
  *
- * - its group (the day heading), when nothing over sits before it in that
- *   group, so the day's name stays in view;
+ * - the group (the day heading), when nothing over sits before that item in
+ *   the group, or when the day has no such item (only all-day events left);
  * - the item itself, when items that are over sit between the heading and it.
  *
  * When everything is over the list opens at its end, so the most recent items
@@ -30,12 +32,14 @@ export const START_AT_END = '__end__';
 
 export function startAnchor(entries: StartEntry[]): string | null {
   if (entries.length === 0) return null;
-  const overInGroup = new Set<string>();
-  for (const e of entries) {
-    if (!e.over && e.candidate !== false) {
-      return overInGroup.has(e.group) ? e.key : e.group;
-    }
-    if (e.over) overInGroup.add(e.group);
+  const first = entries.findIndex((e) => !e.over);
+  if (first === -1) return START_AT_END;
+  const group = entries[first]!.group;
+  let overBefore = entries.slice(0, first).some((e) => e.group === group && e.over);
+  for (let i = first; i < entries.length && entries[i]!.group === group; i++) {
+    const e = entries[i]!;
+    if (!e.over && e.candidate !== false) return overBefore ? e.key : group;
+    if (e.over) overBefore = true;
   }
-  return START_AT_END;
+  return group;
 }

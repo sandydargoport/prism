@@ -187,8 +187,7 @@ export function DisplaysSection() {
         <h2 className="text-2xl font-bold">Screens</h2>
         <p className="text-muted-foreground">
           Every named screen in the house, whether it is on, and what it does through the day.
-          Edit opens a screen&apos;s editor over a live picture of it. To name a device, open
-          the editor on it and go to Screen.
+          Edit opens a screen&apos;s editor over a live picture of it.
         </p>
         {loaded && !current && (
           <p className="mt-2 text-sm text-muted-foreground" data-unnamed-here>
@@ -279,6 +278,9 @@ export function DisplaysSection() {
               </li>
             ))}
           </ul>
+          <p className="mt-3 text-sm text-muted-foreground" data-add-screen>
+            To add a screen, open Prism on that device and choose More &gt; Edit layout &gt; Screen &gt; Name this screen.
+          </p>
         </CardContent>
       </Card>
 
