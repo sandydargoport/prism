@@ -1,4 +1,5 @@
 import { test } from '@playwright/test';
+import { openDock } from '../../helpers/dock';
 import { onCanvas, openPanel } from '../../helpers/canvasEditor';
 import { loginViaAPI } from '../helpers/auth';
 import { resetDemoData } from '../helpers/reset';
@@ -25,7 +26,7 @@ test('Dashboard overview — logged in with layout editor', async ({ page }) => 
 
   // Open the editor from the dock: Menu, More, Edit layout (#922). It opens
   // the canvas, the dashboard at a screen's size beside the panels (#1283).
-  await page.click('[data-dock-menu]');
+  await openDock(page);
   await page.click('[data-dock-more]');
   await page.click('[data-dock-more-panel] [data-screen-job="edit"]');
   await onCanvas(page);

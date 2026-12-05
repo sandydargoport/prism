@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDock } from './helpers/dock';
 import { waitForQuiet } from './helpers/network';
 import { getSeededParentId } from './helpers/auth';
 
@@ -25,8 +26,7 @@ test.describe('requests per page change', () => {
     for (const path of ['/calendar', '/', '/shopping']) {
       log = [];
       const link = page.getByRole('navigation', { name: 'Pages' }).locator(`a[href="${path}"]`).first();
-      const menu = page.locator('[data-dock-menu]');
-      if (!(await link.isVisible().catch(() => false)) && (await menu.isVisible())) await menu.click();
+      await openDock(page);
       await link.click();
       await page.waitForURL((u) => u.pathname === path);
       await waitForQuiet(page);

@@ -47,6 +47,7 @@
  */
 
 import { test, expect, Page, type Locator } from '@playwright/test';
+import { openDock } from './helpers/dock';
 import { runTestDb } from './helpers/testDb';
 import { loginViaAPI, verifySettingsPinViaAPI } from './helpers/auth';
 import { resetAll } from './helpers/reset';
@@ -77,10 +78,6 @@ function dynamicMasks(page: Page) {
     page.locator('[data-widget="Clock"]'),
     page.locator('[data-widget="Weather"]'),
     page.locator('[data-widget="Photo"]'),
-    // The wall's Menu tab shrinks to a nub after 8 quiet seconds (#989), so a
-    // shot catches either state; expectPainted() pins its width so this mask
-    // is one size. The dock spec measures its place, size and contrast instead.
-    page.locator('[data-dock-menu]'),
   ];
 }
 
@@ -120,11 +117,6 @@ async function setClientFlags(
 async function expectPainted(page: Page, marker?: Locator) {
   await page.waitForFunction(() => (document.body?.innerText ?? '').trim().length > 40, null, { timeout: 30000 });
   if (marker) await expect(marker).toBeVisible({ timeout: 30000 });
-  // The Menu tab's button is 96px wide while the tab is a nub and 140px while
-  // it is full, and it shrinks after 8 quiet seconds, so how long the page took
-  // to load decided the size of its mask. Pinned on the page, not through the
-  // screenshot's `style` option: masks are placed before that style applies.
-  await page.addStyleTag({ content: '[data-dock-menu] { width: 140px !important; }' });
 }
 
 /**
@@ -443,10 +435,10 @@ test.describe('Visual regression', () => {
       await setClientFlags(page, { theme });
       await page.goto('/');
       await waitForQuiet(page);
-      // Sign in lives on the dock (#922). On the wall the dock rests as a
-      // Menu word, so open it first when it is folded away.
+      // Sign in lives on the dock (#922). On the wall the dock rests out of
+      // sight (#1446), so bring it up first.
       const signIn = page.getByRole('button', { name: 'Sign in', exact: true });
-      if (!(await signIn.isVisible())) await page.locator('[data-dock-menu]').click();
+      await openDock(page);
       await signIn.click();
       await page.waitForSelector('[data-testid="pin-modal"]', { timeout: 5000 });
       await page.waitForTimeout(400);
@@ -477,7 +469,7 @@ test.describe('Visual regression', () => {
       await page.goto('/');
       await waitForQuiet(page);
       const more = page.locator('[data-dock-more]');
-      if (!(await more.isVisible())) await page.locator('[data-dock-menu]').click();
+      await openDock(page);
       await more.click();
       const panel = page.locator('[data-dock-more-panel]');
       await expect(panel).toBeVisible();

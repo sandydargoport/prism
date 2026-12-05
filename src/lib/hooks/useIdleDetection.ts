@@ -34,11 +34,11 @@ export const WAKE_TAP_MS = 600;
 const TAP_TAIL = ['pointerup', 'mousedown', 'mouseup', 'click'] as const;
 
 /**
- * Stop the rest of the waking tap (its pointerup, compatibility mouse events
+ * Stop the rest of a tap that only wakes something (its pointerup, compatibility mouse events
  * and click) from reaching the dashboard under the screensaver. The click ends
  * the tap; a timer ends it if no click comes, so a later tap is never eaten.
  */
-function swallowRestOfTap() {
+export function swallowRestOfTap() {
   if (typeof window === 'undefined') return;
   const swallow = (e: Event) => {
     e.preventDefault();
