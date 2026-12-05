@@ -127,7 +127,7 @@ Install Prism as a PWA on the phone. It opens on the dashboard: Glance's phone p
 
 #### Tablet permanently mounted in the kitchen
 
-Open it in full-screen Chrome or use kiosk mode, or install it as a PWA and name the screen (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name) so it rests and goes idle. On the dashboard the dock may wait behind the small **Menu** tab on the bottom edge; a tap brings it up. If photos come up for the wrong shape, set **Orientation** in More > Edit layout > Screen > Advanced.
+Open it in full-screen Chrome or use kiosk mode, or install it as a PWA and name the screen (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name) so it rests and goes idle. On the dashboard the dock may be out of sight: a tap brings up the small **Menu** tab on the bottom edge, and a tap on the tab brings the dock. If photos come up for the wrong shape, set **Orientation** in More > Edit layout > Screen > Advanced.
 
 #### Phone in shopping mode at the grocery store
 

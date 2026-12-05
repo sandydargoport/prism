@@ -2,8 +2,8 @@
 
 /**
  * The dock (#922): one labelled row of pages, More for the rest and for this
- * screen's jobs, and Sign in. On the wall it is out of the way: a small
- * "Menu" word at rest, the dock on any touch, gone again after ten seconds.
+ * screen's jobs, and Sign in. On the wall it is out of the way (#1446):
+ * nothing at rest, a Menu tab on a tap, and the dock as a drawer from the tab.
  *
  * Solid, with no blur, so it costs nothing on a slow tablet, and one row at
  * 1280x800. It is drawn over the page, so nothing on the page moves when it
@@ -18,7 +18,8 @@ import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS, type NavItem } from '@/lib/constants/navItems';
 import { dockLayout, DOCK_SIZE_NARROW, MORE_TILE, PHONE_CARDS_EVENT, PHONE_REORDER_EVENT } from '@/lib/constants/dock';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
-import { useCalmIdle } from '@/components/screensaver/calmMode';
+import { useCalmIdle, isScreenResting } from '@/components/screensaver/calmMode';
+import { swallowRestOfTap } from '@/lib/hooks/useIdleDetection';
 import { useHiddenPages } from '@/lib/hooks/useHiddenPages';
 import { scopedHref, isNavActive, RETURN_PARAM } from '@/lib/utils/dashboardScope';
 import { useReturnSlug } from '@/lib/hooks/useReturnSlug';
@@ -34,8 +35,10 @@ import { phoneEditPlace, SCREENS_LIST } from '@/lib/displays/editPlace';
 
 /** How long the wall's dock stays after the last touch. */
 export const DOCK_WALL_MS = 10_000;
-/** How long the Menu tab stays full before it shrinks to a nub (#989). */
-export const MENU_NUB_MS = 8_000;
+/** How long the Menu tab stays after the last touch (#1446). */
+export const MENU_TAB_MS = 8_000;
+/** How far up the Menu tab is pulled to open the dock (#1446). */
+const PULL_PX = 24;
 /** How close to the screen's edge a page swipe starts, how far and how fast it goes (#1087). */
 const EDGE_PX = 24;
 const SWIPE_PX = 60;
@@ -191,22 +194,56 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
   const settingsItem = more.find((i) => i.href === '/settings');
   const pages = more.filter((i) => i.href !== '/settings');
 
-  // The wall: any touch shows the dock; it goes after ten quiet seconds.
+  // The wall (#1446): nothing at rest. A tap brings up the Menu tab and does
+  // nothing else; the tab, tapped or pulled up, opens the dock as a drawer.
+  // The tab goes after MENU_TAB_MS of quiet, the dock after DOCK_WALL_MS.
   const [shown, setShown] = React.useState(mode === 'page');
+  const [tab, setTab] = React.useState(false);
   const timer = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stage = React.useRef<'rest' | 'tab' | 'dock'>('rest');
+  const toRest = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    stage.current = 'rest';
+    setShown(false);
+    setTab(false);
+  }, []);
+  const showTab = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    stage.current = 'tab';
+    setTab(true);
+    timer.current = setTimeout(toRest, MENU_TAB_MS);
+  }, [toRest]);
+  const openDock = React.useCallback(() => {
+    if (timer.current) clearTimeout(timer.current);
+    stage.current = 'dock';
+    setTab(false);
+    setShown(true);
+    timer.current = setTimeout(toRest, DOCK_WALL_MS);
+  }, [toRest]);
   React.useEffect(() => {
     if (mode !== 'wall') return;
-    const wake = () => {
-      setShown(true);
-      if (timer.current) clearTimeout(timer.current);
-      timer.current = setTimeout(() => setShown(false), DOCK_WALL_MS);
+    const onDown = (e: PointerEvent) => {
+      // A tap that wakes a resting screen (idle, Away, Babysitter) only wakes it.
+      if (isScreenResting()) return;
+      if (stage.current === 'dock') { openDock(); return; }
+      if (stage.current === 'tab') { showTab(); return; }
+      // At rest the tap brings the tab and nothing else, unless a window is
+      // open, whose controls a tap is meant for.
+      if (!document.querySelector('[role="dialog"]')) {
+        e.stopPropagation();
+        swallowRestOfTap();
+      }
+      showTab();
     };
-    window.addEventListener('pointerdown', wake, { passive: true });
+    const onKey = () => { if (stage.current === 'rest' && !isScreenResting()) showTab(); };
+    window.addEventListener('pointerdown', onDown, { capture: true, passive: true });
+    window.addEventListener('keydown', onKey);
     return () => {
-      window.removeEventListener('pointerdown', wake);
+      window.removeEventListener('pointerdown', onDown, { capture: true });
+      window.removeEventListener('keydown', onKey);
       if (timer.current) clearTimeout(timer.current);
     };
-  }, [mode]);
+  }, [mode, openDock, showTab]);
   // Idle now (#1441): More and the dock go with the screen, whichever page
   // put the job in More. Left open, More covered the idle scene, so the tap
   // seemed to do nothing.
@@ -214,23 +251,14 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
     const goIdle = () => {
       setMoreOpen(false);
       if (mode !== 'wall') return;
-      if (timer.current) clearTimeout(timer.current);
-      setShown(false);
+      toRest();
     };
     window.addEventListener('prism:screensaver', goIdle);
     return () => window.removeEventListener('prism:screensaver', goIdle);
-  }, [mode]);
+  }, [mode, toRest]);
   const visible = mode === 'page' || shown || moreOpen;
-  // The tab's nub (#989): full when the dock has just gone or after a touch,
-  // a nub after MENU_NUB_MS of quiet.
-  const [nub, setNub] = React.useState(false);
-  React.useEffect(() => {
-    if (mode !== 'wall' || visible) return;
-    const t = setTimeout(() => setNub(true), MENU_NUB_MS);
-    const wake = () => { setNub(false); };
-    window.addEventListener('pointerdown', wake, { passive: true });
-    return () => { clearTimeout(t); window.removeEventListener('pointerdown', wake); setNub(false); };
-  }, [mode, visible]);
+  // Pulling the tab up opens the dock, as a tap on it does.
+  const pull = React.useRef<number | null>(null);
   // The wall's Menu word fades with the rest when the display goes idle (#926).
   const calm = useCalmIdle();
 
@@ -303,30 +331,36 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
 
   return (
     <>
-      {/* The Menu as a soft tab on the bottom edge (#989): it shrinks to a
-          nub after a few quiet seconds and grows back with a tap. The button
-          stays 44px tall either way; only the drawn tab changes. Over the
+      {/* The Menu tab on the bottom edge (#989, #1446): off screen at rest,
+          up after a tap, and a tap on it or a pull up opens the dock. Over the
           wallpaper it is the dock's own dark glass, so white text reads on a
           photo and on a pale page such as the bus map alike; the theme's card
           colours with no wallpaper. */}
       {mode === 'wall' && !visible && !calm && (
         <button
           type="button"
-          className="fixed bottom-0 left-1/2 z-40 flex h-[44px] min-w-[96px] -translate-x-1/2 items-end justify-center"
-          onClick={() => setShown(true)}
+          className={cn(
+            'fixed bottom-0 left-1/2 z-40 flex h-[44px] min-w-[140px] -translate-x-1/2 touch-none items-end justify-center transition-[transform,visibility] duration-300 motion-reduce:duration-0',
+            // Hidden once it has slid away, so nothing finds it at rest.
+            tab ? 'visible translate-y-0' : 'pointer-events-none invisible translate-y-full',
+          )}
+          onClick={openDock}
+          onPointerDown={(e) => { pull.current = e.clientY; e.currentTarget.setPointerCapture?.(e.pointerId); }}
+          onPointerMove={(e) => { if (pull.current !== null && pull.current - e.clientY >= PULL_PX) { pull.current = null; openDock(); } }}
+          onPointerUp={() => { pull.current = null; }}
+          onPointerCancel={() => { pull.current = null; }}
           aria-label={t('nav.menu', { defaultValue: 'Menu' })}
+          aria-hidden={!tab || undefined}
+          tabIndex={tab ? 0 : -1}
           data-dock-menu
-          data-nub={nub || undefined}
+          data-shown={tab || undefined}
         >
           <span
-            className={cn(
-              'flex items-center justify-center overflow-hidden rounded-t-[999px] border border-b-0 border-white/25 bg-[rgb(22_17_13/0.72)] text-body font-medium text-white backdrop-blur-md [html:not([data-wallpaper])_&]:border-border [html:not([data-wallpaper])_&]:bg-card/90 [html:not([data-wallpaper])_&]:text-foreground transition-all duration-500 motion-reduce:duration-0',
-              nub ? 'h-[6px] w-[40px] opacity-50' : 'h-[40px] w-[140px] opacity-100',
-            )}
+            className="flex h-[40px] w-[140px] items-center justify-center overflow-hidden rounded-t-[999px] border border-b-0 border-white/25 bg-[rgb(22_17_13/0.72)] text-body font-medium text-white backdrop-blur-md [html:not([data-wallpaper])_&]:border-border [html:not([data-wallpaper])_&]:bg-card/90 [html:not([data-wallpaper])_&]:text-foreground"
             style={{ marginBottom: 'env(safe-area-inset-bottom, 0px)' }}
             data-dock-menu-tab
           >
-            <span className={cn('transition-opacity duration-300', nub ? 'opacity-0' : 'opacity-100')}>{t('nav.menu', { defaultValue: 'Menu' })}</span>
+            {t('nav.menu', { defaultValue: 'Menu' })}
           </span>
         </button>
       )}
@@ -342,7 +376,8 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
           narrow
             ? 'inset-x-2 justify-between p-1 border border-border/60 bg-background/70 backdrop-blur-xl backdrop-saturate-150 [html.performance-mode_&]:bg-background/95'
             : 'left-1/2 -translate-x-1/2 gap-1 p-1.5 bg-[rgb(22_17_13)]',
-          visible ? 'opacity-100' : 'pointer-events-none translate-y-4 opacity-0',
+          // On the wall the dock is a drawer from the bottom edge (#1446).
+          visible ? 'opacity-100' : cn('pointer-events-none opacity-0', mode === 'wall' ? 'translate-y-[calc(100%+2rem)]' : 'translate-y-4'),
         )}
         aria-hidden={!visible || undefined}
         data-dock

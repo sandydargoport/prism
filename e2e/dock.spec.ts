@@ -4,10 +4,11 @@ import { getSeededParentId } from './helpers/auth';
 import { TODAY_TEMPLATE, DEFAULT_TEMPLATE } from '../src/lib/constants/layoutTemplates';
 import { deleteLayout } from './helpers/cleanup';
 import { onCanvas } from './helpers/canvasEditor';
+import { openDock } from './helpers/dock';
 
 /**
- * The dock on the wall (#922): a Menu word at rest, a labelled one-row dock on
- * a touch, gone after ten quiet seconds, and More with every other page and
+ * The dock on the wall (#922, #1446): nothing at rest, the Menu tab on a tap,
+ * a labelled one-row dock from the tab, gone after ten quiet seconds, and More with every other page and
  * this screen's jobs. Measured, at the wall's size and the small tablet's.
  */
 const HAS_TEST_DB = process.env.E2E_HAS_TEST_DB === '1';
@@ -88,19 +89,21 @@ test.describe('the dock on the wall', () => {
   }
 
   for (const viewport of [{ width: 1920, height: 1080 }, { width: 1280, height: 800 }]) {
-    test(`Menu at rest, a labelled one-row dock on a touch, gone after ten seconds, at ${viewport.width}x${viewport.height}`, async ({ page }) => {
+    test(`nothing at rest, the Menu tab on a tap, a labelled one-row dock from it, gone after ten seconds, at ${viewport.width}x${viewport.height}`, async ({ page }) => {
       await page.setViewportSize(viewport);
       // The clock is installed so the ten seconds can pass at once; taps are
       // raw mouse events, which need no animation frames.
       await page.clock.install();
       const layout = await openToday(page);
       try {
-        await expect(page.locator('[data-dock-menu]')).toBeVisible();
+        await expect(page.locator('[data-dock-menu]')).toBeHidden();
         await expect(page.locator('[data-dock]')).toHaveAttribute('aria-hidden', 'true');
         await expect(page.locator('aside')).toHaveCount(0); // no rail on the wall
         const clockBefore = await page.locator('[data-today-clock]').boundingBox();
 
         await page.mouse.click(viewport.width / 2, viewport.height / 2);
+        await expect(page.locator('[data-dock-menu]')).toBeVisible();
+        await page.locator('[data-dock-menu]').click();
         await expect(page.locator('[data-dock]')).not.toHaveAttribute('aria-hidden', 'true');
         const m = await page.evaluate(() => {
           const items = [...document.querySelectorAll('[data-dock] > a, [data-dock] > button')];
@@ -123,7 +126,11 @@ test.describe('the dock on the wall', () => {
 
         await page.clock.runFor(11_000);
         await expect(page.locator('[data-dock]')).toHaveAttribute('aria-hidden', 'true');
+        await expect(page.locator('[data-dock-menu]')).toBeHidden();
+        // A tap brings the tab back up.
+        await page.mouse.click(viewport.width / 2, viewport.height / 2);
         await expect(page.locator('[data-dock-menu]')).toBeVisible();
+        await page.waitForTimeout(400); // its slide up
 
         // #989: a tab on the bottom edge, holding Menu...
         const tab = page.locator('[data-dock-menu-tab]');
@@ -193,16 +200,8 @@ test.describe('the dock on the wall', () => {
         });
         expect(overPale, 'Menu readable over the wallpaper on a pale page').toBeGreaterThanOrEqual(4.5);
         expect(Math.abs(rest.y + rest.height - viewport.height), 'on the bottom edge').toBeLessThanOrEqual(1);
-        // ...that shrinks to a nub after a few quiet seconds...
-        await page.clock.runFor(9_000);
-        await expect(page.locator('[data-dock-menu]')).toHaveAttribute('data-nub', 'true');
-        await page.waitForTimeout(700);
-        const nub = (await tab.boundingBox())!;
-        expect(nub.width).toBeLessThanOrEqual(44);
-        expect(nub.height).toBeLessThanOrEqual(8);
-        expect(Math.abs(nub.y + nub.height - viewport.height)).toBeLessThanOrEqual(1);
-        // ...and a tap anywhere brings the dock back.
-        await page.mouse.click(viewport.width / 2, viewport.height / 2);
+        // ...and a tap on it brings the dock.
+        await page.locator('[data-dock-menu]').click();
         await expect(page.locator('[data-dock]')).not.toHaveAttribute('aria-hidden', 'true');
       } finally {
         await deleteLayout(page, layout.id);
@@ -214,7 +213,7 @@ test.describe('the dock on the wall', () => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const layout = await openToday(page);
     try {
-      await page.locator('[data-dock-menu]').click();
+      await openDock(page);
       const onDock = await page.locator('[data-dock] [data-dock-item]').evaluateAll((els) => els.map((e) => e.getAttribute('data-dock-item')));
       await page.locator('[data-dock-more]').click();
       const panel = page.locator('[data-dock-more-panel]');

@@ -33,13 +33,15 @@ interface TokenBundle {
  * the source. Writing the same key means both of those work untouched.
  */
 export async function stashGoogleTasksTokens(
-  opts: TokenBundle & { userId: string },
+  opts: TokenBundle & { userId: string; taskListId?: string | null },
 ): Promise<void> {
   const redis = await getRedisClient();
   if (!redis) throw new Error('redis_unavailable');
 
+  // With a Prism list, the picker pairs straight into that list; without one
+  // it offers to create a new list. Same two keys the browser callback writes.
   await redis.setEx(
-    `google-tasks-temp:${opts.userId}:task:new`,
+    `google-tasks-temp:${opts.userId}:task:${opts.taskListId || 'new'}`,
     TEMP_TOKEN_TTL,
     JSON.stringify({
       accessToken: encrypt(opts.accessToken),

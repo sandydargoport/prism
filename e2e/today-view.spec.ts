@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openDock } from './helpers/dock';
 import { canvasShows, onCanvas } from './helpers/canvasEditor';
 import { getSeededParentId } from './helpers/auth';
 import { TODAY_TEMPLATE } from '../src/lib/constants/layoutTemplates';
@@ -44,11 +45,8 @@ test.describe('the Today view', () => {
   // With Auto-hide navigation on, the dock waits behind the Menu tab; off
   // (the default without the scenery look, #1232), it is on screen.
   async function openMore(page: Page) {
-    const menu = page.locator('[data-dock-menu]');
-    const more = page.locator('[data-dock-more]');
-    await expect(menu.or(more).first()).toBeVisible({ timeout: 30_000 });
-    if (await menu.isVisible()) await menu.click();
-    await more.click();
+    await openDock(page);
+    await page.locator('[data-dock-more]').click();
   }
 
   async function login(page: Page) {

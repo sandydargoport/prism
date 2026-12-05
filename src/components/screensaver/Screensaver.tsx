@@ -39,7 +39,7 @@ import { useEditing } from '@/lib/hooks/useEditing';
 import { PollingScopeContext } from '@/lib/hooks/pollingScope';
 import { useResetOn } from '@/lib/hooks/useResetOn';
 import { useWallScene } from './useScene';
-import { setCalmIdle } from './calmMode';
+import { setCalmIdle, setScreenResting } from './calmMode';
 import { IdleDim } from './idleDim';
 import { idleInk, PhotoShade } from './IdleBackdrop';
 
@@ -113,7 +113,8 @@ export function Screensaver() {
   const isIdle = idle && !calm;
   useEffect(() => {
     setCalmIdle(idle && calm);
-    return () => setCalmIdle(false);
+    setScreenResting(idle);
+    return () => { setCalmIdle(false); setScreenResting(false); };
   }, [idle, calm]);
   // Going idle and waking are the fades Auto performance times.
   useAutoPerformance(idle);

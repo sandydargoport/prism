@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test';
+import { openDock } from './helpers/dock';
 import { loginViaAPI, logout, getFirstParent, getSeededParentId, FamilyMember } from './helpers/auth';
 import { resetAll } from './helpers/reset';
 import { waitForQuiet } from './helpers/network';
@@ -127,6 +128,75 @@ test.describe('widget Outline: None on a dashboard', () => {
 });
 
 /**
+ * #1446: on the wall nothing shows at rest. A tap brings the Menu tab up from
+ * the bottom edge and presses nothing; the tab goes after a few quiet seconds;
+ * a tap on the tab, or a pull up, opens the dock as a drawer from the edge.
+ * Measured at the wall's size, by touch.
+ */
+test.describe('the wall\'s Menu tab and dock drawer, by touch, at the wall\'s size', () => {
+  test.skip(process.env.E2E_HAS_TEST_DB !== '1', 'needs the seeded test database');
+  test.setTimeout(90_000);
+  test.use({ viewport: { width: 1920, height: 1080 }, hasTouch: true });
+
+  test('a tap shows the tab and presses nothing; the tab opens the dock; both go when quiet', async ({ page }) => {
+    await page.addInitScript(() => window.localStorage.setItem('prism:auto-hide-ui', 'true'));
+    await page.clock.install();
+    expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: process.env.E2E_PIN || '1234' } })).ok(), 'precondition: login must succeed').toBe(true);
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `Menu tab ${Date.now()}`, widgets: DEFAULT_TEMPLATE.widgets } })).json() as { id: string; slug: string };
+    const tab = page.locator('[data-dock-menu]');
+    const dock = page.locator('nav[data-dock]');
+    const rect = (sel: string) => page.locator(sel).evaluate((el) => { const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+    // The CSS slide runs on real time, not the installed clock.
+    const settled = (sel: string, test: (r: { top: number; bottom: number }) => boolean) => expect.poll(async () => test(await rect(sel)), { timeout: 5_000 }).toBe(true);
+    try {
+      await page.goto(`/d/${layout.slug}`);
+      const add = page.getByRole('button', { name: 'Add task' }).first();
+      await add.waitFor({ timeout: 60_000 });
+
+      // At rest: no tab on screen, and no dock.
+      await expect(tab).toBeHidden();
+      await settled('[data-dock-menu-tab]', (r) => r.top >= 1080);
+      await expect(dock).toHaveAttribute('aria-hidden', 'true');
+
+      // A tap on a control brings the tab and does not press the control.
+      await add.tap();
+      await expect(tab).toBeVisible();
+      await settled('[data-dock-menu-tab]', (r) => Math.abs(r.bottom - 1080) <= 1 && r.top < 1080);
+      await expect(page.getByRole('dialog'), 'the tap pressed nothing').toHaveCount(0);
+      await expect(dock).toHaveAttribute('aria-hidden', 'true');
+
+      // Quiet: the tab goes again.
+      await page.clock.runFor(9_000);
+      await expect(tab).toBeHidden();
+
+      // A tap on the tab opens the dock as a drawer from the bottom edge...
+      await page.touchscreen.tap(960, 540);
+      await expect(tab).toBeVisible();
+      await tab.tap();
+      await expect(dock).not.toHaveAttribute('aria-hidden', 'true');
+      await settled('nav[data-dock]', (r) => r.bottom <= 1080 && r.top > 900);
+      // ...that slides away after ten quiet seconds, back to rest.
+      await page.clock.runFor(11_000);
+      await expect(dock).toHaveAttribute('aria-hidden', 'true');
+      await settled('nav[data-dock]', (r) => r.top >= 1080);
+      await expect(tab).toBeHidden();
+
+      // Pulling the tab up opens the dock too.
+      await page.touchscreen.tap(960, 540);
+      await expect(tab).toBeVisible();
+      const box = (await tab.boundingBox())!;
+      await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(box.x + box.width / 2, box.y - 40, { steps: 4 });
+      await page.mouse.up();
+      await expect(dock).not.toHaveAttribute('aria-hidden', 'true');
+    } finally {
+      await page.request.delete(`/api/layouts/${layout.id}`);
+    }
+  });
+});
+
+/**
  * #1441: on a dashboard, a tap on More > This screen > Idle now goes idle,
  * with More and the dock gone, and the screen stays idle. More used to stay
  * open over the idle scene, so the tap looked like it did nothing.
@@ -153,7 +223,7 @@ test.describe('Idle now from the dock\'s More, by touch, at the wall\'s size', (
       await page.goto(`/d/${layout.slug}`);
       await shopping.waitFor({ timeout: 60_000 });
       expect(await opacity(), 'premise: awake, Shopping shows').toBe(1);
-      await page.locator('[data-dock-menu]').tap();
+      await openDock(page, { touch: true });
       await page.locator('[data-dock-more]').tap();
       const panel = page.locator('[data-dock-more-panel]');
       await expect(panel).toBeVisible();

@@ -229,7 +229,7 @@ function GettingAroundHelp() {
         <Li><strong>Choose the bar&apos;s pages</strong> in Settings &gt; Features: tick <strong>On the dock</strong> for up to five pages beside Home. The rest are in More</Li>
       </Ul>
       <H2>On a wall screen</H2>
-      <P>On a dashboard, the screen&apos;s <strong>Auto-hide navigation</strong> decides how the bar behaves. It is in More &gt; Edit layout &gt; Screen, under <strong>Advanced</strong>. On, the bar hides behind a small <strong>Menu</strong> tab on the bottom edge and comes back with a tap. Off, it stays on screen and the dashboard ends above it. Every other page keeps the bar on screen.</P>
+      <P>On a dashboard, the screen&apos;s <strong>Auto-hide navigation</strong> decides how the bar behaves. It is in More &gt; Edit layout &gt; Screen, under <strong>Advanced</strong>. On, the bar is out of sight. A tap anywhere brings up a small <strong>Menu</strong> tab on the bottom edge, and that tap presses nothing else; a tap on the tab, or pulling it up, brings the bar up. The tab goes again after a few quiet seconds, the bar after ten. Off, it stays on screen and the dashboard ends above it. Every other page keeps the bar on screen.</P>
       <H2>On a phone</H2>
       <P>The bar holds five pages and More, and Sign in is in More. Swipe in from the left or right edge of the screen to go to the page before or after on the bar.</P>
       <P>A phone is not a screen, so from a phone you edit a screen, never the phone. More &gt; Edit a screen, under <strong>Screens</strong>, asks for a parent&apos;s PIN and opens a screen&apos;s editor: with one named screen, that screen; with two or more, Settings &gt; Screens to pick one; with none, the default dashboard. The editor shows the screen at its own size and says, under its title, which screen you are editing. A signed-in child has no Edit a screen.</P>
@@ -397,7 +397,7 @@ function DashboardHelp() {
 
       <H2>Seeing It at a Screen Size</H2>
       <P>To see the layout at another screen&apos;s size, use <strong>Shown at</strong> above the canvas. Ctrl+Shift+M hides the editor and shows the layout as it will appear. <strong>Show Nav</strong> or <strong>Hide Nav</strong> shows it with or without the bar along the bottom; <strong>Exit Preview</strong> goes back to the editor.</P>
-      <P>Each screen chooses how the bar behaves on a dashboard with <strong>Auto-hide navigation</strong>, in Screen under <strong>Advanced</strong>. On, the bar hides behind a small <strong>Menu</strong> tab on the bottom edge and comes back with a tap. Off, it stays on screen and the dashboard ends above it.</P>
+      <P>Each screen chooses how the bar behaves on a dashboard with <strong>Auto-hide navigation</strong>, in Screen under <strong>Advanced</strong>. On, the bar is out of sight: a tap anywhere brings up a small <strong>Menu</strong> tab on the bottom edge, and a tap on the tab or pulling it up brings the bar. Off, it stays on screen and the dashboard ends above it.</P>
 
       <H2>Photo Frame Arrangement</H2>
       <P>Each dashboard has its own arrangement for when the screen is idle over photos or the night sky. In More &gt; Edit layout &gt; Screen &gt; When idle, choose <strong>A photo frame</strong> or <strong>The night sky</strong>, then <strong>Arrange the photo frame</strong>: the canvas shows it idle and Widgets opens to arrange what shows over it, with <strong>Copy from the dashboard</strong> to start from the dashboard&apos;s widgets and <strong>Back to the dashboard</strong>. <strong>Idle after</strong>, in the same place, sets how long the screen waits. The photo frame templates keep the calendar, or tonight&apos;s meals, as the hero, with small clock, weather, and message accents floating over one clean photo region so the wallpaper stays the star.</P>
@@ -771,7 +771,7 @@ function SettingsHelp() {
         <Li><strong>Performance</strong>: Auto, Full, Reduced or Minimal</Li>
         <Li><strong>On-screen keyboard</strong>: Use household setting, Always or Never</Li>
         <Li><strong>Orientation</strong>: Detect, Landscape or Portrait</Li>
-        <Li><strong>Auto-hide navigation</strong>: whether the bar hides behind the Menu tab on a dashboard</Li>
+        <Li><strong>Auto-hide navigation</strong>: whether the bar on a dashboard is out of sight until a tap brings up the Menu tab</Li>
         <Li><strong>Sign out after</strong>: how long it stays signed in untouched</Li>
         <Li><strong>Notices</strong>: small cards at the side of the screen when something is close</Li>
       </Ul>
@@ -803,6 +803,7 @@ function IntegrationsHelp() {
       <P>Bidirectional sync for Tasks, Shopping Lists, and Wish Lists, with newest-wins conflict resolution. Connect the Microsoft card, then turn on sync per-list inside that card. A task&apos;s steps come in as subtasks.</P>
       <H2>Google Tasks</H2>
       <P>An alternative task provider. Connect Google Tasks from the Google card and map it to a task list. Subtasks come in under their task.</P>
+      <P>On an install with no public web address, connect the first list with <strong>Connect without a public URL (advanced)</strong> on the Google card. After that, <strong>Connect</strong> on any other list in Settings &gt; Integrations &gt; Google opens the list picker with the token Prism already has, so there is nothing to paste again.</P>
       <H2>Apple iCloud / CalDAV</H2>
       <P>Connect iCloud (or any CalDAV server) for calendars, Reminders, and optional contact birthdays. See the <strong>Apple iCloud (CalDAV)</strong> help section for setup. New events and edits you make in Prism, repeating events too, are written to the calendar, and deleting a single (non-recurring) synced event removes it there too.</P>
       <H2>Kroger / Mariano&apos;s Cart</H2>
