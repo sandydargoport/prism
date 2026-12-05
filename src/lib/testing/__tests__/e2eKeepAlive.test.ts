@@ -6,7 +6,7 @@
  * Playwright's API requests reuse idle keep-alive connections, and Node closes
  * an idle one after 5 seconds, so a request sent just as the test server
  * closed it failed with "read ECONNRESET" now and then on CI. The test server
- * is started with e2e/keep-alive.cjs preloaded, which keeps idle connections
+ * is started with e2e/keep-alive.js preloaded, which keeps idle connections
  * for 10 minutes.
  */
 import http from 'http';
@@ -40,18 +40,18 @@ describe('the browser-test server keeps idle connections', () => {
   const original = http.createServer;
   afterEach(() => { http.createServer = original; jest.resetModules(); });
 
-  it('without the preload, Node closes an idle connection after 5 seconds', async () => {
-    expect(await closedWhileIdle(http.createServer((_q, s) => s.end('ok')), 6_000)).toBe(true);
-  }, 15_000);
+  it('without the preload, Node closes an idle connection after 5 seconds (checked at 7.5)', async () => {
+    expect(await closedWhileIdle(http.createServer((_q, s) => s.end('ok')), 7_500)).toBe(true);
+  }, 20_000);
 
-  it('with e2e/keep-alive.cjs, the connection is still open after 6 seconds', async () => {
+  it('with e2e/keep-alive.js, the connection is still open after 7.5 seconds', async () => {
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const { KEEP_ALIVE_MS } = require(join(ROOT, 'e2e', 'keep-alive.cjs'));
+    const { KEEP_ALIVE_MS } = require(join(ROOT, 'e2e', 'keep-alive.js'));
     expect(KEEP_ALIVE_MS).toBe(600_000);
-    expect(await closedWhileIdle(http.createServer((_q, s) => s.end('ok')), 6_000)).toBe(false);
-  }, 15_000);
+    expect(await closedWhileIdle(http.createServer((_q, s) => s.end('ok')), 7_500)).toBe(false);
+  }, 20_000);
 
   it('Playwright starts its test server with the preload', () => {
-    expect(readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8')).toMatch(/NODE_OPTIONS:[^\n]*--require \$\{resolve\(__dirname, 'e2e\/keep-alive\.cjs'\)\}/);
+    expect(readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8')).toMatch(/NODE_OPTIONS:[^\n]*--require \$\{resolve\(__dirname, 'e2e\/keep-alive\.js'\)\}/);
   });
 });

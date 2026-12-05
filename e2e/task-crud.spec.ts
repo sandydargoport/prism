@@ -27,13 +27,14 @@ test.describe('Task CRUD', () => {
   });
 
   test('create a task via modal', async ({ page }) => {
-    test.setTimeout(60_000);
+    test.setTimeout(90_000);
     await page.goto('/tasks');
     await waitForQuiet(page);
 
     // Click "Add Task" button
     const addBtn = page.getByRole('button', { name: /Add Task/i });
-    await expect(addBtn).toBeVisible({ timeout: 10000 });
+    // The first visit to /tasks in a run waits on the dev server compiling it.
+    await expect(addBtn).toBeVisible({ timeout: 30_000 });
     await addBtn.click();
 
     const modal = page.getByRole('dialog', { name: 'Add Task' });

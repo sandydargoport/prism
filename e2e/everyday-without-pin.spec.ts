@@ -40,8 +40,9 @@ test.describe('everyday jobs without a PIN', () => {
     // Its own chore, due long ago so it sorts first. The widget shows the 8
     // due soonest, and when other tests had ticked those (a chore that needs
     // approval then reads "Approve", not "Complete"), there was none to tap.
+    // Assigned, so the tap lands without first asking who did it.
     const chore = await (await parent.post('/api/chores', {
-      data: { title: `Wall tick chore ${Date.now()}`, category: 'other', frequency: 'daily', requiresApproval: false, pointValue: 1, createdBy: parentId, nextDue: '2020-01-01' },
+      data: { title: `Wall tick chore ${Date.now()}`, category: 'other', frequency: 'daily', requiresApproval: false, pointValue: 1, createdBy: parentId, assignedTo: parentId, nextDue: '2020-01-01' },
     })).json();
     const completions = async (choreId: string) => {
       const res = await (await parent.get('/api/chores/completions?days=2&limit=100')).json();

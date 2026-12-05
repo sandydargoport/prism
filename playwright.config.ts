@@ -54,7 +54,7 @@ export default defineConfig({
     url: baseURL,
     // Keep idle connections for 10 minutes, not Node's 5 seconds: an API
     // request that reused one as the server closed it failed with ECONNRESET.
-    env: { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${resolve(__dirname, 'e2e/keep-alive.cjs')}`.trim() },
+    env: { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${resolve(__dirname, 'e2e/keep-alive.js')}`.trim() },
     reuseExistingServer: !process.env.CI && process.env.E2E_REUSE_SERVER === '1',
   },
 });

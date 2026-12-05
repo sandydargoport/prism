@@ -7,6 +7,8 @@
  * a cleanup delete now and then. The test server keeps idle connections for
  * 10 minutes instead, longer than any test leaves one idle.
  */
+// A plain CommonJS file: Node preloads it with --require, outside the build.
+// eslint-disable-next-line @typescript-eslint/no-require-imports
 const http = require('http');
 
 const KEEP_ALIVE_MS = 10 * 60 * 1000;
