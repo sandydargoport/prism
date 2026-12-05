@@ -210,7 +210,7 @@ The gear next to the view dropdown opens View Options. Which toggles you see dep
 - **Hide weekends**: multi-week views only, since those are the only views where hiding weekends makes sense.
 - **Grid lines**: on unless you turn it off. Draws the lines between days and hours in every view, and in Agenda the line beside each day's events and a line between days. Off draws none.
 - **Merge calendars**: puts all events in one column in Day and List views instead of one column per person.
-- **Show notes column**: Day and Schedule views only. Shows the calendar notes panel beside the events.
+- **Notes column**: Day and List views only. Shows the calendar notes panel beside the events.
 - **Overlay toggles**: show or hide events, meals, chores and tasks separately. A badge on the View Options button tells you when any of these is changed from its default.
 - **Display mode**: Inline or Cards. You can set it here too, on top of the per-view default.
 - **Reset to defaults**: puts every option back.
@@ -220,7 +220,7 @@ These settings are saved in the browser's localStorage, separately for the subpa
 
 ### Calendar Notes
 
-Click the **sticky note icon** in the calendar header to open a notes panel beside the Day or List view. Each note belongs to one calendar date. The whole family shares the same notes, and there are no per-person notes. A note saves itself after 2 seconds without typing and when you click away, and it supports light Markdown through keyboard shortcuts.
+To open a notes panel beside the Day or List view, go to **View > Notes column** in the calendar header. Each note belongs to one calendar date. The whole family shares the same notes, and there are no per-person notes. A note saves itself after 2 seconds without typing and when you click away, and it supports light Markdown through keyboard shortcuts.
 
 While you are typing in a note:
 
