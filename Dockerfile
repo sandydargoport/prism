@@ -77,6 +77,14 @@ RUN chmod +x ./entrypoint.sh
 RUN mkdir -p /app/config /app/uploads /app/cache/photos
 RUN chown -R nextjs:nodejs /app/config /app/uploads /app/cache /app/drizzle /app/scripts /app/entrypoint.sh
 
+# Nothing in the running app calls npm or esbuild, so leave them out of the
+# image along with the CVEs they carry. npm/npx come with the node base image.
+# esbuild is a build tool that file tracing pulls into the standalone output
+# (an optional peer of terser-webpack-plugin); the db bundles above were built
+# with it in the builder stage and do not load it.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/bin/npm /usr/local/bin/npx \
+           /app/node_modules/esbuild /app/node_modules/@esbuild
+
 USER nextjs
 
 EXPOSE 3000
