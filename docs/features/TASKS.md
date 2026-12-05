@@ -109,6 +109,8 @@ You can sort:
 - **By priority**: high, then medium, then low.
 - **By title**: A to Z.
 
+The dashboard's Tasks widget has its own fixed order: overdue tasks first, then the rest by priority (high, medium, low), then by due date with undated tasks last. It lists as many as fit and counts the rest in its footer, so an overdue task is not hidden behind tasks that are not due yet.
+
 ### Grouping
 
 The Group dropdown can group tasks one level deep or two:

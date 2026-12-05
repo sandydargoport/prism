@@ -107,20 +107,30 @@ export const TasksWidget = React.memo(function TasksWidget({
   className,
 }: TasksWidgetProps) {
   const allTasks = externalTasks || [];
+  const { today, timeZone } = useDisplayToday();
 
+  // Overdue open tasks first, so the cap never hides them behind tasks that
+  // are not due yet (#1445); then priority; then due, with undated tasks last.
   const { filteredTasks, displayTasks } = useMemo(() => {
     const priorityOrder = { high: 0, medium: 1, low: 2 };
+    const now = new Date();
     let filtered = allTasks;
     if (userId) filtered = filtered.filter((t) => t.assignedTo?.id === userId);
     if (!showCompleted) filtered = filtered.filter((t) => !t.completed);
+    const overdue = new Set(
+      filtered.filter((t) => !t.completed && isTaskOverdue(t, now, timeZone)).map((t) => t.id),
+    );
     filtered = [...filtered].sort((a, b) => {
-      const diff = priorityOrder[a.priority] - priorityOrder[b.priority];
+      const late = (overdue.has(a.id) ? 0 : 1) - (overdue.has(b.id) ? 0 : 1);
+      if (late !== 0) return late;
+      const diff = (priorityOrder[a.priority] ?? 1) - (priorityOrder[b.priority] ?? 1);
       if (diff !== 0) return diff;
-      if (a.dueDate && b.dueDate) return compareTaskDue(a, b);
-      return 0;
+      return compareTaskDue(a, b);
     });
     return { filteredTasks: filtered, displayTasks: filtered.slice(0, maxTasks) };
-  }, [allTasks, userId, showCompleted, maxTasks]);
+    // `today` re-sorts when the day turns, so yesterday's tasks move up.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [allTasks, userId, showCompleted, maxTasks, today, timeZone]);
 
   // Handle toggle - calls external handler which manages auth
   // No optimistic update since auth might be cancelled
