@@ -67,7 +67,8 @@ jest.mock('../useShoppingCrudHandlers', () => ({
   }),
 }));
 // A phone: Shopping mode is in the page's menu, as in the report.
-jest.mock('@/lib/hooks/useIsMobile', () => ({ useIsMobile: () => true }));
+let mockIsMobile = true;
+jest.mock('@/lib/hooks/useIsMobile', () => ({ useIsMobile: () => mockIsMobile }));
 jest.mock('@/lib/hooks/useSwipeNavigation', () => ({ useSwipeNavigation: () => undefined }));
 jest.mock('@/lib/hooks/usePageAdd', () => ({ usePageAdd: (_label: string, run: () => void) => { mockPageAdd = run; } }));
 jest.mock('@/lib/hooks/useConfirmDialog', () => ({ useConfirmDialog: () => ({ confirm: jest.fn(), dialogProps: {} }) }));
@@ -92,7 +93,7 @@ jest.mock('@/app/shopping/KrogerCartModal', () => ({ KrogerCartModal: () => null
 
 import { ShoppingView } from '../ShoppingView';
 
-beforeEach(() => { jest.clearAllMocks(); mockShowChecked = true; mockLoading = false; mockPageAdd = null; });
+beforeEach(() => { jest.clearAllMocks(); mockIsMobile = true; mockShowChecked = true; mockLoading = false; mockPageAdd = null; });
 
 function expectTheListToShopFrom(container: HTMLElement) {
   const calm = container.querySelector<HTMLElement>('[data-shopping-calm]');
@@ -191,5 +192,15 @@ describe("the phone's round Add (#1434)", () => {
     (document.activeElement as HTMLElement).blur();
     rerender(<ShoppingView />);
     expect(document.activeElement).not.toBe(container.querySelector('[data-shopping-add]'));
+  });
+});
+
+describe('the list pills on a wide screen', () => {
+  it('count only the items still to buy, not the checked-off ones', () => {
+    mockIsMobile = false;
+    const { container } = render(<ShoppingView />);
+    const pill = container.querySelector<HTMLElement>('[data-shopping-list-pill]')!;
+    // Three items, one checked off: two left to buy.
+    expect(pill.textContent).toBe('Weekend groceries2');
   });
 });
