@@ -6,6 +6,7 @@
  * mid-look. Every other gesture stays off. And the solid line of the road
  * driven so far follows the usual path rather than the raw fixes.
  */
+import type * as GeoJSON from 'geojson';
 import React from 'react';
 import { act, render } from '@testing-library/react';
 import { MANUAL_HOLD_MS, CAMERA_TICK_MS } from '@/lib/map/busCamera';

@@ -1,5 +1,6 @@
 'use client';
 
+import type * as GeoJSON from 'geojson';
 import { useEffect, useRef } from 'react';
 import { useLatestRef } from '@/lib/hooks/useLatestRef';
 import { maplibregl, MAP_LABEL_FONT } from '@/lib/map/maplibreSetup';

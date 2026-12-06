@@ -1,5 +1,6 @@
 'use client';
 
+import type * as GeoJSON from 'geojson';
 import { useEffect, useRef, useState } from 'react';
 import { maplibregl, MAP_STYLE_URL } from '@/lib/map/maplibreSetup';
 import type { TravelPin, TravelTrip } from '../types';
