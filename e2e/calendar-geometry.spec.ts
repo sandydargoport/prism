@@ -465,11 +465,14 @@ test.describe('3 Months folds a busy day', () => {
     // is the same on every run, and the busy day (a day of the middle mini
     // month, the quietest there) holds only this test's six events (#1414).
     // 1080p on farMidMonth(), a six-week month: the case seen folding there.
-    // 720p on April 2031, a five-week month whichever day the week starts on:
-    // a six-week month at 720p leaves a day no room for even the "+N" row.
+    // 720p on April 2031, a five-week month whichever day the week starts on,
+    // where "+N" sits under the events; and on farMidMonth() again, where a
+    // six-week month leaves a day no room for the "+N" row, so it goes beside
+    // the day number (#1443).
     const cases = [
       { width: 1920, height: 1080, T: farMidMonth() },
       { width: 1280, height: 720, T: new Date(Date.UTC(2031, 3, 15, 12)) },
+      { width: 1280, height: 720, T: farMidMonth() },
     ];
     const created: string[] = [];
     try {
@@ -516,13 +519,32 @@ test.describe('3 Months folds a busy day', () => {
             gap: trigger?.parentElement?.parentElement ? parseFloat(getComputedStyle(trigger.parentElement.parentElement).rowGap) || 0 : 0,
             spill: [...chips, ...(t ? [t] : [])].filter((c) => c.bottom > r.bottom + 0.5 || c.right > r.right + 0.5).length,
             free: t && list ? list.bottom - t.bottom : 0,
+            // Clipped: cut off by a box between it and the cell that hides
+            // overflow, as the day's list did at 720p in a six-week month (#1443).
+            clipped: (() => {
+              if (!t) return false;
+              for (let el = trigger!.parentElement; el && el !== cell; el = el.parentElement) {
+                const cs = getComputedStyle(el);
+                if (cs.overflowY === 'visible' && cs.overflowX === 'visible') continue;
+                const b = el.getBoundingClientRect();
+                if (t.top < b.top - 0.5 || t.bottom > b.bottom + 0.5 || t.left < b.left - 0.5 || t.right > b.right + 0.5) return true;
+              }
+              return false;
+            })(),
+            // The day number is the first thing in the cell's date row.
+            onNumber: (() => {
+              const n = cell.querySelector('span')?.getBoundingClientRect();
+              return !!(t && n && t.left < n.right - 0.5 && n.left < t.right - 0.5 && t.top < n.bottom - 0.5 && n.top < t.bottom - 0.5);
+            })(),
           };
         });
-        const at = `${width}x${height}`;
+        const at = `${width}x${height} in ${T.toISOString().slice(0, 7)}`;
         expect(box.label, `${at}: a busy day folds into +N`).toMatch(/^\+\d+$/);
         expect(box.name, `${at}: the short label keeps its full accessible name`).toMatch(/\d/);
         expect(box.triggerFont, `${at}: +N at the floor`).toBeGreaterThanOrEqual(13.95);
         expect(box.spill, `${at}: nothing drawn past the cell`).toBe(0);
+        expect(box.clipped, `${at}: "+N" is not cut off`).toBe(false);
+        expect(box.onNumber, `${at}: "+N" does not cover the day number`).toBe(false);
         // Shown plus folded is every event that day: only the six added, the
         // case that folded with room to spare (#1414).
         expect(box.chips + Number(box.label!.slice(1)), `${at}: premise: the day holds only this test's events`).toBe(6);

@@ -83,4 +83,29 @@ describe('DayEventList', () => {
     // Six rows: 6 x 24 + 5 x 2.75 = 157.75px.
     expect(await renderDay(158)).toEqual({ shown: 6, folded: null });
   });
+
+  // 3 Months at 720p in a six-week month leaves a day about 12px under its
+  // number: not room for the "+N" row, which spilled out of the cell (#1443).
+  describe('with a slot beside the day number', () => {
+    async function renderCell(height: number) {
+      listHeight = height;
+      const view = render(
+        <div>
+          <div><span>14</span><span data-day-fold-slot /></div>
+          <DayEventList date={new Date(2031, 2, 14)} events={events} chip={CHIP} onEventClick={() => {}} compact showTime={false} short foldSlot="[data-day-fold-slot]" />
+        </div>,
+      );
+      await act(async () => {});
+      const slot = view.container.querySelector('[data-day-fold-slot]')!;
+      return { ...shownAndFolded(view.container), inSlot: !!slot.querySelector('[data-day-overflow]') };
+    }
+
+    it('puts "+N" beside the number when the list has no room for an event row', async () => {
+      expect(await renderCell(12)).toEqual({ shown: 0, folded: '+6', inSlot: true });
+    });
+
+    it('keeps "+N" under the events when one fits', async () => {
+      expect(await renderCell(75)).toEqual({ shown: 2, folded: '+4', inSlot: false });
+    });
+  });
 });

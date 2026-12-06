@@ -170,13 +170,15 @@ function MiniMonth({
                     !inMonth && 'text-muted-foreground/40',
                   )}
                 >
-                  <div className="flex h-4 shrink-0 items-center justify-center">
+                  {/* A day with no room under its number for "+N" shows it beside the number (#1443). */}
+                  <div className="flex h-4 shrink-0 items-center justify-center has-[[data-day-overflow]]:justify-between">
                     <span className={cn(
                       'inline-flex h-4 min-w-4 items-center justify-center rounded-full px-0.5 text-3xs leading-tight',
                       today && 'bg-primary font-bold text-primary-foreground',
                     )}>
                       {format(date, 'd')}
                     </span>
+                    <span data-day-fold-slot className="flex h-4 items-center [&_[data-day-overflow]]:py-0 [&_[data-day-overflow]]:leading-none" />
                   </div>
                   {inMonth && (
                     <SpanningEventRows
@@ -198,6 +200,7 @@ function MiniMonth({
                       short
                       className="mt-0.5"
                       triggerClassName="min-h-0 justify-center px-0.5 py-px text-4xs leading-tight"
+                      foldSlot="[data-day-fold-slot]"
                     />
                   )}
                 </div>

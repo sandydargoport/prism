@@ -22,6 +22,8 @@ interface UseCardCapacityResult {
   fitWithOverflow: number | null;
   /** Number of cards that fit when overflow is NOT shown. `null` until first measurement. */
   fitWithoutOverflow: number | null;
+  /** The cell's measured height in px. `null` until first measurement. */
+  cellHeight: number | null;
 }
 
 /**
@@ -66,7 +68,7 @@ export function useCardCapacity({
   }, []);
 
   if (cellHeight === null || cardHeight === undefined || cardHeight <= 0) {
-    return { cellRef, fitWithOverflow: null, fitWithoutOverflow: null };
+    return { cellRef, fitWithOverflow: null, fitWithoutOverflow: null, cellHeight };
   }
 
   // N stacked cards with gap take N*cardHeight + (N-1)*gap. Solve for N:
@@ -79,7 +81,7 @@ export function useCardCapacity({
   const usableWithPopover = Math.max(0, usable - popoverHeight - (popoverHeight > 0 ? gap : 0));
   const fitWithOverflow = Math.max(minVisible, Math.floor((usableWithPopover + gap) / slot));
 
-  return { cellRef, fitWithOverflow, fitWithoutOverflow };
+  return { cellRef, fitWithOverflow, fitWithoutOverflow, cellHeight };
 }
 
 /**
