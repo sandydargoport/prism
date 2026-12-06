@@ -21,7 +21,8 @@ type Direction = { steps: string[]; text: string; phone: boolean };
 const HELP = path.join(__dirname, '..', 'src', 'app', 'help', 'HelpView.tsx');
 
 const decode = (s: string) => s
-  .replace(/<[^>]+>/g, '')
+  // The only markup inside a <Go> is <strong>.
+  .replace(/<\/?strong>/g, '')
   .replace(/&gt;/g, '>')
   .replace(/&apos;/g, "'")
   .replace(/&quot;/g, '"')
