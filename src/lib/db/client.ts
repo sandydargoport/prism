@@ -42,6 +42,9 @@ import * as schema from './schema';
  */
 export const DB_SESSION_PARAMS = { TimeZone: 'UTC' } as const;
 
+/** Type parameters from their JavaScript values, as postgres 3 did. */
+export const DB_INFER_TYPES = true;
+
 let _client: ReturnType<typeof postgres> | null = null;
 let _db: ReturnType<typeof drizzle<typeof schema>> | null = null;
 
@@ -74,6 +77,11 @@ function getClient(): ReturnType<typeof postgres> {
       // written in the session's zone. A server set to local time would
       // store local clock time that then reads back hours off.
       connection: DB_SESSION_PARAMS,
+      // postgres 4 sends parameters untyped and lets the server pick each
+      // type, so a boolean in a raw sql`` template whose query does not fix
+      // its type comes back as the text 'true'. infer keeps postgres 3's
+      // typing from the JavaScript value.
+      infer: DB_INFER_TYPES,
       // Transform options for consistent data handling
       transform: {
         undefined: null,

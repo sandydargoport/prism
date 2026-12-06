@@ -13,7 +13,7 @@
  *   - DB_PASSWORD in .env (or as env var)
  */
 
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { getTestDb, closeTestDb } from './testDb';
 import * as schema from '../schema';
 import { memberOrder } from '../memberOrder';
@@ -378,5 +378,14 @@ describeIf('Family member ordering', () => {
     for (let attempt = 0; attempt < 5; attempt += 1) {
       expect(await readIds()).toEqual(ids);
     }
+  });
+});
+
+// ─── Parameter types ─────────────────────────────────────────────────────────
+
+describeIf('Parameter types', () => {
+  it('a boolean in a raw query comes back as a boolean, not the text "true"', async () => {
+    const rows = await db.execute(sql`select ${true} as flag`);
+    expect(rows[0]?.flag).toBe(true);
   });
 });

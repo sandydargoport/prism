@@ -19,7 +19,8 @@
  * that member's row. Nothing else is touched.
  */
 
-const postgres = require('postgres');
+// postgres 4 is an ES module; require() returns its namespace.
+const postgres = require('postgres').default;
 const bcrypt = require('bcryptjs');
 
 const DATABASE_URL = process.env.DATABASE_URL;

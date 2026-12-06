@@ -30,6 +30,14 @@ describe('database session time zone', () => {
     expect(postgres.mock.calls[0][1]).toMatchObject({ connection: { TimeZone: 'UTC' } });
   });
 
+  it('the app client types parameters from their values, as postgres 3 did', async () => {
+    process.env.DATABASE_URL = 'postgres://prism:example@db.invalid:5432/prism';
+    const postgres = (await import('postgres')).default as unknown as jest.Mock;
+    const { db } = await import('../client');
+    void db.select;
+    expect(postgres.mock.calls[0][1]).toMatchObject({ infer: true });
+  });
+
   it.each([
     'scripts/migrate.js',
     'scripts/reset-pin.js',
@@ -40,6 +48,6 @@ describe('database session time zone', () => {
 
   it('the seed uses the shared session parameters', () => {
     const source = fs.readFileSync(path.join(repoRoot, 'src/lib/db/seed.ts'), 'utf8');
-    expect(source).toMatch(/postgres\(connectionString,\s*\{\s*connection:\s*DB_SESSION_PARAMS\s*\}\)/);
+    expect(source).toMatch(/postgres\(connectionString,\s*\{\s*connection:\s*DB_SESSION_PARAMS,\s*infer:\s*DB_INFER_TYPES\s*\}\)/);
   });
 });

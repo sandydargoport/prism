@@ -10,7 +10,7 @@ import path from 'path';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
 import * as schema from '../schema';
-import { DB_SESSION_PARAMS } from '../client';
+import { DB_INFER_TYPES, DB_SESSION_PARAMS } from '../client';
 
 function getDbPassword(): string {
   // If already set in environment, use it
@@ -61,6 +61,7 @@ export function getTestDb(): ReturnType<typeof drizzle<typeof schema>> {
       // The same session zone as the app, so now() defaults on zone-less
       // columns are UTC here too, whatever the test database's default is.
       connection: DB_SESSION_PARAMS,
+      infer: DB_INFER_TYPES,
     });
 
     _testDb = drizzle(_testClient, { schema });

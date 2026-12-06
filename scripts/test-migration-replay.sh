@@ -406,6 +406,13 @@ if ! git rev-parse -q --verify "refs/tags/$OLD_TAG" >/dev/null; then
 fi
 OLD_DIR="$(mktemp -d)"
 git archive "$OLD_TAG" src/lib/db/init drizzle scripts/migrate.js | tar -x -C "$OLD_DIR"
+# v1.30.1's migrate.js calls require('postgres') as the function postgres 3
+# exported. postgres 4 is an ES module whose require() gives its namespace, so
+# the old script gets a shim beside it that hands over the default export.
+mkdir -p "$OLD_DIR/node_modules/postgres"
+echo '{"name":"postgres","main":"index.js"}' > "$OLD_DIR/node_modules/postgres/package.json"
+echo "const m = require('${REPO_ROOT}/node_modules/postgres'); module.exports = m.default || m;" \
+  > "$OLD_DIR/node_modules/postgres/index.js"
 
 INIT_DIR_SAVED="$INIT_DIR"
 INIT_DIR="$OLD_DIR/src/lib/db/init"
