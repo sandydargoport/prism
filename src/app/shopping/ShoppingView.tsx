@@ -303,7 +303,7 @@ export function ShoppingView() {
                             <span className="ml-1.5 w-3 h-3 rounded-full inline-block"
                               style={{ backgroundColor: assignedMember.color }} title={`Assigned to ${assignedMember.name}`} />
                           )}
-                          <Badge variant="outline" className="ml-2 text-xs">{list.items.length}</Badge>
+                          <Badge variant="outline" className="ml-2 text-xs">{list.items.filter((i) => !i.checked).length}</Badge>
                         </Button>
                       );
                     })}
