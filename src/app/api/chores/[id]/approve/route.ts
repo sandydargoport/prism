@@ -14,7 +14,7 @@ import { chores, choreCompletions, users } from '@/lib/db/schema';
 import { eq, and, isNull } from 'drizzle-orm';
 import { requireAuth, requireRole } from '@/lib/auth';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
-import { dueAfterApprovedTick } from '@/lib/services/choreCompletion';
+import { scheduleAfterApprovedTick } from '@/lib/services/choreCompletion';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
 import { todayKey } from '@/lib/utils/zonedDate';
 import { logActivity } from '@/lib/services/auditLog';
@@ -79,6 +79,7 @@ export async function POST(
         customIntervalDays: chores.customIntervalDays,
         startDay: chores.startDay,
         timesPerDay: chores.timesPerDay,
+        roundDue: chores.roundDue,
       })
       .from(chores)
       .where(eq(chores.id, choreId));
@@ -151,12 +152,12 @@ export async function POST(
         .where(eq(choreCompletions.id, pendingCompletion.id));
 
       // After the approval, so a twice-a-day chore counts this tick (#1107).
-      const nextDue = await dueAfterApprovedTick(tx, chore, today, timeZone);
+      const schedule = await scheduleAfterApprovedTick(tx, chore, today, timeZone);
       await tx
         .update(chores)
         .set({
           lastCompleted: pendingCompletion.completedAt,
-          nextDue,
+          ...schedule,
           updatedAt: now,
         })
         .where(eq(chores.id, choreId));

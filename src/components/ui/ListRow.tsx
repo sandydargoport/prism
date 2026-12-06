@@ -13,13 +13,15 @@ export interface ListRowProps {
   meta?: React.ReactNode;
   /** Shown only while `editing`. */
   actions?: React.ReactNode;
+  /** One quiet control shown always, beside the row's button, such as a row's own menu. */
+  trailing?: React.ReactNode;
   editing?: boolean;
   highlighted?: boolean;
   onClick?: () => void;
   className?: string;
 }
 
-export function ListRow({ mark, title, meta, actions, editing = false, highlighted = false, onClick, className }: ListRowProps) {
+export function ListRow({ mark, title, meta, actions, trailing, editing = false, highlighted = false, onClick, className }: ListRowProps) {
   const Tag = onClick ? 'button' : 'div';
   return (
     <div className={cn('flex min-h-[56px] items-center gap-3 rounded-2xl px-3', highlighted && 'bg-foreground/[0.08]', className)} data-list-row>
@@ -32,6 +34,7 @@ export function ListRow({ mark, title, meta, actions, editing = false, highlight
         <span className="min-w-0 flex-1 truncate text-body">{title}</span>
         {meta && <span className="shrink-0 text-caption text-muted-foreground">{meta}</span>}
       </Tag>
+      {trailing}
       {editing && actions && <span className="flex shrink-0 items-center gap-1" data-list-row-actions>{actions}</span>}
     </div>
   );

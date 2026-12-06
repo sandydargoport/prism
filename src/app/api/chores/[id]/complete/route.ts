@@ -16,8 +16,8 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole } from '@/lib/auth';
 import { requireEverydayAuth, logWallChange } from '@/lib/auth/everydayAuth';
 import { db } from '@/lib/db/client';
-import { chores, choreCompletions, users } from '@/lib/db/schema';
-import { eq, desc } from 'drizzle-orm';
+import { chores, choreCompletions, choreRoundEvents, users } from '@/lib/db/schema';
+import { and, asc, desc, eq, gt, lt } from 'drizzle-orm';
 import { completeChoreSchema, validateRequest } from '@/lib/validations';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { rateLimitGuard } from '@/lib/cache/rateLimit';
@@ -88,6 +88,7 @@ export async function POST(
         customIntervalDays: chores.customIntervalDays,
         startDay: chores.startDay,
         timesPerDay: chores.timesPerDay,
+        roundDue: chores.roundDue,
         nextDue: chores.nextDue,
       })
       .from(chores)
@@ -303,11 +304,26 @@ export async function DELETE(
         .limit(1);
       const mostRecent = remaining[0];
 
+      // A round postponed before this tick (#1185) is postponed again: its
+      // first postpone since the tick before holds its normal day.
+      const [postponed] = await tx
+        .select({ dueWas: choreRoundEvents.dueWas })
+        .from(choreRoundEvents)
+        .where(and(
+          eq(choreRoundEvents.choreId, choreId),
+          eq(choreRoundEvents.action, 'postponed'),
+          lt(choreRoundEvents.createdAt, latest.completedAt),
+          ...(mostRecent ? [gt(choreRoundEvents.createdAt, mostRecent.completedAt)] : []),
+        ))
+        .orderBy(asc(choreRoundEvents.createdAt))
+        .limit(1);
+
       await tx
         .update(chores)
         .set({
           lastCompleted: mostRecent?.completedAt ?? null,
           nextDue: dueAgain,
+          roundDue: postponed?.dueWas ?? null,
           updatedAt: new Date(),
         })
         .where(eq(chores.id, choreId));

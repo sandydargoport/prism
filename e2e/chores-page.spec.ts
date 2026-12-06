@@ -282,4 +282,59 @@ test.describe('the Chores page', () => {
       for (const id of made) await page.request.delete(`/api/chores/${id}`);
     }
   });
+  // #1185: a round can be postponed by a day or a week from the Do list, and
+  // skipped with a parent's PIN. The chore keeps its usual repeat, a skip
+  // earns nothing, and History says which happened and who did it.
+  test('a round postponed a day moves to Tomorrow, and a skip sends it to its next normal day', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    const today = await householdToday(page);
+    const addDays = (key: string, n: number) => {
+      const d = new Date(`${key}T12:00:00Z`);
+      d.setUTCDate(d.getUTCDate() + n);
+      return d.toISOString().slice(0, 10);
+    };
+    const weekday = String(new Date(`${today}T12:00:00Z`).getUTCDay());
+    const title = `Take out the bins ${Date.now()}`;
+    const created = await page.request.post('/api/chores', {
+      data: { title, category: 'trash', frequency: 'weekly', startDay: weekday, pointValue: 4, requiresApproval: false, nextDue: today },
+    });
+    expect(created.status()).toBe(201);
+    const chore = await created.json();
+    const stored = async () => ((await (await page.request.get('/api/chores?includeFuture=true')).json()).chores as Array<{ id: string; nextDue?: string; roundDue?: string }>)
+      .find((c) => c.id === chore.id)!;
+    const completions = async () => ((await (await page.request.get('/api/chores/completions?days=2&limit=100')).json()).completions as Array<{ choreId: string }>)
+      .filter((c) => c.choreId === chore.id).length;
+    // The sign-in prompt may ask who first; the signed-in parent is the answer.
+    const pick = async (item: string) => {
+      await page.getByRole('button', { name: `More for ${title}` }).click();
+      await page.getByRole('menuitem', { name: item }).click();
+      const who = page.getByRole('dialog');
+      if (await who.isVisible().catch(() => false)) await who.getByRole('button').first().click();
+    };
+    try {
+      await page.goto('/chores');
+      const inSection = (id: string) => page.locator(`[data-chores-section="${id}"] [data-list-row]`).filter({ hasText: title });
+      await expect(inSection('today')).toBeVisible({ timeout: 60_000 });
+
+      await pick('Postpone a day');
+      await expect(inSection('tomorrow'), 'under Tomorrow once postponed').toBeVisible({ timeout: 15_000 });
+      await expect(inSection('tomorrow')).toContainText('Postponed');
+      await expect(inSection('today')).toHaveCount(0);
+      expect(await stored()).toMatchObject({ nextDue: addDays(today, 1), roundDue: today });
+
+      await pick('Skip this round');
+      await expect.poll(async () => (await stored()).nextDue?.slice(0, 10), { timeout: 15_000 }).toBe(addDays(today, 7));
+      expect((await stored()).roundDue, 'the postpone is cleared').toBeUndefined();
+      await expect(inSection('later'), 'next week, on its normal day').toBeVisible({ timeout: 15_000 });
+      expect(await completions(), 'a skip earns nothing').toBe(0);
+
+      await page.getByRole('button', { name: /History/i }).click();
+      const history = page.locator('[data-chore-round]').filter({ hasText: title });
+      await expect(history.filter({ hasText: 'Skipped' })).toBeVisible({ timeout: 15_000 });
+      await expect(history.filter({ hasText: 'Postponed to' })).toBeVisible();
+    } finally {
+      await page.request.delete(`/api/chores/${chore.id}`);
+    }
+  });
 });

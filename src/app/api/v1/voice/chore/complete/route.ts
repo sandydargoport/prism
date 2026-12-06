@@ -58,6 +58,7 @@ export async function POST(request: NextRequest) {
           customIntervalDays: chores.customIntervalDays,
           startDay: chores.startDay,
           timesPerDay: chores.timesPerDay,
+          roundDue: chores.roundDue,
           enabled: chores.enabled,
         })
         .from(chores)

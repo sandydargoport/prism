@@ -53,6 +53,15 @@ A parent's own tick always counts at once.
 
 When the chore is done, its next due date moves on by its frequency (or to its reset day), and it drops off the do list until then.
 
+#### Postponing or skipping a round
+
+The **…** at the end of a chore's row on the do list has:
+
+- **Postpone a day** and **Postpone a week**: the chore moves to that day and says *Postponed*. A chore that is already late moves a day or a week from today. It keeps its usual repeat: once it is done, the next round is due on its normal day, not a day or a week later than that. Anyone who can tick the chore can postpone it.
+- **Skip this round**: asks for a parent's PIN and lets this round go. It earns no points and does not count as done; the next round comes on its normal day.
+
+History lists each postpone and skip with who did it, or *On the wall* for a postpone made at the wall without a PIN.
+
 #### On the wall, without the PIN
 
 *Settings > Security > Require the PIN for every change* decides whether the wall asks for a PIN to tick a chore.

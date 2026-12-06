@@ -127,3 +127,27 @@ describe('the Do list on the household clock (#1227)', () => {
     expect(petTickLine([tick], 'Asia/Tokyo')).toBe('Emma 10:40 PM');
   });
 });
+
+describe('postponing and skipping a round (#1185)', () => {
+  const bins = chore({ id: 'bins', title: 'Take out the bins', frequency: 'weekly' });
+
+  it('gives each chore to do a menu of its own, and none to a pet chore already done', () => {
+    render(<ChoresDoList chores={[bins, fedOnce]} today={today} onTick={jest.fn()} onApprove={jest.fn()} canApprove
+      onPostpone={jest.fn()} onSkip={jest.fn()} />);
+    expect(screen.getByRole('button', { name: 'More for Take out the bins' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'More for Feed Biscuit' })).toBeNull();
+  });
+
+  it('has no menu where nothing can be postponed or skipped', () => {
+    render(<ChoresDoList chores={[bins]} today={today} onTick={jest.fn()} onApprove={jest.fn()} canApprove />);
+    expect(screen.queryByRole('button', { name: 'More for Take out the bins' })).toBeNull();
+  });
+
+  it('says a postponed round is postponed, under the day it now falls on', () => {
+    const moved = chore({ id: 'bins', title: 'Take out the bins', frequency: 'weekly', nextDue: '2026-11-13', roundDue: '2026-11-12' });
+    render(<ChoresDoList chores={[moved]} today={today} onTick={jest.fn()} onApprove={jest.fn()} canApprove />);
+    const tomorrow = document.querySelector('[data-chores-section="tomorrow"]') as HTMLElement;
+    expect(within(tomorrow).getByText('Take out the bins')).toBeTruthy();
+    expect(within(tomorrow).getByText(/Postponed/)).toBeTruthy();
+  });
+});

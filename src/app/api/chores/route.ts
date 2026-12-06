@@ -102,6 +102,7 @@ export async function GET(request: NextRequest) {
           lastCompleted: chores.lastCompleted,
           nextDue: chores.nextDue,
           nextDueTime: chores.nextDueTime,
+          roundDue: chores.roundDue,
           timesPerDay: chores.timesPerDay,
           kind: chores.kind,
           petId: chores.petId,
@@ -185,6 +186,8 @@ export async function GET(request: NextRequest) {
         const pendingCompletion = pendingMap.get(row.id);
         return {
           ...formatChoreRow(row, pendingCompletion),
+          // The round's normal day while it is postponed (#1185).
+          ...(row.roundDue ? { roundDue: row.roundDue } : {}),
           doneToday: doneToday.get(row.id) ?? 0,
           ...(row.petId ? { todayTicks: ticksByChore.get(row.id) ?? [] } : {}),
         };
