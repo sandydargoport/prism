@@ -30,10 +30,10 @@ describe('bundler per script', () => {
     expect(scripts.build).toContain('--webpack');
   });
 
-  it('runs the browser tests on webpack, the bundler the build uses', () => {
+  it('keeps a webpack dev server for browser tests run with E2E_SERVER=dev', () => {
     expect(scripts['dev:webpack']).toMatch(/^next dev\b.*--webpack/);
-    const config = readFileSync(resolve(__dirname, '../../../playwright.config.ts'), 'utf8');
-    expect(config).toMatch(/command:\s*['`]npm run dev:webpack\b/);
+    const server = readFileSync(resolve(__dirname, '../testing/e2eServer.ts'), 'utf8');
+    expect(server).toMatch(/npm run dev:webpack\b/);
   });
 
   // npm runs `pre<name>` only for the script of that exact name, so each dev

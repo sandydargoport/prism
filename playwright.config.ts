@@ -1,5 +1,6 @@
 import { resolve } from 'path';
 import { defineConfig, devices } from '@playwright/test';
+import { e2eServerCommand, usesDevServer } from './src/lib/testing/e2eServer';
 
 // The port the test server runs on. Locally, an existing server on it is
 // reused only when E2E_REUSE_SERVER=1: on a machine that also runs a Prism
@@ -48,12 +49,15 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // The browser tests run on webpack, the bundler production builds use;
-    // `npm run dev` is Turbopack for day-to-day work (see devBundler.test.ts).
-    command: `npm run dev:webpack -- -p ${port} -H localhost`,
+    // A production build by default: run `npm run build` first. E2E_SERVER=dev
+    // runs the webpack dev server instead (see src/lib/testing/e2eServer.ts).
+    command: e2eServerCommand(process.env, port),
     url: baseURL,
+    // A dev server compiles the first page before it answers.
+    timeout: usesDevServer(process.env) ? 180_000 : 60_000,
     // Keep idle connections for 10 minutes, not Node's 5 seconds: an API
     // request that reused one as the server closed it failed with ECONNRESET.
+    // `next start` takes --keepAliveTimeout; `next dev` has no such flag.
     env: { NODE_OPTIONS: `${process.env.NODE_OPTIONS ?? ''} --require ${resolve(__dirname, 'e2e/keep-alive.js')}`.trim() },
     reuseExistingServer: !process.env.CI && process.env.E2E_REUSE_SERVER === '1',
   },

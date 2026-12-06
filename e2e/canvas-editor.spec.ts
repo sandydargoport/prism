@@ -297,7 +297,17 @@ test.describe('canvas editor (#1265)', () => {
         () => page.evaluate(() => JSON.parse(localStorage.getItem('prism:display-sync-base') ?? 'null')?.displayId ?? null).catch(() => null),
         { timeout: 60_000 },
       ).toBe(display.id);
-      const before = await page.evaluate(() => localStorage.getItem('prism-perf-mode'));
+      // The reload can still be under way: a read it cuts off is tried again.
+      let before: string | null = null;
+      for (let tries = 0; ; tries++) {
+        try {
+          before = await page.evaluate(() => localStorage.getItem('prism-perf-mode'));
+          break;
+        } catch (err) {
+          if (tries >= 4 || !String(err).includes('Execution context was destroyed')) throw err;
+          await page.waitForLoadState('load');
+        }
+      }
 
       // Edit opens its own editor on the canvas, on the dashboard it was showing.
       await page.goto(`/d/${layout.slug}?edit=1`);

@@ -247,6 +247,12 @@ jobs:
       - name: Seed database
         run: npm run db:seed
 
+      # The browser tests run against a production build (`next start`), not
+      # a dev server that compiles each page on first request (see
+      # src/lib/testing/e2eServer.ts).
+      - name: Build
+        run: npm run build
+
       - name: Run e2e modality suite
         run: npx playwright test e2e/reverse-proxy.spec.ts e2e/mobile-pwa-settings.spec.ts e2e/display-registry.spec.ts --reporter=list
 
@@ -254,7 +260,7 @@ jobs:
       # rendered box in the wrong place, which no unit test can see. The classes
       # and props were correct each time.
       - name: Run calendar geometry suite
-        # The dev server this starts runs in Tokyo, the chromium-chicago
+        # The server this starts runs in Tokyo, the chromium-chicago
         # project's browser in Chicago, and the default project's browser
         # follows TZ, so a date passed between them in the wrong form shows.
         env:
@@ -350,6 +356,12 @@ jobs:
       - name: Seed database
         run: npm run db:seed
 
+      # The browser tests run against a production build (`next start`), not
+      # a dev server that compiles each page on first request (see
+      # src/lib/testing/e2eServer.ts).
+      - name: Build
+        run: npm run build
+
       - name: Run browser specs (shard ${{ matrix.shard }} of 2)
         run: |
           specs=""
@@ -443,6 +455,12 @@ jobs:
 
       - name: Seed database
         run: npm run db:seed
+
+      # The browser tests run against a production build (`next start`), not
+      # a dev server that compiles each page on first request (see
+      # src/lib/testing/e2eServer.ts).
+      - name: Build
+        run: npm run build
 
       # Detect whether Linux baselines have been captured yet. Until they
       # are, the compare run would fail every push because Playwright reports
