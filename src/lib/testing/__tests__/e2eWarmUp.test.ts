@@ -12,21 +12,25 @@ const ROOT = join(__dirname, '..', '..', '..', '..');
 
 describe('warmUpPlan', () => {
   it('opens the sign-in page, then the dashboard and the busiest pages signed in', () => {
-    expect(warmUpPlan({ CI: 'true', E2E_HAS_TEST_DB: '1' })).toEqual({
+    expect(warmUpPlan({ CI: 'true', E2E_SERVER: 'dev', E2E_HAS_TEST_DB: '1' })).toEqual({
       signedOut: ['/login'],
       signedIn: ['/', '/calendar', '/settings'],
     });
   });
 
   it('stays signed out without the seeded test database', () => {
-    expect(warmUpPlan({ CI: 'true' })).toEqual({ signedOut: ['/login'], signedIn: [] });
+    expect(warmUpPlan({ CI: 'true', E2E_SERVER: 'dev' })).toEqual({ signedOut: ['/login'], signedIn: [] });
   });
 
   it('runs only on CI unless asked: E2E_WARM_UP=1 on, E2E_WARM_UP=0 off', () => {
     const none = { signedOut: [], signedIn: [] };
     expect(warmUpPlan({ E2E_HAS_TEST_DB: '1' })).toEqual(none);
-    expect(warmUpPlan({ CI: 'true', E2E_WARM_UP: '0', E2E_HAS_TEST_DB: '1' })).toEqual(none);
+    expect(warmUpPlan({ CI: 'true', E2E_SERVER: 'dev', E2E_WARM_UP: '0', E2E_HAS_TEST_DB: '1' })).toEqual(none);
     expect(warmUpPlan({ E2E_WARM_UP: '1' }).signedOut).toEqual(['/login']);
+  });
+
+  it('skips a production build on CI: it has nothing to compile', () => {
+    expect(warmUpPlan({ CI: 'true', E2E_HAS_TEST_DB: '1' })).toEqual({ signedOut: [], signedIn: [] });
   });
 
   it('gives a cold page longer than a test gets (30s)', () => {

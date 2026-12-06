@@ -11,7 +11,7 @@ All notable changes to Prism are documented in this file.
 
 ### Internal
 - **The browser-test server keeps idle connections for 10 minutes.** Node closes an idle connection after 5 seconds, and a test request that reused one just then failed with ECONNRESET now and then on CI.
-- **The browser tests open the busiest pages before the first test.** On CI the first test in a run sometimes timed out while the dev server compiled the page it opened, and passed on a rerun. Playwright's global setup now opens the sign-in page, the dashboard, Calendar and Settings first, and waits until they finish loading.
+- **The browser tests run against a production build.** They ran on the webpack dev server, which compiles each page the first time it is asked for: the first test to open a page sometimes timed out on CI, and over a full run the server grew to about 4.3 GB, past the memory a local test stack has. CI now runs `npm run build` and the tests use `next start`, which peaked at 0.46 GB over the same specs. `E2E_SERVER=dev` brings the dev server back, and with it Playwright first opens the busiest pages on CI so no test waits on their compile.
 
 ## [1.32.0] – 2026-12-05
 

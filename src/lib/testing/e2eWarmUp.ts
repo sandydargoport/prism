@@ -1,5 +1,8 @@
+import { usesDevServer } from './e2eServer';
+
 /**
- * Warm the dev server before the browser tests start.
+ * Warm the dev server before the browser tests start, when they run on one
+ * (E2E_SERVER=dev; see e2eServer.ts).
  *
  * The browser tests run on `next dev`, which compiles a page, its client code
  * and each API route the first time they are asked for. On CI the first test
@@ -12,12 +15,13 @@
  */
 
 /**
- * The pages to open, signed out first, then signed in. On CI only, where the
- * tests open these pages anyway; a local run of a few specs would pay for
- * pages it never uses. E2E_WARM_UP=1 turns it on locally, E2E_WARM_UP=0 off.
+ * The pages to open, signed out first, then signed in. On CI against the dev
+ * server only: a production build has nothing to compile, and a local run of a
+ * few specs would pay for pages it never uses. E2E_WARM_UP=1 turns it on,
+ * E2E_WARM_UP=0 off.
  */
 export function warmUpPlan(env: Record<string, string | undefined>): { signedOut: string[]; signedIn: string[] } {
-  const on = env.E2E_WARM_UP ? env.E2E_WARM_UP === '1' : !!env.CI;
+  const on = env.E2E_WARM_UP ? env.E2E_WARM_UP === '1' : !!env.CI && usesDevServer(env);
   if (!on) return { signedOut: [], signedIn: [] };
   return {
     signedOut: ['/login'],
