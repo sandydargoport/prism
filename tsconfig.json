@@ -19,7 +19,6 @@
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noUncheckedIndexedAccess": true,
-    "baseUrl": ".",
     "paths": {
       "@/*": [
         "./src/*"
@@ -45,7 +44,8 @@
         "name": "next"
       }
     ],
-    "allowJs": true
+    "allowJs": true,
+    "types": ["node", "jest"]
   },
   "include": [
     "next-env.d.ts",
