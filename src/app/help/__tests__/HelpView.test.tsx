@@ -175,3 +175,22 @@ describe('Help after the new look (#1308)', () => {
     expect(topics()).not.toContain('Dashboard Editor');
   });
 });
+
+describe('directions are marked so the browser check follows them (#1423)', () => {
+  it('every "A > B" in every topic is inside a <Go>', () => {
+    render(<HelpView />);
+    const loose: string[] = [];
+    // What's new quotes past release notes, which describe the app as it was.
+    for (const name of topics().filter((t) => t !== "What's new")) {
+      fireEvent.click(screen.getByRole('button', { name }));
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        if (n.textContent?.includes('>') && !n.parentElement?.closest('[data-help-go]')) {
+          loose.push(`${name}: ${n.parentElement?.textContent?.trim().slice(0, 80)}`);
+        }
+      }
+      fireEvent.click(screen.getByRole('button', { name: 'Back to Help' }));
+    }
+    expect(loose).toEqual([]);
+  });
+});
