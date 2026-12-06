@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
-import { choreCompletions, chores, users } from '@/lib/db/schema';
+import { choreCompletions, choreRoundEvents, chores, users } from '@/lib/db/schema';
 import { eq, desc, gte, sql } from 'drizzle-orm';
 import { getCached } from '@/lib/cache/redis';
 import { subDays } from 'date-fns';
@@ -15,7 +15,7 @@ import { logError } from '@/lib/utils/logError';
 export async function GET(request: NextRequest) {
   const auth = await getDisplayAuth();
   if (!auth) {
-    return NextResponse.json({ completions: [] });
+    return NextResponse.json({ completions: [], rounds: [] });
   }
 
   try {
@@ -68,7 +68,40 @@ export async function GET(request: NextRequest) {
         .orderBy(desc(choreCompletions.completedAt))
         .limit(limit);
 
+      // Rounds postponed or skipped (#1185), shown in History as such.
+      const rounds = await db
+        .select({
+          id: choreRoundEvents.id,
+          choreId: choreRoundEvents.choreId,
+          choreTitle: chores.title,
+          choreCategory: chores.category,
+          action: choreRoundEvents.action,
+          at: choreRoundEvents.createdAt,
+          dueWas: choreRoundEvents.dueWas,
+          dueNow: choreRoundEvents.dueNow,
+          byId: users.id,
+          byName: users.name,
+          byColor: users.color,
+        })
+        .from(choreRoundEvents)
+        .innerJoin(chores, eq(choreRoundEvents.choreId, chores.id))
+        .leftJoin(users, eq(choreRoundEvents.byUser, users.id))
+        .where(gte(choreRoundEvents.createdAt, since))
+        .orderBy(desc(choreRoundEvents.createdAt))
+        .limit(limit);
+
       return {
+        rounds: rounds.map((r) => ({
+          id: r.id,
+          choreId: r.choreId,
+          choreTitle: r.choreTitle,
+          choreCategory: r.choreCategory,
+          action: r.action,
+          at: r.at.toISOString(),
+          dueWas: r.dueWas,
+          dueNow: r.dueNow,
+          by: r.byId ? { id: r.byId, name: r.byName ?? '', color: r.byColor ?? '#888888' } : null,
+        })),
         completions: rows.map((r) => ({
           id: r.id,
           choreId: r.choreId,

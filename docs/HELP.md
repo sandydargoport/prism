@@ -79,7 +79,7 @@ Tasks are to-do items that you can assign to someone and give a due date, a prio
 
 ### [Chores](features/CHORES.md)
 
-Chores are household jobs that come round again, each with a person, a frequency and points. The Chores page opens on what to do today, tomorrow and later this week, and parents set chores up behind **Manage**. A chore can need a parent's approval before its points count. A chore can also be **For** a pet, added under **Settings > Family Members**, and then says who did it today. When **Require the PIN for every change** is off, a named wall screen can tick chores without a PIN.
+Chores are household jobs that come round again, each with a person, a frequency and points. The Chores page opens on what to do today, tomorrow and later this week, and parents set chores up behind **Manage**. A chore can need a parent's approval before its points count. A round can be postponed by a day or a week, or skipped with a parent's PIN, and the chore keeps its usual repeat. A chore can also be **For** a pet, added under **Settings > Family Members**, and then says who did it today. When **Require the PIN for every change** is off, a named wall screen can tick chores without a PIN.
 
 ### [Goals & Points](features/GOALS.md)
 

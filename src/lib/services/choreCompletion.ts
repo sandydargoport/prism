@@ -35,6 +35,8 @@ export type CompletableChore = {
   startDay: string | null;
   /** Ticks a daily chore needs each day (#1107); 1 when absent. */
   timesPerDay?: number | null;
+  /** The waiting round's normal due day while it is postponed (#1185). */
+  roundDue?: string | null;
 };
 
 /** Something that can run a select: the database or a transaction. */
@@ -67,7 +69,42 @@ export async function dueAfterApprovedTick(
       ));
     if ((row?.n ?? 0) < times) return today;
   }
-  return calculateNextDue(chore.frequency, chore.customIntervalDays, chore.startDay, today);
+  return chore.roundDue
+    ? nextRoundAfter(chore, chore.roundDue, today)
+    : calculateNextDue(chore.frequency, chore.customIntervalDays, chore.startDay, today);
+}
+
+/**
+ * The chore's schedule once a tick is approved: its next due day, and its
+ * postponed round's normal day, kept only while that round is still due.
+ */
+export async function scheduleAfterApprovedTick(
+  reader: Reader,
+  chore: CompletableChore,
+  today: string,
+  timeZone: string,
+): Promise<{ nextDue: string; roundDue: string | null }> {
+  const nextDue = await dueAfterApprovedTick(reader, chore, today, timeZone);
+  return { nextDue, roundDue: nextDue > today ? null : chore.roundDue ?? null };
+}
+
+/**
+ * The round after the one normally due on `anchor` (#1185): the first day
+ * the chore's repeat gives after both `anchor` and `today`. A postponed or
+ * skipped round so leaves the repeat where it was: a weekly chore normally
+ * due Monday, done on Tuesday, is next due the Monday after.
+ */
+export function nextRoundAfter(
+  chore: Pick<CompletableChore, 'frequency' | 'customIntervalDays' | 'startDay'>,
+  anchor: string,
+  today: string,
+): string {
+  let next = calculateNextDue(chore.frequency, chore.customIntervalDays, chore.startDay, anchor);
+  // A round is at least a day, so a year of steps is more than any postpone needs.
+  for (let i = 0; next <= today && i < 366; i++) {
+    next = calculateNextDue(chore.frequency, chore.customIntervalDays, chore.startDay, next);
+  }
+  return next;
 }
 
 /**
@@ -148,7 +185,7 @@ export async function recordChoreCompletion(params: {
         .update(chores)
         .set({
           lastCompleted: comp.completedAt,
-          nextDue: await dueAfterApprovedTick(tx, chore, today, timeZone),
+          ...(await scheduleAfterApprovedTick(tx, chore, today, timeZone)),
           updatedAt: now,
         })
         .where(eq(chores.id, chore.id));

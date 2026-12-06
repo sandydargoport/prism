@@ -54,12 +54,13 @@ export function ChoresView() {
     hideCompleted, setHideCompleted,
     now,
     showCompletions, setShowCompletions,
-    completions, completionsLoading,
+    completions, completionsLoading, rounds,
     sortBy, setSortBy,
     showAddModal, setShowAddModal,
     editingChore, setEditingChore,
     filteredChores,
     completeChore, toggleEnabled, deleteChore, editChore, undoCompletion,
+    postponeChore, skipChore,
     inlineAddChore,
     enabledCount, dueCount,
     confirmDialogProps,
@@ -240,7 +241,7 @@ export function ChoresView() {
 
         <div className="flex-1 overflow-y-auto p-4">
           {showCompletions ? (
-            <ChoreCompletionsList completions={completions} completionsLoading={completionsLoading}
+            <ChoreCompletionsList completions={completions} rounds={rounds} completionsLoading={completionsLoading}
               onUndo={undoCompletion} />
           ) : loading ? (
             <div className="flex items-center justify-center h-full">
@@ -253,6 +254,8 @@ export function ChoresView() {
               timeZone={displayTimezone}
               onTick={(c) => tick(c, () => completeChore(c.id))}
               onApprove={(c) => void completeChore(c.id)}
+              onPostpone={(c, by) => void postponeChore(c, by)}
+              onSkip={(c) => void skipChore(c)}
               canApprove={activeUser?.role === 'parent'}
               groupBy={groupByUser ? 'person' : 'none'}
               people={familyMembers.filter((m) => m.id)}

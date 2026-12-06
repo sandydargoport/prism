@@ -25,6 +25,20 @@ export interface ChoreCompletion {
   approvedAt: string | null;
 }
 
+/** A round postponed or skipped (#1185), as History lists it. */
+export interface ChoreRoundEvent {
+  id: string;
+  choreId: string;
+  choreTitle: string;
+  choreCategory: string;
+  action: 'postponed' | 'skipped';
+  at: string;
+  dueWas: string;
+  dueNow: string;
+  /** Null when the wall did it, with the PIN setting off. */
+  by: { id: string; name: string; color: string } | null;
+}
+
 export function useChoresViewData() {
   const { requireAuth } = useAuth();
   const { confirm, dialogProps: confirmDialogProps } = useConfirmDialog();
@@ -65,6 +79,7 @@ export function useChoresViewData() {
   const [showCompletions, setShowCompletions] = useState(false);
   const [completions, setCompletions] = useState<ChoreCompletion[]>([]);
   const [completionsLoading, setCompletionsLoading] = useState(false);
+  const [rounds, setRounds] = useState<ChoreRoundEvent[]>([]);
   const [sortBy, setSortBy] = usePersistedState<'nextDue' | 'category' | 'frequency'>(
     'prism-chores-sort', 'nextDue', oneOf('nextDue', 'category', 'frequency'),
   );
@@ -78,6 +93,7 @@ export function useChoresViewData() {
       if (res.ok) {
         const data = await res.json();
         setCompletions(data.completions || []);
+        setRounds(data.rounds || []);
       }
     } catch (err) {
       console.error('Error fetching completions:', err);
@@ -299,6 +315,44 @@ export function useChoresViewData() {
     if (showCompletions) fetchCompletions();
   }, [refreshChores, showCompletions, fetchCompletions]);
 
+  /** Moves the waiting round a day or a week later (#1185); anyone who can tick it. */
+  const postponeChore = async (chore: Chore, by: 'day' | 'week'): Promise<boolean> => {
+    const user = await requireAuth("Who's postponing this chore?");
+    if (!user) return false;
+    const res = await fetch(`/api/chores/${chore.id}/postpone`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ by }),
+    });
+    if (!res.ok) {
+      toast({ title: 'Could not postpone the chore.', variant: 'destructive' });
+      return false;
+    }
+    toast({ title: `"${chore.title}" is postponed by a ${by}.` });
+    refreshChores();
+    if (showCompletions) void fetchCompletions();
+    return true;
+  };
+
+  /** Lets the waiting round go, with a parent's PIN (#1185): no points, next round on its normal day. */
+  const skipChore = async (chore: Chore): Promise<boolean> => {
+    const user = await requireAuth('A parent skips this round');
+    if (!user) return false;
+    if (user.role !== 'parent') {
+      toast({ title: 'Only a parent can skip a round.', variant: 'warning' });
+      return false;
+    }
+    const res = await fetch(`/api/chores/${chore.id}/skip`, { method: 'POST' });
+    if (!res.ok) {
+      toast({ title: 'Could not skip the chore.', variant: 'destructive' });
+      return false;
+    }
+    toast({ title: `"${chore.title}" is skipped this round.` });
+    refreshChores();
+    if (showCompletions) void fetchCompletions();
+    return true;
+  };
+
   return {
     now,
     loading, error, refreshChores: handleRefreshChores, familyMembers,
@@ -307,12 +361,13 @@ export function useChoresViewData() {
     showDisabled, setShowDisabled,
     hideCompleted, setHideCompleted,
     showCompletions, setShowCompletions,
-    completions, completionsLoading,
+    completions, completionsLoading, rounds,
     sortBy, setSortBy,
     showAddModal, setShowAddModal,
     editingChore, setEditingChore,
     filteredChores,
     completeChore, toggleEnabled, deleteChore, editChore, undoCompletion,
+    postponeChore, skipChore,
     inlineAddChore,
     enabledCount, dueCount,
     confirmDialogProps,

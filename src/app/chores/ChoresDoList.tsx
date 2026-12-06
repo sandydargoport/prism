@@ -13,6 +13,10 @@ import { useState } from 'react';
 import { ListRow } from '@/components/ui/ListRow';
 import { PersonMark } from '@/components/ui/PersonMark';
 import { Button } from '@/components/ui/button';
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { MoreHorizontal } from 'lucide-react';
 import type { Chore } from '@/types';
 import { isLate, formatReminderTime, petTickLine, householdClock } from '@/lib/utils/reminders';
 import { getDisplayDateKey } from '@/lib/utils/timeFormat';
@@ -65,7 +69,7 @@ export function choresByPerson(chores: Chore[], people: Person[]): Array<{ perso
   return blocks;
 }
 
-export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canApprove, groupBy = 'none', people = [] }: {
+export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canApprove, onPostpone, onSkip, groupBy = 'none', people = [] }: {
   chores: Chore[];
   /** Now. */
   today: Date;
@@ -79,6 +83,10 @@ export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canAp
   onTick: (chore: Chore) => Promise<unknown> | void;
   onApprove: (chore: Chore) => void;
   canApprove: boolean;
+  /** A round a day or a week later (#1185). */
+  onPostpone?: (chore: Chore, by: 'day' | 'week') => void;
+  /** Let this round go, with a parent's PIN (#1185). */
+  onSkip?: (chore: Chore) => void;
 }) {
   const g = choreGroups(chores, today, timeZone);
   // Struck through while its tick saves; the refreshed list then leaves it out.
@@ -95,6 +103,22 @@ export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canAp
   // Late (#1109): its time has passed today, or its day has gone. The
   // household's clock is the wall's, whatever zone the device is in (#1227).
   const { today: nowKey, now: nowTime } = householdClock(timeZone, today);
+  // The round's own menu (#1185): later, or let it go.
+  const roundMenu = (c: Chore) => (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-11 w-11 shrink-0 text-muted-foreground" aria-label={`More for ${c.title}`} data-chore-round-menu>
+          <MoreHorizontal className="h-5 w-5" />
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {onPostpone && <DropdownMenuItem onSelect={() => onPostpone(c, 'day')}>Postpone a day</DropdownMenuItem>}
+        {onPostpone && <DropdownMenuItem onSelect={() => onPostpone(c, 'week')}>Postpone a week</DropdownMenuItem>}
+        {onPostpone && onSkip && <DropdownMenuSeparator />}
+        {onSkip && <DropdownMenuItem onSelect={() => onSkip(c)}>Skip this round</DropdownMenuItem>}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
   const row = (c: Chore, done = false) => {
     const struck = !done && striking.has(c.id);
     const late = isLate(c, nowKey, nowTime);
@@ -108,6 +132,8 @@ export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canAp
       // How many of today's ticks are done, for a chore done more than once a day (#1107).
       timesADay(c) > 1 ? `${Math.min(c.doneToday ?? 0, timesADay(c))} of ${timesADay(c)}` : null,
       c.pointValue ? `${c.pointValue} pts` : null,
+      // Moved from its normal day (#1185).
+      c.roundDue ? 'Postponed' : null,
     ].filter(Boolean).join(' · ');
     return (
       <ListRow
@@ -124,6 +150,7 @@ export function ChoresDoList({ chores, today, timeZone, onTick, onApprove, canAp
           {meta}
         </>}
         onClick={done ? undefined : () => void strike(c)}
+        trailing={!done && (onPostpone || onSkip) ? roundMenu(c) : undefined}
         className={done ? 'opacity-70' : undefined}
       />
     );

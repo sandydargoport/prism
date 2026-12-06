@@ -557,6 +557,8 @@ function ChoresHelp() {
       <P>Family chores with an approval workflow and point system.</P>
       <H2>What to Do</H2>
       <P>The Chores page opens on what to do: <strong>Due today</strong> (late ones and those with no due date included), <strong>Tomorrow</strong> and <strong>Later this week</strong>, each with the person&apos;s dot. Tap a chore to tick it; it leaves the list, and the toast has <strong>Undo</strong>. A chore waiting for a parent shows on one line with <strong>Approve</strong>.</P>
+      <H2>Postpone or Skip</H2>
+      <P>The <strong>&hellip;</strong> at the end of a chore&apos;s row has <strong>Postpone a day</strong> and <strong>Postpone a week</strong>: the chore moves to that day and says <strong>Postponed</strong>. It keeps its usual repeat, so the round after it is due on its normal day. <strong>Skip this round</strong> asks for a parent&apos;s PIN and lets this round go: no points, and the next round comes on its normal day. History lists each postpone and skip with who did it.</P>
       <P>Setting chores up is under <strong>Manage</strong>: every chore with its switch, points and category, the filters, and Group by Person. <strong>Done</strong> goes back to the list.</P>
       <H2>How It Works</H2>
       <Ul>
