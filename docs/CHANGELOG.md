@@ -10,6 +10,7 @@ All notable changes to Prism are documented in this file.
 - **In 3 Months on a 720p screen, "+N" is no longer cut off.** A month that needs six week rows leaves each day about 18px under its number, less than the "+N" row's height, so its bottom was clipped. A day without room for it now shows "+N" beside the day number. ([#1443](https://github.com/sandydargoport/prism/issues/1443))
 
 ### Internal
+- **`ws` and `minimatch` are past two security advisories.** npm overrides move the `ws` used by puppeteer-core and jsdom to 8.23.0 (memory exhaustion from automatic pong replies) and the `minimatch` used by typescript-eslint to 11.0.8 (`escape()` output that matches the wrong text).
 - **The browser-test server keeps idle connections for 10 minutes.** Node closes an idle connection after 5 seconds, and a test request that reused one just then failed with ECONNRESET now and then on CI.
 - **The browser tests open the busiest pages before the first test.** On CI the first test in a run sometimes timed out while the dev server compiled the page it opened, and passed on a rerun. Playwright's global setup now opens the sign-in page, the dashboard, Calendar and Settings first, and waits until they finish loading.
 
