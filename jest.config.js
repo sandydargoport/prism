@@ -26,5 +26,11 @@ module.exports = {
       tsconfig: { allowJs: true, module: 'commonjs' },
       diagnostics: false,
     }],
+    // parse5 8 and its entities dependency ship only as ES modules.
+    '^.+/node_modules/(parse5|entities)/.+\\.js$': ['ts-jest', {
+      tsconfig: { allowJs: true, module: 'commonjs' },
+      diagnostics: false,
+    }],
   },
+  transformIgnorePatterns: ['/node_modules/(?!(parse5|entities)/)'],
 };
