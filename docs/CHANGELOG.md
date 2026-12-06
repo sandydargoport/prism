@@ -21,6 +21,7 @@ All notable changes to Prism are documented in this file.
 - **`ws` and `minimatch` are past two security advisories.** npm overrides move the `ws` used by puppeteer-core and jsdom to 8.23.0 (memory exhaustion from automatic pong replies) and the `minimatch` used by typescript-eslint to 11.0.8 (`escape()` output that matches the wrong text).
 - **The browser-test server keeps idle connections for 10 minutes.** Node closes an idle connection after 5 seconds, and a test request that reused one just then failed with ECONNRESET now and then on CI.
 - **The browser tests run against a production build.** They ran on the webpack dev server, which compiles each page the first time it is asked for: the first test to open a page sometimes timed out on CI, and over a full run the server grew to about 4.3 GB, past the memory a local test stack has. CI now runs `npm run build` and the tests use `next start`, which peaked at 0.46 GB over the same specs. `E2E_SERVER=dev` brings the dev server back, and with it Playwright first opens the busiest pages on CI so no test waits on their compile.
+- **Icons come from lucide-react 1.** The same icons are used; some are drawn a little differently, and the visual baselines are updated to match.
 
 ## [1.32.0] – 2026-12-05
 
