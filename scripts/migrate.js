@@ -21,7 +21,8 @@
  *  That's it — migrate.js picks it up automatically on next container start.
  */
 
-const postgres = require('postgres');
+// postgres 4 is an ES module; require() returns its namespace.
+const postgres = require('postgres').default;
 const fs = require('fs');
 const path = require('path');
 

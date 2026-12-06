@@ -26,11 +26,11 @@ module.exports = {
       tsconfig: { allowJs: true, module: 'commonjs' },
       diagnostics: false,
     }],
-    // parse5 8 and its entities dependency ship only as ES modules.
-    '^.+/node_modules/(parse5|entities)/.+\\.js$': ['ts-jest', {
+    // parse5 8, its entities dependency and postgres 4 ship only as ES modules.
+    '^.+/node_modules/(parse5|entities|postgres)/.+\\.js$': ['<rootDir>/src/test-utils/esmPackageTransform.js', {
       tsconfig: { allowJs: true, module: 'commonjs' },
       diagnostics: false,
     }],
   },
-  transformIgnorePatterns: ['/node_modules/(?!(parse5|entities)/)'],
+  transformIgnorePatterns: ['/node_modules/(?!(parse5|entities|postgres)/)'],
 };
