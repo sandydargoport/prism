@@ -254,6 +254,13 @@ test.describe('the Chores page', () => {
 
       // Group by Person under Manage, then back to the do list.
       await page.locator('[data-chores-manage]').click();
+      // Each category in the filter wears its row's emoji, so the checkmark
+      // column does not read as a gap before the name (#1499).
+      await page.getByRole('button', { name: /^Category/ }).click();
+      for (const [name, emoji] of [['Cleaning', '🧹'], ['Laundry', '🧺'], ['Trash', '🗑️']]) {
+        await expect(page.getByRole('menuitemcheckbox', { name: new RegExp(`${name}$`) }).getByRole('img', { name: emoji })).toBeVisible();
+      }
+      await page.keyboard.press('Escape');
       await page.getByRole('button', { name: /^Group/ }).click();
       await page.getByRole('menuitemcheckbox', { name: 'Person' }).click();
       await page.locator('[data-chores-manage]').click();
