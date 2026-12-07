@@ -624,6 +624,7 @@ function MealsHelp() {
       <P>Weekly meal planner with optional recipe integration.</P>
       <Ul>
         <Li><strong>Plan meals</strong> per day: a name is all you need; optionally link a recipe from your library</Li>
+        <Li><strong>One meal on several days</strong>: when adding a meal, tap more than one day under <strong>Days</strong> (leftovers on Tuesday, Wednesday and Thursday), and it goes on each</Li>
         <Li><strong>Multiple meal types</strong>: Breakfast, Lunch, Dinner, Snack, with an optional time of day</Li>
         <Li><strong>Drag meals between days</strong> to reschedule (touch supported)</Li>
         <Li><strong>Mark as cooked</strong> to track what&apos;s been prepared</Li>
