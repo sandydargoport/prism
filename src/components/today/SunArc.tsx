@@ -23,6 +23,23 @@ import { MoonGlyph } from '@/components/widgets/WeatherWidget';
 import { placeLabels, type Rect } from '@/lib/today/labels';
 
 /** Width of a line of text in the label's font, read from a probe element. */
+/**
+ * The All day line's titles, each once (#1492). A calendar can hold two
+ * copies of one event, each with its own id upstream; the calendar shows
+ * both, but a sentence naming the same thing twice only reads as a mistake.
+ */
+export function allDayTitles(events: Array<{ title: string }>): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const { title } of events) {
+    const key = title.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(title.trim());
+  }
+  return out;
+}
+
 function useTextWidth(probe: React.RefObject<HTMLElement | null>) {
   const canvas = useMemo(() => (typeof document === 'undefined' ? null : document.createElement('canvas')), []);
   return (text: string): { width: number; height: number } => {
@@ -287,7 +304,7 @@ export function SunArc({ events, now, sunrise, sunset, moonrise, moonset, moonPh
 
       {ready && allDay.length > 0 && (
         <div className="absolute left-0 whitespace-nowrap text-caption opacity-90" style={{ top: box.horizon + 18 }} data-arc-all-day>
-          {t('allDay', { titles: allDay.map((e) => e.title).join(', ') })}
+          {t('allDay', { titles: allDayTitles(allDay).join(', ') })}
         </div>
       )}
     </div>
