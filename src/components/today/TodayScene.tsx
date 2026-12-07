@@ -27,10 +27,10 @@ import { SunArc } from './SunArc';
 import { TodayList } from './TodayList';
 import { ComingDays } from './ComingDays';
 import { QuietLines } from './QuietLines';
-import type { BirthdayLike, ChoreLike } from '@/lib/today/quietLines';
+import type { BirthdayLike, ChoreLike, TaskLike } from '@/lib/today/quietLines';
 
 /** The parts a Today layout can show, by widget id. */
-export const TODAY_PARTS = ['clock', 'weather', 'calendar', 'birthdays', 'chores', 'shopping'] as const;
+export const TODAY_PARTS = ['clock', 'weather', 'calendar', 'birthdays', 'chores', 'shopping', 'tasks'] as const;
 
 export function isPartShown(parts: WidgetConfig[], id: string): boolean {
   const part = parts.find((p) => p.i === id);
@@ -84,9 +84,11 @@ export function TodayScene({
   /** Chores, the shopping list and birthdays, for the quiet lines (#911). */
   household?: {
     chores: ChoreLike[];
+    tasks?: TaskLike[];
     lists: Array<{ id: string; name: string; items: Array<{ checked: boolean }> }>;
     birthdays: BirthdayLike[];
     onTickChore?: (choreId: string) => void;
+    onTickTask?: (taskId: string) => void;
     onAddShopping?: () => void;
   };
   /**
@@ -231,6 +233,8 @@ export function TodayScene({
             birthdays={isPartShown(parts, 'birthdays') && (!idle || staysIdle(parts, 'birthdays')) ? household.birthdays : []}
             now={now}
             onTickChore={household.onTickChore}
+            tasks={isPartShown(parts, 'tasks') && (!idle || staysIdle(parts, 'tasks')) ? household.tasks : []}
+            onTickTask={household.onTickTask}
             onAddShopping={household.onAddShopping}
           />
         </div>

@@ -53,7 +53,7 @@ A screen is a device with a name, such as Hallway. A dashboard is a page of widg
 
 ### [Glance](features/DASHBOARD.md)
 
-Glance is the built-in dashboard and the front page on a new install. It draws the day as one scene over the photo: the date and clock, the weather as one line, **Next** and **Later today**, the coming days as short sentences, and quiet lines for chores left, the shopping list and a birthday coming up. It can be edited like any dashboard: its **Widgets** sheet in the editor chooses which parts show (and, with two or more shopping lists, which list the shopping line counts), and **Show the day as an arc** draws the day as the sun's path instead of a list. Glance can be reset to its default but not deleted.
+Glance is the built-in dashboard and the front page on a new install. It draws the day as one scene over the photo: the date and clock, the weather as one line, **Next** and **Later today**, the coming days as short sentences, and quiet lines for chores left, the shopping list, a birthday coming up and, once turned on in Widgets, tasks due today or overdue. It can be edited like any dashboard: its **Widgets** sheet in the editor chooses which parts show (and, with two or more shopping lists, which list the shopping line counts), and **Show the day as an arc** draws the day as the sun's path instead of a list. Glance can be reset to its default but not deleted.
 
 ### The dock
 

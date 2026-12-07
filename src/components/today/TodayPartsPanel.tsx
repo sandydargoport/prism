@@ -27,6 +27,7 @@ const PART_NAMES: Record<string, string> = {
   birthdays: 'Birthday nudge',
   chores: 'Chores left',
   shopping: 'Shopping list',
+  tasks: 'Tasks due',
 };
 
 /** The layout's parts, adding any Today part it does not have yet (hidden). */

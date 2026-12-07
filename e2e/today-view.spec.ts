@@ -826,6 +826,41 @@ test.describe('the Today view', () => {
     }
   });
 
+  // #1498: Tasks due is a part of its own, off until chosen, and a ring ticks the task.
+  test('Tasks due shows once turned on in Widgets, and a ring ticks the task', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await login(page);
+    const stamp = Date.now();
+    const title = `Change the water filter ${stamp}`;
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `Built in e2e ${stamp}`, widgets: TODAY_TEMPLATE.widgets, view: 'today' } })).json();
+    // Overdue, so it is due whatever the day.
+    const task = await (await page.request.post('/api/tasks', { data: { title, dueDate: '2020-01-06' } })).json();
+    try {
+      await page.route('**/api/weather*', (route) => route.fulfill({ json: WEATHER }));
+      await page.goto(`/d/${layout.slug}`);
+      await expect(page.locator('[data-today-scene]')).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('[data-today-tasks]'), 'off until chosen').toHaveCount(0);
+
+      await openMore(page);
+      await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
+      const frame = await onCanvas(page);
+      await page.locator('[data-editor-open="widgets"]').click();
+      await page.locator('[data-part-show="tasks"]').click();
+      await expect(frame.locator('[data-today-tasks]')).toContainText(/\d+ tasks? due/);
+      await page.locator('[data-editor-done]').click();
+      await expect(page.locator('[data-editor-bar]')).toHaveCount(0);
+
+      const ring = page.locator('[data-today-tasks]').getByRole('button', { name: `Complete ${title}` });
+      await expect(ring).toBeVisible();
+      await ring.click();
+      await expect.poll(async () => (await (await page.request.get(`/api/tasks/${task.id}`)).json()).completed).toBe(true);
+      await expect(ring).toHaveCount(0);
+    } finally {
+      await deleteLayout(page, layout.id);
+      await page.request.delete(`/api/tasks/${task.id}`);
+    }
+  });
+
   // #1151: a fresh install has only Today; the header menu makes one of its own (#1350).
   test('the header menu makes a new dashboard of your own', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
