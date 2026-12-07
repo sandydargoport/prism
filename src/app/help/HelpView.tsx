@@ -227,6 +227,7 @@ function GlanceHelp() {
       <Ul>
         <Li><strong>Show</strong> turns a part on or off: Clock and date, Weather, The day and the coming days, Birthday nudge, Chores left, and Shopping list</Li>
         <Li><strong>Stays when idle</strong> keeps a part on screen when the screen is idle</Li>
+        <Li>With two or more shopping lists, the <strong>Shopping list</strong> row has a choice of which list the line counts. The plus then adds to that list</Li>
         <Li><strong>Show the day as an arc</strong> draws the sun&apos;s path across the day, with the moon on it at night</Li>
         <Li><strong>Days ahead</strong> (1 to 7) and <strong>Text size</strong> (Normal, Large, Larger)</Li>
       </Ul>

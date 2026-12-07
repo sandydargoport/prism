@@ -37,6 +37,12 @@ export function isPartShown(parts: WidgetConfig[], id: string): boolean {
   return !!part && part.visible !== false;
 }
 
+/** The shopping list Glance counts, chosen in its Widgets sheet (#1497). */
+export function shoppingListId(parts: WidgetConfig[]): string | undefined {
+  const id = parts.find((p) => p.i === 'shopping')?.settings?.listId;
+  return typeof id === 'string' && id ? id : undefined;
+}
+
 /** Whether a part stays on screen while the wall is idle (#927). */
 function staysIdle(parts: WidgetConfig[], id: string): boolean {
   const part = parts.find((p) => p.i === id);
@@ -221,6 +227,7 @@ export function TodayScene({
           <QuietLines
             chores={isPartShown(parts, 'chores') && (!idle || staysIdle(parts, 'chores')) ? household.chores : []}
             lists={isPartShown(parts, 'shopping') && (!idle || staysIdle(parts, 'shopping')) ? household.lists : []}
+            listId={shoppingListId(parts)}
             birthdays={isPartShown(parts, 'birthdays') && (!idle || staysIdle(parts, 'birthdays')) ? household.birthdays : []}
             now={now}
             onTickChore={household.onTickChore}

@@ -38,9 +38,11 @@ function readPutOff(): string[] {
   } catch { return []; }
 }
 
-export function QuietLines({ chores, lists, birthdays, now, onTickChore, onAddShopping, inline = false, onPaper = false }: {
+export function QuietLines({ chores, lists, listId, birthdays, now, onTickChore, onAddShopping, inline = false, onPaper = false }: {
   chores: ChoreLike[];
   lists: Array<{ id: string; name: string; items: Array<{ checked: boolean }> }>;
+  /** The list the shopping line counts (#1497); the first list when unset or gone. */
+  listId?: string;
   birthdays: BirthdayLike[];
   now: Date;
   onTickChore?: (choreId: string) => void;
@@ -60,7 +62,7 @@ export function QuietLines({ chores, lists, birthdays, now, onTickChore, onAddSh
   const today = toDisplayDate(now, displayTimezone);
   const todayKey = getDisplayDateKey(now, displayTimezone);
   const left = choresLeft(chores, todayKey);
-  const list = lists[0];
+  const list = lists.find((l) => l.id === listId) ?? lists[0];
   const toBuy = list ? list.items.filter((i) => !i.checked).length : 0;
   const nudge = birthdayNudge(birthdays, {
     hour: today.getHours(),
