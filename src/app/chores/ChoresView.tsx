@@ -24,7 +24,8 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { PageWrapper, SubpageHeader, FilterBar, SortSelect, FilterDropdown, PersonFilter } from '@/components/layout';
 import type { OverflowItem } from '@/components/layout';
-import { ChoreItem } from '@/app/chores/ChoreItem';
+import { ChoreItem, getCategoryEmoji } from '@/app/chores/ChoreItem';
+import { Emoji } from '@/components/ui/Emoji';
 import { ChoreModal } from '@/app/chores/ChoreModal';
 import { ChoreGroupGrid } from './ChoreGroupGrid';
 import { ChoreCompletionsList } from './ChoreCompletionsList';
@@ -32,6 +33,8 @@ import { useChoresViewData } from './useChoresViewData';
 import { useChoreModals } from './useChoreModals';
 import { useAuth, useDisplayToday } from '@/components/providers';
 
+// Each category wears the emoji its chore rows show, so the menu's checkmark
+// column reads as a column and not as a gap before the name (#1499).
 const CHORE_CATEGORIES = [
   { value: 'cleaning', label: 'Cleaning' },
   { value: 'laundry', label: 'Laundry' },
@@ -39,7 +42,7 @@ const CHORE_CATEGORIES = [
   { value: 'yard', label: 'Yard' },
   { value: 'pets', label: 'Pets' },
   { value: 'trash', label: 'Trash' },
-];
+].map((c) => ({ ...c, icon: <Emoji e={getCategoryEmoji(c.value)} /> }));
 
 export function ChoresView() {
   const isMobile = useIsMobile();
