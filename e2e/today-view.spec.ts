@@ -787,6 +787,45 @@ test.describe('the Today view', () => {
     }
   });
 
+  // #1497: with two lists, the Widgets sheet chooses which one the shopping line counts.
+  test('the shopping line counts the list chosen in Widgets', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await login(page);
+    const stamp = Date.now();
+    const listIds: string[] = [];
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `Built in e2e ${stamp}`, widgets: TODAY_TEMPLATE.widgets, view: 'today' } })).json();
+    try {
+      // A second list with three items, one of them checked off: two to buy.
+      const list = await (await page.request.post('/api/shopping-lists', { data: { name: `Hardware ${stamp}`, listType: 'grocery' } })).json();
+      listIds.push(list.id);
+      for (const name of ['Hinges', 'Screws', 'Sandpaper']) {
+        const item = await (await page.request.post('/api/shopping-items', { data: { listId: list.id, name } })).json();
+        if (name === 'Sandpaper') await page.request.patch(`/api/shopping-items/${item.id}`, { data: { checked: true } });
+      }
+      await page.route('**/api/weather*', (route) => route.fulfill({ json: WEATHER }));
+      await page.goto(`/d/${layout.slug}`);
+      await expect(page.locator('[data-today-scene]')).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('[data-today-shopping]'), 'the first list until one is chosen').not.toContainText(`Hardware ${stamp}`);
+
+      await openMore(page);
+      await page.locator('[data-dock-more-panel] [data-screen-job="edit"]').click();
+      const frame = await onCanvas(page);
+      await page.locator('[data-editor-open="widgets"]').click();
+      await page.locator('[data-part-list="shopping"]').selectOption({ label: `Hardware ${stamp}` });
+      await expect(frame.locator('[data-today-shopping]')).toContainText(`Hardware ${stamp} 2`);
+
+      // Done saves the choice with the layout.
+      await page.locator('[data-editor-done]').click();
+      await expect(page.locator('[data-editor-bar]')).toHaveCount(0);
+      const saved = await (await page.request.get(`/api/layouts/${layout.id}`)).json();
+      expect(saved.widgets.find((w: { i: string }) => w.i === 'shopping')?.settings?.listId).toBe(list.id);
+      await expect(page.locator('[data-today-shopping]')).toContainText(`Hardware ${stamp} 2`);
+    } finally {
+      await deleteLayout(page, layout.id);
+      for (const id of listIds) await page.request.delete(`/api/shopping-lists/${id}`);
+    }
+  });
+
   // #1151: a fresh install has only Today; the header menu makes one of its own (#1350).
   test('the header menu makes a new dashboard of your own', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });

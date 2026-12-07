@@ -18,7 +18,7 @@ import { formatTemp, type WeatherData } from '@/components/widgets/WeatherWidget
 import { ComingDays } from './ComingDays';
 import { QuietLines } from './QuietLines';
 import { TodayList } from './TodayList';
-import { isPartShown } from './TodayScene';
+import { isPartShown, shoppingListId } from './TodayScene';
 
 export function PhoneToday({ parts, events, weather, onOpenEvent, household }: {
   parts: WidgetConfig[];
@@ -82,6 +82,7 @@ export function PhoneToday({ parts, events, weather, onOpenEvent, household }: {
           onPaper
           chores={isPartShown(parts, 'chores') ? household.chores : []}
           lists={isPartShown(parts, 'shopping') ? household.lists : []}
+          listId={shoppingListId(parts)}
           birthdays={isPartShown(parts, 'birthdays') ? household.birthdays : []}
           now={now}
           onTickChore={household.onTickChore}

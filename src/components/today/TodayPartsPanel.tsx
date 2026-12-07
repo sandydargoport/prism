@@ -7,13 +7,15 @@
  * and the text size. Parts cannot be moved.
  *
  * The settings live on the calendar part (`daysAhead`, `textSize`), so they
- * travel with the layout through export and the gallery.
+ * travel with the layout through export and the gallery. The shopping part
+ * keeps which list it counts (`listId`).
  */
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
 import { Switch } from '@/components/ui/switch';
 import { shownWhenIdle } from '@/components/screensaver/calmMode';
 import { TODAY_TEMPLATE } from '@/lib/constants/layoutTemplates';
 import { SENTENCES } from '@/lib/today/sentences';
+import { useShoppingLists } from '@/lib/hooks/useShoppingLists';
 
 export const TODAY_TEXT_SIZES = { normal: 1, large: 1.15, larger: 1.3 } as const;
 export type TodayTextSize = keyof typeof TODAY_TEXT_SIZES;
@@ -40,6 +42,12 @@ export function TodayPartsPanel({ widgets, onChange, bare = false }: {
   bare?: boolean;
 }) {
   const parts = todayParts(widgets);
+  // With two or more lists, the shopping line can count any of them (#1497).
+  const { lists } = useShoppingLists({ refreshInterval: 0 });
+  const shoppingPart = parts.find((p) => p.i === 'shopping');
+  const chosenList = typeof shoppingPart?.settings?.listId === 'string' && lists.some((l) => l.id === shoppingPart.settings!.listId)
+    ? (shoppingPart.settings!.listId as string)
+    : (lists[0]?.id ?? '');
   const calendar = parts.find((p) => p.i === 'calendar');
   const daysAhead = Number(calendar?.settings?.daysAhead) || SENTENCES.daysAheadDefault;
   const textSize = (calendar?.settings?.textSize as TodayTextSize | undefined) ?? 'normal';
@@ -69,6 +77,18 @@ export function TodayPartsPanel({ widgets, onChange, bare = false }: {
           return (
             <li key={p.i} className="flex min-h-[56px] items-center gap-4 rounded-xl px-3 hover:bg-muted/50" data-part={p.i}>
               <span className="flex-1 text-body">{PART_NAMES[p.i] ?? p.i}</span>
+              {p.i === 'shopping' && lists.length > 1 && (
+                <select
+                  className="min-h-[44px] max-w-[12rem] rounded-full border-[1.5px] border-foreground/30 bg-transparent px-4 text-body"
+                  value={chosenList}
+                  disabled={!shown}
+                  onChange={(e) => update('shopping', { settings: { ...(p.settings ?? {}), listId: e.target.value } })}
+                  aria-label="Which shopping list"
+                  data-part-list="shopping"
+                >
+                  {lists.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                </select>
+              )}
               <label className="flex items-center gap-2 text-caption text-muted-foreground">
                 Stays when idle
                 <Switch

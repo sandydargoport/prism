@@ -40,7 +40,7 @@ import { backgroundOf } from '@/lib/screenDay';
 import type { ScreenPlan } from '@/lib/screenSwitches';
 import { loadBase } from '@/lib/displays/displaySettingsSync';
 import { screenEditLink } from '@/lib/displays/editPlace';
-import { TodayScene } from '@/components/today/TodayScene';
+import { TodayScene, shoppingListId } from '@/components/today/TodayScene';
 import { PhoneToday } from '@/components/today/PhoneToday';
 import { isBuiltInView } from '@/lib/newLook';
 import { TODAY_TEMPLATE } from '@/lib/constants/layoutTemplates';
@@ -519,7 +519,7 @@ export function Dashboard({
               {eventSheet.element}
               {whoDidIt.element}
               {showAddShopping && (
-                <AddShoppingItemModal open={showAddShopping} onOpenChange={setShowAddShopping}
+                <AddShoppingItemModal open={showAddShopping} onOpenChange={setShowAddShopping} defaultListId={shoppingListId(layout.activeWidgets)}
                   onItemCreated={() => { data.shopping.refresh(); }} />
               )}
             </WidgetErrorBoundary>
@@ -736,7 +736,7 @@ export function Dashboard({
               onChoreCreated={() => { data.chores.refresh(); }} />
           )}
           {showAddShopping && (
-            <AddShoppingItemModal open={showAddShopping} onOpenChange={setShowAddShopping}
+            <AddShoppingItemModal open={showAddShopping} onOpenChange={setShowAddShopping} defaultListId={shoppingListId(layout.activeWidgets)}
               onItemCreated={() => { data.shopping.refresh(); }} />
           )}
 
