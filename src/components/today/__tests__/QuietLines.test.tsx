@@ -65,3 +65,23 @@ describe('putting off the birthday nudge', () => {
     expect(everything()).not.toContain('11-27');
   });
 });
+
+describe('the tasks line (#1498)', () => {
+  const task = (id: string, dueDate: string | null, completed = false) =>
+    ({ id, title: `Task ${id}`, completed, dueDate, assignedTo: null });
+
+  it('counts tasks due today or overdue, not later, undated or done ones, and a ring ticks one', () => {
+    const onTickTask = jest.fn();
+    render(<QuietLines chores={[]} lists={[]} birthdays={[]} now={NOW} onTickTask={onTickTask}
+      tasks={[task('a', '2026-11-23'), task('b', '2026-11-20'), task('c', '2026-11-24'), task('d', null), task('e', '2026-11-23', true)]} />);
+    const line = document.querySelector('[data-today-tasks]');
+    expect(line?.querySelectorAll('[data-today-task-ring]')).toHaveLength(2);
+    fireEvent.click(screen.getByRole('button', { name: 'Complete Task b' }));
+    expect(onTickTask).toHaveBeenCalledWith('b');
+  });
+
+  it('says nothing when no task is due', () => {
+    render(<QuietLines chores={[]} lists={[]} birthdays={[]} now={NOW} tasks={[task('c', '2026-11-24')]} />);
+    expect(document.querySelector('[data-today-tasks]')).toBeNull();
+  });
+});

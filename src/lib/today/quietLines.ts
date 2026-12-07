@@ -21,6 +21,19 @@ export function choresLeft<T extends ChoreLike>(chores: T[], todayKey: string): 
   return chores.filter((c) => c.enabled && !c.pendingApproval && (!c.nextDue || c.nextDue.slice(0, 10) <= todayKey));
 }
 
+export interface TaskLike {
+  id: string;
+  title: string;
+  completed: boolean;
+  dueDate?: string | null;
+  assignedTo?: { id: string; name: string; color: string } | null;
+}
+
+/** Tasks due today or overdue, and not done (#1498). A task with no due date is never due. */
+export function tasksDue<T extends TaskLike>(tasks: T[], todayKey: string): T[] {
+  return tasks.filter((t) => !t.completed && !!t.dueDate && t.dueDate.slice(0, 10) <= todayKey);
+}
+
 export interface BirthdayLike {
   id: string;
   name: string;

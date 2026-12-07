@@ -14,7 +14,7 @@ import { useAuth, useTimeFormat } from '@/components/providers';
 import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { getDisplayDateKey, toDisplayDate } from '@/lib/utils/timeFormat';
-import { birthdayNudge, choresLeft, encodePutOff, occasionOf, type BirthdayLike, type ChoreLike } from '@/lib/today/quietLines';
+import { birthdayNudge, choresLeft, encodePutOff, occasionOf, tasksDue, type BirthdayLike, type ChoreLike, type TaskLike } from '@/lib/today/quietLines';
 
 /** Put-off nudges, each as a digest of its occasion (encodePutOff). */
 const PUT_OFF_KEY = 'prism-nudge-put-off';
@@ -38,14 +38,17 @@ function readPutOff(): string[] {
   } catch { return []; }
 }
 
-export function QuietLines({ chores, lists, listId, birthdays, now, onTickChore, onAddShopping, inline = false, onPaper = false }: {
+export function QuietLines({ chores, tasks = [], lists, listId, birthdays, now, onTickChore, onTickTask, onAddShopping, inline = false, onPaper = false }: {
   chores: ChoreLike[];
+  /** Tasks, for the line of those due today or overdue (#1498). */
+  tasks?: TaskLike[];
   lists: Array<{ id: string; name: string; items: Array<{ checked: boolean }> }>;
   /** The list the shopping line counts (#1497); the first list when unset or gone. */
   listId?: string;
   birthdays: BirthdayLike[];
   now: Date;
   onTickChore?: (choreId: string) => void;
+  onTickTask?: (taskId: string) => void;
   onAddShopping?: () => void;
   /** On one line, for the Calendar layout's heading (#931). */
   inline?: boolean;
@@ -62,6 +65,7 @@ export function QuietLines({ chores, lists, listId, birthdays, now, onTickChore,
   const today = toDisplayDate(now, displayTimezone);
   const todayKey = getDisplayDateKey(now, displayTimezone);
   const left = choresLeft(chores, todayKey);
+  const due = tasksDue(tasks, todayKey);
   const list = lists.find((l) => l.id === listId) ?? lists[0];
   const toBuy = list ? list.items.filter((i) => !i.checked).length : 0;
   const nudge = birthdayNudge(birthdays, {
@@ -93,7 +97,7 @@ export function QuietLines({ chores, lists, listId, birthdays, now, onTickChore,
     notNow();
   };
 
-  if (left.length === 0 && !list && !nudge) return null;
+  if (left.length === 0 && due.length === 0 && !list && !nudge) return null;
 
   return (
     <div className={inline ? 'flex flex-wrap items-center justify-end gap-x-6' : onPaper ? 'flex flex-col items-start gap-3' : 'flex flex-col items-end gap-3 text-right'} data-today-quiet>
@@ -125,6 +129,26 @@ export function QuietLines({ chores, lists, listId, birthdays, now, onTickChore,
                 data-today-ring
               >
                 <span className="h-7 w-7 rounded-full border-[3px] bg-black/10" style={{ borderColor: c.assignedTo?.color ?? (onPaper ? 'currentColor' : 'white') }} />
+              </button>
+            ))}
+          </span>
+        </div>
+      )}
+
+      {due.length > 0 && (
+        <div className="flex items-center gap-3" data-today-tasks>
+          <span className="text-body">{t('tasksDue', { count: due.length })}</span>
+          <span className="flex">
+            {due.slice(0, 6).map((task) => (
+              <button
+                key={task.id}
+                type="button"
+                className="flex h-[44px] w-[44px] items-center justify-center"
+                onClick={() => onTickTask?.(task.id)}
+                aria-label={t('tick', { title: task.title })}
+                data-today-task-ring
+              >
+                <span className="h-7 w-7 rounded-full border-[3px] bg-black/10" style={{ borderColor: task.assignedTo?.color ?? (onPaper ? 'currentColor' : 'white') }} />
               </button>
             ))}
           </span>
