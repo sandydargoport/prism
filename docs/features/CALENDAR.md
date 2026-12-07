@@ -179,7 +179,7 @@ In **cards mode** you can drag any of these from one day to another:
 - Chores
 - Tasks
 
-Dragging works in Day, List, Schedule, 2W, Month, 3 Months and Agenda, and on the dashboard CalendarWidget as well. A drag starts after the pointer moves 5px, so a single tap still opens the card for editing.
+Dragging works in Day, List, Schedule, 2W, Month, 3 Months and Agenda, and on the dashboard CalendarWidget as well. With a mouse, a drag starts after the pointer moves 5px, so a single click still opens the card for editing. On a touch screen, press and hold a card for half a second, then drag. A swipe that starts on a card scrolls the calendar instead.
 
 If the API refuses the move (moving one occurrence of a recurring event can be restricted, for example), the error appears as a `moveError` chip on the cell you dragged from, so a failed move is always visible.
 

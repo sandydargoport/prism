@@ -404,7 +404,8 @@ function AgendaRowItem({ row, anchor, cards = false }: { row: AgendaRow; anchor:
 
   const transformStyle: React.CSSProperties = {
     transform: CSS.Translate.toString(draggable.transform),
-    touchAction: row.dragId ? 'none' : undefined,
+    // Panning stays the browser's; a drag waits for a long press (#1493).
+    touchAction: row.dragId ? 'manipulation' : undefined,
     zIndex: draggable.isDragging ? 50 : undefined,
     ...(cards ? { borderLeft: `3px solid ${row.stripeColor}` } : eventTintStyle(row.stripeColor, 'border')),
   };

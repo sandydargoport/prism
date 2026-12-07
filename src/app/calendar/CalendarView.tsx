@@ -11,13 +11,10 @@ import { format, startOfWeek, endOfWeek, startOfMonth, endOfMonth, addDays, addW
 import {
   DndContext,
   DragOverlay,
-  PointerSensor,
-  KeyboardSensor,
-  useSensor,
-  useSensors,
   type DragEndEvent,
   type DragStartEvent,
 } from '@dnd-kit/core';
+import { useCalendarDragSensors } from '@/lib/hooks/useCalendarDragSensors';
 import { toast } from '@/components/ui/use-toast';
 import {
   ChevronLeft,
@@ -236,10 +233,7 @@ function CalendarViewHydrated() {
 
   const { moveChore, moveTask, moveMeal, moveEvent } = useWeekMutations({ refresh: refreshAll });
 
-  const dndSensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor),
-  );
+  const dndSensors = useCalendarDragSensors();
 
   const [moveError, setMoveError] = useState<string | null>(null);
   const [activeDragId, setActiveDragId] = useState<string | null>(null);

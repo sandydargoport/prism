@@ -479,6 +479,9 @@ function CalendarHelp({ isMobile }: { isMobile: boolean }) {
       <P>Tap any event to open it. The sheet has <strong>Edit</strong> and <strong>Delete</strong>, and <strong>Hide in Prism</strong>, which hides the event here but leaves it in its calendar; for a repeating event, choose <strong>This event</strong> or <strong>Every event in the series</strong>. Hiding takes a parent&apos;s PIN. Manage calendars lists hidden events under <strong>Hidden events</strong>, to unhide them.</P>
       <P><strong>Repeat</strong> offers Daily, Weekly, Every weekday, Monthly, Yearly and <strong>Custom…</strong>: every so many days, weeks, months or years, on the weekdays you choose, on a day of the month or a day such as &quot;the third Wednesday&quot;, and ending never, on a date, or after a number of times.</P>
 
+      <H2>Moving Items to Another Day</H2>
+      <P>With <Go from="Calendar > View > Display"><strong>Cards</strong></Go> on, drag a meal, chore or task to another day to move it. On a touch screen, press and hold it for half a second first; a swipe that starts on it scrolls the calendar.</P>
+
       <H2>Past Events</H2>
       <P>Events that have ended are dimmed in every view. In Manage calendars, <Go from="Calendar > View > Manage calendars"><strong>Past Events</strong> &gt; <strong>Hide ended events in the agenda and list</strong></Go> clears them out of the agenda and list views.</P>
       <P>On a dashboard, a calendar widget showing the agenda opens at the next event: the one happening now, or the next to start. Events that are over sit above it, dimmed; scroll up to see them. All-day events never count as the next event, but a day that still has an all-day event is never skipped: when that is all it has left, the list opens at that day. When an event ends, the list moves on by itself; after you scroll it, it goes back about 30 seconds after you stop. A list that fits does not scroll. The Calendar page agenda still starts at the top.</P>
