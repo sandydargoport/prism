@@ -42,6 +42,36 @@ test.describe('the Today view', () => {
     lastUpdated: day.toISOString(),
   };
 
+  // #1492: two copies of one all-day event on one calendar (the calendar holds
+  // both) are named once on the arc's All day line.
+  test("the arc's All day line names an event once, even when the calendar has it twice", async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await login(page);
+    const tag = Date.now();
+    const d = new Date();
+    const key = (x: Date) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+    const tomorrow = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const made: string[] = [];
+    const title = `Change the furnace filter ${tag}`;
+    for (const t of [title, title, `Library books due ${tag}`]) {
+      const res = await postEvent(page, { title: t, startTime: `${key(d)}T00:00:00.000Z`, endTime: `${key(tomorrow)}T00:00:00.000Z`, allDay: true, createdBy: getSeededParentId() });
+      expect(res.status()).toBe(201);
+      made.push((await res.json()).id);
+    }
+    const layout = await (await page.request.post('/api/layouts', { data: { name: `All day e2e ${tag}`, widgets: ARC_WIDGETS, view: 'today' } })).json();
+    try {
+      await page.route('**/api/weather*', (route) => route.fulfill({ json: WEATHER }));
+      await page.goto(`/d/${layout.slug}`);
+      const line = page.locator('[data-arc-all-day]');
+      await expect(line).toContainText(`Library books due ${tag}`, { timeout: 60_000 });
+      const text = (await line.textContent()) ?? '';
+      expect(text.split(title).length - 1, 'named once').toBe(1);
+    } finally {
+      await deleteLayout(page, layout.id);
+      for (const id of made) await page.request.delete(`/api/events/${id}`);
+    }
+  });
+
   // With Auto-hide navigation on, the dock waits behind the Menu tab; off
   // (the default without the scenery look, #1232), it is on screen.
   async function openMore(page: Page) {
