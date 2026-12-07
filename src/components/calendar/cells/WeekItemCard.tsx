@@ -154,9 +154,10 @@ export function WeekItemCard({
 
   // A card is "interactive" (rendered as a button + clickable) whenever it
   // has an onClick handler, regardless of whether it's also draggable.
-  // dnd-kit's PointerSensor activationConstraint (distance: 5px) keeps a
-  // simple click from being misread as a drag, so the same element can do
-  // both — open the edit modal on click, reschedule on drag.
+  // The calendar's drag sensors (useCalendarDragSensors) keep a simple click
+  // or tap from being misread as a drag: a mouse moves 5px first, a finger
+  // rests first. So the same element can do both: open the edit modal on a
+  // click, reschedule on a drag.
   const interactive = Boolean(onClick);
   const Tag = interactive ? 'button' : 'div';
   const styles = SIZE_STYLES[size];
@@ -169,7 +170,8 @@ export function WeekItemCard({
 
   const transformStyle: React.CSSProperties = {
     transform: CSS.Translate.toString(draggable.transform),
-    touchAction: dragId ? 'none' : undefined,
+    // Panning stays the browser's; a drag waits for a long press (#1493).
+    touchAction: dragId ? 'manipulation' : undefined,
     zIndex: draggable.isDragging ? 50 : undefined,
   };
 
