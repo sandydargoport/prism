@@ -113,15 +113,20 @@ export function useMealsViewData() {
   const addMeal = async (meal: Record<string, unknown>) => {
     const user = await requireAuth("Who's planning this meal?");
     if (!user) return;
+    // One meal on several days (#1496) is one meal per day, asked for once.
+    const { daysOfWeek, ...one } = meal;
+    const days = Array.isArray(daysOfWeek) && daysOfWeek.length > 0 ? daysOfWeek : [one.dayOfWeek];
     try {
-      const response = await fetch('/api/meals', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...meal, createdBy: user.id }),
-      });
-      if (!response.ok) {
-        const data = await response.json().catch(() => ({}));
-        throw new Error(data.error || 'Failed to create meal');
+      for (const dayOfWeek of days) {
+        const response = await fetch('/api/meals', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...one, dayOfWeek, createdBy: user.id }),
+        });
+        if (!response.ok) {
+          const data = await response.json().catch(() => ({}));
+          throw new Error(data.error || 'Failed to create meal');
+        }
       }
       await fetchMeals();
     } catch (err) {
