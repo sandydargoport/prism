@@ -28,6 +28,8 @@ export interface Task {
   priority: 'high' | 'medium' | 'low';
   category?: string;
   completedAt?: string | null;
+  /** How it repeats (#1495): an RRULE. Ticking it makes the next task. */
+  recurrenceRule?: string | null;
   source?: string;
   listId?: string | null;
   /** The task this one is a subtask of (#1200). */

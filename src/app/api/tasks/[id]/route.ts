@@ -28,6 +28,9 @@ import { logError } from '@/lib/utils/logError';
 import { resolveTaskProviderAuth } from '@/lib/integrations/tasks/providerAuth';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
 import { parseTaskDueInput } from '@/lib/utils/taskDue';
+import { readRepeatInput } from '@/lib/utils/taskRepeat';
+import { addNextRepeat, takeBackNextRepeat } from '@/lib/services/taskRepeat';
+import { todayKey } from '@/lib/utils/zonedDate';
 
 /**
  * Remove a synced task from its provider. Best-effort by design: a failure
@@ -113,6 +116,7 @@ export async function GET(
         category: tasks.category,
         completed: tasks.completed,
         completedAt: tasks.completedAt,
+        recurrenceRule: tasks.recurrenceRule,
         listId: tasks.listId,
         taskSourceId: tasks.taskSourceId,
         createdAt: tasks.createdAt,
@@ -202,6 +206,7 @@ export async function PATCH(
         assignedTo: tasks.assignedTo,
         createdBy: tasks.createdBy,
         dueDate: tasks.dueDate,
+        completed: tasks.completed,
       })
       .from(tasks)
       .where(eq(tasks.id, id));
@@ -284,6 +289,15 @@ export async function PATCH(
       updateData.listId = body.listId || null;
     }
 
+    // How it repeats (#1495): an RRULE from the Repeat picker, or null for none.
+    if ('recurrenceRule' in body) {
+      const rule = readRepeatInput(body.recurrenceRule);
+      if (rule === undefined) {
+        return NextResponse.json({ error: 'recurrenceRule must be a repeat rule (RRULE) or null' }, { status: 400 });
+      }
+      updateData.recurrenceRule = rule;
+    }
+
     if ('completed' in body) {
       updateData.completed = Boolean(body.completed);
 
@@ -306,6 +320,12 @@ export async function PATCH(
       .set(updateData)
       .where(eq(tasks.id, id));
 
+    // A repeating task ticked makes the next one; unticked, takes it back (#1495).
+    if ('completed' in body && Boolean(body.completed) !== existingTask.completed) {
+      if (body.completed) await addNextRepeat(id, todayKey(await getHouseholdTimezone()));
+      else await takeBackNextRepeat(id);
+    }
+
     // Fetch and return updated task
     const [updatedTaskWithUser] = await db
       .select({
@@ -318,6 +338,7 @@ export async function PATCH(
         category: tasks.category,
         completed: tasks.completed,
         completedAt: tasks.completedAt,
+        recurrenceRule: tasks.recurrenceRule,
         listId: tasks.listId,
         taskSourceId: tasks.taskSourceId,
         createdAt: tasks.createdAt,

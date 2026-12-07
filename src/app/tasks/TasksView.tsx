@@ -238,6 +238,7 @@ export function TasksView() {
                     dueDate: task.dueDate ?? undefined,
                     dueTime: task.dueTime ?? undefined,
                     listId: task.listId,
+                    recurrenceRule: task.recurrenceRule ?? null,
                   }),
                 });
                 if (!res.ok) throw new Error('Failed to create task');
@@ -276,6 +277,7 @@ export function TasksView() {
                     dueTime: updatedTask.dueTime,
                     completed: updatedTask.completed,
                     listId: updatedTask.listId,
+                    recurrenceRule: updatedTask.recurrenceRule ?? null,
                   }),
                 });
                 if (!res.ok) throw new Error('Failed to update task');

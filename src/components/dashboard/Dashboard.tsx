@@ -781,6 +781,7 @@ export function Dashboard({
                         dueTime: updated.dueTime,
                         completed: updated.completed,
                         listId: updated.listId,
+                        recurrenceRule: updated.recurrenceRule ?? null,
                       }),
                     });
                     if (!res.ok) throw new Error('Failed to update task');

@@ -90,6 +90,14 @@ Tap a task's row to mark it done. The row gets a line through it and fades. The 
 
 If the task syncs with Microsoft To Do or Google Tasks, the completed state goes to that service on the next sync.
 
+### Repeating tasks
+
+In the task's window, **Repeat** offers Daily, Weekly, Every weekday, Monthly, Yearly or **Custom…** (every so many days, weeks, months or years, and when it ends), the same choices as a repeating event. A repeating task with no due date starts today.
+
+Ticking a repeating task marks it done and adds the next one, due on the rule's next date after both its due date and today, so a task ticked late is not overdue again at once. Unticking it takes the next one back, unless someone has already changed it. A repeat set to end after a number of times, or on a date, stops adding tasks when it ends.
+
+The repeat is Prism's own. A task that syncs with Microsoft To Do or Google Tasks sends each new task there as a plain task.
+
 ### Deleting tasks
 
 Only parents can delete tasks. You can do it from the trash icon on the task's row, or the **Delete** button in the task's edit window. Both ask you to confirm.

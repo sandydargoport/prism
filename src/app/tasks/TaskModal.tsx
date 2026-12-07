@@ -11,6 +11,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import type { Task, FamilyMember } from '@/types';
+import { RepeatPicker, repeatFromRule, type Repeat } from '@/components/modals/RepeatPicker';
+import { buildRepeatRule } from '@/lib/utils/repeatRule';
+import { todayKey } from '@/lib/utils/zonedDate';
+import { useTimeFormat } from '@/components/providers';
 import { Trash2 } from 'lucide-react';
 
 interface TaskList {
@@ -52,12 +56,21 @@ export function TaskModal({
   // strings the date and time inputs use.
   const [dueDate, setDueDate] = useState<string>(task?.dueDate ?? '');
   const [dueTime, setDueTime] = useState<string>(task?.dueTime ?? '');
+  // How it repeats (#1495), with the event form's picker. The rule is counted
+  // from the due date; a repeating task with none starts today.
+  const { displayTimezone } = useTimeFormat();
+  const repeatStart = dueDate || todayKey(displayTimezone);
+  const [repeat, setRepeat] = useState<Repeat>(() => repeatFromRule(task?.recurrenceRule, task?.dueDate || todayKey(displayTimezone), displayTimezone));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim()) return;
 
     const selectedMember = familyMembers.find((m) => m.id === assignedTo);
+    const recurrenceRule = repeat.kind === 'none' ? null
+      : repeat.kind === 'custom' ? buildRepeatRule(repeat.spec, repeatStart, true, displayTimezone)
+      : repeat.rule;
+    const due = dueDate || (recurrenceRule ? repeatStart : '');
 
     onSave({
       title: title.trim(),
@@ -67,9 +80,10 @@ export function TaskModal({
       completed: task?.completed || false,
       // null = user cleared the field. Don't fall back to task?.dueDate or
       // clearing becomes impossible.
-      dueDate: dueDate || null,
-      dueTime: dueDate && dueTime ? dueTime : null,
+      dueDate: due || null,
+      dueTime: due && dueTime ? dueTime : null,
       listId: listId || undefined,
+      recurrenceRule,
     });
   };
 
@@ -160,6 +174,17 @@ export function TaskModal({
               />
               <p className="text-xs text-muted-foreground mt-1">Optional.</p>
             </div>
+          </div>
+
+          {/* Repeat (#1495): ticking a repeating task makes the next one. */}
+          <div data-task-repeat>
+            <label className="text-sm font-medium">Repeat</label>
+            <RepeatPicker value={repeat} onChange={setRepeat} startKey={repeatStart} timeZone={displayTimezone} />
+            {repeat.kind !== 'none' && (
+              <p className="text-xs text-muted-foreground mt-1">
+                {dueDate ? 'Ticking it adds the next one, due on its next date.' : 'It starts today. Ticking it adds the next one, due on its next date.'}
+              </p>
+            )}
           </div>
 
           <div>
