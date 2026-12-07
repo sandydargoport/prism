@@ -44,7 +44,7 @@ import { TodayScene, shoppingListId } from '@/components/today/TodayScene';
 import { PhoneToday } from '@/components/today/PhoneToday';
 import { isBuiltInView } from '@/lib/newLook';
 import { TODAY_TEMPLATE } from '@/lib/constants/layoutTemplates';
-import type { ChoreLike } from '@/lib/today/quietLines';
+import type { ChoreLike, TaskLike } from '@/lib/today/quietLines';
 import { useEventSheet } from '@/components/calendar/useEventSheet';
 import { usePinFreeEveryday, useWhoDidIt } from './useEveryday';
 import { WidgetErrorBoundary } from '@/components/dashboard/WidgetErrorBoundary';
@@ -378,6 +378,9 @@ export function Dashboard({
       },
     },
   });
+  // A ring on Glance's tasks line ticks the task, as the Tasks widget does (#1498).
+  const tickTask = (taskId: string) =>
+    (widgetProps.tasks?.onTaskToggle as ((id: string, completed: boolean) => void) | undefined)?.(taskId, true);
 
   const handleLogin = async () => {
     await requireAuth('Login', 'Select your profile');
@@ -464,6 +467,8 @@ export function Dashboard({
         lists: data.shopping.lists as unknown as Array<{ id: string; name: string; items: Array<{ checked: boolean }> }>,
         birthdays: data.birthdays.birthdays,
         onTickChore: widgetProps.chores?.onChoreComplete as ((id: string) => void) | undefined,
+        tasks: data.tasks.tasks as unknown as TaskLike[],
+        onTickTask: tickTask,
         onAddShopping: widgetProps.shopping?.onAddClick as (() => void) | undefined,
       }}
       topOffset={uiHidden || wallDock || layout.isEditing ? 0 : 56}
@@ -513,6 +518,8 @@ export function Dashboard({
                   lists: data.shopping.lists as unknown as Array<{ id: string; name: string; items: Array<{ checked: boolean }> }>,
                   birthdays: data.birthdays.birthdays,
                   onTickChore: widgetProps.chores?.onChoreComplete as ((id: string) => void) | undefined,
+                  tasks: data.tasks.tasks as unknown as TaskLike[],
+                  onTickTask: tickTask,
                   onAddShopping: widgetProps.shopping?.onAddClick as (() => void) | undefined,
                 }}
               />
@@ -774,6 +781,7 @@ export function Dashboard({
                         dueTime: updated.dueTime,
                         completed: updated.completed,
                         listId: updated.listId,
+                        recurrenceRule: updated.recurrenceRule ?? null,
                       }),
                     });
                     if (!res.ok) throw new Error('Failed to update task');

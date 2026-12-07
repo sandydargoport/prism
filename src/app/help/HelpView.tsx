@@ -220,12 +220,12 @@ function GlanceHelp() {
   return (
     <>
       <P>Glance is the built-in front page. It shows the day as one scene over your photos: the clock and the date, the weather, <strong>Next</strong> and <strong>Later today</strong>, and the coming days written as sentences. Tap an event to open it.</P>
-      <P>Quiet lines sit at the bottom right. One says how many chores are left, with a ring to tick each one. One gives the shopping list&apos;s count, with a plus to add to it. When a birthday is near, one offers to put mailing a card on the to-do list, with <strong>Add it</strong> or <strong>Not now</strong>. A line with nothing to say drops out.</P>
+      <P>Quiet lines sit at the bottom right. One says how many chores are left, with a ring to tick each one. One says how many tasks are due today or overdue, with a ring to tick each, once <strong>Tasks due</strong> is turned on. One gives the shopping list&apos;s count, with a plus to add to it. When a birthday is near, one offers to put mailing a card on the to-do list, with <strong>Add it</strong> or <strong>Not now</strong>. A line with nothing to say drops out.</P>
 
       <H2>Choosing what it shows</H2>
       <P>Glance places each part where it belongs, so you choose what shows and it finds the spot. Open <Go>More &gt; Edit layout &gt; Widgets</Go>:</P>
       <Ul>
-        <Li><strong>Show</strong> turns a part on or off: Clock and date, Weather, The day and the coming days, Birthday nudge, Chores left, and Shopping list</Li>
+        <Li><strong>Show</strong> turns a part on or off: Clock and date, Weather, The day and the coming days, Birthday nudge, Chores left, Shopping list, and Tasks due (off until you turn it on)</Li>
         <Li><strong>Stays when idle</strong> keeps a part on screen when the screen is idle</Li>
         <Li>With two or more shopping lists, the <strong>Shopping list</strong> row has a choice of which list the line counts. The plus then adds to that list</Li>
         <Li><strong>Show the day as an arc</strong> draws the sun&apos;s path across the day, with the moon on it at night</Li>
@@ -479,6 +479,9 @@ function CalendarHelp({ isMobile }: { isMobile: boolean }) {
       <P>Tap any event to open it. The sheet has <strong>Edit</strong> and <strong>Delete</strong>, and <strong>Hide in Prism</strong>, which hides the event here but leaves it in its calendar; for a repeating event, choose <strong>This event</strong> or <strong>Every event in the series</strong>. Hiding takes a parent&apos;s PIN. Manage calendars lists hidden events under <strong>Hidden events</strong>, to unhide them.</P>
       <P><strong>Repeat</strong> offers Daily, Weekly, Every weekday, Monthly, Yearly and <strong>Custom…</strong>: every so many days, weeks, months or years, on the weekdays you choose, on a day of the month or a day such as &quot;the third Wednesday&quot;, and ending never, on a date, or after a number of times.</P>
 
+      <H2>Moving Items to Another Day</H2>
+      <P>With <Go from="Calendar > View > Display"><strong>Cards</strong></Go> on, drag a meal, chore or task to another day to move it. On a touch screen, press and hold it for half a second first; a swipe that starts on it scrolls the calendar.</P>
+
       <H2>Past Events</H2>
       <P>Events that have ended are dimmed in every view. In Manage calendars, <Go from="Calendar > View > Manage calendars"><strong>Past Events</strong> &gt; <strong>Hide ended events in the agenda and list</strong></Go> clears them out of the agenda and list views.</P>
       <P>On a dashboard, a calendar widget showing the agenda opens at the next event: the one happening now, or the next to start. Events that are over sit above it, dimmed; scroll up to see them. All-day events never count as the next event, but a day that still has an all-day event is never skipped: when that is all it has left, the list opens at that day. When an event ends, the list moves on by itself; after you scroll it, it goes back about 30 seconds after you stop. A list that fits does not scroll. The Calendar page agenda still starts at the top.</P>
@@ -523,6 +526,7 @@ function TasksHelp() {
         <Li><strong>Add</strong> via the &quot;Add Task&quot; button or inline text input</Li>
         <Li><strong>Complete</strong> by tapping anywhere on a task</Li>
         <Li><strong>Edit</strong> with the gear icon on a task</Li>
+        <Li><strong>Repeat</strong>: in a task&apos;s window, choose Daily, Weekly, Monthly, Yearly or <strong>Custom…</strong> (every so many days, weeks or months). Ticking a repeating task adds the next one, due on its next date, and unticking takes it back</Li>
         <Li><strong>Delete</strong> with the trash icon on a task, or from its edit window (parents only)</Li>
         <Li><strong>Filter</strong> by person, priority, or list</Li>
         <Li><strong>Group by Person</strong> to see tasks organized by family member</Li>

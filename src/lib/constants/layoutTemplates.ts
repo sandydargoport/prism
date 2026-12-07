@@ -216,6 +216,8 @@ export const TODAY_TEMPLATE: LayoutTemplate = {
     { i: 'birthdays', x: 32, y: 5,  w: 16, h: 6,  showWhenIdle: false },
     { i: 'chores',    x: 32, y: 11, w: 16, h: 8,  showWhenIdle: false },
     { i: 'shopping',  x: 32, y: 19, w: 16, h: 8,  showWhenIdle: false },
+    // Off until chosen in Widgets (#1498), so a Glance looks as it did.
+    { i: 'tasks',     x: 32, y: 27, w: 16, h: 6,  showWhenIdle: false, visible: false },
   ],
 };
 

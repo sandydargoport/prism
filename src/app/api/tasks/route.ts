@@ -12,6 +12,7 @@ import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
 import { parseTaskDueInput } from '@/lib/utils/taskDue';
+import { readRepeatInput } from '@/lib/utils/taskRepeat';
 import { parseDateOnly, todayKey } from '@/lib/utils/zonedDate';
 
 /**
@@ -101,6 +102,7 @@ export async function GET(request: NextRequest) {
           category: tasks.category,
           completed: tasks.completed,
           completedAt: tasks.completedAt,
+          recurrenceRule: tasks.recurrenceRule,
           listId: tasks.listId,
           parentId: tasks.parentId,
           taskSourceId: tasks.taskSourceId,
@@ -175,6 +177,10 @@ export async function POST(request: NextRequest) {
       if (!dueInput.ok) {
         return NextResponse.json({ error: dueInput.error }, { status: 400 });
       }
+      const recurrenceRule = data.recurrenceRule === undefined ? null : readRepeatInput(data.recurrenceRule);
+      if (recurrenceRule === undefined) {
+        return NextResponse.json({ error: 'recurrenceRule must be a repeat rule (RRULE) or null' }, { status: 400 });
+      }
       const dueDate = dueInput.due.dueDate ?? null;
       const dueTime = dueInput.due.dueTime ?? null;
       if (dueTime && !dueDate) {
@@ -193,6 +199,7 @@ export async function POST(request: NextRequest) {
           category: data.category?.trim() || null,
           createdBy: data.createdBy || auth.userId,
           listId: data.listId || null,
+          recurrenceRule,
           completed: false,
         })
         .returning();
@@ -216,6 +223,7 @@ export async function POST(request: NextRequest) {
           category: tasks.category,
           completed: tasks.completed,
           completedAt: tasks.completedAt,
+          recurrenceRule: tasks.recurrenceRule,
           listId: tasks.listId,
           parentId: tasks.parentId,
           taskSourceId: tasks.taskSourceId,
