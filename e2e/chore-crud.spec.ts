@@ -68,6 +68,26 @@ test.describe('Chore CRUD', () => {
     await expect(page.getByText(TEST_TITLE)).toBeVisible({ timeout: 10000 });
   });
 
+  // #1494: the editor offers Custom, every N days, and it is what gets saved.
+  test('a chore made in the editor can repeat every N days', async ({ page }) => {
+    await page.goto('/chores');
+    await waitForQuiet(page);
+    await page.getByRole('button', { name: /Add Chore/i }).click();
+    const modal = page.getByRole('dialog', { name: 'Add Chore' });
+    await expect(modal).toBeVisible({ timeout: 5000 });
+    await modal.locator('input[placeholder="Chore title..."]').fill(TEST_TITLE);
+    await modal.getByRole('button', { name: 'Custom', exact: true }).click();
+    await modal.getByLabel('Repeat every').fill('10');
+    await modal.locator('button[type="submit"]').click();
+    await expect(modal).not.toBeVisible({ timeout: 5000 });
+
+    const list = await (await page.request.get('/api/chores')).json();
+    const saved = ((list.chores ?? list) as Array<{ title: string; frequency: string; customIntervalDays: number | null }>)
+      .find((c) => c.title === TEST_TITLE);
+    expect(saved?.frequency).toBe('custom');
+    expect(saved?.customIntervalDays).toBe(10);
+  });
+
   test('complete a chore as parent (auto-approve)', async ({ page }) => {
     // Create chore via API
     const createRes = await page.request.post('/api/chores', {
