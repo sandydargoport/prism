@@ -105,6 +105,8 @@ export const createTaskSchema = z.object({
   category: z.string().max(100).optional(),
   createdBy: uuidSchema.optional(),
   listId: uuidSchema.optional().nullable(),
+  // How it repeats (#1495): an RRULE, checked by readRepeatInput.
+  recurrenceRule: z.string().max(500).optional().nullable(),
 });
 
 export const updateTaskSchema = updateOf(createTaskSchema).extend({

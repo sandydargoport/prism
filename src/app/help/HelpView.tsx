@@ -522,6 +522,7 @@ function TasksHelp() {
         <Li><strong>Add</strong> via the &quot;Add Task&quot; button or inline text input</Li>
         <Li><strong>Complete</strong> by tapping anywhere on a task</Li>
         <Li><strong>Edit</strong> with the gear icon on a task</Li>
+        <Li><strong>Repeat</strong>: in a task&apos;s window, choose Daily, Weekly, Monthly, Yearly or <strong>Custom…</strong> (every so many days, weeks or months). Ticking a repeating task adds the next one, due on its next date, and unticking takes it back</Li>
         <Li><strong>Delete</strong> with the trash icon on a task, or from its edit window (parents only)</Li>
         <Li><strong>Filter</strong> by person, priority, or list</Li>
         <Li><strong>Group by Person</strong> to see tasks organized by family member</Li>

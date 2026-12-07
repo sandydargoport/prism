@@ -79,6 +79,52 @@ test.describe('Task CRUD', () => {
     await expect(page.getByText(EDITED_TITLE)).toBeVisible({ timeout: 10000 });
   });
 
+  // #1495: a task set to repeat in the editor makes its next one when ticked,
+  // and takes it back when unticked.
+  test('a repeating task makes the next one when ticked, and takes it back when unticked', async ({ page }) => {
+    test.setTimeout(90_000);
+    const made: string[] = [];
+    type Row = { id: string; title: string; completed: boolean; dueDate: string | null; recurrenceRule: string | null };
+    const mine = async (): Promise<Row[]> => {
+      const data = await (await page.request.get('/api/tasks?limit=100')).json();
+      return ((data.tasks ?? data) as Row[]).filter((t) => t.title === TEST_TITLE);
+    };
+    try {
+      await page.goto('/tasks');
+      await waitForQuiet(page);
+      await page.getByRole('button', { name: /Add Task/i }).click();
+      const modal = page.getByRole('dialog', { name: 'Add Task' });
+      await modal.locator('input[placeholder="Task title..."]').fill(TEST_TITLE);
+      // A Monday, so the next one is the Monday after.
+      await modal.locator('input[type="date"]').fill('2030-01-07');
+      await modal.getByRole('combobox', { name: 'Repeat' }).click();
+      await page.getByRole('option', { name: 'Weekly' }).click();
+      const saved = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/tasks' && r.request().method() === 'POST');
+      await modal.locator('button[type="submit"]').click();
+      expect((await saved).status()).toBe(201);
+
+      const [first] = await mine();
+      expect(first?.recurrenceRule).toBe('FREQ=WEEKLY');
+      made.push(first!.id);
+
+      expect((await page.request.patch(`/api/tasks/${first!.id}`, { data: { completed: true } })).ok()).toBe(true);
+      const next = (await mine()).find((t) => t.id !== first!.id);
+      expect(next, 'ticking makes the next one').toBeTruthy();
+      made.push(next!.id);
+      expect(next!.completed).toBe(false);
+      expect(next!.dueDate).toBe('2030-01-14');
+      expect(next!.recurrenceRule).toBe('FREQ=WEEKLY');
+
+      // Ticked twice over (untick, tick) still makes only one next task.
+      expect((await page.request.patch(`/api/tasks/${first!.id}`, { data: { completed: false } })).ok()).toBe(true);
+      expect((await mine()).map((t) => t.id), 'unticking takes the untouched next one back').toEqual([first!.id]);
+      expect((await page.request.patch(`/api/tasks/${first!.id}`, { data: { completed: true } })).ok()).toBe(true);
+      expect((await mine()).filter((t) => !t.completed)).toHaveLength(1);
+    } finally {
+      for (const t of await mine()) await page.request.delete(`/api/tasks/${t.id}`);
+    }
+  });
+
   test('toggle task complete and incomplete', async ({ page }) => {
     // Create task via API
     const createRes = await page.request.post('/api/tasks', {

@@ -20,6 +20,7 @@ export function formatTaskRow(row: {
   category: string | null;
   completed: boolean;
   completedAt: Date | null;
+  recurrenceRule?: string | null;
   listId?: string | null;
   parentId?: string | null;
   taskSourceId?: string | null;
@@ -40,6 +41,7 @@ export function formatTaskRow(row: {
     category: row.category,
     completed: row.completed,
     completedAt: row.completedAt?.toISOString() || null,
+    recurrenceRule: row.recurrenceRule || null,
     listId: row.listId || null,
     parentId: row.parentId || null,
     taskSourceId: row.taskSourceId || null,

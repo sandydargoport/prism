@@ -337,6 +337,11 @@ export const tasks = pgTable('tasks', {
   completedAt: timestamp('completed_at'),
   completedBy: uuid('completed_by').references(() => users.id, { onDelete: 'set null' }),
 
+  // How it repeats (#1495): an RRULE, as a repeating event stores. Ticking it
+  // makes the next task, which names this one in repeatOfId.
+  recurrenceRule: text('recurrence_rule'),
+  repeatOfId: uuid('repeat_of_id').references((): AnyPgColumn => tasks.id, { onDelete: 'set null' }),
+
   // External sync tracking
   taskSourceId: uuid('task_source_id').references(() => taskSources.id, { onDelete: 'set null' }),
   externalId: varchar('external_id', { length: 255 }),
@@ -367,6 +372,7 @@ export const tasks = pgTable('tasks', {
   listIdIdx: index('tasks_list_id_idx').on(table.listId),
   assignedToIdx: index('tasks_assigned_to_idx').on(table.assignedTo),
   dueDateIdx: index('tasks_due_date_idx').on(table.dueDate),
+  repeatOfIdx: index('tasks_repeat_of_id_idx').on(table.repeatOfId),
   completedIdx: index('tasks_completed_idx').on(table.completed),
   taskSourceIdx: index('tasks_task_source_idx').on(table.taskSourceId),
   externalIdIdx: index('tasks_external_id_idx').on(table.externalId),

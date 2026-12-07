@@ -756,6 +756,7 @@ function CalendarViewHydrated() {
                     dueTime: updated.dueTime,
                     completed: updated.completed,
                     listId: updated.listId,
+                    recurrenceRule: updated.recurrenceRule ?? null,
                   }),
                 });
                 if (!res.ok) {
