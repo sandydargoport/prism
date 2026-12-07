@@ -8,6 +8,7 @@ interface ChoreFormData {
   description?: string;
   category: string;
   frequency: string;
+  customIntervalDays?: number;
   startDay?: string | null;
   pointValue: number;
   requiresApproval: boolean;
@@ -43,6 +44,7 @@ export function useChoreModals({
           description: chore.description,
           category: chore.category,
           frequency: chore.frequency,
+          customIntervalDays: chore.customIntervalDays,
           startDay: chore.startDay || null,
           pointValue: chore.pointValue,
           requiresApproval: chore.requiresApproval,
@@ -76,6 +78,7 @@ export function useChoreModals({
           description: updatedChore.description,
           category: updatedChore.category,
           frequency: updatedChore.frequency,
+          customIntervalDays: updatedChore.customIntervalDays,
           startDay: updatedChore.startDay || null,
           pointValue: updatedChore.pointValue,
           requiresApproval: updatedChore.requiresApproval,

@@ -563,6 +563,7 @@ function ChoresHelp() {
       <H2>How It Works</H2>
       <Ul>
         <Li>A parent creates a chore with a frequency and point value</Li>
+        <Li>For a chore that is not daily, weekly or monthly, pick <strong>Custom</strong> and fill in <strong>Repeat every</strong> with the number of days, such as every 10 days</Li>
         <Li>A child marks it complete. It enters &quot;Pending Approval&quot;</Li>
         <Li>A parent approves. Points are awarded and the next due date advances</Li>
         <Li>If a parent completes it, it&apos;s auto-approved</Li>

@@ -9,7 +9,7 @@ Household jobs that come round again: empty the dishwasher, feed the pets, take 
 - **Title** (required) and an optional description.
 - **Category**: Cleaning, Laundry, Dishes, Yard, Pets, Trash or Other. It sets the chore's icon.
 - **Assigned to**: one family member, or nobody, which means anyone can do it.
-- **Frequency**: daily, weekly, every two weeks, monthly, quarterly, every six months, yearly, or custom (every so many days).
+- **Frequency**: daily, weekly, every two weeks, monthly, quarterly, every six months, yearly, or **Custom**, which repeats every so many days (1 to 365): pick **Custom** and fill in **Repeat every**.
 - **Times a day** (daily chores only): **Once**, or 2, 3 or 4 times, for a job such as feeding the cat morning and evening. The row then counts the day's ticks, for example *1 of 2*.
 - **Reset day** (optional): which day of the week a weekly chore comes back, which day of the month (1 to 28) for a monthly one, or the date (for example 03-15) for a yearly one.
 - **Time of day** (optional): places the chore at that hour in the calendar's time views. Without one it sits at the top of the day.
