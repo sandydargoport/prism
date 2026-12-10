@@ -50,7 +50,7 @@ jobs:
               pull_number: pr.number,
               per_page: 100,
             });
-            const isTest = (f) => /(__tests__\/|\.test\.[jt]sx?$|\.spec\.[jt]sx?$|^e2e\/)/.test(f);
+            const isTest = (f) => /(__tests__\/|\.test\.[cm]?[jt]sx?$|\.spec\.[cm]?[jt]sx?$|^e2e\/)/.test(f);
             const tests = files.map((f) => f.filename).filter(isTest);
             if (tests.length > 0) {
               core.info(`Test files changed:\n  ${tests.join('\n  ')}`);
