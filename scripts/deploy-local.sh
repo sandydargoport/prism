@@ -27,9 +27,10 @@
 # .next/static ship via the Dockerfile, and file ownership is correct on arrival
 # rather than being chown'd back afterwards.
 #
-# MIGRATIONS ARE STILL SEPARATE. The image carries drizzle/ and migrate.js, but
-# this script does not run them. A schema-changing deploy still needs its own
-# step; see the local-deploy-migrations note.
+# Migrations run when the container starts: docker/entrypoint.sh runs
+# scripts/migrate.js, which applies anything new in drizzle/ before the app
+# serves. A schema change is written in schema.ts, the SQL schema and a new
+# drizzle/ migration; the migration-replay CI job checks the three agree.
 
 set -e
 

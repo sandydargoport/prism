@@ -840,6 +840,33 @@ fi
 log "Scenario P: PASS"
 
 # ----------------------------------------------------------------------------
+# Scenario Q: schema parity (#1531)
+# ----------------------------------------------------------------------------
+# One database from today's SQL schema, one from the v1.0 release's SQL schema
+# (the start 0000_upgrade says it covers) with every migration replayed on top.
+# scripts/schema-parity.ts compares the two with each other and with schema.ts:
+# tables, columns, types, nullability, defaults and indexes.
+log "=== Scenario Q: schema.ts, the SQL schema and the migrations agree ==="
+reset_pg
+start_pg
+run_migrate >/dev/null
+
+PARITY_BASE=d23d60f4550508c9feadcd7f6fc908d84438d6e0
+git cat-file -e "${PARITY_BASE}^{commit}" 2>/dev/null || git fetch -q --depth=1 origin "$PARITY_BASE"
+docker exec "$CONTAINER_NAME" createdb -U prism upgraded
+for f in 01-init.sql 02-schema.sql; do
+  git show "${PARITY_BASE}:src/lib/db/init/${f}" \
+    | docker exec -i "$CONTAINER_NAME" psql -q -U prism -d upgraded -v ON_ERROR_STOP=1 >/dev/null 2>&1
+done
+DATABASE_URL="postgresql://prism:${DB_PASS}@localhost:${TEST_PORT}/upgraded" node "$MIGRATE_SCRIPT" >/dev/null
+
+FRESH_URL="postgresql://prism:${DB_PASS}@localhost:${TEST_PORT}/prism" \
+UPGRADED_URL="postgresql://prism:${DB_PASS}@localhost:${TEST_PORT}/upgraded" \
+  npx tsx scripts/schema-parity.ts
+
+log "Scenario Q: PASS"
+
+# ----------------------------------------------------------------------------
 echo
 echo "=========================================="
 echo "  All migration-replay scenarios passed"
