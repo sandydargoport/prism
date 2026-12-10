@@ -299,9 +299,11 @@ export function SecuritySection() {
             </Button>
           </div>
 
-          {trustedList.length > 0 && (
-            <div className="border-t pt-4" data-trusted-screens>
-              <p className="font-medium">Trusted screens</p>
+          <div className="border-t pt-4" data-trusted-screens>
+            <p className="font-medium">Trusted screens</p>
+            {trustedList.length === 0 ? (
+              <p className="text-sm text-muted-foreground">None yet.</p>
+            ) : (
               <ul className="mt-2 space-y-2">
                 {trustedList.map((d) => (
                   <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
@@ -317,8 +319,8 @@ export function SecuritySection() {
                   </li>
                 ))}
               </ul>
-            </div>
-          )}
+            )}
+          </div>
         </CardContent>
       </Card>
 
