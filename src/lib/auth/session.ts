@@ -480,11 +480,14 @@ export async function clearLoginAttempts(userId: string, scope?: AttemptScope): 
 
   try {
     // Clear both the attempt counter and the tier: a successful login resets
-    // the escalation ladder. The daily failure count is left alone (#1221),
-    // and so is the member-wide window an unknown caller also counts toward.
+    // the escalation ladder. The daily failure count is left alone (#1221).
+    // The member-wide window only gives back this attempt's own reservation:
+    // a right PIN must not count toward it, but must not wipe the wrong ones
+    // other callers made either.
     const keys = attemptKeys(userId, scope);
     await client.del(keys.window);
     await client.del(keys.tier);
+    if (keys.member && (await client.decr(keys.member)) <= 0) await client.del(keys.member);
   } catch (error) {
     console.error('Failed to clear login attempts:', error instanceof Error ? error.message : 'Unknown error');
   }

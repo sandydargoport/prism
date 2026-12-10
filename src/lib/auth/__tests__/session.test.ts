@@ -752,6 +752,7 @@ describe('sign-in attempts per caller', () => {
     expire: jest.fn(async () => true),
     ttl: jest.fn(async () => 120),
     del: jest.fn(async (k: string) => { store.delete(k); return 1; }),
+    decr: jest.fn(async (k: string) => { const n = (store.get(k) ?? 0) - 1; store.set(k, n); return n; }),
   };
   const phoneA = { key: 'addr:198.51.100.7', known: false };
   const phoneB = { key: 'addr:198.51.100.8', known: false };
@@ -775,6 +776,16 @@ describe('sign-in attempts per caller', () => {
 
     expect((await isLoginLockedOut('member-1', phoneA)).lockedOut).toBe(true);
     expect((await wrongGuess(phoneA)).allowed).toBe(false);
+    expect((await isLoginLockedOut('member-1', phoneB)).lockedOut).toBe(false);
+  });
+
+  it('right PINs do not count toward the member-wide limit', async () => {
+    const { MEMBER_WINDOW_MAX, reserveLoginAttempt } = await import('../session');
+    for (let i = 0; i < MEMBER_WINDOW_MAX + 5; i++) {
+      const r = await reserveLoginAttempt('member-1', phoneA);
+      expect(r.allowed).toBe(true);
+      await clearLoginAttempts('member-1', phoneA);
+    }
     expect((await isLoginLockedOut('member-1', phoneB)).lockedOut).toBe(false);
   });
 
