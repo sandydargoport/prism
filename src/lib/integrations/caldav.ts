@@ -7,7 +7,7 @@
 
 import { createDAVClient, type DAVCalendar, type DAVObject } from 'tsdav';
 import ICAL from 'ical.js';
-import { safeFetch, validatePublicUrl, UnsafeUrlError } from '@/lib/utils/safeFetch';
+import { safeFetch, safeLibraryFetch, validatePublicUrl, UnsafeUrlError } from '@/lib/utils/safeFetch';
 import { dueFromInstant, wallDue, type TaskDue } from '@/lib/utils/taskDue';
 import { isValidTimezone } from '@/lib/utils/timezone';
 import { todayKey, wallTimeAt, zonedWallTimeToUtc } from '@/lib/utils/zonedDate';
@@ -22,10 +22,10 @@ import { buildVTimezone } from '@/lib/utils/vtimezone';
  * server-URL field and use Prism to probe the internal network (the /test
  * endpoint's distinct connect-vs-401 errors make it a clean existence oracle).
  *
- * tsdav owns the fetch and follows HTTP redirects internally, so — like the
- * caveat documented in safeFetch.ts — this validates only the initial host
- * literal, not redirect targets or the DNS-resolved IP. That still closes the
- * primary vector. Throws UnsafeUrlError on a private / non-http(s) target.
+ * This refuses a bad URL early, with a clear message. tsdav is also given
+ * safeLibraryFetch, so every request it makes (each redirect, and each href
+ * a server hands back) is checked and pinned like any other (#1530).
+ * Throws UnsafeUrlError on a private / non-http(s) target.
  */
 function assertSafeCalDAVUrl(serverUrl: string): void {
   validatePublicUrl(serverUrl);
@@ -119,6 +119,7 @@ export async function testCalDAVConnection(
       credentials: { username, password },
       authMethod: 'Basic',
       defaultAccountType: 'caldav',
+      fetch: safeLibraryFetch,
     });
 
     // Try to fetch calendars — if this works, the connection is good
@@ -155,6 +156,7 @@ export async function discoverCalendars(
     credentials: { username, password },
     authMethod: 'Basic',
     defaultAccountType: 'caldav',
+    fetch: safeLibraryFetch,
   });
 
   const calendars = await client.fetchCalendars();
@@ -215,6 +217,7 @@ export async function fetchCalDAVEvents(
     credentials: { username, password },
     authMethod: 'Basic',
     defaultAccountType: 'caldav',
+    fetch: safeLibraryFetch,
   });
 
   const calendars = await client.fetchCalendars();
@@ -510,6 +513,7 @@ export async function fetchCalDAVTasks(
     credentials: { username, password },
     authMethod: 'Basic',
     defaultAccountType: 'caldav',
+    fetch: safeLibraryFetch,
   });
 
   const calendars = await client.fetchCalendars();

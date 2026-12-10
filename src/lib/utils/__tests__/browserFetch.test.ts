@@ -7,6 +7,7 @@
 type Req = { url: () => string; continue: jest.Mock; abort: jest.Mock };
 let handler: ((r: Req) => void) | null = null;
 const requests: Req[] = [];
+const mockCdpSend = jest.fn().mockResolvedValue(undefined);
 const req = (url: string): Req => ({ url: () => url, continue: jest.fn().mockResolvedValue(undefined), abort: jest.fn().mockResolvedValue(undefined) });
 
 jest.mock('puppeteer-core', () => ({
@@ -14,6 +15,7 @@ jest.mock('puppeteer-core', () => ({
   default: {
     launch: async () => ({
       newPage: async () => ({
+        createCDPSession: async () => ({ send: mockCdpSend }),
         setRequestInterception: jest.fn(),
         on: (event: string, fn: (r: Req) => void) => { if (event === 'request') handler = fn; },
         setUserAgent: jest.fn(),
@@ -51,4 +53,11 @@ describe('browserFetch guards every request', () => {
     expect(outward.continue).toHaveBeenCalled();
     expect(outward.abort).not.toHaveBeenCalled();
   });
+});
+
+// #1530: interception does not see WebSockets, so they are blocked outright.
+it('blocks WebSocket connections from the page', async () => {
+  requests.length = 0;
+  await browserFetch('https://recipes.example/pie', { isProduction: true, resolveHost: async () => ['93.184.216.34'], allowedInternalHosts: [] });
+  expect(mockCdpSend).toHaveBeenCalledWith('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
 });

@@ -33,6 +33,11 @@ jest.mock('@/lib/db/client', () => ({
   },
 }));
 
+// The pinned connection is tested in safeFetchPinned.test.ts.
+jest.mock('@/lib/utils/pinnedFetch', () => ({
+  pinnedFetch: (url: string, init: RequestInit) => (global.fetch as unknown as (u: string, i: RequestInit) => Promise<Response>)(url, init),
+}));
+
 import { NextRequest } from 'next/server';
 import { POST } from '../route';
 

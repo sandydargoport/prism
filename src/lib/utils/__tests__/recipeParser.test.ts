@@ -355,3 +355,26 @@ describe('parseRecipeFromUrl limits', () => {
     expect((await parseRecipe('https://example.com/soup'))?.name).toBe('Soup');
   });
 });
+
+// #1530: the headless browser behind a 403 starts only for a parent's import.
+describe('the headless browser fallback', () => {
+  const browserFetchMock = jest.fn();
+  beforeEach(() => {
+    jest.resetModules();
+    browserFetchMock.mockReset().mockResolvedValue('<html><head><title>x</title></head></html>');
+    jest.doMock('../browserFetch', () => ({ browserFetch: browserFetchMock }));
+    (global.fetch as jest.Mock).mockResolvedValue(new Response('blocked', { status: 403 }));
+  });
+
+  it('is not started by default (anyone but a parent)', async () => {
+    const { parseRecipeFromUrl } = await import('../recipeParser');
+    await expect(parseRecipeFromUrl('https://recipes.example/pie')).rejects.toThrow(/403/);
+    expect(browserFetchMock).not.toHaveBeenCalled();
+  });
+
+  it('is started for a parent', async () => {
+    const { parseRecipeFromUrl } = await import('../recipeParser');
+    await parseRecipeFromUrl('https://recipes.example/pie', { allowBrowser: true }).catch(() => undefined);
+    expect(browserFetchMock).toHaveBeenCalled();
+  });
+});
