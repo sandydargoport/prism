@@ -759,19 +759,26 @@ test.describe('agenda widget starts at the next event', () => {
 
       // The top row: the other project's twin may sit level with ours, so
       // read which row is at the top rather than assume it is ours.
+      // The day heading is pinned (#1509): rows start below it.
       const top = () => list.evaluate((el) => {
         const box = el.getBoundingClientRect();
-        const rows = [...el.querySelectorAll('[data-scroll-anchor]:not([data-scroll-anchor^="day-"])')];
-        const first = rows.find((r) => r.getBoundingClientRect().bottom > box.top + 1);
-        return first ? { text: first.textContent ?? '', offset: Math.abs(first.getBoundingClientRect().top - box.top) } : null;
+        const pin = [...el.querySelectorAll('[data-agenda-day-pin]')].find((p) => Math.abs(p.getBoundingClientRect().top - box.top) <= 1);
+        const edge = pin ? pin.getBoundingClientRect().bottom : box.top;
+        const rows = [...el.querySelectorAll('[data-scroll-anchor]:not([data-scroll-anchor^="day-"])')].filter((r) => !r.closest('[data-agenda-day-pin]'));
+        const first = rows.find((r) => r.getBoundingClientRect().bottom > edge + 1);
+        return first ? { text: first.textContent ?? '', offset: Math.abs(first.getBoundingClientRect().top - edge), pinned: pin?.textContent ?? '' } : null;
       });
       const size = await list.evaluate((el) => ({ scroll: el.scrollHeight, client: el.clientHeight }));
       expect(size.scroll, 'premise: the list is longer than the widget').toBeGreaterThan(size.client);
       await expect.poll(async () => (await top())?.offset ?? 99, 'a row sits exactly at the top').toBeLessThanOrEqual(1);
-      expect((await top())?.text, 'the event in progress is the top row').toContain('Agenda e2e now');
+      expect((await top())?.text, 'one ended event is the top row, below the heading').toContain('Agenda e2e past 5');
+      expect((await top())?.pinned, 'the day heading is pinned at the top').toMatch(/\d/);
+      const listBox = await list.boundingBox();
+      const nowBox = await row('Agenda e2e now').boundingBox();
+      expect(nowBox!.y + nowBox!.height, 'the event in progress is in view').toBeLessThanOrEqual(listBox!.y + listBox!.height + 1);
 
       // Past events: dimmed, above the top, reached by scrolling up.
-      const past = row('Agenda e2e past 5');
+      const past = row('Agenda e2e past 4');
       await expect(past).toHaveAttribute('data-ended', 'true');
       expect(Number(await past.evaluate((el) => getComputedStyle(el).opacity))).toBeLessThan(1);
       const offset = (r: ReturnType<typeof row>) => r.evaluate((el) =>
@@ -786,13 +793,13 @@ test.describe('agenda widget starts at the next event', () => {
       await page.clock.runFor(15_000);
       expect(await list.evaluate((el) => el.scrollTop), 'not moved while recently touched').toBe(0);
       await page.clock.runFor(20_000);
-      await expect.poll(async () => (await top())?.text ?? '', 'back at the next event').toContain('Agenda e2e now');
+      await expect.poll(async () => (await top())?.text ?? '', 'back at the next event').toContain('Agenda e2e past 5');
 
       // 12:25: the event in progress has ended; the next one moves to the top.
       await page.clock.fastForward('25:00');
       await page.clock.runFor(31_000);
       await expect(row('Agenda e2e now')).toHaveAttribute('data-ended', 'true');
-      await expect.poll(async () => (await top())?.text ?? '', 'the next event follows').toContain('Agenda e2e later 1');
+      await expect.poll(async () => (await top())?.text ?? '', 'the next event follows').toContain('Agenda e2e now');
       expect((await top())?.offset).toBeLessThanOrEqual(1);
     } finally {
       for (const id of created) await page.request.delete(`/api/events/${id}`);
