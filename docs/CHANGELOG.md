@@ -11,6 +11,7 @@ All notable changes to Prism are documented in this file.
 - **A Voice or bus token reaches only its own endpoints.** A token made with the Voice API only or Live bus position provider scope gets a 403 from every endpoint outside its scope. The read-only Home Assistant sensors keep working with a Voice token and show what the wall display shows. A Full access token is unchanged.
 
 ### Fixed
+- **Photos from a photo server are served only as pictures or videos.** Anything else the server sends back, such as a web page, gets an error instead of being passed to the browser. A photo server on the home network is also followed only on the address it was added with. ([#1524](https://github.com/sandydargoport/prism/issues/1524))
 - **The signed-in devices list keeps a device for as long as it stays signed in.** Each use of a session renews its place in the list for the rest of the session's life, so Settings > Security > Signed-in devices shows every one and signing out reaches each one.
 - **Adding, editing and deleting a chore takes a parent everywhere.** The Chores page already asked for a parent. The API behind it now gives the same answer to any caller.
 - **The sign-in page is drawn on the server again.** Its open PIN box needed the browser's page to draw into, so the server's render of the page failed every time and the browser drew it from scratch. The box now opens once the page is in the browser. ([#1467](https://github.com/sandydargoport/prism/issues/1467))
