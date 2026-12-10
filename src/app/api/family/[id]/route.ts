@@ -14,6 +14,7 @@ import { parentCanResetPin } from '@/lib/auth/pinReset';
 import { revokeApiTokensOf } from '@/lib/auth/apiTokens';
 import { isHexColor } from '@/lib/constants/memberColors';
 import { cookies } from 'next/headers';
+import { loginCaller, attemptStoreDown, logFailedPin } from '@/lib/auth/loginCaller';
 import {
   invalidateAllUserSessions,
   revokeOtherSessions,
@@ -260,7 +261,9 @@ export async function PATCH(
         // Verify current PIN. A wrong guess counts against the member's
         // sign-in lockout, the same as at the login pad (#1221), so this is
         // not a way around the attempt limit.
-        const reservation = await reserveLoginAttempt(currentMember.id);
+        const caller = loginCaller(request);
+        const reservation = await reserveLoginAttempt(currentMember.id, caller);
+        if (!reservation.allowed && 'unavailable' in reservation) return attemptStoreDown();
         if (!reservation.allowed) {
           return NextResponse.json(
             { error: 'Too many failed attempts. Please try again later.', lockedOut: true, retryAfter: reservation.retryAfter },
@@ -273,13 +276,14 @@ export async function PATCH(
           : '';
         const isPinValid = await bcrypt.compare(currentPin, currentMember.pin);
         if (!isPinValid) {
-          const { remainingAttempts } = await recordFailedLogin(currentMember.id, reservation.count);
+          const { remainingAttempts } = await recordFailedLogin(currentMember.id, reservation.count, caller);
+          logFailedPin(currentMember, caller, 'PIN change');
           return NextResponse.json(
             { error: 'Current PIN is incorrect', remainingAttempts },
             { status: 401 }
           );
         }
-        await clearLoginAttempts(currentMember.id);
+        await clearLoginAttempts(currentMember.id, caller);
       }
 
       // Validate and hash new PIN — must match this member's own configured

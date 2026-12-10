@@ -143,6 +143,18 @@ export function SecuritySection() {
 
   useFetchOnMount(fetchTokens);
 
+  // Members with many wrong PINs today (#1523); empty for a non-parent.
+  const [failedPins, setFailedPins] = useState<Record<string, number>>({});
+  const fetchFailedPins = useCallback(async () => {
+    try {
+      const res = await fetch('/api/auth/failed-pins');
+      if (res.ok) setFailedPins((await res.json()).counts ?? {});
+    } catch {
+      // Nothing to show
+    }
+  }, []);
+  useFetchOnMount(fetchFailedPins);
+
   const handleCreateToken = async () => {
     if (!newTokenName.trim()) return;
     setCreating(true);
@@ -309,6 +321,11 @@ export function SecuritySection() {
                       <span className="text-warning">No PIN set</span>
                     )}
                   </div>
+                  {failedPins[member.id] ? (
+                    <div className="text-sm text-warning" data-testid={`failed-pins-${member.id}`}>
+                      {failedPins[member.id]} wrong {member.pinKind === 'passcode' ? 'passcodes' : 'PINs'} today. Settings &gt; Activity Log lists each one.
+                    </div>
+                  ) : null}
                 </div>
               </div>
               <Button

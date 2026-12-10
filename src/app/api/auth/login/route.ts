@@ -39,6 +39,7 @@ import {
   recordFailedLogin,
   clearLoginAttempts,
 } from '@/lib/auth/session';
+import { loginCaller, attemptStoreDown, logFailedPin } from '@/lib/auth/loginCaller';
 import { logActivity } from '@/lib/services/auditLog';
 
 // Determine whether a specific request arrived over HTTPS.
@@ -81,6 +82,7 @@ function requestIsSecure(req: NextRequest): boolean {
  * - prism_user: User ID (for quick access, not httpOnly)
  */
 export async function POST(request: NextRequest) {
+  const caller = loginCaller(request);
   try {
     const body = await request.json();
 
@@ -126,7 +128,8 @@ export async function POST(request: NextRequest) {
       user = found;
     } else {
       // userId path — fetch after lockout check (lockout key is userId)
-      const lockoutStatus = await isLoginLockedOut(body.userId as string);
+      const lockoutStatus = await isLoginLockedOut(body.userId as string, caller);
+      if (lockoutStatus.unavailable) return attemptStoreDown();
       if (lockoutStatus.lockedOut) {
         return NextResponse.json(
           {
@@ -150,7 +153,8 @@ export async function POST(request: NextRequest) {
 
     // For memberIndex path: check lockout now that we have the real userId
     if (hasMemberIndex) {
-      const lockoutStatus = await isLoginLockedOut(user.id);
+      const lockoutStatus = await isLoginLockedOut(user.id, caller);
+      if (lockoutStatus.unavailable) return attemptStoreDown();
       if (lockoutStatus.lockedOut) {
         return NextResponse.json(
           {
@@ -240,7 +244,8 @@ export async function POST(request: NextRequest) {
 
     // Count the attempt before the slow compare, so parallel guesses cannot
     // all slip past the lockout check (#809).
-    const reservation = await reserveLoginAttempt(user.id);
+    const reservation = await reserveLoginAttempt(user.id, caller);
+    if (!reservation.allowed && 'unavailable' in reservation) return attemptStoreDown();
     if (!reservation.allowed) {
         return NextResponse.json(
           {
@@ -256,7 +261,8 @@ export async function POST(request: NextRequest) {
     const isValidPin = await bcrypt.compare(body.pin, user.pin);
 
     if (!isValidPin) {
-      const { remainingAttempts } = await recordFailedLogin(user.id, reservation.count);
+      const { remainingAttempts } = await recordFailedLogin(user.id, reservation.count, caller);
+      logFailedPin(user, caller, 'sign in');
 
       return NextResponse.json(
         {
@@ -268,7 +274,7 @@ export async function POST(request: NextRequest) {
     }
 
     // PIN is valid - clear any failed attempts
-    await clearLoginAttempts(user.id);
+    await clearLoginAttempts(user.id, caller);
 
     // Create session in Redis
     const session = await createSession(user.id, role, {

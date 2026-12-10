@@ -353,11 +353,11 @@ describe('isLoginLockedOut', () => {
     expect(result.retryAfter).toBe(300); // 5 * 60
   });
 
-  it('returns not locked out when Redis is unavailable (fail open)', async () => {
+  it('refuses, and says the store is down, when Redis is unavailable (#1523)', async () => {
     mockGetRedisClient.mockResolvedValue(null);
 
     const result = await isLoginLockedOut('user-1');
-    expect(result.lockedOut).toBe(false);
+    expect(result).toEqual({ lockedOut: true, unavailable: true });
   });
 });
 
@@ -461,7 +461,7 @@ describe('reserveLoginAttempt (#809)', () => {
     const { MAX_LOGIN_ATTEMPTS } = await import('@/lib/constants');
     const results = await Promise.all(Array.from({ length: 12 }, () => reserveLoginAttempt('parent-1')));
     expect(results.filter((r) => r.allowed)).toHaveLength(MAX_LOGIN_ATTEMPTS);
-    expect(results.filter((r) => !r.allowed).every((r) => !r.allowed && r.retryAfter === 120)).toBe(true);
+    expect(results.filter((r) => !r.allowed).every((r) => !r.allowed && 'retryAfter' in r && r.retryAfter === 120)).toBe(true);
   });
 });
 
@@ -739,5 +739,86 @@ describe('a session used for longer than one sliding window', () => {
     await invalidateAllUserSessions('user-1');
 
     expect(await validateSession(idle!.token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+});
+
+// #1523: attempts are counted per caller as well as per member.
+describe('sign-in attempts per caller', () => {
+  const store = new Map<string, number>();
+  const fake = {
+    ...mockRedisClient,
+    get: jest.fn(async (k: string) => (store.has(k) ? String(store.get(k)) : null)),
+    incr: jest.fn(async (k: string) => { const n = (store.get(k) ?? 0) + 1; store.set(k, n); return n; }),
+    expire: jest.fn(async () => true),
+    ttl: jest.fn(async () => 120),
+    del: jest.fn(async (k: string) => { store.delete(k); return 1; }),
+    decr: jest.fn(async (k: string) => { const n = (store.get(k) ?? 0) - 1; store.set(k, n); return n; }),
+  };
+  const phoneA = { key: 'addr:198.51.100.7', known: false };
+  const phoneB = { key: 'addr:198.51.100.8', known: false };
+  const wall = { key: 'display:11111111-1111-4111-8111-111111111111', known: true };
+
+  beforeEach(() => {
+    store.clear();
+    mockGetRedisClient.mockResolvedValue(fake);
+  });
+
+  async function wrongGuess(scope: { key: string; known: boolean }) {
+    const { reserveLoginAttempt } = await import('../session');
+    const r = await reserveLoginAttempt('member-1', scope);
+    if (r.allowed) await recordFailedLogin('member-1', r.count, scope);
+    return r;
+  }
+
+  it('one address reaching the limit leaves a second address able to sign the member in', async () => {
+    const { MAX_LOGIN_ATTEMPTS } = await import('@/lib/constants');
+    for (let i = 0; i < MAX_LOGIN_ATTEMPTS; i++) await wrongGuess(phoneA);
+
+    expect((await isLoginLockedOut('member-1', phoneA)).lockedOut).toBe(true);
+    expect((await wrongGuess(phoneA)).allowed).toBe(false);
+    expect((await isLoginLockedOut('member-1', phoneB)).lockedOut).toBe(false);
+  });
+
+  it('right PINs do not count toward the member-wide limit', async () => {
+    const { MEMBER_WINDOW_MAX, reserveLoginAttempt } = await import('../session');
+    for (let i = 0; i < MEMBER_WINDOW_MAX + 5; i++) {
+      const r = await reserveLoginAttempt('member-1', phoneA);
+      expect(r.allowed).toBe(true);
+      await clearLoginAttempts('member-1', phoneA);
+    }
+    expect((await isLoginLockedOut('member-1', phoneB)).lockedOut).toBe(false);
+  });
+
+  it('many addresses together still stop at the member-wide limit', async () => {
+    const { MEMBER_WINDOW_MAX } = await import('../session');
+    for (let i = 0; i < MEMBER_WINDOW_MAX; i++) {
+      await wrongGuess({ key: `addr:203.0.113.${i}`, known: false });
+    }
+    expect((await isLoginLockedOut('member-1', phoneB)).lockedOut).toBe(true);
+  });
+
+  it('a named screen keeps its allowance after strangers hit the daily cap', async () => {
+    const { MAX_DAILY_FAILED_LOGINS } = await import('@/lib/constants');
+    store.set('login_failures_daily:member-1', MAX_DAILY_FAILED_LOGINS);
+
+    expect((await isLoginLockedOut('member-1', phoneA)).lockedOut).toBe(true);
+    expect((await isLoginLockedOut('member-1', wall)).lockedOut).toBe(false);
+    const { reserveLoginAttempt } = await import('../session');
+    expect((await reserveLoginAttempt('member-1', wall)).allowed).toBe(true);
+  });
+
+  it('every wrong PIN counts toward the member\'s count for today, whoever tried it', async () => {
+    const { failedPinsToday } = await import('../session');
+    await wrongGuess(phoneA);
+    await wrongGuess(wall);
+    expect(await failedPinsToday(['member-1', 'member-2'])).toEqual({ 'member-1': 2 });
+  });
+
+  it('a PIN check is refused when the store cannot be reached', async () => {
+    const { reserveLoginAttempt } = await import('../session');
+    mockGetRedisClient.mockResolvedValue(null);
+    expect(await reserveLoginAttempt('member-1', phoneA)).toEqual({ allowed: false, unavailable: true });
+    mockGetRedisClient.mockResolvedValue({ ...fake, incr: jest.fn(async () => { throw new Error('ECONNREFUSED'); }) });
+    expect(await reserveLoginAttempt('member-1', phoneA)).toEqual({ allowed: false, unavailable: true });
   });
 });

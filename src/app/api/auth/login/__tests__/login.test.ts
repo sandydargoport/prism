@@ -130,7 +130,28 @@ describe('POST /api/auth/login', () => {
     const res = await POST(makeRequest({ userId: 'parent-1', pin: '0000' }));
     expect(res.status).toBe(401);
     // The attempt was counted before the compare; the failure reuses that count (#809).
-    expect(mockRecordFailedLogin).toHaveBeenCalledWith('parent-1', 1);
+    expect(mockRecordFailedLogin).toHaveBeenCalledWith('parent-1', 1, expect.objectContaining({ known: false }));
+  });
+
+  it('writes a wrong PIN to the activity log with the member and the device (#1523)', async () => {
+    const { logActivity } = jest.requireMock('@/lib/services/auditLog');
+    setupUserQuery(PARENT_USER);
+    mockBcryptCompare.mockResolvedValue(false);
+    await POST(makeRequest({ userId: 'parent-1', pin: '0000' }));
+    expect(logActivity).toHaveBeenCalledWith(expect.objectContaining({
+      userId: 'parent-1',
+      action: 'pin_failed',
+      metadata: expect.objectContaining({ device: expect.any(String) }),
+    }));
+  });
+
+  it('answers 503 and checks no PIN when the attempt store is down (#1523)', async () => {
+    setupUserQuery(PARENT_USER);
+    mockIsLoginLockedOut.mockResolvedValue({ lockedOut: true, unavailable: true });
+    const res = await POST(makeRequest({ userId: 'parent-1', pin: '1234' }));
+    expect(res.status).toBe(503);
+    expect(mockBcryptCompare).not.toHaveBeenCalled();
+    expect(mockCreateSession).not.toHaveBeenCalled();
   });
 
   it('logs in successfully with valid PIN (userId path)', async () => {
@@ -139,7 +160,7 @@ describe('POST /api/auth/login', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.user.id).toBe('parent-1');
-    expect(mockClearLoginAttempts).toHaveBeenCalledWith('parent-1');
+    expect(mockClearLoginAttempts).toHaveBeenCalledWith('parent-1', expect.objectContaining({ known: false }));
     expect(mockCookieStore.set).toHaveBeenCalledWith('prism_session', 'tok123', expect.any(Object));
   });
 
@@ -169,7 +190,7 @@ describe('POST /api/auth/login', () => {
     mockIsLoginLockedOut.mockResolvedValue({ lockedOut: true, retryAfter: 900 });
     const res = await POST(makeRequest({ memberIndex: 0, pin: '1234' }));
     expect(res.status).toBe(403);
-    expect(mockIsLoginLockedOut).toHaveBeenCalledWith('parent-1');
+    expect(mockIsLoginLockedOut).toHaveBeenCalledWith('parent-1', expect.objectContaining({ known: false }));
   });
 
   // --- Guest login ---
