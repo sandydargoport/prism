@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { isEmail } from '@/lib/utils/isEmail';
 import { requireAuth, requireRole, type AuthResult } from '@/lib/auth';
 import { db } from '@/lib/db/client';
@@ -146,6 +147,8 @@ export async function PATCH(
       if (!editingSelf || changingRole) {
         const forbidden = requireRole(auth, 'canManageUsers');
         if (forbidden) return forbidden;
+        const pinGate = await requireSettingsPin(auth);
+        if (pinGate) return pinGate;
       }
     }
 
@@ -458,6 +461,8 @@ export async function DELETE(
     auth = authResult;
     const forbidden = requireRole(auth, 'canManageUsers');
     if (forbidden) return forbidden;
+    const pinGate = await requireSettingsPin(auth);
+    if (pinGate) return pinGate;
   }
 
   try {

@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { loginViaAPI, loginViaUI, logout, dockSignButton, getFirstParent, getFirstChild, FamilyMember } from './helpers/auth';
+import { loginViaAPI, loginViaUI, logout, dockSignButton, getFirstParent, getFirstChild, FamilyMember, verifySettingsPinViaAPI } from './helpers/auth';
 import { resetAll } from './helpers/reset';
 import { waitForQuiet } from './helpers/network';
 
@@ -82,7 +82,8 @@ test.describe('Authentication', () => {
   // #1197: a passcode is typed on the pad's letters, which widen the card.
   test('a child with a passcode signs in on the letter pad', async ({ page }) => {
     const PIN = process.env.E2E_PIN || '1234';
-    await loginViaAPI(page, parent.name);
+    // Editing another member needs the Settings PIN (#1529).
+    await verifySettingsPinViaAPI(page, parent.name);
     const fam = await (await page.request.get('/api/family')).json();
     const kid = ((fam.members ?? fam) as Array<{ id: string; name: string; pinLength?: number }>).find((m) => m.name === child.name)!;
     const set = (data: Record<string, unknown>) => page.request.patch(`/api/family/${kid.id}`, { data });

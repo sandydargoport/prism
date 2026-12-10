@@ -6,7 +6,7 @@ import { memberOrder } from '@/lib/db/memberOrder';
 import { eq } from 'drizzle-orm';
 import bcrypt from 'bcryptjs';
 import { loginCaller, attemptStoreDown, logFailedPin } from '@/lib/auth/loginCaller';
-import { createSession, isLoginLockedOut, reserveLoginAttempt, recordFailedLogin, clearLoginAttempts } from '@/lib/auth/session';
+import { createSession, validateSession, isLoginLockedOut, reserveLoginAttempt, recordFailedLogin, clearLoginAttempts } from '@/lib/auth/session';
 import { setSettingsVerified } from '@/lib/auth/settingsAuth';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
@@ -114,6 +114,14 @@ export async function POST(request: NextRequest) {
 
     const cookieStore = await cookies();
     let sessionToken = cookieStore.get('prism_session')?.value;
+
+    // Only this parent's own live session is marked (#1529). Anything else in
+    // the cookie (expired, revoked, or someone else's) is replaced by a new
+    // session for the parent who entered the PIN.
+    if (sessionToken) {
+      const current = await validateSession(sessionToken);
+      if (!current.ok || current.session.userId !== user.id) sessionToken = undefined;
+    }
 
     // If no app session exists, create one so the login carries over
     if (!sessionToken) {

@@ -54,6 +54,11 @@ jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 jest.mock('drizzle-orm', () => ({ eq: jest.fn() }));
 jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()),  isSetupComplete: jest.fn() }));
 
+const mockRequireSettingsPin = jest.fn();
+jest.mock('@/lib/auth/settingsAuth', () => ({
+  requireSettingsPin: (...a: unknown[]) => mockRequireSettingsPin(...a),
+}));
+
 import { GET, PATCH } from '../route';
 import { isSetupComplete } from '@/lib/setup';
 
@@ -151,6 +156,7 @@ describe('PATCH /api/settings', () => {
     jest.clearAllMocks();
     mockRequireAuth.mockResolvedValue(parentAuth);
     mockRequireRole.mockReturnValue(null);
+    mockRequireSettingsPin.mockResolvedValue(null);
     mockInvalidateEntity.mockResolvedValue(undefined);
 
     // Default: setting does not yet exist → insert path
@@ -401,5 +407,36 @@ describe('PATCH /api/settings', () => {
       const res = await PATCH(makePatchRequest({ key: 'calendarPastEvents', value: 'show' }));
       expect(res.status).toBe(400);
     });
+  });
+});
+
+// #1529: the settings that decide who can do what need the Settings PIN.
+describe('PATCH /api/settings and the Settings PIN', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRequireAuth.mockResolvedValue(parentAuth);
+    mockRequireRole.mockReturnValue(null);
+    mockRequireSettingsPin.mockResolvedValue(NextResponse.json({ settingsPinRequired: true }, { status: 403 }));
+    mockSelect.mockReturnValue({ from: mockFrom });
+    mockFrom.mockReturnValue({ where: mockWhere });
+    mockWhere.mockResolvedValue([]);
+    mockInsert.mockReturnValue({
+      values: jest.fn().mockReturnValue({
+        onConflictDoUpdate: jest.fn().mockResolvedValue(undefined),
+        returning: jest.fn().mockResolvedValue([{ key: 'theme', value: 'light' }]),
+      }),
+    });
+  });
+
+  it.each(['security', 'displayUserId'])('refuses %s without a recent Settings PIN', async (key) => {
+    const res = await PATCH(makePatchRequest({ key, value: key === 'security' ? {} : 'parent-1' }));
+    expect(res.status).toBe(403);
+    expect(mockInsert).not.toHaveBeenCalled();
+  });
+
+  it('lets the theme, written from outside Settings too, through without it', async () => {
+    const res = await PATCH(makePatchRequest({ key: 'theme', value: 'light' }));
+    expect(res.status).toBe(200);
+    expect(mockRequireSettingsPin).not.toHaveBeenCalled();
   });
 });

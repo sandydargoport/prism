@@ -49,6 +49,8 @@ jest.mock('@/lib/cache/cacheKeys', () => ({ invalidateEntity: jest.fn().mockReso
 jest.mock('@/lib/cache/redis', () => ({ getCached: jest.fn() }));
 jest.mock('@/lib/db/memberOrder', () => ({ memberOrder: [] }));
 jest.mock('@/lib/services/auditLog', () => ({ logActivity: jest.fn() }));
+// The Settings PIN gate has its own tests (settingsGate.test.ts).
+jest.mock('@/lib/auth/settingsAuth', () => ({ requireSettingsPin: async () => null }));
 jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()),  isSetupComplete: jest.fn().mockResolvedValue(true) }));
 jest.mock('bcryptjs', () => ({
   __esModule: true,

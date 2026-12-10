@@ -9,6 +9,8 @@ import { issueTrustedDeviceToken } from '../authWall';
 const KITCHEN = '22222222-2222-4222-8222-222222222222';
 const HALL = '33333333-3333-4333-8333-333333333333';
 
+const DEVICE = '0f8fad5b-d9cb-469f-a165-70867728950e';
+
 describe('display token', () => {
   const ORIGINAL = process.env.SESSION_SECRET;
   beforeEach(() => {
@@ -38,7 +40,7 @@ describe('display token', () => {
       expect(readDisplayToken(t)).toBeNull();
     }
     expect(readDisplayToken(undefined)).toBeNull();
-    expect(readDisplayToken(issueTrustedDeviceToken())).toBeNull();
+    expect(readDisplayToken(issueTrustedDeviceToken(DEVICE))).toBeNull();
   });
 });
 

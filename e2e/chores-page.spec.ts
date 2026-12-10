@@ -29,6 +29,8 @@ test.describe('the Chores page', () => {
   test('a do list first, switches behind Manage, and a tick that can be undone', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const settings = (await (await page.request.get('/api/settings')).json()).settings ?? {};
     const original = settings.security ?? {};
     const completions = async (choreId: string) => {
@@ -94,6 +96,8 @@ test.describe('the Chores page', () => {
   test('a chore done twice a day stays until its second tick', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const today = await householdToday(page);
     const title = `Feed the cat ${Date.now()}`;
     const res = await page.request.post('/api/chores', { data: { title, category: 'pets', frequency: 'daily', timesPerDay: 2, pointValue: 0, requiresApproval: false, nextDue: today } });
@@ -126,6 +130,8 @@ test.describe('the Chores page', () => {
   test('a reminder with a passed time is marked Late, and a tick clears it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const settings = (await (await page.request.get('/api/settings')).json()).settings ?? {};
     const original = settings.security ?? {};
     const title = `Allergy tablet ${Date.now()}`;
@@ -171,6 +177,8 @@ test.describe('the Chores page', () => {
   test('a chore for a pet shows the pet, and outlives it', async ({ page }) => {
     await page.setViewportSize({ width: 1280, height: 900 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     await verifySettingsPinViaAPI(page, (await getFirstParent(page)).name);
     const today = await householdToday(page);
     const petName = `Biscuit ${Date.now() % 100000}`;
@@ -233,6 +241,8 @@ test.describe('the Chores page', () => {
   test('the do list follows Group by under Manage (#985)', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const fam = await (await page.request.get('/api/family')).json();
     const [a, b] = ((fam.members ?? fam) as Array<{ id: string; name: string }>).filter((m) => m.id);
     if (!a || !b) throw new Error('needs two seeded members');
@@ -295,6 +305,8 @@ test.describe('the Chores page', () => {
   test('a round postponed a day moves to Tomorrow, and a skip sends it to its next normal day', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const today = await householdToday(page);
     const addDays = (key: string, n: number) => {
       const d = new Date(`${key}T12:00:00Z`);

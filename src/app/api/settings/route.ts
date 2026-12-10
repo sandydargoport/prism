@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { publicSettings } from '@/lib/settings/publicSettings';
 import { PHOTO_DATE_SETTING, PHOTO_ON_THIS_DAY_SETTING, PHOTO_PLACE_SETTING } from '@/lib/photos/caption';
 import { HOUSEHOLD_DAY_SETTING, screenDaySchema } from '@/lib/screenDay';
@@ -51,6 +52,9 @@ function isLocationValue(value: unknown): boolean {
     typeof displayName === 'string' && displayName.length <= 300
   );
 }
+
+/** Settings keys a write to which needs the Settings PIN (#1529). */
+const PIN_GATED_SETTING_KEYS = new Set(['security', 'displayUserId']);
 
 export async function GET() {
   const auth = await getDisplayAuth();
@@ -113,6 +117,12 @@ export async function PATCH(request: NextRequest) {
       auth = authResult;
       const forbidden = requireRole(auth, 'canModifySettings');
       if (forbidden) return forbidden;
+      // These decide who can do what, so they need the Settings PIN (#1529).
+      // The rest are also written from outside Settings (theme, hours, ...).
+      if (PIN_GATED_SETTING_KEYS.has(body.key)) {
+        const pinGate = await requireSettingsPin(auth);
+        if (pinGate) return pinGate;
+      }
     }
 
     // Per-key validation. This endpoint otherwise accepts any shape for any

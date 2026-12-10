@@ -10,7 +10,7 @@ import { NextRequest } from 'next/server';
 
 jest.mock('@/lib/auth/authWall', () => ({
   isAuthWallEnabled: jest.fn(async () => true),
-  verifyTrustedDeviceToken: jest.fn(() => false),
+  trustedDeviceAllowed: jest.fn(async () => false),
   TRUSTED_DEVICE_COOKIE: 'prism_trusted_device',
 }));
 jest.mock('@/lib/auth/session', () => ({

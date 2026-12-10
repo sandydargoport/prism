@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { isEmail } from '@/lib/utils/isEmail';
 import { requireAuth, requireRole, optionalAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
@@ -227,6 +228,8 @@ export async function POST(request: NextRequest) {
     // Outside setup, enforce normal parent permission.
     const forbidden = requireRole(auth, 'canManageUsers');
     if (forbidden) return forbidden;
+    const pinGate = await requireSettingsPin(auth);
+    if (pinGate) return pinGate;
   }
 
   try {

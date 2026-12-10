@@ -31,6 +31,8 @@ test.describe('everyday jobs without a PIN', () => {
   test('a signed-out wall ticks a chore with one tap and can undo it', async ({ page, browser }) => {
     const parentId = getSeededParentId();
     expect((await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } })).ok()).toBe(true);
+    // Writes to the security setting, members and tokens need the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: parentId, pin: PIN } })).ok()).toBe(true);
     const parent = page.request;
     const settingsRes = await (await parent.get('/api/settings')).json();
     const original = settingsRes?.security ?? settingsRes?.settings?.security ?? {};
@@ -82,6 +84,8 @@ test.describe('everyday jobs without a PIN', () => {
     const parentId = getSeededParentId();
     const login = await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } });
     expect(login.ok(), 'precondition: login must succeed').toBe(true);
+    // Writes to the security setting, members and tokens need the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: parentId, pin: PIN } })).ok()).toBe(true);
     const parent = page.request;
     const wall: APIRequestContext = await playwright.request.newContext({ baseURL: info.project.use.baseURL });
     const stranger: APIRequestContext = await playwright.request.newContext({ baseURL: info.project.use.baseURL });

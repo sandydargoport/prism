@@ -44,6 +44,8 @@ jest.mock('@/lib/auth', () => ({
 
 jest.mock('@/lib/cache/cacheKeys', () => ({ invalidateEntity: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/lib/services/auditLog', () => ({ logActivity: jest.fn() }));
+// The Settings PIN gate has its own tests (settingsGate.test.ts).
+jest.mock('@/lib/auth/settingsAuth', () => ({ requireSettingsPin: async () => null }));
 jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()),  isSetupComplete: jest.fn().mockResolvedValue(true) }));
 
 const mockCompare = jest.fn();
