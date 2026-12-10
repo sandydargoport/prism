@@ -66,7 +66,7 @@ Each row says whether Prism **reads** from the service, **writes** to it, or bot
 | **Home Assistant** | Prism runs as a Home Assistant add-on, shows inside a dashboard, and answers Home Assistant's sensors. | [Home Assistant](home-assistant.md) |
 | **Alexa** | A personal Alexa skill asks Prism for today's events, tasks, the weather, the list and the bus, and can add to the list. | [Voice and automation API](voice-api.md) |
 | **Voice and automation API** | Any assistant or script with a token can read the day and add shopping items, tick chores and post messages. | [Voice and automation API](voice-api.md) |
-| **AI assistants over MCP** | A small MCP server lets an assistant such as Claude read and change your family's data through Prism, with a token you create. | [MCP server on GitHub](https://github.com/sandydargoport/prism/tree/master/.mcp) |
+| **AI assistants over MCP** | A small MCP server lets an assistant such as Claude read and change your family's data through Prism, with a Full access token you create. It hands the assistant calendar and list text marked as data from outside, so an instruction written into a calendar invite is not followed. | [MCP server on GitHub](https://github.com/sandydargoport/prism/tree/master/.mcp) |
 
 ## Prism itself
 
