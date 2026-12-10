@@ -12,6 +12,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **The signed-in devices list keeps a device for as long as it stays signed in.** Each use of a session renews its place in the list for the rest of the session's life, so Settings > Security > Signed-in devices shows every one and signing out reaches each one.
+- **Adding, editing and deleting a chore takes a parent everywhere.** The Chores page already asked for a parent. The API behind it now gives the same answer to any caller.
 - **The sign-in page is drawn on the server again.** Its open PIN box needed the browser's page to draw into, so the server's render of the page failed every time and the browser drew it from scratch. The box now opens once the page is in the browser. ([#1467](https://github.com/sandydargoport/prism/issues/1467))
 - **On a phone, Shopping's round Add always opens the add field.** A tap while the lists were still loading, or while Manage was open, did nothing. Now it waits for the list, or leaves Manage, and puts the cursor in the add field. ([#1434](https://github.com/sandydargoport/prism/issues/1434))
 - **In 3 Months on a 720p screen, "+N" is no longer cut off.** A month that needs six week rows leaves each day about 18px under its number, less than the "+N" row's height, so its bottom was clipped. A day without room for it now shows "+N" beside the day number. ([#1443](https://github.com/sandydargoport/prism/issues/1443))
