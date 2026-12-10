@@ -122,6 +122,53 @@ describe('requireAuth', () => {
     expect(mockValidateSession).not.toHaveBeenCalled();
   });
 
+  it('refuses a narrow token on an endpoint that names no scope', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['voice'] });
+
+    const result = await requireAuth();
+    expect(result).toBeInstanceOf(NextResponse);
+    expect((result as NextResponse).status).toBe(403);
+  });
+
+  it('refuses a narrow token on an endpoint that names a different scope', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['bus:ingest'] });
+
+    const result = await requireAuth({ tokenScope: 'voice' });
+    expect((result as NextResponse).status).toBe(403);
+  });
+
+  it('does not fall back to a session cookie when a narrow token is refused', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['voice'] });
+    mockCookies['prism_session'] = 'session-token-abc';
+    mockValidateSession.mockResolvedValue({
+      ok: true,
+      session: { userId: 'user-1', role: 'parent', createdAt: Date.now(), expiresAt: Date.now() + 60000 },
+    });
+
+    const result = await requireAuth();
+    expect((result as NextResponse).status).toBe(403);
+  });
+
+  it('accepts a narrow token on an endpoint that names its scope', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    const token = { userId: 'api-user', role: 'parent', scopes: ['voice'] };
+    mockValidateApiToken.mockResolvedValue(token);
+
+    expect(await requireAuth({ tokenScope: 'voice' })).toEqual(token);
+  });
+
+  it('accepts a full-access token with or without a named scope', async () => {
+    mockHeaders['authorization'] = 'Bearer full';
+    const token = { userId: 'api-user', role: 'parent', scopes: ['*'] };
+    mockValidateApiToken.mockResolvedValue(token);
+
+    expect(await requireAuth()).toEqual(token);
+    expect(await requireAuth({ tokenScope: 'voice' })).toEqual(token);
+  });
+
   it('ignores Authorization header without Bearer prefix', async () => {
     mockHeaders['authorization'] = 'Basic dXNlcjpwYXNz';
 
@@ -167,6 +214,13 @@ describe('optionalAuth', () => {
 
     const result = await optionalAuth();
     expect(result).toEqual({ userId: 'u2', role: 'child' });
+  });
+
+  it('treats a narrow token as signed out', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['voice'] });
+
+    expect(await optionalAuth()).toBeNull();
   });
 
   it('returns null when not authenticated (no token, no cookie)', async () => {
@@ -217,6 +271,30 @@ describe('getDisplayAuth', () => {
 
     const result = await getDisplayAuth();
     expect(result).toEqual({ userId: 'display-user-id', role: 'guest' });
+  });
+
+  it('gives a narrow token the display identity as a guest, scopes kept', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['voice'] });
+    mockDbResult = [{ key: 'displayUserId', value: 'display-user-id' }];
+
+    const result = await getDisplayAuth();
+    expect(result).toEqual({ userId: 'display-user-id', role: 'guest', scopes: ['voice'] });
+  });
+
+  it('gives a narrow token nothing when no display user is set', async () => {
+    mockHeaders['authorization'] = 'Bearer narrow';
+    mockValidateApiToken.mockResolvedValue({ userId: 'api-user', role: 'parent', scopes: ['voice'] });
+
+    expect(await getDisplayAuth()).toBeNull();
+  });
+
+  it('returns a full-access token as itself', async () => {
+    mockHeaders['authorization'] = 'Bearer full';
+    const token = { userId: 'api-user', role: 'parent', scopes: ['*'] };
+    mockValidateApiToken.mockResolvedValue(token);
+
+    expect(await getDisplayAuth()).toEqual(token);
   });
 
   it('returns null when no session and no displayUserId setting', async () => {

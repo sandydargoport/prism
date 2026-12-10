@@ -34,15 +34,47 @@ async function checkBearerToken(): Promise<AuthResult | null> {
 }
 
 /**
+ * A token whose scope list has no '*' is a narrow token: it may reach only the
+ * endpoints that name one of its scopes.
+ */
+function isNarrowToken(auth: AuthResult): boolean {
+  return auth.scopes !== undefined && !auth.scopes.includes('*');
+}
+
+export interface RequireAuthOptions {
+  /**
+   * The scope this endpoint belongs to. A narrow token passes only when it
+   * carries this scope. Leave it out and only a full-access token (or a
+   * session) passes, so an endpoint is closed to narrow tokens unless it
+   * says otherwise.
+   */
+  tokenScope?: string;
+}
+
+/**
  * Validate the current request's session cookie.
  * Returns { userId, role } on success, or a 401 NextResponse on failure.
  *
- * Checks Bearer token first, then falls back to cookie auth.
+ * Checks Bearer token first, then falls back to cookie auth. A narrow token
+ * gets a 403 unless the endpoint names one of its scopes in `tokenScope`.
  */
-export async function requireAuth(): Promise<AuthResult | NextResponse> {
+export async function requireAuth(
+  options?: RequireAuthOptions
+): Promise<AuthResult | NextResponse> {
   // 1. Check Bearer token (API tokens for machine-to-machine access)
   const bearerAuth = await checkBearerToken();
-  if (bearerAuth) return bearerAuth;
+  if (bearerAuth) {
+    if (
+      isNarrowToken(bearerAuth) &&
+      !(options?.tokenScope && bearerAuth.scopes!.includes(options.tokenScope))
+    ) {
+      return NextResponse.json(
+        { error: 'Token scope does not permit this endpoint' },
+        { status: 403 }
+      );
+    }
+    return bearerAuth;
+  }
 
   // 2. Fall back to cookie-based session auth
   const cookieStore = await cookies();
@@ -72,18 +104,8 @@ export async function requireAuth(): Promise<AuthResult | NextResponse> {
   return { userId: result.session.userId, role: result.session.role };
 }
 
-/**
- * Optional authentication - returns user if logged in, null otherwise.
- * Use this for read-only endpoints that should work for guests.
- *
- * Checks Bearer token first, then falls back to cookie auth.
- */
-export async function optionalAuth(): Promise<AuthResult | null> {
-  // 1. Check Bearer token
-  const bearerAuth = await checkBearerToken();
-  if (bearerAuth) return bearerAuth;
-
-  // 2. Fall back to cookie-based session auth
+/** Session cookie auth only; null when there is no valid session. */
+async function sessionAuth(): Promise<AuthResult | null> {
   const cookieStore = await cookies();
   const sessionToken = cookieStore.get('prism_session')?.value;
 
@@ -95,6 +117,20 @@ export async function optionalAuth(): Promise<AuthResult | null> {
   if (!result.ok) return null;
 
   return { userId: result.session.userId, role: result.session.role };
+}
+
+/**
+ * Optional authentication - returns user if logged in, null otherwise.
+ * Use this for read-only endpoints that should work for guests.
+ *
+ * Checks Bearer token first, then falls back to cookie auth. A narrow token
+ * is not a sign-in here: the caller is treated as signed out.
+ */
+export async function optionalAuth(): Promise<AuthResult | null> {
+  const bearerAuth = await checkBearerToken();
+  if (bearerAuth) return isNarrowToken(bearerAuth) ? null : bearerAuth;
+
+  return sessionAuth();
 }
 
 /**
@@ -130,12 +166,38 @@ export function requireRole(
   return null;
 }
 
+/** The configured display user's id, or null when none is set. */
+async function displayUserId(): Promise<string | null> {
+  try {
+    const [setting] = await db
+      .select()
+      .from(settings)
+      .where(eq(settings.key, 'displayUserId'));
+
+    return setting?.value ? (setting.value as string) : null;
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Tries optionalAuth() first; if no session, falls back to the
  * configured display user (read-only guest access for the family display).
+ *
+ * A narrow token reads as the display does: it gets the display identity as a
+ * guest, with its scopes kept so the route still knows a token is calling.
  */
 export async function getDisplayAuth(): Promise<AuthResult | null> {
-  const auth = await optionalAuth();
+  const bearerAuth = await checkBearerToken();
+  if (bearerAuth) {
+    if (!isNarrowToken(bearerAuth)) return bearerAuth;
+    // A valid token is a credential, so it reads what the display reads
+    // whether or not the authentication wall is on.
+    const userId = await displayUserId();
+    return userId ? { userId, role: 'guest', scopes: bearerAuth.scopes } : null;
+  }
+
+  const auth = await sessionAuth();
   if (auth) return auth;
 
   // The implicit display identity is what makes Prism readable by anyone who
@@ -146,17 +208,6 @@ export async function getDisplayAuth(): Promise<AuthResult | null> {
   // answering.
   if (!(await implicitIdentityAllowed())) return null;
 
-  try {
-    const [setting] = await db
-      .select()
-      .from(settings)
-      .where(eq(settings.key, 'displayUserId'));
-
-    if (!setting?.value) return null;
-
-    const userId = setting.value as string;
-    return { userId, role: 'guest' };
-  } catch {
-    return null;
-  }
+  const userId = await displayUserId();
+  return userId ? { userId, role: 'guest' } : null;
 }

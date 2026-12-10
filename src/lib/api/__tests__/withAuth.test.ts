@@ -4,12 +4,12 @@ import type { AuthResult } from '../withAuth';
 
 // --- Mocks ---
 
-const mockRequireAuth = jest.fn<Promise<AuthResult | NextResponse>, []>();
+const mockRequireAuth = jest.fn<Promise<AuthResult | NextResponse>, [{ tokenScope?: string }?]>();
 const mockRequireRole = jest.fn<NextResponse | null, [AuthResult, string]>();
 const mockRateLimitGuard = jest.fn<Promise<NextResponse | null>, [string, string, number, number]>();
 
 jest.mock('@/lib/auth', () => ({
-  requireAuth: (...args: unknown[]) => mockRequireAuth(...(args as [])),
+  requireAuth: (...args: unknown[]) => mockRequireAuth(...(args as [{ tokenScope?: string }?])),
   requireRole: (...args: unknown[]) => mockRequireRole(...(args as [AuthResult, string])),
 }));
 
@@ -127,6 +127,17 @@ describe('withAuth', () => {
   });
 
   describe('tokenScope', () => {
+    it('names the endpoint scope when it authenticates', async () => {
+      mockRequireAuth.mockResolvedValue({ ...parentAuth, scopes: ['voice'] });
+      await withAuth(jest.fn().mockResolvedValue(null), { tokenScope: 'voice' });
+      expect(mockRequireAuth).toHaveBeenCalledWith({ tokenScope: 'voice' });
+    });
+
+    it('names no scope for an endpoint without one', async () => {
+      await withAuth(jest.fn().mockResolvedValue(null));
+      expect(mockRequireAuth).toHaveBeenCalledWith({ tokenScope: undefined });
+    });
+
     it('rejects session-cookie auth with 401', async () => {
       // Session auth has no `scopes` field — that's how we detect it
       mockRequireAuth.mockResolvedValue(parentAuth);
