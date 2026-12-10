@@ -320,3 +320,17 @@ describe('matchEmailToRoute', () => {
     expect(match!.routeId).toBe('route-1');
   });
 });
+
+// #1525: every pattern is bounded, so a long body that never matches is fast.
+describe('a long body that never matches', () => {
+  it.each([
+    ['First View: Distance-Based Notification', "A's vehicle entered your 250 ft notification zone near "],
+    ['First View: Arrived at Stop', "A's bus arrived at stop "],
+    ['First View: Arrived at School', "A's bus arrived at school stop "],
+  ])('returns in under 100 ms for "%s"', (subject, start) => {
+    const body = start + 'x '.repeat(50_000);
+    const started = Date.now();
+    expect(parseBusEmail(subject, body, new Date())).toBeNull();
+    expect(Date.now() - started).toBeLessThan(100);
+  });
+});

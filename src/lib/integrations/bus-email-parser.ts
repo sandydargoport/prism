@@ -47,13 +47,18 @@ export interface RouteMatch {
   isNewCheckpoint?: boolean;
 }
 
+/** The part of a body that is read; a notice sits well inside it. */
+export const BUS_EMAIL_MAX_CHARS = 20_000;
+
 // Subject patterns
 const DISTANCE_BASED_SUBJECT = /First View:\s*Distance-Based Notification/i;
 const ARRIVED_AT_STOP_SUBJECT = /First View:\s*Arrived at Stop/i;
 const ARRIVED_AT_SCHOOL_SUBJECT = /First View:\s*Arrived at School/i;
 
 // Body patterns — these match ANYWHERE in the body (not just start of line)
-// because the stripped HTML body has the subject echoed first.
+// because the stripped HTML body has the subject echoed first. Every group has
+// an upper bound and the body is cut to BUS_EMAIL_MAX_CHARS first, so a long
+// body that never matches still takes linear time (#1525).
 //
 // Actual formats observed:
 //   Distance: "EMMA SMITH's vehicle entered your 250 ft notification zone near 742 Elm Street (Turned onto Elm, Time Range: 7:30-8:00 AM, Trip: 15-A)."
@@ -61,14 +66,14 @@ const ARRIVED_AT_SCHOOL_SUBJECT = /First View:\s*Arrived at School/i;
 //   School:   "EMMA's bus arrived at school stop Riverside Middle School at 02:55 PM 2026-02-27 (15-A - PM, 15-A-PM)."
 
 // Distance-based: name's vehicle entered your N ft notification zone near address (label, Time Range: range, Trip: id).
-const DISTANCE_BASED_BODY = /(.+?)'s vehicle entered your (\d+)\s*ft notification zone near (.+?)\s*\(([^,]+),\s*Time Range:\s*([^,]+),\s*Trip:\s*([^)]+)\)/i;
+const DISTANCE_BASED_BODY = /([^\n]{1,200}?)'s vehicle entered your (\d{1,6})\s*ft notification zone near ([^()]{1,300}?)\s*\(([^,()]{1,200}),\s*Time Range:\s*([^,()]{1,100}),\s*Trip:\s*([^)]{1,100})\)/i;
 
 // Arrived at stop: name's bus arrived at stop STOP at time date (trips).
 // Date can be M/D/YYYY or YYYY-MM-DD
-const ARRIVED_AT_STOP_BODY = /(.+?)'s bus arrived at stop (.+?) at (\d{1,2}:\d{2}\s*[AP]M)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*\(([^)]+)\)/i;
+const ARRIVED_AT_STOP_BODY = /([^\n]{1,200}?)'s bus arrived at stop ([^\n]{1,200}?) at (\d{1,2}:\d{2}\s*[AP]M)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*\(([^)]{1,200})\)/i;
 
 // Arrived at school: name's bus arrived at school stop SCHOOL at time date (trips).
-const ARRIVED_AT_SCHOOL_BODY = /(.+?)'s bus arrived at school stop (.+?) at (\d{1,2}:\d{2}\s*[AP]M)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*\(([^)]+)\)/i;
+const ARRIVED_AT_SCHOOL_BODY = /([^\n]{1,200}?)'s bus arrived at school stop ([^\n]{1,200}?) at (\d{1,2}:\d{2}\s*[AP]M)\s+(\d{4}-\d{2}-\d{2}|\d{1,2}\/\d{1,2}\/\d{4})\s*\(([^)]{1,200})\)/i;
 
 /**
  * Parse a FirstView email into a structured event.
@@ -80,8 +85,9 @@ export function parseBusEmail(
   body: string,
   emailDate: Date,
 ): ParsedBusEmail | null {
-  // Clean up body text (remove extra whitespace, newlines)
-  let cleanBody = body.replace(/\r\n/g, '\n').replace(/\n+/g, ' ').trim();
+  // Clean up body text (remove extra whitespace, newlines). The notice is a
+  // sentence near the top; the rest of a long body is footer.
+  let cleanBody = body.slice(0, BUS_EMAIL_MAX_CHARS).replace(/\r\n/g, '\n').replace(/\n+/g, ' ').trim();
 
   // The stripped HTML body often echoes the subject at the start.
   // Find the actual content by locating the key phrase.
