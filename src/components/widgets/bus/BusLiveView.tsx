@@ -57,13 +57,13 @@ export function lateness(shiftMs: number | null): string | null {
 /**
  * Today against the bus's habit, never against the timetable (#1512): a bus
  * that is always 8 minutes behind it is "about usual" at 8. Before anything
- * on this trip is measured, the arrival time is when the bus usually comes,
- * and this says so.
+ * on this trip is measured, the arrival time is the earliest the bus has come
+ * lately (it is never there before it), and this says so.
  */
 export function versusUsual(shiftMs: number | null, typicalMs: number | null, measured: boolean): string | null {
   if (typicalMs === null) return null;
   if (shiftMs === null || !measured) {
-    return 'at its usual time';
+    return 'earliest it has come lately';
   }
   const diff = Math.round((shiftMs - typicalMs) / MS_PER_MIN);
   if (Math.abs(diff) <= 1) return 'about usual';

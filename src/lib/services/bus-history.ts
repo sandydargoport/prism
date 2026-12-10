@@ -203,6 +203,79 @@ export async function usualLateness(routeId: string, riderOrder: number, beforeD
   return leastLate(await recentLateness(routeId, riderOrder, beforeDate));
 }
 
+/** One past trip's stops that have a plan and an arrival. */
+export interface PastTrip {
+  tripDate: string;
+  visits: PastStopVisit[];
+}
+
+/**
+ * How much time the bus has made up between each stop and the rider's, at
+ * most, over recent trips (#1511): index k is the k-th stop of the trip by
+ * planned time. Stop keys change every day, so stops are matched by their
+ * place in the day's plan. A bus 15 min late at its first stop that is
+ * usually only 11 late at the rider's has made up 4: the ETA takes that off,
+ * so the bus is never there before the time shown.
+ */
+export function catchUpByIndex(trips: PastTrip[], riderOrder: number): number[] {
+  const most: number[] = [];
+  for (const trip of trips) {
+    const ordered = [...trip.visits].sort((a, b) => a.plannedAt.getTime() - b.plannedAt.getTime());
+    const rider = ordered.findIndex((v) => v.trackStops.some((s) => s.key === v.stopKey && s.order === riderOrder));
+    if (rider < 0) continue;
+    const riderLate = ordered[rider]!.arrivedAt.getTime() - ordered[rider]!.plannedAt.getTime();
+    for (let k = 0; k < rider; k++) {
+      const made = ordered[k]!.arrivedAt.getTime() - ordered[k]!.plannedAt.getTime() - riderLate;
+      most[k] = Math.max(most[k] ?? 0, made, 0);
+    }
+  }
+  return Array.from(most, (m) => m ?? 0);
+}
+
+/**
+ * When the first stop of the route is planned today, from the most recent
+ * trip's plan moved to today: the provider sends a stop's plan only once the
+ * bus reaches it, so without this a bus already late for its first stop
+ * looks on time until it gets there, and its ETA then jumps (#1511).
+ */
+export function firstStopPlannedToday(trips: PastTrip[], today: string): Date | null {
+  const last = trips[0];
+  if (!last || last.visits.length === 0) return null;
+  const first = Math.min(...last.visits.map((v) => v.plannedAt.getTime()));
+  const days = (Date.parse(`${today}T00:00:00Z`) - Date.parse(`${last.tripDate}T00:00:00Z`)) / 86_400_000;
+  return new Date(first + days * 86_400_000);
+}
+
+/** The recent trips in this direction before `beforeDate`, newest first, each with its planned and reached stops. */
+export async function recentTrips(routeId: string, direction: string | null, beforeDate: string): Promise<PastTrip[]> {
+  const rows = await db
+    .select({
+      tripDate: busStopVisits.tripDate,
+      stopKey: busStopVisits.stopKey,
+      plannedAt: busStopVisits.plannedAt,
+      arrivedAt: busStopVisits.arrivedAt,
+      trackStops: vehicleTracks.stops,
+    })
+    .from(busStopVisits)
+    .innerJoin(vehicleTracks, eq(busStopVisits.trackId, vehicleTracks.id))
+    .where(and(
+      eq(busStopVisits.routeId, routeId),
+      lt(busStopVisits.tripDate, beforeDate),
+      isNotNull(busStopVisits.plannedAt),
+      isNotNull(busStopVisits.arrivedAt),
+      ...(direction ? [eq(vehicleTracks.direction, direction as 'AM' | 'PM')] : []),
+    ))
+    .orderBy(desc(busStopVisits.tripDate))
+    .limit(USUAL_LATE_TRIPS * 40);
+  const trips: PastTrip[] = [];
+  for (const r of rows as (PastStopVisit & { tripDate: string })[]) {
+    const last = trips[trips.length - 1];
+    if (last?.tripDate === r.tripDate) last.visits.push(r);
+    else if (trips.length < USUAL_LATE_TRIPS) trips.push({ tripDate: r.tripDate, visits: [r] });
+  }
+  return trips;
+}
+
 /**
  * Summarises every finished day's trip that has no bus_trips row yet. Runs
  * before the trace retention sweep, so a trip is summarised long before its

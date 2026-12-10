@@ -36,6 +36,9 @@ jest.mock('@/lib/services/bus-history', () => ({
   leastLate: (l: number[]) => (l.length ? Math.min(...l) : null),
   recentLateness: async () => mockLateness,
   typicalLate: (l: number[]) => (l.length ? [...l].sort((a, b) => a - b)[l.length >> 1]! : null),
+  recentTrips: async () => [],
+  catchUpByIndex: () => [],
+  firstStopPlannedToday: () => null,
 }));
 jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 
@@ -100,8 +103,8 @@ describe('GET /api/bus-tracking/live: vehicle (#1224)', () => {
   });
 });
 
-describe('GET /api/bus-tracking/live: usual arrival (#1512)', () => {
-  it('counts down to when the bus usually comes, not its earliest day', async () => {
+describe('GET /api/bus-tracking/live: arrival floor (#1512, #1511)', () => {
+  it('counts down to the earliest the bus has come lately: never before the time shown', async () => {
     const min = 60_000;
     const planned = new Date(Date.now() + 60 * min);
     mockLateness = [5 * min, 9 * min, 15 * min];
@@ -115,7 +118,7 @@ describe('GET /api/bus-tracking/live: usual arrival (#1512)', () => {
     }];
     const body = await (await get()).json();
     const home = body.tracks[0].stops.find((s: { key: string }) => s.key === 'home');
-    expect(new Date(home.projectedAt).getTime()).toBe(planned.getTime() + 9 * min);
+    expect(new Date(home.projectedAt).getTime()).toBe(planned.getTime() + 5 * min);
     expect(body.tracks[0].typicalLateMs).toBe(9 * min);
   });
 });
