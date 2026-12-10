@@ -616,3 +616,128 @@ describe('kept devices (#1044)', () => {
     expect(deviceLabel(undefined)).toBe('Unknown device');
   });
 });
+
+/**
+ * A Redis stand-in that expires keys by the clock, so these tests can let days
+ * pass. Only the commands session.ts uses on sessions and their set.
+ */
+function clockedRedis() {
+  const values = new Map<string, string | Set<string>>();
+  const expires = new Map<string, number>();
+  const live = (key: string) => {
+    const at = expires.get(key);
+    if (at !== undefined && at <= Date.now()) {
+      values.delete(key);
+      expires.delete(key);
+    }
+    return values.get(key);
+  };
+  return {
+    setEx: async (key: string, seconds: number, value: string) => {
+      values.set(key, value);
+      expires.set(key, Date.now() + seconds * 1000);
+      return 'OK';
+    },
+    get: async (key: string) => (live(key) as string | undefined) ?? null,
+    del: async (key: string) => {
+      const had = live(key) !== undefined;
+      values.delete(key);
+      expires.delete(key);
+      return had ? 1 : 0;
+    },
+    sAdd: async (key: string, member: string) => {
+      const set = (live(key) as Set<string> | undefined) ?? new Set<string>();
+      set.add(member);
+      values.set(key, set);
+      return 1;
+    },
+    sMembers: async (key: string) => [...((live(key) as Set<string> | undefined) ?? [])],
+    sRem: async (key: string, member: string) => {
+      (live(key) as Set<string> | undefined)?.delete(member);
+      return 1;
+    },
+    expire: async (key: string, seconds: number) => {
+      if (live(key) === undefined) return false;
+      expires.set(key, Date.now() + seconds * 1000);
+      return true;
+    },
+    ttl: async (key: string) => {
+      if (live(key) === undefined) return -2;
+      const at = expires.get(key);
+      return at === undefined ? -1 : Math.ceil((at - Date.now()) / 1000);
+    },
+  };
+}
+
+describe('a session used for longer than one sliding window', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+
+  /** Sign a parent in, then use the session once a day for `days` days. */
+  async function signInAndUseDaily(days: number): Promise<string> {
+    const created = await createSession('user-1', 'parent', { userAgent: 'Phone' });
+    for (let d = 0; d < days; d++) {
+      jest.advanceTimersByTime(DAY);
+      expect((await validateSession(created!.token)).ok).toBe(true);
+    }
+    return created!.token;
+  }
+
+  beforeEach(() => {
+    jest.useFakeTimers({ now: new Date('2026-01-01T12:00:00Z') });
+    mockGetRedisClient.mockResolvedValue(clockedRedis());
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    mockGetRedisClient.mockResolvedValue(mockRedisClient);
+  });
+
+  it('is signed out by "sign out everywhere"', async () => {
+    const token = await signInAndUseDaily(10);
+
+    await invalidateAllUserSessions('user-1');
+
+    expect(await validateSession(token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('is signed out by "sign out other devices"', async () => {
+    const token = await signInAndUseDaily(10);
+
+    expect(await revokeOtherSessions('user-1', 'another-token')).toBe(1);
+
+    expect(await validateSession(token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('is in the signed-in devices list and can be signed out from it', async () => {
+    const token = await signInAndUseDaily(10);
+
+    const list = await listUserSessions('user-1');
+    expect(list.map((s) => s.id)).toEqual([sessionId(token)]);
+
+    expect(await revokeUserSession('user-1', sessionId(token))).toBe(true);
+    expect(await validateSession(token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('goes back in the list when the list had already dropped it', async () => {
+    const redis = clockedRedis();
+    mockGetRedisClient.mockResolvedValue(redis);
+    const created = await createSession('user-1', 'parent');
+    await redis.del('user_sessions:user-1');
+
+    await validateSession(created!.token);
+    await invalidateAllUserSessions('user-1');
+
+    expect(await validateSession(created!.token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+
+  it('a second, idle session is still signed out after the first is used for days', async () => {
+    const idle = await createSession('user-1', 'parent');
+    jest.advanceTimersByTime(6 * DAY);
+    expect((await validateSession(idle!.token)).ok).toBe(true);
+    await signInAndUseDaily(6);
+
+    await invalidateAllUserSessions('user-1');
+
+    expect(await validateSession(idle!.token)).toEqual({ ok: false, reason: 'invalid' });
+  });
+});

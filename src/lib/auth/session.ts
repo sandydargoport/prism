@@ -90,17 +90,27 @@ export async function createSession(
     const sessionKey = `session:${token}`;
     await client.setEx(sessionKey, duration, JSON.stringify(sessionData));
 
-    const userSessionsKey = `user_sessions:${userId}`;
-    await client.sAdd(userSessionsKey, token);
-    // Never shorten the set below a kept session's life (#1044).
-    const setTtl = await client.ttl(userSessionsKey);
-    if (setTtl < duration) await client.expire(userSessionsKey, duration);
+    // The set is how every sign-out finds this session, so it has to last as
+    // long as the session can: its absolute life, not one sliding window.
+    await indexSession(client, userId, token, absoluteSeconds(sessionData));
 
     return { token, expiresAt };
   } catch (error) {
     console.error('Failed to create session:', error instanceof Error ? error.message : 'Unknown error');
     return null;
   }
+}
+
+/**
+ * Put `token` in the user's session set and keep the set alive for at least
+ * `seconds`. The set's expiry only ever grows (a kept session's year, #1044).
+ */
+async function indexSession(client: RedisClient, userId: string, token: string, seconds: number): Promise<void> {
+  const key = `user_sessions:${userId}`;
+  await client.sAdd(key, token);
+  const ttl = await client.ttl(key);
+  // -1 is a set with no expiry: give it one, so it cannot outlive its sessions.
+  if (ttl < seconds) await client.expire(key, Math.ceil(seconds));
 }
 
 export type ValidateSessionResult =
@@ -143,6 +153,10 @@ export async function validateSession(token: string): Promise<ValidateSessionRes
       sessionData.expiresAt = now + duration * 1000;
       sessionData.lastUsedAt = now;
       await client.setEx(sessionKey, duration, JSON.stringify(sessionData));
+      // A session in use stays in its user's set for the rest of its life,
+      // and one the set had dropped is put back.
+      const lifeLeft = (sessionData.createdAt + absoluteLifetimeMs - now) / 1000;
+      await indexSession(client, sessionData.userId, token, lifeLeft > 0 ? lifeLeft : duration);
     } catch {
       // Non-critical — don't block response if refresh fails
     }
