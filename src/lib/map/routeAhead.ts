@@ -392,7 +392,57 @@ export function combineTraces(traces: LngLat[][]): LngLat[] {
   }
   // Already one point per piece. Thinning further, or fitting straight lines
   // to the pieces, cuts the corners and turns curved streets into polygons.
-  return withoutSpikes(reference);
+  return withoutSpikes(smoothPath(withoutSpikes(reference)));
+}
+
+/**
+ * How far along the path, each way, a point is averaged with its neighbours.
+ * GPS wanders 10 to 30 m either side of the road and the path keeps one fix
+ * per 10 m piece, so unsmoothed it wobbles from piece to piece (#1510).
+ */
+export const SMOOTH_M = 20;
+/** How far each way the path is looked along to tell a corner from a wobble. */
+const CORNER_SPAN_M = 50;
+/** Turned this far over CORNER_SPAN_M each way, the road turns: keep the point. */
+const CORNER_DEG = 40;
+
+/**
+ * Each point moved to the average of the points within SMOOTH_M of it along
+ * the path, except near a corner, where averaging would cut it: there the
+ * point stays. The ends stay too, so the line still starts and ends at the
+ * trip's ends.
+ */
+export function smoothPath(path: LngLat[]): LngLat[] {
+  if (path.length <= 2) return path;
+  // Distances are straight-line from the point, not along the path: along a
+  // wobbling path every wobble adds length, and the window would shrink.
+  const reach = (line: LngLat[], i: number, step: 1 | -1, m: number) => {
+    let j = i;
+    while (j + step >= 0 && j + step < line.length && metres(line[i]!, line[j]!) < m) j += step;
+    return j;
+  };
+  const averaged = path.map((p, i) => {
+    if (i === 0 || i === path.length - 1) return p;
+    const lo = reach(path, i, -1, SMOOTH_M);
+    const hi = reach(path, i, 1, SMOOTH_M);
+    let x = 0;
+    let y = 0;
+    for (let j = lo; j <= hi; j++) { x += path[j]![0]; y += path[j]![1]; }
+    return [x / (hi - lo + 1), y / (hi - lo + 1)] as LngLat;
+  });
+  // Corners are read off the averaged line, where a wobble no longer looks
+  // like a turn; the points near one keep their place, uncut.
+  const corner = averaged.map((p, i) => {
+    const a = averaged[reach(averaged, i, -1, CORNER_SPAN_M)]!;
+    const b = averaged[reach(averaged, i, 1, CORNER_SPAN_M)]!;
+    return a !== p && b !== p && turn(a, p, b) > CORNER_DEG;
+  });
+  return path.map((p, i) => {
+    const lo = reach(path, i, -1, SMOOTH_M);
+    const hi = reach(path, i, 1, SMOOTH_M);
+    for (let j = lo; j <= hi; j++) if (corner[j]) return p;
+    return averaged[i]!;
+  });
 }
 
 /** A step back this short is GPS wander where the bus stood, not the road. */
