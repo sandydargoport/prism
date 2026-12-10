@@ -39,8 +39,8 @@ export interface TripStart {
   plannedStart: Date | null;
   departedAt: Date | null;
   /**
-   * The least the bus has been behind plan at the rider's stop on recent
-   * trips, in ms. Used until the bus reaches a stop with a planned time.
+   * How late the bus usually is at the rider's stop on recent trips (the
+   * median), in ms. Used until the bus reaches a stop with a planned time.
    */
   usualLateMs?: number | null;
 }
@@ -129,8 +129,8 @@ export function projectStops(
   // late seldom makes the time up, so a late start shifts every stop at once.
   // Still parked past the planned start, it is at least that late already.
   // Leaving early does not mean arriving early, so recent trips set a floor:
-  // the plan has been optimistic every day, and an ETA that is too early only
-  // costs a wait, while one that is too late misses the bus. Waiting at the
+  // the plan has been optimistic every day, so the countdown is to when the
+  // bus usually comes (#1512), not to the timetable. Waiting at the
   // school is the same, except that the bus moving earlier was the drive
   // there, not the start.
   if (start && ((shiftMs === null && lastPassed < 0) || waiting)) {

@@ -55,9 +55,9 @@ describe('versusUsual', () => {
   });
 
   it('only says what is typical while the lateness is borrowed from recent trips', () => {
-    expect(versusUsual(6 * min, 9 * min, false)).toBe('usually 9 min late');
-    expect(versusUsual(null, -2 * min, false)).toBe('usually 2 min early');
-    expect(versusUsual(null, 20_000, false)).toBe('usually on time');
+    // Never against the timetable (#1512).
+    expect(versusUsual(6 * min, 9 * min, false)).toBe('at its usual time');
+    expect(versusUsual(null, -2 * min, false)).toBe('at its usual time');
   });
 
   it('says nothing without enough history', () => {

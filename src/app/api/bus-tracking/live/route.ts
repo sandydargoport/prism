@@ -8,7 +8,7 @@ import { getHouseholdTimezone } from '@/lib/householdTimezone';
 import { todayKey } from '@/lib/utils/zonedDate';
 import { combineTraces, type LngLat } from '@/lib/map/routeAhead';
 import { pickRiderStop, projectStops } from '@/lib/services/bus-eta';
-import { firstMoves, leastLate, recentLateness, typicalLate } from '@/lib/services/bus-history';
+import { firstMoves, recentLateness, typicalLate } from '@/lib/services/bus-history';
 import { logError } from '@/lib/utils/logError';
 import { BUS_DRIVER_NAMES_SETTING, driverLabel, isDriverNames, type DriverNames } from '@/lib/services/bus-driver-names';
 import {
@@ -212,13 +212,14 @@ export async function GET(request: NextRequest) {
       cursor = new Date(Math.max(back, since?.getTime() ?? 0)).toISOString();
     }
 
-    // How late the bus has been at the rider's stop lately: the least is the
-    // ETA's floor before the first stop, the typical is what the card compares today with.
+    // How late the bus has been at the rider's stop lately: the typical
+    // (median) sets the ETA before the first stop, so the countdown is to
+    // when the bus usually comes (#1512), and is what the card compares today with.
     const pastLate = new Map(await Promise.all(rows.map(async ({ track, route }) => {
       const key = pickRiderStop(track.stops, route.stopName);
       const order = track.stops.find((s) => s.key === key)?.order;
       const late = order !== undefined ? await recentLateness(route.id, order, today).catch(() => []) : [];
-      return [track.id, { least: leastLate(late), typical: typicalLate(late) }] as const;
+      return [track.id, { typical: typicalLate(late) }] as const;
     })));
 
     const tracks = rows.map(({ track, route }) => {
@@ -227,7 +228,7 @@ export async function GET(request: NextRequest) {
         visits.filter((v) => v.trackId === track.id),
         track.progress,
         now,
-        { plannedStart: track.plannedStart, departedAt: moved.get(track.id) ?? null, usualLateMs: pastLate.get(track.id)?.least ?? null },
+        { plannedStart: track.plannedStart, departedAt: moved.get(track.id) ?? null, usualLateMs: pastLate.get(track.id)?.typical ?? null },
       );
       return {
         id: track.id,
