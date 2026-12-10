@@ -39,10 +39,15 @@ export interface TripStart {
   plannedStart: Date | null;
   departedAt: Date | null;
   /**
-   * How late the bus usually is at the rider's stop on recent trips (the
-   * median), in ms. Used until the bus reaches a stop with a planned time.
+   * The least the bus has been behind plan at the rider's stop on recent
+   * trips, in ms: the bus never comes before the time shown. Used until the
+   * bus reaches a stop with a planned time.
    */
   usualLateMs?: number | null;
+  /** When the route's first stop is planned today (firstStopPlannedToday). */
+  firstStopPlannedAt?: Date | null;
+  /** The most made up from the k-th stop to the rider's on recent trips (catchUpByIndex). */
+  catchUpMs?: number[];
 }
 
 export interface Projection {
@@ -129,8 +134,8 @@ export function projectStops(
   // late seldom makes the time up, so a late start shifts every stop at once.
   // Still parked past the planned start, it is at least that late already.
   // Leaving early does not mean arriving early, so recent trips set a floor:
-  // the plan has been optimistic every day, so the countdown is to when the
-  // bus usually comes (#1512), not to the timetable. Waiting at the
+  // the plan has been optimistic every day, and an ETA that is too early only
+  // costs a wait, while one that is too late misses the bus. Waiting at the
   // school is the same, except that the bus moving earlier was the drive
   // there, not the start.
   if (start && ((shiftMs === null && lastPassed < 0) || waiting)) {
@@ -147,6 +152,19 @@ export function projectStops(
     }
   }
 
+  // Not at its first stop yet and already past its plan there: it is at
+  // least that late, and later by the minute, so the ETA climbs a minute at a
+  // time rather than jumping when the bus gets there (#1511).
+  let fromStop: number | null = null;
+  const firstPlan = start?.firstStopPlannedAt?.getTime();
+  if (latest === -Infinity && lastPassed < 0 && firstPlan !== undefined && now.getTime() > firstPlan + (shiftMs ?? 0)) {
+    shiftMs = now.getTime() - firstPlan;
+    measured = true;
+    fromStop = 0;
+  }
+  // Measured at the k-th stop reached: the stops reached with a plan, in order.
+  if (latest !== -Infinity && !waiting) fromStop = visits.filter((v) => v.arrivedAt && (v.plannedAt ?? planOf.get(v.stopKey))).length - 1;
+
   // If the next stop is already overdue on that shift, the bus is later than
   // the last stop says: push the next stop to now and the rest with it.
   let shift = shiftMs ?? 0;
@@ -159,6 +177,11 @@ export function projectStops(
       measured = true;
     }
   }
+
+  // The bus makes up time on the way: take off the most it has made up from
+  // this stop on recent trips, so it never comes before the time shown.
+  const madeUp = fromStop !== null ? (start?.catchUpMs?.[fromStop] ?? 0) : 0;
+  shift -= madeUp;
 
   return {
     shiftMs,

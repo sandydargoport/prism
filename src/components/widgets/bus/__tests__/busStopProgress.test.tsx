@@ -59,8 +59,8 @@ describe('BusLivePanel', () => {
       <BusLivePanel track={{ ...track(null), shiftMs: 6 * 60_000, shiftMeasured: false, typicalLateMs: 9 * 60_000 }}
         speedUnit="mph" now={Date.now()} formatTime={(iso) => iso} detail={false} />,
     );
-    expect(screen.getByText('At its usual time')).toBeTruthy();
-    expect(screen.queryByText(/late|early/)).toBeNull();
+    expect(screen.getByText('Earliest it has come lately')).toBeTruthy();
+    expect(screen.queryByText(/min late|min early/)).toBeNull();
     unmount();
     render(
       <BusLivePanel track={{ ...track(null), shiftMs: 11 * 60_000, shiftMeasured: true, typicalLateMs: null }}

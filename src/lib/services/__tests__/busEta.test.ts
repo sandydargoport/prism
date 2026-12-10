@@ -1,5 +1,6 @@
 import { pickRiderStop, projectStops } from '../bus-eta';
 import type { LiveTrackStop } from '@/lib/db/schema';
+import { catchUpByIndex, firstStopPlannedToday, type PastTrip } from '../bus-history';
 
 const at = (hhmm: string) => `2026-03-02T${hhmm}:00Z`;
 const stops: LiveTrackStop[] = [
@@ -176,5 +177,52 @@ describe('projectStops on an afternoon trip that starts at the school', () => {
   it('a school reached late still shifts the later stops', () => {
     const p = projectStops(pm, [visit('school', '20:38')], null, new Date(at('20:39')), start);
     expect(p.shiftMs).toBe(8 * 60_000);
+  });
+});
+
+describe('a late morning replayed minute by minute (#1511)', () => {
+  // Made-up timings with the shape that made the ETA jump: the bus leaves on
+  // time, is 15 min behind at its first stop and makes up 4 by the rider's
+  // (stop 7 of 10, planned 09:21).
+  const min = 60_000;
+  const day = (d: string) => Date.parse(`${d}T09:00:00Z`);
+  const planOffset = (i: number) => i * 3 * min;
+  const lateAt = (i: number) => 15 * min - Math.round((4 * min * i) / 7);
+  const key = (i: number) => (i === 7 ? 'home' : i === 9 ? 'school' : `route-${i}`);
+  const trackStops = [
+    { key: 'home', order: 1, kind: 'stop' as const, lat: 0, lng: 0, plannedAt: new Date(day('2030-03-05') + planOffset(7)).toISOString() },
+    { key: 'school', order: 2, kind: 'school' as const, lat: 0, lng: 0, plannedAt: new Date(day('2030-03-05') + planOffset(9)).toISOString() },
+  ];
+  const visitsOn = (d: string) => Array.from({ length: 10 }, (_, i) => ({
+    stopKey: key(i),
+    plannedAt: new Date(day(d) + planOffset(i)),
+    arrivedAt: new Date(day(d) + planOffset(i) + lateAt(i)),
+  }));
+  // The same morning a day earlier is the history.
+  const yesterday: PastTrip = {
+    tripDate: '2030-03-04',
+    visits: visitsOn('2030-03-04').map((v) => ({ ...v, trackStops })),
+  };
+  const start = {
+    plannedStart: new Date(day('2030-03-05') - 10 * min),
+    departedAt: new Date(day('2030-03-05') - 10 * min),
+    usualLateMs: 9 * min,
+    firstStopPlannedAt: firstStopPlannedToday([yesterday], '2030-03-05'),
+    catchUpMs: catchUpByIndex([yesterday], 1),
+  };
+  const arrived = day('2030-03-05') + planOffset(7) + lateAt(7);
+
+  it('never shows a time after the bus came, and never jumps up', () => {
+    let before: number | null = null;
+    for (let m = 0; m <= 45; m++) {
+      const now = new Date(day('2030-03-05') - 10 * min + m * min);
+      const visits = visitsOn('2030-03-05').map((v) => ({ ...v, departedAt: null })).filter((v) => v.arrivedAt <= now);
+      const home = projectStops(trackStops, visits, null, now, start).stops.find((s) => s.key === 'home')!;
+      if (!home.projectedAt) break;
+      const eta = new Date(home.projectedAt).getTime();
+      expect(eta).toBeLessThanOrEqual(arrived);
+      if (before !== null) expect(eta - before).toBeLessThanOrEqual(2 * min);
+      before = eta;
+    }
   });
 });
