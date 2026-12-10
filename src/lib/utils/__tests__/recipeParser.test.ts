@@ -55,10 +55,9 @@ afterAll(() => {
 });
 
 function mockFetchHtml(html: string) {
-  (global.fetch as jest.Mock).mockResolvedValueOnce({
-    ok: true,
-    text: async () => html,
-  });
+  (global.fetch as jest.Mock).mockResolvedValueOnce(
+    new Response(html, { status: 200, headers: { 'content-type': 'text/html' } }),
+  );
 }
 
 function mockFetchError(status: number) {
@@ -328,5 +327,31 @@ describe('parseRecipeFromUrl', () => {
         author: 'Chef Test',
       });
     });
+  });
+});
+
+// #1525: a page from outside has a size limit, and a page of unclosed script
+// tags is read in one pass.
+describe('parseRecipeFromUrl limits', () => {
+  it('refuses a page larger than the limit', async () => {
+    const big = 'x'.repeat(5 * 1024 * 1024 + 1);
+    mockFetchHtml(big);
+    await expect(parseRecipe('https://example.com/huge')).rejects.toThrow(/larger than 5 MB/);
+  });
+
+  it('reads a page of thousands of unclosed script tags quickly', async () => {
+    const html = '<script type="application/ld+json">'.repeat(40_000);
+    mockFetchHtml(html);
+    const started = Date.now();
+    expect(await parseRecipe('https://example.com/tags')).toBeNull();
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('still finds the recipe after a script tag of another type', async () => {
+    mockFetchHtml(
+      '<script>var a = 1;</script>' +
+        '<script type="application/ld+json">{"@type":"Recipe","name":"Soup"}</script>',
+    );
+    expect((await parseRecipe('https://example.com/soup'))?.name).toBe('Soup');
   });
 });
