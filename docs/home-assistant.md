@@ -65,7 +65,7 @@ prism_token: "paste-your-64-char-token-here"
 
 Each token has the **scope** you chose when you generated it:
 
-- **Voice API only** (default, recommended): reaches the Voice API (`/api/v1/voice/*`) and the read-only REST sensors in Section 3. Most HA setups need nothing more.
+- **Voice API only** (default, recommended): reaches the Voice API (`/api/v1/voice/*`) and the read-only REST sensors in Section 3, which show what the wall display shows. Every other endpoint answers 403. Most HA setups need nothing more.
 - **Full access (legacy)**: every endpoint, including writes and admin routes. Pick this only if an automation calls a write endpoint directly instead of going through the Voice API.
 
 The read sensors below (calendar, chores, shopping, meals) work with a **Voice API only** token, since they only make read-only GET requests. Write actions, such as adding a shopping item or completing a chore, go through the Voice API endpoints (see Section 5), which a voice-scoped token can also reach.

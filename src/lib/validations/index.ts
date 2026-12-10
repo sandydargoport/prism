@@ -375,9 +375,10 @@ export const calendarNotesQuerySchema = z.object({
  * Known token scopes. `*` grants full account access (the legacy default).
  * `voice` is restricted to the `/api/v1/voice/*` namespace. `bus:ingest`
  * only lets a live position provider post to /api/bus-tracking/live/ingest.
- * New scopes
- * should be added here AND enforced by `withAuth({ tokenScope: ... })`
- * on the endpoints they cover.
+ * A token without `*` is refused everywhere except the endpoints that name
+ * its scope, and reads Display routes as the display does. New scopes should
+ * be added here AND named by `withAuth({ tokenScope: ... })` on the endpoints
+ * they cover.
  */
 export const TOKEN_SCOPES = ['*', 'voice', 'bus:ingest'] as const;
 export type TokenScope = (typeof TOKEN_SCOPES)[number];

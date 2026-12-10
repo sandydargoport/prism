@@ -135,4 +135,4 @@ so they all require an authenticated parent. `/api/setup/complete` and
 
 - **CSRF protection**: All mutation endpoints (POST/PATCH/DELETE) are protected by `src/middleware.ts` which validates the `Origin` header against the request `Host`. The `/api/away-mode` path is exempt to support auto-activation from display clients that may not send an `Origin` header.
 - **Rate limiting**: Login attempts are rate-limited via Redis. Admin backup creation is rate-limited to 5/hour.
-- **API tokens**: Bearer token auth (`Authorization: Bearer <token>`) is accepted in place of session cookies on all `requireAuth` routes. Tokens are scoped per-user and stored hashed.
+- **API tokens**: Bearer token auth (`Authorization: Bearer <token>`) is accepted in place of session cookies. A Full access token (scope `*`) passes every `requireAuth` route. A Voice or bus token passes only the routes that name its scope (`requireAuth({ tokenScope })` or `withAuth({ tokenScope })`) and gets a 403 on the rest. On Display routes (`getDisplayAuth()`) a Voice or bus token reads what the display reads, as a guest. Tokens are stored hashed.

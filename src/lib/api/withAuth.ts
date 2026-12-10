@@ -58,7 +58,9 @@ export async function withAuth<T>(
   options?: WithAuthOptions
 ): Promise<T | NextResponse> {
   // Check authentication
-  const auth = await requireAuth();
+  // A narrow token passes only when this endpoint names its scope. A
+  // permission doubles as a scope name, as in requireRole().
+  const auth = await requireAuth({ tokenScope: options?.tokenScope ?? options?.permission });
   if (auth instanceof NextResponse) return auth;
 
   // Check required token scope (rejects session-cookie callers)

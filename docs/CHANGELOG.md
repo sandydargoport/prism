@@ -7,6 +7,9 @@ All notable changes to Prism are documented in this file.
 ### Added
 - **Postpone a chore, or skip a round.** The **…** on a chore's row has Postpone a day, Postpone a week and, with a parent's PIN, Skip this round. The chore keeps its usual repeat, a skip earns no points, and History lists each one with who did it. ([#1185](https://github.com/sandydargoport/prism/issues/1185))
 
+### Changed
+- **A Voice or bus token reaches only its own endpoints.** A token made with the Voice API only or Live bus position provider scope gets a 403 from every endpoint outside its scope. The read-only Home Assistant sensors keep working with a Voice token and show what the wall display shows. A Full access token is unchanged.
+
 ### Fixed
 - **The sign-in page is drawn on the server again.** Its open PIN box needed the browser's page to draw into, so the server's render of the page failed every time and the browser drew it from scratch. The box now opens once the page is in the browser. ([#1467](https://github.com/sandydargoport/prism/issues/1467))
 - **On a phone, Shopping's round Add always opens the add field.** A tap while the lists were still loading, or while Manage was open, did nothing. Now it waits for the list, or leaves Manage, and puts the cursor in the add field. ([#1434](https://github.com/sandydargoport/prism/issues/1434))
