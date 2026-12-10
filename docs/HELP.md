@@ -169,7 +169,8 @@ This is a short tour of **Settings**. Where a section belongs to a feature, that
 - **Features** shows or hides each page in the navigation, and picks the pages on the dock: Home and up to five ticked with **On the dock**. The rest are in **More**.
 - **Security** holds the PINs and API tokens, with a choice of Voice or Full scope for each token. **Require the PIN for every change** decides whether a wall screen asks for a PIN to tick a chore, a task or a shopping item, or to add a shopping item; it is on for existing installs and off for new ones. **Signed-in devices** keeps the device in hand signed in for 30 days from its last use and lists the other devices signed in as you, with **Sign out**.
 - **Backups & Data** lets you create, download, restore or delete database backups. It also has destructive actions (**Truncate** and **Seed demo data**) that ask you to confirm first. On an install that started with the demo family, a **Demo data** card removes it.
-- **Activity Log** is a log of every action taken in the app, which you can filter.
+- **Activity Log** is a log of every action taken in the app, which you can filter. Each wrong PIN is listed as **pin_failed**, with the member and the device it came from. When a member has had more than 10 wrong PINs in a day, **Settings > Security** says so under their PIN.
+- **Sign-in limits:** after 5 wrong PINs from one device, that device waits before trying again; the wait grows with each lockout. A named or trusted wall screen keeps its own allowance, so wrong guesses from another device do not lock it out.
 - **About** shows the version and links, and lets you run the setup wizard again.
 
 > Calendar management (turning synced calendars on, assigning and colouring them, each calendar's display rules, iCal subscriptions, **Past Events** and **Calendar Hours**) has moved out of Settings. You now find it in **Manage calendars**, in the **View** menu on the Calendar page.

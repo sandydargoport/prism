@@ -253,8 +253,8 @@ describe('PATCH /api/family/[id] current PIN attempts', () => {
     mockCompare.mockResolvedValue(false);
     const res = await patch({ pin: '5678', currentPin: '0000' });
     expect(res.status).toBe(401);
-    expect(mockReserve).toHaveBeenCalledWith('child-1');
-    expect(mockRecordFailed).toHaveBeenCalledWith('child-1', 3);
+    expect(mockReserve).toHaveBeenCalledWith('child-1', expect.objectContaining({ known: false }));
+    expect(mockRecordFailed).toHaveBeenCalledWith('child-1', 3, expect.objectContaining({ known: false }));
     expect((await res.json()).remainingAttempts).toBe(2);
     expect(mockSet).not.toHaveBeenCalled();
   });
@@ -273,7 +273,7 @@ describe('PATCH /api/family/[id] current PIN attempts', () => {
     mockCompare.mockResolvedValue(true);
     const res = await patch({ pin: '5678', currentPin: '1234' });
     expect(res.status).toBe(200);
-    expect(mockClearAttempts).toHaveBeenCalledWith('child-1');
+    expect(mockClearAttempts).toHaveBeenCalledWith('child-1', expect.objectContaining({ known: false }));
     expect(mockRecordFailed).not.toHaveBeenCalled();
   });
 

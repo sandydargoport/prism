@@ -815,7 +815,7 @@ function SettingsHelp() {
       <H3>Backups &amp; Data</H3>
       <P>Create, download, and restore database backups.</P>
       <H3>Activity Log</H3>
-      <P>Review a log of significant actions taken in Prism.</P>
+      <P>Review a log of significant actions taken in Prism. Each wrong PIN is listed as <strong>pin_failed</strong>, with the member and the device it came from. When a member has had more than 10 wrong PINs in a day, <Go>Settings &gt; Security</Go> says so under their PIN.</P>
     </>
   );
 }
