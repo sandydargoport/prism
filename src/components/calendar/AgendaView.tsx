@@ -268,7 +268,7 @@ function AgendaDaySection({
       {/* The heading and the day's all-day events stay pinned while the day
           scrolls (#1509): an agenda opened at mid-day still says which day
           it is and what spans it. */}
-      <div data-scroll-pin="" data-agenda-day-pin="" className="sticky top-0 z-10 bg-card pb-(--agenda-row-gap)">
+      <div data-scroll-pin="" data-agenda-day-pin="" className={cn('sticky top-0 z-10 pb-(--agenda-row-gap)', cards ? 'bg-background' : 'bg-card')}>
       <div className="flex items-baseline gap-2 mb-2">
         <span className="text-title text-foreground" style={{ fontFamily: 'var(--font-display)' }} data-agenda-day-word>
           {agendaDayWord(date, displayTimezone, t, d)}
