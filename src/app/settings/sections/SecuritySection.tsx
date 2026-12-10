@@ -2,7 +2,7 @@
 
 import { resetPinFreeCache } from '@/components/dashboard/useEveryday';
 import { describePin } from '@/lib/auth/pinKind';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
@@ -57,6 +57,18 @@ export function SecuritySection() {
   const [authWall, setAuthWall] = useState(false);
   const [wallSaving, setWallSaving] = useState(false);
   const [trusted, setTrusted] = useState(false);
+  const [trustedList, setTrustedList] = useState<Array<{ id: string; label: string; createdAt: string; current: boolean }>>([]);
+  const loadTrusted = useCallback(() => {
+    fetch('/api/auth/trust-device')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (d) setTrustedList(d.devices); })
+      .catch(() => {});
+  }, []);
+  useEffect(() => { loadTrusted(); }, [loadTrusted]);
+  const removeTrusted = useCallback(async (id: string) => {
+    const res = await fetch(`/api/auth/trust-device?id=${encodeURIComponent(id)}`, { method: 'DELETE' });
+    if (res.ok) loadTrusted();
+  }, [loadTrusted]);
   const [trustSaving, setTrustSaving] = useState(false);
   // "Require the PIN for every change" (#835): absent means on.
   const [pinEveryChange, setPinEveryChange] = useState(true);
@@ -123,11 +135,12 @@ export function SecuritySection() {
         document.cookie = next
           ? 'prism_trusted_display=1; path=/; max-age=157680000'
           : 'prism_trusted_display=; path=/; max-age=0';
+        loadTrusted();
       }
     } finally {
       setTrustSaving(false);
     }
-  }, []);
+  }, [loadTrusted]);
 
   const fetchTokens = useCallback(async () => {
     try {
@@ -285,6 +298,27 @@ export function SecuritySection() {
               {trusted ? 'Stop trusting' : 'Trust this display'}
             </Button>
           </div>
+
+          {trustedList.length > 0 && (
+            <div className="border-t pt-4" data-trusted-screens>
+              <p className="font-medium">Trusted screens</p>
+              <ul className="mt-2 space-y-2">
+                {trustedList.map((d) => (
+                  <li key={d.id} className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm">
+                      {d.label}{d.current ? ' (this screen)' : ''}
+                      {d.createdAt && <span className="text-muted-foreground"> · since {new Date(d.createdAt).toLocaleDateString()}</span>}
+                    </span>
+                    {!d.current && (
+                      <Button variant="outline" size="sm" onClick={() => removeTrusted(d.id)} aria-label={`Remove ${d.label}`}>
+                        Remove
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </CardContent>
       </Card>
 

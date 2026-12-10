@@ -133,7 +133,7 @@ test.describe('Authentication', () => {
       // own length: a retry after a failed restore would otherwise read the
       // passcode's 6 and leave every later child sign-in failing.
       await logout(page).catch(() => undefined);
-      await loginViaAPI(page, parent.name);
+      await verifySettingsPinViaAPI(page, parent.name);
       expect((await set({ pinKind: 'digits', pinLength: PIN.length, pin: PIN })).ok()).toBe(true);
     }
   });

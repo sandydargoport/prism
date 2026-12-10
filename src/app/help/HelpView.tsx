@@ -373,6 +373,7 @@ function Roles() {
       </Ul>
       <H3>Ticking without a PIN</H3>
       <P><Go>Settings &gt; Security &gt; <strong>Require the PIN for every change</strong></Go>. When it is off, a named screen (or a trusted device) can tick chores, tasks and shopping items, and add to the shopping list, in one tap, with an Undo. Approving, points, editing, deleting and settings still need a parent. When it is on, each of these asks for a PIN. A new install starts with it off.</P>
+      <P><Go>Settings &gt; Security &gt; <strong>Trusted screens</strong></Go> lists every screen marked trusted. <strong>Remove</strong> takes one off the list, and that screen asks for a sign-in again at once; the others keep working. Changes in Settings that decide who can do what need a parent PIN entered in the last ten minutes, whatever device sends them.</P>
     </>
   );
 }
