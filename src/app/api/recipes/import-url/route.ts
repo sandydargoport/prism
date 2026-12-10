@@ -74,7 +74,7 @@ export async function POST(request: NextRequest) {
     }
 
     // Parse recipe from URL
-    const parsedRecipe = await parseRecipeFromUrl(body.url);
+    const parsedRecipe = await parseRecipeFromUrl(body.url, { allowBrowser: auth.role === 'parent' });
 
     if (!parsedRecipe) {
       return NextResponse.json(

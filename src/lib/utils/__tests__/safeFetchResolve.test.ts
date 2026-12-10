@@ -8,7 +8,16 @@
 import { safeFetch, UnsafeUrlError, validatePublicUrl, type HostResolver } from '../safeFetch';
 
 const fetchMock = jest.fn();
+// The pinned connection is tested against a real server in safeFetchPinned.test.ts.
+const mockPinnedAddresses: string[][] = [];
+jest.mock('../pinnedFetch', () => ({
+  pinnedFetch: (url: string, init: RequestInit, addresses: string[]) => {
+    mockPinnedAddresses.push(addresses);
+    return (global.fetch as unknown as (u: string, i: RequestInit) => Promise<Response>)(url, init);
+  },
+}));
 beforeEach(() => {
+  mockPinnedAddresses.length = 0;
   fetchMock.mockReset();
   (global as unknown as { fetch: typeof fetch }).fetch = fetchMock as unknown as typeof fetch;
 });
@@ -21,10 +30,22 @@ const resolver = (map: Record<string, string[]>): HostResolver => async (host) =
 };
 
 describe('safeFetch resolves hostnames (#809)', () => {
-  it('fetches a name that resolves to a public address', async () => {
+  it('fetches a name that resolves to a public address, connecting to that address', async () => {
     fetchMock.mockResolvedValue(ok());
     await safeFetch('https://feeds.example.org/cal.ics', {}, { resolveHost: resolver({ 'feeds.example.org': ['203.0.113.10'] }) });
     expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(mockPinnedAddresses).toEqual([['203.0.113.10']]);
+  });
+
+  // #1530: a name server that answers public first and private second never
+  // gets asked the second time; the connection uses the first answer.
+  it('looks a name up once per hop, so a second, private answer is never used', async () => {
+    fetchMock.mockResolvedValue(ok());
+    const answers = [['203.0.113.10'], ['198.18.0.7']];
+    const resolveHost = jest.fn(async () => answers.shift()!);
+    await safeFetch('https://rebind.example.org/', {}, { resolveHost });
+    expect(resolveHost).toHaveBeenCalledTimes(1);
+    expect(mockPinnedAddresses).toEqual([['203.0.113.10']]);
   });
 
   it('refuses a name that resolves to a non-public address, before fetching', async () => {

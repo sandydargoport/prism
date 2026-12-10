@@ -9,7 +9,7 @@
 
 import { createDAVClient, type DAVCollection } from 'tsdav';
 import ICAL from 'ical.js';
-import { validatePublicUrl } from '@/lib/utils/safeFetch';
+import { safeLibraryFetch, validatePublicUrl } from '@/lib/utils/safeFetch';
 
 export interface ContactBirthday {
   /** Full display name from FN or N. Used as the dedupe key. */
@@ -40,8 +40,8 @@ export async function fetchCardDAVBirthdays(
   // Validate the *derived* URL, since deriveCardDAVUrl() (icloud host swap)
   // is what tsdav actually fetches. Blocks an authenticated parent from
   // pointing this at a private / loopback / metadata address. Throws
-  // UnsafeUrlError on rejection. tsdav follows redirects internally, so —
-  // as noted in safeFetch.ts — only the initial host literal is validated.
+  // UnsafeUrlError on rejection. tsdav fetches through safeLibraryFetch, so
+  // its redirects and the hrefs a server returns are checked too (#1530).
   const targetUrl = deriveCardDAVUrl(serverUrl);
   validatePublicUrl(targetUrl);
 
@@ -50,6 +50,7 @@ export async function fetchCardDAVBirthdays(
     credentials: { username, password },
     authMethod: 'Basic',
     defaultAccountType: 'carddav',
+    fetch: safeLibraryFetch,
   });
 
   const addressBooks = await client.fetchAddressBooks();

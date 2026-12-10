@@ -217,7 +217,10 @@ function findRecipeJsonLd(html: string): SchemaOrgRecipe | null {
  * @returns Parsed recipe data or null if no recipe found
  * @throws Error if fetch fails or URL is blocked
  */
-export async function parseRecipeFromUrl(url: string): Promise<ParsedRecipe | null> {
+export async function parseRecipeFromUrl(
+  url: string,
+  options: { allowBrowser?: boolean } = {},
+): Promise<ParsedRecipe | null> {
   // Validate up front so the caller keeps the specific messages the UI shows,
   // then let safeFetch re-validate every redirect hop below.
   try {
@@ -285,8 +288,9 @@ export async function parseRecipeFromUrl(url: string): Promise<ParsedRecipe | nu
     } catch (err) {
       throw new Error(`Failed to fetch URL: ${err instanceof Error ? err.message : 'read error'}`);
     }
-  } else if (response.status === 403) {
-    // Cloudflare bot protection — try headless browser fallback
+  } else if (response.status === 403 && options.allowBrowser) {
+    // Cloudflare bot protection: try the headless browser, which only a
+    // parent's import may start (#1530).
     const { browserFetch } = await import('./browserFetch');
     const browserHtml = await browserFetch(url);
     if (!browserHtml) {

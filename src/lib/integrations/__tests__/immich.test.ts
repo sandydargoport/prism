@@ -20,6 +20,12 @@ jest.mock('sharp', () => {
 const mockLookup = jest.fn();
 jest.mock('node:dns/promises', () => ({ lookup: (...args: unknown[]) => mockLookup(...args) }));
 
+// The pinned connection is tested in safeFetchPinned.test.ts; here it goes
+// to the fetch stand-in like any other request.
+jest.mock('@/lib/utils/pinnedFetch', () => ({
+  pinnedFetch: (url: string, init: RequestInit) => (global.fetch as unknown as (u: string, i: RequestInit) => Promise<Response>)(url, init),
+}));
+
 import {
   parseImmichShareUrl,
   fetchSharedLink,

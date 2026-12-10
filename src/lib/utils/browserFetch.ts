@@ -52,6 +52,12 @@ export async function browserFetch(url: string, guard: SafeFetchOptions = {}): P
 
     const page = await browser.newPage();
 
+    // Request interception does not see WebSockets, so a page could open
+    // one onto the home network. Block them at the network layer (#1530).
+    const cdp = await page.createCDPSession();
+    await cdp.send('Network.enable');
+    await cdp.send('Network.setBlockedURLs', { urls: ['ws://*', 'wss://*'] });
+
     await page.setRequestInterception(true);
     page.on('request', (req) => {
       void assertPublicUrl(req.url(), guard).then(
