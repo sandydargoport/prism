@@ -422,10 +422,10 @@ describe('safeFetch (redirect re-validation)', () => {
   describe('with allowHomeNetwork (#1286)', () => {
     const home = { isProduction: true, allowHomeNetwork: true, allowedInternalHosts: [] };
 
-    it('fetches a home-network server and follows its redirect to another home address', async () => {
+    it('follows a redirect that stays on the same host (#1524)', async () => {
       const fetchMock = jest
         .fn()
-        .mockResolvedValueOnce(redirect(302, 'http://192.168.77.10:2283/api/x'))
+        .mockResolvedValueOnce(redirect(302, 'https://10.20.30.40/api/x'))
         .mockResolvedValueOnce(ok());
       global.fetch = fetchMock as unknown as typeof fetch;
 
@@ -433,8 +433,19 @@ describe('safeFetch (redirect re-validation)', () => {
       expect(res.status).toBe(200);
       expect(fetchMock.mock.calls.map((c) => c[0])).toEqual([
         'http://10.20.30.40:2283/api/x',
-        'http://192.168.77.10:2283/api/x',
+        'https://10.20.30.40/api/x',
       ]);
+    });
+
+    it.each([
+      'http://192.168.77.10:2283/api/x',
+      'https://photos.example.com/api/x',
+    ])('refuses a redirect from a home server to another host, %s (#1524)', async (location) => {
+      const fetchMock = jest.fn().mockResolvedValueOnce(redirect(302, location));
+      global.fetch = fetchMock as unknown as typeof fetch;
+
+      await expect(safeFetch('http://10.20.30.40:2283/api/x', {}, home)).rejects.toBeInstanceOf(UnsafeUrlError);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
     });
 
     it.each([

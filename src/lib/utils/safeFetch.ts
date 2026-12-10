@@ -202,7 +202,7 @@ export interface ValidatePublicUrlOptions {
    * Also accept home-network addresses (RFC1918, 100.64.0.0/10, IPv6 unique
    * local), as a literal, as what a hostname resolves to, and on every
    * redirect hop. Loopback, 0.0.0.0, link-local and the other reserved ranges
-   * are still refused. For an integration whose server normally sits on the
+   * are still refused. safeFetch then follows a redirect only on the same host. For an integration whose server normally sits on the
    * household network and that a parent adds by hand. Default false.
    */
   allowHomeNetwork?: boolean;
@@ -384,7 +384,9 @@ export async function safeFetch(
   options: SafeFetchOptions = {},
 ): Promise<Response> {
   const maxRedirects = options.maxRedirects ?? 5;
-  let currentUrl = validatePublicUrl(rawUrl, options).toString();
+  const first = validatePublicUrl(rawUrl, options);
+  const firstHost = first.hostname;
+  let currentUrl = first.toString();
   let method = init.method ?? 'GET';
   let body = init.body;
   let headers = init.headers;
@@ -402,6 +404,11 @@ export async function safeFetch(
     // Resolve relative Locations against the current URL, then re-validate
     // the absolute target before the next hop touches the network.
     const next = new URL(location, currentUrl);
+    // A home-network server is trusted as the one host a parent typed in, not
+    // as a way into the rest of the network: its redirects stay on that host.
+    if (options.allowHomeNetwork && next.hostname !== firstHost) {
+      throw new UnsafeUrlError(`Redirect to another host (${next.hostname}) refused; it must stay on ${firstHost}`);
+    }
     validatePublicUrl(next.toString(), options);
     // Credentials stay with the origin they were given for.
     if (next.origin !== new URL(currentUrl).origin) headers = withoutCredentials(headers);

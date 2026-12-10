@@ -113,3 +113,37 @@ describe('who may fetch an image', () => {
     expect(res.status).toBe(200);
   });
 });
+
+// #1524: the proxy serves pictures and videos only, whatever the source sends.
+describe('what a photo file may be served as', () => {
+  it('a source that answers with a web page gets a 502, and nothing is cached', async () => {
+    const { downloadImmichAsset } = jest.requireMock('@/lib/integrations/immich');
+    const { writePhotoCache } = jest.requireMock('@/lib/services/photo-cache');
+    mockPhoto.mockResolvedValue({ id: 'x1', isExternal: true, externalId: 'e1', sourceId: 's1', mimeType: 'image/jpeg' });
+    mockSource.mockResolvedValue({ id: 's1', type: 'immich', immichServerUrl: 'http://photos.example', immichShareKey: 'k' });
+    mockReadCache.mockResolvedValue(null);
+    downloadImmichAsset.mockResolvedValue({ buffer: Buffer.from('<script>'), contentType: 'text/html; charset=utf-8' });
+
+    const res = await getPhoto(req('/api/photos/x1/file'), params);
+
+    expect(res.status).toBe(502);
+    expect(writePhotoCache).not.toHaveBeenCalled();
+  });
+
+  it('an SVG is refused too', async () => {
+    mockPhoto.mockResolvedValue({ id: 'x1', filename: 'a.svg', mimeType: 'image/svg+xml', isExternal: false });
+    expect((await getPhoto(req('/api/photos/x1/file'), params)).status).toBe(502);
+  });
+
+  it('a JPEG goes through with nosniff and its bare type', async () => {
+    mockPhoto.mockResolvedValue({ id: 'x1', isExternal: true, externalId: 'e1', sourceId: 's1', mimeType: 'image/jpeg' });
+    mockSource.mockResolvedValue({ id: 's1', type: 'immich' });
+    mockReadCache.mockResolvedValue({ buffer: Buffer.from('img'), contentType: 'IMAGE/JPEG; q=1' });
+
+    const res = await getPhoto(req('/api/photos/x1/file'), params);
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Content-Type')).toBe('image/jpeg');
+    expect(res.headers.get('X-Content-Type-Options')).toBe('nosniff');
+  });
+});
