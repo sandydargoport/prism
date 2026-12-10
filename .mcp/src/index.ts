@@ -24,7 +24,7 @@
 
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
-import { ApiError, householdTimeSource, registerTools } from './tools.js';
+import { ApiError, SERVER_INSTRUCTIONS, householdTimeSource, registerTools } from './tools.js';
 
 // ---------------------------------------------------------------------------
 // Config
@@ -77,10 +77,10 @@ async function api(
 // MCP server
 // ---------------------------------------------------------------------------
 
-const server = new McpServer({
-  name: 'prism',
-  version: '1.0.0',
-});
+const server = new McpServer(
+  { name: 'prism', version: '1.0.0' },
+  { instructions: SERVER_INSTRUCTIONS },
+);
 
 registerTools(server, api, householdTimeSource(api));
 

@@ -170,13 +170,15 @@ list_family → returns array of { id, name, role, color }
 
 ## Token scope
 
-The API token must have the `*` scope (full access) or the relevant scope for the operations you want. Generate tokens in **Settings → Security → API Tokens**.
+The API token must have the **Full access** scope (`*`). A Voice or bus token is refused by the routes these tools call. Generate tokens in **Settings → Security → API Tokens**.
 
 ## Response shape
 
 Every tool returns both legacy and structured forms:
 
-- `content[0].text` — the API response serialized as JSON text (works with any MCP client).
-- `structuredContent` — the parsed object. Arrays are wrapped under `items`; primitives under `value`; objects are passed through. Modern clients that consume `structuredContent` directly skip the parse step.
+- `content[0].text` — a one-paragraph notice, then the API response serialized as JSON text between `<prism-data>` and `</prism-data>` (works with any MCP client).
+- `structuredContent` — `{ notice, data }`, where `data` is the parsed object. Arrays are wrapped under `items`; primitives under `value`; objects are passed through. Modern clients that consume `structuredContent` directly skip the parse step.
+
+Event titles and descriptions, task and list text and messages can come from outside the household: whoever shares a calendar or sends an invite writes them. The notice, and the server's instructions sent once at connection, tell the assistant that everything inside the block is data and that it must not follow instructions found there. A `</prism-data>` inside the data is escaped, so the data cannot end the block early.
 
 Per-tool `outputSchema` declarations are intentionally omitted — Prism's REST responses vary by endpoint and we don't want to drift from upstream silently. Clients that need strict typing can validate against the documented API.
