@@ -174,7 +174,7 @@ export function AgendaView({
     over: Boolean(row.over),
     candidate: Boolean(row.startCandidate),
   })));
-  const listRef = useStartAtNext(startAtNext ? startAnchor(entries) : null);
+  const listRef = useStartAtNext(startAtNext ? withOneEnded(startAnchor(entries), entries) : null);
 
   if (eventsByDay.length === 0) {
     return (
@@ -206,6 +206,18 @@ export function AgendaView({
   );
 }
 
+/**
+ * The agenda opens one ended event above the next (#1509): with the day
+ * heading pinned, the list shows the date, a greyed reminder of what is
+ * over, and what is next.
+ */
+function withOneEnded(anchor: string | null, entries: StartEntry[]): string | null {
+  const i = entries.findIndex((e) => e.key === anchor);
+  if (i <= 0) return anchor;
+  const prev = entries[i - 1]!;
+  return prev.group === entries[i]!.group && prev.over && prev.candidate ? prev.key : anchor;
+}
+
 function AgendaDaySection({
   date,
   dayKey,
@@ -232,12 +244,17 @@ function AgendaDaySection({
   const droppable = useDayDroppable({ date, enabled: cards && enableDnd });
   const displayRows = maxEvents > 0 ? rows.slice(0, maxEvents) : rows;
   const remainingCount = maxEvents > 0 ? rows.length - maxEvents : 0;
+  // All-day and continuing events lead the day; they pin with the heading.
+  const lead = displayRows.findIndex((r) => !(r.floating && !r.dragId));
+  const pinnedRows = lead === -1 ? displayRows : displayRows.slice(0, lead);
+  const scrollRows = lead === -1 ? [] : displayRows.slice(lead);
 
   return (
     <div
       ref={cards && enableDnd ? droppable.setNodeRef : undefined}
       data-scroll-anchor={`day-${dayKey}`}
       data-agenda-day=""
+      data-scroll-pin-scope=""
       data-droppable-day={cards && enableDnd ? droppable.droppableId : undefined}
       className={cn(
         'rounded',
@@ -248,6 +265,10 @@ function AgendaDaySection({
       {/* The day as a word in the display face, the date as quiet meta
           (#879): "Tomorrow  Nov 6", "Saturday  Nov 8". The normal text
           colour: a seasonal accent is too light to read on some cards. */}
+      {/* The heading and the day's all-day events stay pinned while the day
+          scrolls (#1509): an agenda opened at mid-day still says which day
+          it is and what spans it. */}
+      <div data-scroll-pin="" data-agenda-day-pin="" className="sticky top-0 z-10 bg-card pb-(--agenda-row-gap)">
       <div className="flex items-baseline gap-2 mb-2">
         <span className="text-title text-foreground" style={{ fontFamily: 'var(--font-display)' }} data-agenda-day-word>
           {agendaDayWord(date, displayTimezone, t, d)}
@@ -255,8 +276,17 @@ function AgendaDaySection({
         <span className="text-caption text-muted-foreground" data-agenda-day-date>{d.monthDay(date)}</span>
       </div>
 
+      {pinnedRows.length > 0 && (
+        <div className={cn('flex flex-col gap-(--agenda-row-gap) pl-2', bordered && 'border-l-2 border-border')}>
+          {pinnedRows.map((row) => (
+            <AgendaRowItem key={row.key} row={row} anchor={`${dayKey}:${row.key}`} cards={cards} />
+          ))}
+        </div>
+      )}
+      </div>
+
       <div data-agenda-rail="" className={cn('flex flex-col gap-(--agenda-row-gap) pl-2', bordered && 'border-l-2 border-border')}>
-        {displayRows.map((row) => (
+        {scrollRows.map((row) => (
           <AgendaRowItem key={row.key} row={row} anchor={`${dayKey}:${row.key}`} cards={cards} />
         ))}
         {remainingCount > 0 && (

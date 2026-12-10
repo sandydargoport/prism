@@ -52,7 +52,13 @@ export function useStartAtNext(
       top = max;
     } else if (max > 0 && a) {
       const target = box.querySelector(`[data-scroll-anchor="${CSS.escape(a)}"]`);
-      if (target) top = target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+      if (target) {
+        top = target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+        // A pinned block above the target (the agenda's day heading, #1509)
+        // covers the top of the box: land the target just below it.
+        const pin = target.closest('[data-scroll-pin-scope]')?.querySelector('[data-scroll-pin]');
+        if (pin && !pin.contains(target)) top -= pin.getBoundingClientRect().height;
+      }
     }
     top = Math.max(0, Math.min(max, Math.round(top)));
     if (Math.abs(box.scrollTop - top) < 1) return;
