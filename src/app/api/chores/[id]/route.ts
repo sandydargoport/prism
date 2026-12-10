@@ -145,7 +145,7 @@ export async function PATCH(
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const roleCheck = requireRole(auth, 'canManageChores');
+  const roleCheck = requireRole(auth, 'canAssignChores');
   if (roleCheck) return roleCheck;
 
   try {
@@ -294,7 +294,7 @@ export async function DELETE(
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const roleCheck = requireRole(auth, 'canManageChores');
+  const roleCheck = requireRole(auth, 'canAssignChores');
   if (roleCheck) return roleCheck;
 
   try {

@@ -226,7 +226,7 @@ export async function POST(request: NextRequest) {
   const auth = await requireAuth();
   if (auth instanceof NextResponse) return auth;
 
-  const roleCheck = requireRole(auth, 'canManageChores');
+  const roleCheck = requireRole(auth, 'canAssignChores');
   if (roleCheck) return roleCheck;
 
   const { rateLimitGuard } = await import('@/lib/cache/rateLimit');
