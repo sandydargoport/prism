@@ -202,11 +202,12 @@ test.describe('the Calendar page', () => {
 
   // #1493: a swipe that starts on a task, chore or meal in the agenda scrolls
   // it. Their rows can be dragged, and used to turn the browser's panning off.
-  // Off until #1516 (the long-press drag leaves the task due today) is fixed: it failed every run.
-  test.fixme('agenda on a touch screen: a swipe that starts on a task scrolls the list, a long press drags it', async ({ browser }, info) => {
+  test('agenda on a touch screen: a swipe that starts on a task scrolls the list, a long press drags it', async ({ browser }, info) => {
     // A tablet: a phone shows its own Upcoming list, without tasks to drag.
+    // Upright, so Tomorrow sits clear of the bottom fifth, where a drag
+    // scrolls the list on by itself (#1516).
     const context = await browser.newContext({
-      viewport: { width: 1180, height: 820 }, isMobile: true, hasTouch: true,
+      viewport: { width: 820, height: 1180 }, isMobile: true, hasTouch: true,
       baseURL: info.project.use.baseURL, timezoneId: info.project.use.timezoneId,
     });
     const page = await context.newPage();
@@ -264,16 +265,24 @@ test.describe('the Calendar page', () => {
         await expect.poll(async () => { const now = await scrolled(); const same = now === last; last = now; return same; }, { intervals: [250] }).toBe(true);
       };
       await settle();
-      await held.evaluate((el) => el.scrollIntoView({ block: 'start' }));
+      // To the top, but below the day's pinned heading: a press on the
+      // heading picks nothing up (#1516).
+      await held.evaluate((el) => {
+        const pin = el.closest('[data-agenda-day]')?.querySelector<HTMLElement>('[data-agenda-day-pin]');
+        (el as HTMLElement).style.scrollMarginTop = `${(pin?.offsetHeight ?? 0) + 8}px`;
+        el.scrollIntoView({ block: 'start' });
+      });
       await settle();
       const from = (await held.boundingBox())!;
       const to = (await target.boundingBox())!;
       const fx = Math.round(from.x + 20);
       const fy = Math.round(from.y + from.height / 2);
+      expect(await page.evaluate(({ x, y }) => !!document.elementFromPoint(x, y)?.closest('[aria-roledescription="draggable"]'), { x: fx, y: fy }),
+        'precondition: the press lands on the task').toBe(true);
       const tx = Math.round(to.x + 40);
-      // Well inside Tomorrow: the days below shift a little as the drag lifts the row.
-      const ty = Math.round(to.y + 120);
-      expect(ty, 'precondition: Tomorrow is on screen').toBeLessThan(800);
+      // Inside Tomorrow: the days below shift a little as the drag lifts the row.
+      const ty = Math.round(to.y + 60);
+      expect(ty, 'precondition: Tomorrow is on screen, above the strip where a drag scrolls').toBeLessThan(1180 * 0.8);
       await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: fx, y: fy }] });
       await page.waitForTimeout(700);
       for (let i = 1; i <= 20; i++) {
