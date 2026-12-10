@@ -496,6 +496,14 @@ function withoutSpikes(path: LngLat[]): LngLat[] {
 export const DETOUR_FIXES = 3;
 
 export function alongUsualPath(trace: LngLat[], usual: LngLat[] | null): LngLat[] {
+  // With no usual path to follow (the first trips of a route), today's own
+  // fixes are the line, and they wander as much: smoothed like the usual
+  // path is (#1510). On the usual path the line is that path, already smooth.
+  if (!usual || usual.length < 2) return smoothPath(trace);
+  return onUsualPath(trace, usual);
+}
+
+function onUsualPath(trace: LngLat[], usual: LngLat[] | null): LngLat[] {
   if (!usual || usual.length < 2 || trace.length < 2) return trace;
   const cum = [0];
   for (let i = 1; i < usual.length; i++) cum.push(cum[i - 1]! + metres(usual[i - 1]!, usual[i]!));

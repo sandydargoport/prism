@@ -359,8 +359,15 @@ describe('alongUsualPath', () => {
     expect(line.at(-1)).toEqual(today.at(-1));
   });
 
-  it('is the trace as reported without a usual path', () => {
-    expect(alongUsualPath(wobbly, null)).toBe(wobbly);
-    expect(alongUsualPath(wobbly, [])).toBe(wobbly);
+  it('is the trace smoothed, from its first fix to its newest, without a usual path (#1510)', () => {
+    // Today's fixes down a straight road, 8 to 12 m off it on alternating sides.
+    const jagged = Array.from({ length: 40 }, (_, k) => xy(k * 12, (k % 2 ? 1 : -1) * (8 + (k % 5))));
+    for (const usual of [null, []]) {
+      const line = alongUsualPath(jagged, usual);
+      expect(line[0]).toEqual(jagged[0]);
+      expect(line.at(-1)).toEqual(jagged.at(-1));
+      const middle = line.filter((p) => p[0] / M > 40 && p[0] / M < 430);
+      expect(Math.max(...middle.map((p) => Math.abs(p[1] / M)))).toBeLessThan(5);
+    }
   });
 });
