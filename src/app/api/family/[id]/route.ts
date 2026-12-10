@@ -9,7 +9,7 @@ import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
 import { describePin, isPinKind, lengthAllowed, lengthBounds, pinMatches, pinNoun, type PinKind } from '@/lib/auth/pinKind';
-import { isSetupComplete } from '@/lib/setup';
+import { setupWindowOpen } from '@/lib/setup';
 import { parentCanResetPin } from '@/lib/auth/pinReset';
 import { revokeApiTokensOf } from '@/lib/auth/apiTokens';
 import { isHexColor } from '@/lib/constants/memberColors';
@@ -91,7 +91,9 @@ export async function PATCH(
     // (typo'd name, wrong color/role/PIN) on a member it just created — all
     // before any session exists to authenticate as. Once setup is complete
     // this path is unreachable and normal auth is enforced as before.
-    const allowUnauthedSetup = !(await isSetupComplete());
+    const setupOpen = await setupWindowOpen();
+    if (setupOpen instanceof NextResponse) return setupOpen;
+    const allowUnauthedSetup = setupOpen;
     if (!allowUnauthedSetup) return authResult;
   } else {
     auth = authResult;
@@ -406,7 +408,9 @@ export async function DELETE(
     // Bootstrap exception mirroring PATCH above — lets the setup wizard
     // remove a member it just added, before any session exists. Unreachable
     // once setup is complete.
-    const allowUnauthedSetup = !(await isSetupComplete());
+    const setupOpen = await setupWindowOpen();
+    if (setupOpen instanceof NextResponse) return setupOpen;
+    const allowUnauthedSetup = setupOpen;
     if (!allowUnauthedSetup) return authResult;
   } else {
     auth = authResult;

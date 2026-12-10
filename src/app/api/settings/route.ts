@@ -12,7 +12,7 @@ import type { AuthResult } from '@/lib/auth';
 import { logError } from '@/lib/utils/logError';
 import { PIN_LENGTH_SETTING_KEY } from '@/lib/constants';
 import { DEFAULT_MODE_SETTING_KEY, FIRST_LOOK_SETTING_KEY, isDefaultMode, isLookId } from '@/lib/looks';
-import { isSetupComplete } from '@/lib/setup';
+import { setupWindowOpen } from '@/lib/setup';
 import { getBuiltinTheme } from '@/lib/themes/appThemes';
 import { isInstallableTheme, MAX_INSTALLED_THEMES } from '@/lib/themes/tokens';
 import { isValidTimezone } from '@/lib/utils/timezone';
@@ -104,9 +104,10 @@ export async function PATCH(request: NextRequest) {
       // against it, so if it is dropped a too-short PIN saves, and once the
       // real value is later persisted that member's PIN can never satisfy the
       // login pad again (lockout).
-      const allowUnauthedSetup =
-        SETUP_BOOTSTRAP_KEYS.has(body.key) && !(await isSetupComplete());
-      if (!allowUnauthedSetup) return authResult;
+      if (!SETUP_BOOTSTRAP_KEYS.has(body.key)) return authResult;
+      const setupOpen = await setupWindowOpen();
+      if (setupOpen instanceof NextResponse) return setupOpen;
+      if (!setupOpen) return authResult;
       // auth stays null — proceed as an unauthenticated setup-bootstrap write.
     } else {
       auth = authResult;

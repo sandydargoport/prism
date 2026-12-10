@@ -16,7 +16,11 @@ export function DashboardClient() {
   useEffect(() => {
     // Check setup status on first load; redirect to wizard if not complete
     fetch('/api/setup/status')
-      .then((r) => r.json())
+      .then((r) => {
+        // A 503 means the state is unknown, not that setup is unfinished.
+        if (!r.ok) throw new Error(`setup status ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
         if (!data.complete) {
           router.replace('/setup');

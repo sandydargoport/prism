@@ -44,7 +44,7 @@ jest.mock('@/lib/auth', () => ({
 
 jest.mock('@/lib/cache/cacheKeys', () => ({ invalidateEntity: jest.fn().mockResolvedValue(undefined) }));
 jest.mock('@/lib/services/auditLog', () => ({ logActivity: jest.fn() }));
-jest.mock('@/lib/setup', () => ({ isSetupComplete: jest.fn().mockResolvedValue(true) }));
+jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()),  isSetupComplete: jest.fn().mockResolvedValue(true) }));
 
 const mockCompare = jest.fn();
 jest.mock('bcryptjs', () => ({

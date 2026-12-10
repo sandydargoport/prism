@@ -64,7 +64,7 @@ jest.mock('bcryptjs', () => ({
   compare: jest.fn().mockResolvedValue(true),
 }));
 
-jest.mock('@/lib/setup', () => ({
+jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()), 
   isSetupComplete: jest.fn(),
 }));
 

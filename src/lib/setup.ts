@@ -1,6 +1,39 @@
 import { db } from '@/lib/db/client';
 import { settings, users } from '@/lib/db/schema';
 import { eq, sql } from 'drizzle-orm';
+import { NextResponse } from 'next/server';
+
+/**
+ * The database could not be read, so nobody knows whether setup is finished.
+ * Callers must not treat that as "not finished": that answer opens the setup
+ * window, which lets anyone add a member or change a setting with no sign-in.
+ */
+export class SetupStateUnknownError extends Error {
+  constructor(cause: unknown) {
+    super(`Could not read the setup state: ${cause instanceof Error ? cause.message : String(cause)}`);
+    this.name = 'SetupStateUnknownError';
+  }
+}
+
+/** The answer when the setup state cannot be read (#1529). */
+export function setupStateUnknown(): NextResponse {
+  return NextResponse.json(
+    { error: 'Prism cannot read its database right now. Try again shortly.' },
+    { status: 503 },
+  );
+}
+
+/**
+ * Whether the setup window is still open: true before setup is finished,
+ * false after, and a 503 response when the database cannot be read.
+ */
+export async function setupWindowOpen(): Promise<boolean | NextResponse> {
+  try {
+    return !(await isSetupComplete());
+  } catch {
+    return setupStateUnknown();
+  }
+}
 
 /**
  * Whether first-run setup is truly finished.
@@ -15,6 +48,8 @@ import { eq, sql } from 'drizzle-orm';
  *
  * This is the single source of truth — the per-route helpers that used to
  * inline `SELECT ... WHERE key='setupComplete'` now all defer here.
+ *
+ * Throws SetupStateUnknownError when the database cannot be read (#1529).
  */
 export async function isSetupComplete(): Promise<boolean> {
   try {
@@ -28,7 +63,7 @@ export async function isSetupComplete(): Promise<boolean> {
       .select({ count: sql<number>`count(*)::int` })
       .from(users);
     return (rows[0]?.count ?? 0) > 0;
-  } catch {
-    return false;
+  } catch (error) {
+    throw new SetupStateUnknownError(error);
   }
 }

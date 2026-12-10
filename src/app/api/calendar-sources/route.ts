@@ -21,7 +21,7 @@ import { validatePublicUrl, UnsafeUrlError } from '@/lib/utils/safeFetch';
 import { logError } from '@/lib/utils/logError';
 import { syncIcalCalendarSource } from '@/lib/services/calendar-sync';
 import { isGoogleCalendarWebLink, GOOGLE_WEB_LINK_ERROR } from '@/lib/utils/googleCalendarLink';
-import { isSetupComplete } from '@/lib/setup';
+import { setupWindowOpen } from '@/lib/setup';
 
 function isValidIcalUrl(url: string): boolean {
   try {
@@ -43,7 +43,9 @@ export async function POST(request: NextRequest) {
   const authResult = await requireAuth();
   const isAuthed = !(authResult instanceof NextResponse);
   if (!isAuthed) {
-    const allowUnauthedSetup = !(await isSetupComplete());
+    const setupOpen = await setupWindowOpen();
+    if (setupOpen instanceof NextResponse) return setupOpen;
+    const allowUnauthedSetup = setupOpen;
     if (!allowUnauthedSetup) return authResult;
   } else {
     const forbidden = requireRole(authResult, 'canManageIntegrations');

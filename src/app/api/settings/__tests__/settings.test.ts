@@ -52,7 +52,7 @@ const mockLogActivity = jest.fn();
 jest.mock('@/lib/services/auditLog', () => ({ logActivity: (...a: unknown[]) => mockLogActivity(...a) }));
 jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 jest.mock('drizzle-orm', () => ({ eq: jest.fn() }));
-jest.mock('@/lib/setup', () => ({ isSetupComplete: jest.fn() }));
+jest.mock('@/lib/setup', () => ({ setupWindowOpen: async () => !(await jest.requireMock('@/lib/setup').isSetupComplete()),  isSetupComplete: jest.fn() }));
 
 import { GET, PATCH } from '../route';
 import { isSetupComplete } from '@/lib/setup';
