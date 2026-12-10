@@ -30,11 +30,12 @@ jest.mock('@/lib/db/client', () => ({ db: { select: (shape?: Record<string, unkn
 jest.mock('@/lib/auth', () => ({ getDisplayAuth: () => mockGetDisplayAuth() }));
 jest.mock('@/lib/auth/everydayAuth', () => ({ screenOrPerson: () => mockGetDisplayAuth() }));
 jest.mock('@/lib/householdTimezone', () => ({ getHouseholdTimezone: async () => 'UTC' }));
+let mockLateness: number[] = [];
 jest.mock('@/lib/services/bus-history', () => ({
   firstMoves: async () => new Map(),
-  leastLate: () => null,
-  recentLateness: async () => [],
-  typicalLate: () => null,
+  leastLate: (l: number[]) => (l.length ? Math.min(...l) : null),
+  recentLateness: async () => mockLateness,
+  typicalLate: (l: number[]) => (l.length ? [...l].sort((a, b) => a - b)[l.length >> 1]! : null),
 }));
 jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 
@@ -46,6 +47,7 @@ beforeEach(() => {
   mockGetDisplayAuth.mockResolvedValue({ userId: 'u' });
   providerTrips = [];
   trackRows = [];
+  mockLateness = [];
 });
 
 describe('GET /api/bus-tracking/live: provider', () => {
@@ -95,5 +97,25 @@ describe('GET /api/bus-tracking/live: vehicle (#1224)', () => {
     expect(JSON.stringify(body)).not.toContain('Example Coach');
     // The driver still reaches the card, as driverLabel.
     expect(body.tracks[0].driverLabel).toBeTruthy();
+  });
+});
+
+describe('GET /api/bus-tracking/live: usual arrival (#1512)', () => {
+  it('counts down to when the bus usually comes, not its earliest day', async () => {
+    const min = 60_000;
+    const planned = new Date(Date.now() + 60 * min);
+    mockLateness = [5 * min, 9 * min, 15 * min];
+    trackRows = [{
+      track: {
+        id: 't1', routeId: 'r1', direction: 'AM', label: null, status: 'active', vehicle: null,
+        stops: [{ key: 'home', order: 1, rider: true, name: 'Elm St', lat: 0, lng: 0, plannedAt: planned.toISOString() }],
+        progress: null, plannedStart: new Date(Date.now() + 30 * min), plannedEnd: null, lastFixAt: null,
+      },
+      route: { id: 'r1', label: 'Route 1', direction: 'AM', stopName: null },
+    }];
+    const body = await (await get()).json();
+    const home = body.tracks[0].stops.find((s: { key: string }) => s.key === 'home');
+    expect(new Date(home.projectedAt).getTime()).toBe(planned.getTime() + 9 * min);
+    expect(body.tracks[0].typicalLateMs).toBe(9 * min);
   });
 });

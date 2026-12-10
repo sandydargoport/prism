@@ -55,17 +55,15 @@ export function lateness(shiftMs: number | null): string | null {
 }
 
 /**
- * Today against the bus's habit, beside the schedule lateness: a bus that is
- * always 8 minutes behind the timetable is "about usual" at 8. Before anything
- * on this trip is measured, the lateness shown is itself borrowed from recent
- * trips, so then this only says what is typical.
+ * Today against the bus's habit, never against the timetable (#1512): a bus
+ * that is always 8 minutes behind it is "about usual" at 8. Before anything
+ * on this trip is measured, the arrival time is when the bus usually comes,
+ * and this says so.
  */
 export function versusUsual(shiftMs: number | null, typicalMs: number | null, measured: boolean): string | null {
   if (typicalMs === null) return null;
-  const typical = Math.round(typicalMs / MS_PER_MIN);
   if (shiftMs === null || !measured) {
-    if (typical === 0) return 'usually on time';
-    return typical > 0 ? `usually ${typical} min late` : `usually ${-typical} min early`;
+    return 'at its usual time';
   }
   const diff = Math.round((shiftMs - typicalMs) / MS_PER_MIN);
   if (Math.abs(diff) <= 1) return 'about usual';
@@ -75,7 +73,7 @@ export function versusUsual(shiftMs: number | null, typicalMs: number | null, me
 /**
  * The card's Running row, one short phrase so it fits the narrow card: against
  * the bus's habit when today is measured and the habit is known ("2 min later
- * than usual"), else the habit ("Usually 9 min late"), else against the
+ * than usual"), else that the time is the usual one, else against the
  * schedule ("11 min late"). The arrival time above already says when it comes.
  */
 export function running(shiftMs: number | null, typicalMs: number | null, measured: boolean): string | null {
