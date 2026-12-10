@@ -314,7 +314,9 @@ describe('PATCH /api/family/[id] ends sessions', () => {
   // #1246: a token acts with its maker's role, so a new role ends them too.
   it("revokes the API tokens of a parent who is now a child", async () => {
     mockWhere.mockResolvedValue([{ ...member, role: 'parent' }]);
-    expect((await patch({ role: 'child' })).status).toBe(200);
+    // The member, then the parents: there are two, so one may be demoted.
+    mockWhere.mockResolvedValueOnce([{ ...member, role: 'parent' }]).mockResolvedValueOnce([{ id: 'parent-1' }, { id: 'child-1' }]);
+    expect((await patch({ role: 'child', currentPin: '1234' })).status).toBe(200);
     expect(mockRevokeTokens).toHaveBeenCalledWith('child-1');
   });
 
@@ -345,5 +347,44 @@ describe('PATCH /api/family/[id] ends sessions', () => {
     expect(mockEndAll).not.toHaveBeenCalled();
     expect(mockEndOthers).not.toHaveBeenCalled();
     expect(mockRevokeTokens).not.toHaveBeenCalled();
+  });
+});
+
+// #1529: a parent's role.
+describe('PATCH /api/family/[id] giving a parent another role', () => {
+  const parent = { ...member, id: 'child-1', name: 'Robin', role: 'parent' };
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRequireAuth.mockResolvedValue({ userId: 'parent-1', role: 'parent' });
+    mockWhere.mockResolvedValue([parent]);
+    mockCompare.mockResolvedValue(true);
+  });
+
+  it('refuses to demote the last parent', async () => {
+    mockWhere.mockResolvedValueOnce([parent]).mockResolvedValueOnce([{ id: 'child-1' }]);
+    const res = await patch({ role: 'child', currentPin: '1234' });
+    expect(res.status).toBe(409);
+    expect((await res.json()).lastParent).toBe(true);
+  });
+
+  it("asks for that parent's PIN before another parent demotes them", async () => {
+    mockWhere.mockResolvedValueOnce([parent]).mockResolvedValueOnce([{ id: 'parent-1' }, { id: 'child-1' }]);
+    const res = await patch({ role: 'child' });
+    expect(res.status).toBe(400);
+    expect((await res.json()).memberPinRequired).toBe(true);
+  });
+
+  it("refuses a wrong PIN for that parent and counts it", async () => {
+    mockCompare.mockResolvedValue(false);
+    mockWhere.mockResolvedValueOnce([parent]).mockResolvedValueOnce([{ id: 'parent-1' }, { id: 'child-1' }]);
+    expect((await patch({ role: 'child', currentPin: '0000' })).status).toBe(401);
+    expect(mockRecordFailed).toHaveBeenCalled();
+  });
+
+  it('lets a parent give themselves another role without a PIN while another parent remains', async () => {
+    mockRequireAuth.mockResolvedValue({ userId: 'child-1', role: 'parent' });
+    mockWhere.mockResolvedValueOnce([parent]).mockResolvedValueOnce([{ id: 'parent-1' }, { id: 'child-1' }]);
+    expect((await patch({ role: 'child' })).status).toBe(200);
   });
 });

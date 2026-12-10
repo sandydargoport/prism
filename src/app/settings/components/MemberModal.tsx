@@ -42,6 +42,7 @@ export interface MemberModalSaveData {
 export function MemberModal({
   member,
   canResetPin = false,
+  editingSelf = false,
   takenColors = [],
   onClose,
   onSave,
@@ -51,6 +52,8 @@ export function MemberModal({
   takenColors?: readonly TakenMemberColor[];
   /** A parent editing a child or guest: a new PIN needs no current one. */
   canResetPin?: boolean;
+  /** The member being edited is the one signed in. */
+  editingSelf?: boolean;
   onClose: () => void;
   onSave: (member: MemberModalSaveData) => void;
 }) {
@@ -131,9 +134,18 @@ export function MemberModal({
 
   const displayImageUrl = avatarPreview || avatarUrl;
 
+  // Another parent given a new role needs that parent's PIN (#1529).
+  const demotingOtherParent = !!member && member.role === 'parent' && role !== 'parent'
+    && !editingSelf && !!member.hasPin;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim()) return;
+
+    if (demotingOtherParent && !currentPin) {
+      setPinError(`Enter ${member?.name ?? 'their'}'s ${pinNoun(savedKind)} to change their role`);
+      return;
+    }
 
     if (lengthChanged) {
       if (!canResetPin && !currentPin) {
@@ -160,6 +172,7 @@ export function MemberModal({
       pinLength,
       pinKind,
       ...(lengthChanged ? { pin: newPin, ...(canResetPin ? {} : { currentPin }) } : {}),
+      ...(demotingOtherParent && !lengthChanged ? { currentPin } : {}),
     });
   };
 
@@ -325,6 +338,32 @@ export function MemberModal({
               How many {pinKind === 'passcode' ? 'letters and numbers' : 'digits'} {member ? `${name || 'this member'}'s` : "this member's"} pad will require.
             </p>
           </div>
+
+          {demotingOtherParent && !lengthChanged && (
+            <div className="space-y-2 rounded-md border border-border p-3">
+              <label className="text-sm font-medium" htmlFor="member-role-pin">
+                {member?.name}&apos;s {pinNoun(savedKind)}
+              </label>
+              <p className="text-xs text-muted-foreground">
+                Changing another parent&apos;s role needs their {pinNoun(savedKind)}.
+              </p>
+              <Input
+                id="member-role-pin"
+                type="password"
+                inputMode={savedKind === 'passcode' ? 'text' : 'numeric'}
+                autoCapitalize="none"
+                maxLength={member?.pinLength ?? DEFAULT_PIN_LENGTH}
+                value={currentPin}
+                onChange={(e) => setCurrentPin(normalizePin(savedKind, e.target.value))}
+                placeholder={`Enter ${member?.name ?? 'their'}'s ${pinNoun(savedKind)}`}
+              />
+              {pinError && (
+                <div className="text-sm text-destructive p-2 bg-destructive/10 rounded">
+                  {pinError}
+                </div>
+              )}
+            </div>
+          )}
 
           {lengthChanged && (
             <div className="space-y-3 rounded-md border border-border p-3">
