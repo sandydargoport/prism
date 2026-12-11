@@ -1203,10 +1203,9 @@ test.describe('idle background picker', () => {
       await expect.poll(drawn).toMatchObject({ dark: null, backdrop: null, clock: 1, tasks: 1 });
       await expect(caption).toHaveText(new RegExp(`^Behind it e2e \\d+, in use, by day: the dashboard as someone using it sees it\\. ${size}\\.$`));
 
-      // In use at night: still all there, and no darker (the wall dims only while idle).
-      await canvasShows(page, 'night');
-      await expect.poll(drawn).toMatchObject({ dark: null, backdrop: null, clock: 1, tasks: 1 });
-      await expect(caption).toHaveText(/, in use, at night: the dashboard as someone using it sees it\./);
+      // In use there is no Day | Night: the wall dims only while idle, so
+      // night would draw the same (#1528).
+      await expect(page.locator('[data-canvas-above] [data-canvas-toggle="time"]')).toHaveCount(0);
 
       // Idle by day: the dashboard, quieter: the clock stays, tasks fade.
       await canvasShows(page, 'idle', 'day');
