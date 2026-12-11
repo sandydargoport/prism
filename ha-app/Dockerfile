@@ -17,7 +17,7 @@ FROM node:24-alpine
 # Pin which Prism ref the addon builds from. Defaults to master so a
 # fresh `Update` from the HA UI grabs the latest. The release pipeline
 # overrides this to the version tag (`v1.8.5`) for reproducible builds.
-ARG PRISM_REF=master
+ARG PRISM_REF=custom-main
 
 # Single-layer install of everything the build + runtime needs:
 #   - bash         (run.sh shebang; alpine ships ash by default)
@@ -57,7 +57,7 @@ RUN apk add --no-cache \
 
 # Clone + build Prism inside the container. `--depth 1` keeps the clone
 # small; `${PRISM_REF}` lets the release pipeline pin a specific tag.
-RUN git clone --depth 1 --branch ${PRISM_REF} https://github.com/sandydargoport/prism.git /src
+RUN git clone --depth 1 --branch ${PRISM_REF} https://github.com/pplvee91/prism.git /src
 
 WORKDIR /src
 ENV NEXT_TELEMETRY_DISABLED=1

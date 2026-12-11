@@ -10,7 +10,7 @@ url: https://github.com/sandydargoport/prism
 # field references images that don't yet exist; users on that pre-1.8.5
 # window will see HA Supervisor fall back to building the local
 # Dockerfile (which works but is slow).
-image: ghcr.io/sandydargoport/prism-ha-{arch}
+# image: ghcr.io/sandydargoport/prism-ha-{arch}
 arch:
   - amd64
   - aarch64
