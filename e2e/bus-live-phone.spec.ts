@@ -218,6 +218,8 @@ function clearFeed() {
 async function setUpFeed(page: Page, request: APIRequestContext) {
   clearFeed();
   expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+  // Making an API token needs the Settings PIN (#1529).
+  expect((await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
   const route = await page.request.post('/api/bus-tracking/routes', { data: {
     studentName: 'Sam', tripId: FEED_TRIP_ID, direction: 'AM', label: 'Prairie bus', scheduledTime: '07:30',
     activeDays: [0, 1, 2, 3, 4, 5, 6], stopName: 'Maple Street', schoolName: 'School',

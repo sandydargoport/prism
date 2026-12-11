@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { withAuth } from '@/lib/api/withAuth';
 import { revokeApiToken } from '@/lib/auth/apiTokens';
 import { logError } from '@/lib/utils/logError';
@@ -12,7 +13,9 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
-  return withAuth(async () => {
+  return withAuth(async (auth) => {
+    const pinGate = await requireSettingsPin(auth);
+    if (pinGate) return pinGate;
     try {
       const { id } = await params;
       const deleted = await revokeApiToken(id);

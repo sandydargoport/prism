@@ -267,6 +267,7 @@ export function FamilySection() {
         <MemberModal
           member={editingMember || undefined}
           canResetPin={!!(activeUser && editingMember && parentCanResetPin(activeUser, editingMember))}
+          editingSelf={!!(activeUser && editingMember && activeUser.id === editingMember.id)}
           takenColors={familyMembers
             .filter((m) => m.id !== editingMember?.id)
             .map((m) => ({ color: m.color, name: m.name }))}

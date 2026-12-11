@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { isAuthWallEnabled, verifyTrustedDeviceToken, TRUSTED_DEVICE_COOKIE } from '@/lib/auth/authWall';
+import { isAuthWallEnabled, trustedDeviceAllowed, TRUSTED_DEVICE_COOKIE } from '@/lib/auth/authWall';
 import { validateSession } from '@/lib/auth/session';
 import { validateApiToken } from '@/lib/auth/apiTokens';
 import { buildFramePolicy } from '@/lib/utils/securityHeaders';
@@ -69,7 +69,7 @@ function lockedOutResponse(request: NextRequest, requestId: string): NextRespons
 
 /** A session cookie that actually validates, or a device a parent trusted. */
 async function callerMayPass(request: NextRequest): Promise<boolean> {
-  if (verifyTrustedDeviceToken(request.cookies.get(TRUSTED_DEVICE_COOKIE)?.value)) return true;
+  if (await trustedDeviceAllowed(request.cookies.get(TRUSTED_DEVICE_COOKIE)?.value)) return true;
 
   // API tokens: voice, Home Assistant, the MCP server. They carry no cookie,
   // so without this every token caller was locked out while the wall was on.

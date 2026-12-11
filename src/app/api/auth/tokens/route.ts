@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { withAuth } from '@/lib/api/withAuth';
 import { createApiToken, listApiTokens } from '@/lib/auth/apiTokens';
 import { createApiTokenSchema, validateRequest } from '@/lib/validations';
@@ -31,6 +32,8 @@ export async function GET() {
  */
 export async function POST(request: NextRequest) {
   return withAuth(async (auth) => {
+    const pinGate = await requireSettingsPin(auth);
+    if (pinGate) return pinGate;
     try {
       const body = await request.json();
       const validation = validateRequest(createApiTokenSchema, body);

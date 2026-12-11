@@ -33,8 +33,12 @@ jest.mock('next/headers', () => ({
 
 // --- Settings verification window mock ---
 const mockIsSettingsVerified = jest.fn();
-jest.mock('@/lib/auth/settingsAuth', () => ({
-  isSettingsVerified: (...a: unknown[]) => mockIsSettingsVerified(...a),
+// settingsAuth is real (#1529): it holds the rule. The mark lives in Redis.
+jest.mock('@/lib/cache/getRedisClient', () => ({
+  getRedisClient: async () => ({
+    get: async (...a: unknown[]) => ((await mockIsSettingsVerified(...a)) ? '1' : null),
+    setEx: async () => 'OK',
+  }),
 }));
 
 const mockValidateSession = jest.fn();
