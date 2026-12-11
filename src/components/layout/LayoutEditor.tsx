@@ -399,6 +399,8 @@ export function LayoutEditor({
         night={idleHalf === 'night'}
         onIdleChange={(idle) => { onPreviewDashboardChange?.(null); onEditTabChange?.(idle ? 'idle' : 'dashboard'); }}
         onNightChange={(night) => { onPreviewDashboardChange?.(null); onIdleHalfChange?.(night ? 'night' : 'day'); }}
+        nightInUse={builtIn}
+        onOpenScreen={hasScreen ? () => setSheet('screen') : undefined}
       />
       {canvasCaption && <CanvasCaption text={canvasCaption} />}
 

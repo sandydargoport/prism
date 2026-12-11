@@ -73,9 +73,10 @@ export function withSharedLook(widgets: WidgetConfig[], added: WidgetConfig): Wi
  * empty string is the theme's own, which a widget has when the field is unset.
  */
 export const ALL_WIDGET_CHOICES: Record<LookPart, ReadonlyArray<readonly [string, string]>> = {
-  fill: [['', 'Theme'], ['glass', 'Glass'], ['frosted', 'Frosted'], ['transparent', 'None']],
-  outline: [['', 'Theme'], ['transparent', 'None']],
-  text: [['', 'Theme'], ['#FFFFFF', 'Light'], ['#000000', 'Dark']],
+  // The words of the per-widget panel's swatches (#1528).
+  fill: [['', 'Default'], ['glass', 'Glass'], ['frosted', 'Frosted glass'], ['transparent', 'Transparent']],
+  outline: [['', 'Default'], ['transparent', 'None']],
+  text: [['', 'Default'], ['#FFFFFF', 'White'], ['#000000', 'Black']],
 };
 
 const COLOUR_FIELD = { fill: 'backgroundColor', outline: 'outlineColor', text: 'textColor' } as const;

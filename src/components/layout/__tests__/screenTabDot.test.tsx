@@ -327,11 +327,14 @@ describe('the editor shell (#1350)', () => {
     // Outline: two of three have the theme's, so that is what it offers; one differs.
     const outline = screen.getByLabelText('Outline for all widgets') as HTMLSelectElement;
     expect(outline.value).toBe('');
-    expect(document.querySelector('[data-all-widgets-note="outline"]')!.textContent).toBe('1 widget has a different outline.');
+    expect(document.querySelector('[data-all-widgets-note="outline"]')!.textContent).toBe('1 widget has a different outline. Pick one to put it on all.');
+    // A pick goes on every widget at once, with no further press (#1528).
     fireEvent.change(outline, { target: { value: 'transparent' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Apply this outline to all widgets' }));
     expect(onWidgetsChange).toHaveBeenCalledWith(WIDGETS.map((w) => expect.objectContaining({ i: w.i, outlineColor: 'transparent' })));
-    expect(screen.getByLabelText('Fill for all widgets')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /to all widgets$/ })).toBeNull();
+    // The per-widget panel's words.
+    const fill = screen.getByLabelText('Fill for all widgets') as HTMLSelectElement;
+    expect(Array.from(fill.options).map((o) => o.textContent)).toEqual(expect.arrayContaining(['Default', 'Glass', 'Frosted glass', 'Transparent']));
     expect(screen.getByLabelText('Text for all widgets')).toBeTruthy();
   });
 
