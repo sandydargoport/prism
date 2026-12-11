@@ -255,10 +255,9 @@ export function Dashboard({
   // the backdrop all go by the screen's rule, on the wall and on the canvas.
   const scene = usePreviewScene({ preview, calmIdle, background: shownBackground });
   const sceneNight = scene.night;
-  // Day | Night starts at the time it is now, so opening the editor at night
-  // draws the night, as before.
+  // The preview starts at Day on every open, whatever the time (#1528).
   const { setIdleHalf } = layout;
-  useResetOn(layout.isEditing, () => { if (layout.isEditing) setIdleHalf(scene.clockNight ? 'night' : 'day'); });
+  useResetOn(layout.isEditing, () => { if (layout.isEditing) setIdleHalf('day'); });
   // The darkness over the canvas: the wall's, over every look (#1348).
   const darkness = layout.isEditing ? canvasDarkness(scene) : null;
   // The canvas is a frame of the screen's own size, so this is the screen's.

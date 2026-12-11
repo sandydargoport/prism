@@ -421,6 +421,47 @@ test.describe('canvas editor (#1265)', () => {
     } finally { await cleanup(); }
   });
 
+  test('the canvas pills are a preview, a Look pick shows at once, and Done on an unnamed device says Saved (#1528)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { layout, cleanup } = await dashboard(page);
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+
+      // The pills say they are a preview. In use has no Day | Night (it
+      // changes nothing there); Idle has; and both start the same each time.
+      const toggles = page.locator('[data-canvas-toggles]');
+      await expect(toggles.locator('[data-canvas-preview-heading]')).toHaveText('Preview');
+      await expect(toggles.locator('[data-canvas-pick="in-use"]')).toHaveAttribute('aria-pressed', 'true');
+      await expect(toggles.locator('[data-canvas-toggle="time"]')).toHaveCount(0);
+      await toggles.locator('[data-canvas-pick="idle"]').click();
+      await expect(toggles.locator('[data-canvas-pick="day"]')).toHaveAttribute('aria-pressed', 'true');
+      await toggles.locator('[data-canvas-pick="in-use"]').click();
+      // The link goes to the real setting, on the Screen tab.
+      await toggles.locator('[data-canvas-screen-link]').click();
+      await expect(page.locator('[data-editor-sheet="screen"]')).toBeVisible();
+
+      // Look > All widgets: a fill shows on every widget the moment it is
+      // picked, with no other press.
+      const frame = page.frameLocator('[data-remote-frame]');
+      const fills = () => frame.locator('[data-editor-widget] [data-editor-content] > div')
+        .evaluateAll((els) => els.map((el) => `${getComputedStyle(el).backgroundColor} ${el.className}`));
+      const before = await fills();
+      expect(before.length, 'premise: both widgets drawn').toBe(2);
+      await page.locator('[data-editor-open="look"]').click();
+      const look = page.locator('[data-editor-sheet="look"]');
+      await expect(look.getByRole('button', { name: /to all widgets$/ })).toHaveCount(0);
+      await look.getByLabel('Fill for all widgets').selectOption({ label: 'Glass' });
+      await expect.poll(async () => (await fills()).every((c, n) => c !== before[n])).toBe(true);
+
+      // Done on a device nobody named: the dashboard, and the word Saved.
+      await page.locator('[data-editor-done]').click();
+      await page.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
+      await expect(page.locator('[data-toast-text]').filter({ hasText: 'Saved' })).toBeVisible({ timeout: 15_000 });
+      const saved = (await (await page.request.get(`/api/layouts/${layout.id}`)).json()) as { widgets: Array<{ backgroundColor?: string }> };
+      expect(saved.widgets.every((w) => w.backgroundColor === 'glass')).toBe(true);
+    } finally { await cleanup(); }
+  });
+
   test('a named device editing a dashboard with no screen has no Screen tab; its own screen\'s editor has (#1350)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const { layout, cleanup } = await dashboard(page);

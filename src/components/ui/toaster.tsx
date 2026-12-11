@@ -1,6 +1,7 @@
 'use client';
 
-import { useToast } from '@/components/ui/use-toast';
+import { useEffect } from 'react';
+import { takeToastAfterLoad, toast, useToast } from '@/components/ui/use-toast';
 import {
   Toast,
   ToastClose,
@@ -12,6 +13,11 @@ import {
 
 export function Toaster() {
   const { toasts } = useToast();
+  // A toast held across a full page load (#1528).
+  useEffect(() => {
+    const held = takeToastAfterLoad();
+    if (held) toast({ title: held, variant: 'success' });
+  }, []);
 
   return (
     <ToastProvider>

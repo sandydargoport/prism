@@ -397,8 +397,15 @@ export function LayoutEditor({
       <CanvasToggles
         idle={editTab === 'idle'}
         night={idleHalf === 'night'}
-        onIdleChange={(idle) => { onPreviewDashboardChange?.(null); onEditTabChange?.(idle ? 'idle' : 'dashboard'); }}
+        onIdleChange={(idle) => {
+          onPreviewDashboardChange?.(null);
+          onEditTabChange?.(idle ? 'idle' : 'dashboard');
+          // In use has no Day | Night but on Glance, so it is drawn by day (#1528).
+          if (!idle && !builtIn) onIdleHalfChange?.('day');
+        }}
         onNightChange={(night) => { onPreviewDashboardChange?.(null); onIdleHalfChange?.(night ? 'night' : 'day'); }}
+        nightInUse={builtIn}
+        onOpenScreen={hasScreen ? () => setSheet('screen') : undefined}
       />
       {canvasCaption && <CanvasCaption text={canvasCaption} />}
 

@@ -152,3 +152,23 @@ function useToast() {
 }
 
 export { useToast, toast };
+
+const AFTER_LOAD = 'prism-toast-after-load';
+
+/**
+ * A toast that outlives a page load: shown now, and once more by the
+ * Toaster on the next page if a full load wipes it first (#1528).
+ */
+export function toastAcrossLoad(title: string): void {
+  toast({ title, variant: 'success' });
+  try { sessionStorage.setItem(AFTER_LOAD, title); } catch { /* private mode: the toast shown now is all */ }
+}
+
+/** The toast held for after a load, once; the Toaster shows it. */
+export function takeToastAfterLoad(): string | null {
+  try {
+    const title = sessionStorage.getItem(AFTER_LOAD);
+    sessionStorage.removeItem(AFTER_LOAD);
+    return title;
+  } catch { return null; }
+}

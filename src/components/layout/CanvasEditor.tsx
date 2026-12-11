@@ -23,6 +23,7 @@
  *     own settings apply, held here until Done writes them to this browser;
  *     Cancel drops them (#1341).
  */
+import { toastAcrossLoad } from '@/components/ui/use-toast';
 import * as React from 'react';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
@@ -207,6 +208,8 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
         for (const [key, raw] of Object.entries(changes)) writeStored(key, raw);
         const at = saved ? layouts.find((l) => l.id === chosen.current?.id) ?? dashboard : dashboard;
         const to = next ?? dashboardPath(at);
+        // The same word a named screen gets on Done (#1528).
+        if (saved) toastAcrossLoad('Saved');
         if (Object.keys(changes).length > 0) window.location.assign(to);
         else router.push(to);
         return;

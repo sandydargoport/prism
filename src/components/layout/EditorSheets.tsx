@@ -187,15 +187,17 @@ export function WidgetsSheet({
 const PART_NAMES: Record<LookPart, string> = { fill: 'Fill', outline: 'Outline', text: 'Text' };
 const PART_WORDS: Record<LookPart, string> = { fill: 'fill', outline: 'outline', text: 'text colour' };
 
-/** One row of Look > All widgets: the choice, Apply to all, and how many differ. */
+/**
+ * One row of Look > All widgets: the choice, and how many differ. A pick
+ * goes on every widget at once, on the canvas, and Done saves it (#1528).
+ */
 function AllWidgetsRow({ part, widgets, onWidgetsChange }: {
   part: LookPart;
   widgets: WidgetConfig[];
   onWidgetsChange: (w: WidgetConfig[]) => void;
 }) {
-  // What most of them have, until another is picked.
-  const [picked, setPicked] = useState<string | null>(null);
-  const value = picked ?? commonColour(widgets, part);
+  // What most of them have.
+  const value = commonColour(widgets, part);
   const differ = differFrom(widgets, part, value);
   const name = PART_NAMES[part];
   const choices = ALL_WIDGET_CHOICES[part];
@@ -203,17 +205,14 @@ function AllWidgetsRow({ part, widgets, onWidgetsChange }: {
   return (
     <div className="contents" data-all-widgets={part}>
       <span className="text-body font-medium">{name}</span>
-      <Select aria-label={`${name} for all widgets`} value={value} onChange={(e) => setPicked(e.target.value)}>
+      <Select aria-label={`${name} for all widgets`} value={value} data-all-widgets-pick={part}
+        onChange={(e) => onWidgetsChange(colourOnAll(widgets, part, e.target.value))}>
         {!known && <option value={value}>Own colours</option>}
-        {choices.map(([v, label]) => <option key={v || 'theme'} value={v}>{label}</option>)}
+        {choices.map(([v, label]) => <option key={v || 'default'} value={v}>{label}</option>)}
       </Select>
-      <button type="button" className={action} disabled={differ === 0} aria-label={`Apply this ${PART_WORDS[part]} to all widgets`}
-        onClick={() => onWidgetsChange(colourOnAll(widgets, part, value))} data-apply-all-widgets={part}>
-        Apply to all
-      </button>
-      <p className={cn(note, 'col-span-3 -mt-1')} data-all-widgets-note={part}>
+      <p className={cn(note, 'col-span-2 -mt-1')} data-all-widgets-note={part}>
         {differ === 0 ? `Every widget has this ${PART_WORDS[part]}.`
-          : `${differ} ${differ === 1 ? 'widget has' : 'widgets have'} a different ${PART_WORDS[part]}.`}
+          : `${differ} ${differ === 1 ? 'widget has' : 'widgets have'} a different ${PART_WORDS[part]}. Pick one to put it on all.`}
       </p>
     </div>
   );
@@ -251,7 +250,7 @@ export function LookSheet({ scope, builtIn, fontScale, onFontScaleChange, widget
       ) : (
         <section>
           <h3 className={section}>All widgets</h3>
-          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-3">
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-3">
             {(['fill', 'outline', 'text'] as const).map((part) => (
               <AllWidgetsRow key={part} part={part} widgets={widgets} onWidgetsChange={onWidgetsChange} />
             ))}

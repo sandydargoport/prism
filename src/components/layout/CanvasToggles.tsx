@@ -45,14 +45,24 @@ function at(where: 'above' | 'below', node: React.ReactElement): React.ReactElem
   return slot ? createPortal(node, slot) : node;
 }
 
-export function CanvasToggles({ idle, night, onIdleChange, onNightChange }: {
+/**
+ * They change only the picture, never the screen (#1528): headed "Preview",
+ * with a link to where the screen's own idle and night are set. Day | Night
+ * shows while In use only when the dashboard has a night veil (Glance).
+ */
+export function CanvasToggles({ idle, night, onIdleChange, onNightChange, nightInUse = false, onOpenScreen }: {
   idle: boolean;
   night: boolean;
   onIdleChange: (idle: boolean) => void;
   onNightChange: (night: boolean) => void;
+  /** In use looks different at night (Glance's veil). */
+  nightInUse?: boolean;
+  /** Opens the Screen tab; absent when there is none. */
+  onOpenScreen?: () => void;
 }) {
   return at('above', (
     <div className="flex flex-wrap items-center gap-3 pb-3" data-canvas-toggles>
+      <span className="text-caption font-semibold uppercase tracking-wide text-muted-foreground" data-canvas-preview-heading>Preview</span>
       <Segmented
         label="In use or idle"
         data="use"
@@ -60,13 +70,25 @@ export function CanvasToggles({ idle, night, onIdleChange, onNightChange }: {
         options={[['in-use', 'In use'], ['idle', 'Idle']] as const}
         onChange={(v) => onIdleChange(v === 'idle')}
       />
-      <Segmented
-        label="Day or night"
-        data="time"
-        value={night ? 'night' : 'day'}
-        options={[['day', 'Day'], ['night', 'Night']] as const}
-        onChange={(v) => onNightChange(v === 'night')}
-      />
+      {(idle || nightInUse) && (
+        <Segmented
+          label="Day or night"
+          data="time"
+          value={night ? 'night' : 'day'}
+          options={[['day', 'Day'], ['night', 'Night']] as const}
+          onChange={(v) => onNightChange(v === 'night')}
+        />
+      )}
+      {onOpenScreen && (
+        <button
+          type="button"
+          onClick={onOpenScreen}
+          className="min-h-[44px] text-body text-primary underline-offset-2 hover:underline pointer-fine:min-h-8 pointer-fine:text-caption"
+          data-canvas-screen-link
+        >
+          Set the screen&apos;s idle and night
+        </button>
+      )}
     </div>
   ));
 }

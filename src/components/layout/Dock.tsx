@@ -118,11 +118,18 @@ function PhoneEditScreen({ close }: { close: () => void }) {
   const router = useRouter();
   const open = async () => {
     close();
+    // Two or more screens go to the screens list, whose Settings PIN is the
+    // one asked (#1528): asking here as well asked twice.
+    const first = await fetch('/api/displays').catch(() => null);
+    const known = first?.ok ? ((await first.json()).displays ?? []) as Array<{ id: string }> : null;
+    if (known && known.length > 1) { router.push(SCREENS_LIST); return; }
     const user = activeUser ?? await requireAuth('Sign in to edit', "Enter a parent's PIN to edit a screen.", { parentsOnly: true });
     if (!user || user.role !== 'parent') return;
-    const res = await fetch('/api/displays').catch(() => null);
-    if (!res?.ok) { router.push(SCREENS_LIST); return; }
-    const screens = ((await res.json()).displays ?? []) as Array<{ id: string }>;
+    const res = known ? null : await fetch('/api/displays').catch(() => null);
+    if (!known && !res?.ok) { router.push(SCREENS_LIST); return; }
+    await go(known ?? ((await res!.json()).displays ?? []) as Array<{ id: string }>);
+  };
+  const go = async (screens: Array<{ id: string }>) => {
     let defaultId: string | null = null;
     if (screens.length === 0) {
       const r = await fetch('/api/layouts').catch(() => null);

@@ -209,6 +209,13 @@ describe('a phone edits a screen from More (#1353)', () => {
     expect(push).toHaveBeenCalledWith('/settings?section=displays');
   });
 
+  it('signed out with two or more, it leaves the PIN to the screens list, so it is asked once (#1528)', async () => {
+    serve([{ id: 'hall' }, { id: 'kitchen' }]);
+    await press();
+    expect(requireAuth).not.toHaveBeenCalled();
+    expect(push).toHaveBeenCalledWith('/settings?section=displays');
+  });
+
   it("none opens the default dashboard's editor", async () => {
     activeUser = { role: 'parent' };
     serve([], [{ id: 'other', isDefault: false }, { id: 'main', isDefault: true }]);

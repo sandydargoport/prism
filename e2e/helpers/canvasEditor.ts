@@ -49,6 +49,8 @@ export type CanvasPick = 'in-use' | 'idle' | 'day' | 'night';
 /** Picks on the canvas's toggles, in order, and waits for each to hold. */
 export async function canvasShows(page: Page, ...picks: CanvasPick[]): Promise<void> {
   for (const pick of picks) {
+    // In use is always by day, with no Day | Night to pick, except on Glance (#1528).
+    if (pick === 'day' && await page.locator('[data-canvas-above] [data-canvas-toggle="time"]').count() === 0) continue;
     const button = page.locator(`[data-canvas-above] [data-canvas-pick="${pick}"]`);
     await button.click();
     await expect(button).toHaveAttribute('aria-pressed', 'true');
