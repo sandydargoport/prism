@@ -614,13 +614,15 @@ describe('Shows: Normally and the switches (#1282, #1326, #1349)', () => {
   });
 });
 
-describe('a device nobody named (#1267, #1349)', () => {
+describe('a device nobody named (#1267, #1349, #1527)', () => {
   it('keeps its idle rows; Normally and Add a time ask for a name first, in place', async () => {
     await show({ screenId: null, plan: null, deviceNamed: false });
-    expect(document.querySelector('[data-screen-scope]')!.textContent).toBe('Not named yet · This screen');
+    // Its day is the household's, for every new and unnamed screen (#1527).
+    expect(document.querySelector('[data-screen-scope]')!.textContent).toBe('New and unnamed screens');
     expect(sentence()).toMatch(/^This screen shows Home\./);
     pick('By day it shows', 'sky');
     expect(seen.idle).toEqual({ source: 'sky' });
+    expect(document.querySelector('[data-unnamed-day-note]')).toBeTruthy();
     expect(screen.getByLabelText('Idle after')).toBeTruthy();
     expect(document.querySelector('[data-name-first]')).toBeNull();
     await act(async () => { press('Add a time'); });

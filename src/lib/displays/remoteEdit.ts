@@ -71,6 +71,11 @@ export type RemoteEditHost = {
   onRenamed?: (name: string) => void;
   /** Where Done goes once it has saved, in place of the usual place: another screen's editor, after Save and switch (#1341). */
   next?: string | null;
+  /**
+   * Leave for `href` (#1527): set by the frame, so the page's back link asks
+   * Save / Discard / Stay with changes not saved, as switching does.
+   */
+  leave?: (href: string) => void;
 };
 
 type HostWindow = Window & { [REMOTE_EDIT_GLOBAL]?: RemoteEditHost };

@@ -51,7 +51,7 @@ const dotted = () => tabSet().filter((t) => dotOn(t!));
 beforeEach(() => {
   unsaved = false;
   pending = null;
-  global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ displays: [{ id: 'kitchen', name: 'Kitchen' }] }) })) as never;
+  global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ displays: [{ id: 'kitchen', name: 'Kitchen', dashboardId: null, switches: [] }] }) })) as never;
 });
 
 it('marks the Screen tab when the screen has changes Done has not sent', async () => {
@@ -254,18 +254,38 @@ describe('the editor shell (#1350)', () => {
 
   it('the header names the screen, says which dashboard is Editing, and Editing opens another', async () => {
     const onSwitchDashboard = jest.fn();
-    render(<LayoutEditor {...onScreen} onSwitchDashboard={onSwitchDashboard} />);
+    // Kitchen shows Main normally and Bus board at bus time.
+    render(<LayoutEditor {...onScreen} screenPlan={{ dashboardId: null, switches: [{ when: 'bus', dashboardId: 'b' }] }} onSwitchDashboard={onSwitchDashboard} />);
     await act(async () => {});
     const header = document.querySelector<HTMLElement>('[data-editor-header]')!;
     const pick = within(header).getByLabelText('Screen') as HTMLSelectElement;
     expect(pick.options[pick.selectedIndex]!.textContent).toBe('Kitchen screen');
     expect(within(header).getByRole('button', { name: 'Rename Kitchen' })).toBeTruthy();
     const editing = within(header).getByLabelText('Editing') as HTMLSelectElement;
-    expect(Array.from(editing.options).map((o) => o.textContent)).toEqual(['Main dashboard', 'Bus board dashboard']);
+    expect(Array.from(editing.querySelectorAll('[data-editing-group="shown"] option')).map((o) => o.textContent))
+      .toEqual(['Main dashboard', 'Bus board dashboard']);
+    expect(editing.querySelector('[data-editing-group="other"]')).toBeNull();
+    expect(header.querySelector('[data-editing-shown-on]')!.textContent).toBe('Only this screen shows it');
     expect(editing.value).toBe('a');
     fireEvent.change(editing, { target: { value: 'b' } });
     await act(async () => {});
     expect(onSwitchDashboard).toHaveBeenCalledWith('bus-board');
+  });
+
+  it('on a named screen Editing lists what it shows, then Other dashboards..., and says which screens show it (#1527)', async () => {
+    global.fetch = jest.fn(async () => ({ ok: true, json: async () => ({ displays: [
+      { id: 'kitchen', name: 'Kitchen', dashboardId: null, switches: [] },
+      { id: 'den', name: 'Den', dashboardId: 'a', switches: [] },
+    ] }) })) as never;
+    render(<LayoutEditor {...onScreen} />);
+    await act(async () => {});
+    const header = document.querySelector<HTMLElement>('[data-editor-header]')!;
+    const editing = within(header).getByLabelText('Editing') as HTMLSelectElement;
+    const group = (g: string) => Array.from(editing.querySelectorAll(`[data-editing-group="${g}"] option`)).map((o) => o.textContent);
+    expect(group('shown')).toEqual(['Main dashboard']);
+    expect(group('other')).toEqual(['Bus board dashboard']);
+    expect(editing.querySelector('[data-editing-group="other"]')!.getAttribute('label')).toBe('Other dashboards...');
+    expect(header.querySelector('[data-editing-shown-on]')!.textContent).toBe('Main is shown on: Kitchen, Den');
   });
 
   it('the header menu holds the dashboard\'s jobs, in order; which one new and unnamed screens show is in Settings > Screens (#1351)', async () => {

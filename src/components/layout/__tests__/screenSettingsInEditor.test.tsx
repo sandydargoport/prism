@@ -109,7 +109,7 @@ describe('every screen setting has a control in the editor (#1267)', () => {
     const { LookSheet } = await import('../EditorSheets');
     const { EditorHeader } = await import('../EditorHeader');
     render(<>
-      <EditorHeader screenId="kitchen" deviceNamed screens={[{ id: 'kitchen', name: 'Kitchen' }]} onScreensChange={() => {}}
+      <EditorHeader screenId="kitchen" deviceNamed screens={[{ id: 'kitchen', name: 'Kitchen', dashboardId: null, switches: [] }]} onScreensChange={() => {}}
         dashboards={[{ id: 'a', name: 'Main', slug: 'main', isDefault: true }]} currentDashboardId="a" onPickDashboard={() => {}}
         jobs={[{ id: 'new', label: 'New dashboard', onSelect: () => {} }]} />
       <LookSheet builtIn={false} fontScale={100} widgets={[{ i: 'clock', x: 0, y: 0, w: 8, h: 8 }]} onWidgetsChange={() => {}} />
