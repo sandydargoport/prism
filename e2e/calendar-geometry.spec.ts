@@ -735,7 +735,8 @@ test.describe('agenda widget starts at the next event', () => {
     const created: string[] = [];
     const layout = await (await page.request.post('/api/layouts', {
       data: { name: `Agenda next e2e ${Date.now()}`, widgets: [
-        { i: 'calendar', x: 0, y: 0, w: 12, h: 10, visible: true },
+        // See-through (#1550): the pinned day heading has no band of its own.
+        { i: 'calendar', x: 0, y: 0, w: 12, h: 10, visible: true, backgroundColor: 'transparent' },
         { i: 'clock', x: 12, y: 0, w: 36, h: 32, visible: true },
         { i: 'messages', x: 0, y: 10, w: 12, h: 22, visible: true },
       ] },
@@ -773,6 +774,14 @@ test.describe('agenda widget starts at the next event', () => {
       await expect.poll(async () => (await top())?.offset ?? 99, 'a row sits exactly at the top').toBeLessThanOrEqual(1);
       expect((await top())?.text, 'one ended event is the top row, below the heading').toContain('Agenda e2e past 5');
       expect((await top())?.pinned, 'the day heading is pinned at the top').toMatch(/\d/);
+      // Rows pass under the pinned heading: it takes the card's glass, so they
+      // do not show through (#1550). The alpha of its computed background.
+      const pinAlpha = () => list.evaluate((el) => {
+        const pin = el.querySelector<HTMLElement>('[data-agenda-day-pin]')!;
+        const m = getComputedStyle(pin).backgroundColor.match(/[\d.]+/g)!.map(Number);
+        return m.length > 3 ? m[3]! : 1;
+      });
+      expect(await pinAlpha(), 'scrolled: the heading hides the rows under it').toBeGreaterThan(0.5);
       const listBox = await list.boundingBox();
       const nowBox = await row('Agenda e2e now').boundingBox();
       expect(nowBox!.y + nowBox!.height, 'the event in progress is in view').toBeLessThanOrEqual(listBox!.y + listBox!.height + 1);
@@ -787,6 +796,7 @@ test.describe('agenda widget starts at the next event', () => {
       await list.hover();
       await page.mouse.wheel(0, -3000);
       await expect.poll(() => list.evaluate((el) => el.scrollTop), 'scrolled to the top').toBe(0);
+      await expect.poll(pinAlpha, 'at the top: the heading has no band on a see-through card').toBe(0);
       expect(await offset(row('Agenda e2e past 1'))).toBeGreaterThanOrEqual(0);
 
       // Held while it was just used; back at the next event after the quiet spell.
