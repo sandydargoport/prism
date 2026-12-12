@@ -1,4 +1,4 @@
-import { test, expect, type FrameLocator, type Page } from '@playwright/test';
+import { test, expect, request, type APIRequestContext, type FrameLocator, type Page } from '@playwright/test';
 import { canvasShows, onCanvas } from './helpers/canvasEditor';
 import { getFirstParent, getSeededParentId, verifySettingsPinViaAPI } from './helpers/auth';
 import {
@@ -129,18 +129,32 @@ async function screenIdles(page: Page, bg: IdleBackground, nightLevel: 0 | 25 | 
     : bg;
   const day = JSON.stringify({ ...pair, nightLevel });
   seededDays.set(page, day);
-  await page.addInitScript((value) => {
-    if (sessionStorage.getItem('e2e-day-seeded')) return;
-    localStorage.setItem('prism-screen-day', value);
-    sessionStorage.setItem('e2e-day-seeded', '1');
-  }, day);
+  // A browser with no name goes by the household's day, and its editor edits
+  // that day (#1527): seeded there, and put back after each test.
+  await household((api) => api.patch('/api/settings', { data: { key: 'screenStartingDay', value: JSON.parse(day) } }));
 }
 const seededDays = new WeakMap<Page, string>();
 
-/** The day this browser's screen keeps, as stored. */
-async function storedDay(page: Page): Promise<unknown> {
-  return page.evaluate(() => JSON.parse(localStorage.getItem('prism-screen-day') ?? 'null'));
+/** Runs `fn` signed in as a parent in a context of its own, so the page's own sign-in is left alone. */
+async function household<T>(fn: (api: APIRequestContext) => Promise<T>): Promise<T> {
+  const api = await request.newContext({ baseURL: test.info().project.use.baseURL });
+  try {
+    expect((await api.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    return await fn(api);
+  } finally { await api.dispose(); }
 }
+
+/** The day an unnamed browser goes by: the household's (#1527). */
+async function storedDay(_page: Page): Promise<unknown> {
+  return household(async (api) => (await (await api.get('/api/settings')).json()).settings?.screenStartingDay ?? null);
+}
+
+// Each test starts on the household day as seeded and leaves it so.
+let householdDay: unknown;
+test.beforeEach(async () => { householdDay = await storedDay(null as unknown as Page); });
+test.afterEach(async () => {
+  if (householdDay != null) await household((api) => api.patch('/api/settings', { data: { key: 'screenStartingDay', value: householdDay } }));
+});
 
 /** Inside both default frames (48x27 landscape, 36x64 portrait) and short of
  *  their right and bottom edges, which is what the old fit got wrong. */

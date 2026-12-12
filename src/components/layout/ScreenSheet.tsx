@@ -556,17 +556,17 @@ export function ScreenSheet({
           <h3 id={fieldId('idle')} className={HEADING} data-screen-heading>When idle</h3>
           {unnamed && (
             <p className={note} data-unnamed-day-note>
-              This is the idle and night look for every new and unnamed screen, the same as in Settings &gt; Screens. Name this screen to give it its own.
+              What it shows by day and at night, and how much darker, is the look for every new and unnamed screen, the same as in Settings &gt; Screens. Name this screen to give it its own.
             </p>
           )}
-          {!unnamed && <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2.5">
+          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2.5">
             <label htmlFor={fieldId('after')} className="text-body font-medium">Idle after</label>
             <div className="max-w-[12rem]">
               <Select id={fieldId('after')} value={timeout} data-idle-after onChange={(e) => setTimeout(Number(e.target.value))}>
                 {SCREENSAVER_TIMEOUT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{IDLE_AFTER_SHORT[o.value] ?? o.label}</option>)}
               </Select>
             </div>
-          </div>}
+          </div>
           <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2" data-idle-grid>
             <span />
             <span className="text-caption font-medium text-muted-foreground" data-idle-head="day">By day</span>
@@ -652,13 +652,12 @@ export function ScreenSheet({
                   onChange={(m) => change({ switch: { ...rule, dawnOffset: m } })} />
               </div>
             )}
-            {!unnamed && <PhotoFrameMotion />}
+            <PhotoFrameMotion />
           </Disclosure>
         </section>
       )}
 
-      {/* This browser's own settings: a screen with a name has them (#1527). */}
-      {!!screenId && (
+      {ownsDay && (
         <Disclosure label="This screen: light or dark, photos behind the dashboard" defaultOpen data-screen-look>
             <div className="grid grid-cols-1 items-center gap-x-3 gap-y-1 text-body sm:grid-cols-[10rem_minmax(0,1fr)]">
               <span id={fieldId('mode')}>Light or dark</span>
@@ -692,7 +691,7 @@ export function ScreenSheet({
         </Disclosure>
       )}
 
-      {!!screenId && (
+      {ownsDay && (
         <Disclosure label="Advanced: orientation, performance, keyboard, auto-hide, sign out, notices" data-screen-advanced>
           <ScreenOptions />
         </Disclosure>

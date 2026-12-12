@@ -622,10 +622,8 @@ describe('a device nobody named (#1267, #1349, #1527)', () => {
     expect(sentence()).toMatch(/^This screen shows Home\./);
     pick('By day it shows', 'sky');
     expect(seen.idle).toEqual({ source: 'sky' });
-    // This browser's own settings wait for a name.
-    expect(screen.queryByLabelText('Idle after')).toBeNull();
-    expect(document.querySelector('[data-screen-look]')).toBeNull();
-    expect(document.querySelector('[data-screen-advanced]')).toBeNull();
+    expect(document.querySelector('[data-unnamed-day-note]')).toBeTruthy();
+    expect(screen.getByLabelText('Idle after')).toBeTruthy();
     expect(document.querySelector('[data-name-first]')).toBeNull();
     await act(async () => { press('Add a time'); });
     expect(document.querySelector('[data-name-first] [data-name-device-form]')).toBeTruthy();

@@ -103,6 +103,7 @@ test.describe('canvas editor (#1265)', () => {
           // it is named; Add a time asks.
           expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth), 'nothing runs past the panel').toBeLessThanOrEqual(0);
           await expect(sheet.locator('[data-screen-scope]')).toHaveText('New and unnamed screens');
+          await expect(sheet.getByLabel('Idle after')).toBeVisible();
           await expect(sheet.getByLabel('By day it shows')).toBeVisible();
           await expect(sheet.getByLabel('At night it shows')).toBeVisible();
           await expect(sheet.locator('[data-switch-row]')).toHaveCount(0);
@@ -474,8 +475,7 @@ test.describe('canvas editor (#1265)', () => {
       await page.locator('[data-editor-open="screen"]').click();
       const sheet = page.locator('[data-editor-sheet="screen"]');
       await expect(sheet.locator('[data-screen-scope]')).toHaveText('New and unnamed screens');
-      // This browser's own settings wait for a name.
-      await expect(sheet.locator('[data-screen-look], [data-screen-advanced]')).toHaveCount(0);
+      await expect(sheet.locator('[data-unnamed-day-note]')).toBeVisible();
       // By day the dashboard, at night the screen off: unlike any seeded day.
       await sheet.getByLabel('By day it shows').selectOption({ label: 'The dashboard, quieter' });
       await sheet.getByLabel('At night it shows').selectOption({ label: 'Screen off' });
