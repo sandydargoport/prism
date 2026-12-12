@@ -283,3 +283,62 @@ export function switchInWords(s: ScreenSwitch, name: string, clock: (hhmm: strin
   if (s.when === 'bus') return `${name} at bus time`;
   return `${name} ${daysShort(s.days)} ${clock(s.from)} to ${clock(s.to)}`;
 }
+
+/** A named screen as the editor knows it: its name and what it shows. */
+export type ShownOn = { id: string; name: string; dashboardId: string | null; switches: ScreenSwitch[] };
+
+/**
+ * The named screens that show a dashboard at some time (#1527), in their
+ * order. The screen being edited goes by its plan as held in the editor, not
+ * as last saved, so a change on its Shows rows counts at once.
+ */
+export function screensShowing(
+  dashboard: { id: string; isDefault: boolean },
+  screens: ShownOn[],
+  editing?: { id: string; plan: ScreenPlan } | null,
+): ShownOn[] {
+  return screens.filter((s) => screenShows(
+    editing && s.id === editing.id ? editing.plan : { dashboardId: s.dashboardId, switches: s.switches ?? [] },
+    dashboard,
+  ));
+}
+
+/** Names as a sentence lists them: "Den", "Den and Hall", "Den, Hall and Kitchen". */
+export function namesInWords(names: string[]): string {
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
+/** The confirmation after Done (#1527): with more than one screen showing the dashboard, it names them. */
+export function savedMessage(showing: Array<{ name: string }>): string {
+  return showing.length > 1 ? `Saved. ${namesInWords(showing.map((s) => s.name))} show the change.` : 'Saved';
+}
+
+/**
+ * The line under Editing (#1527): which screens a change to this dashboard
+ * reaches. "Main is shown on: Den, Hall", "Only this screen shows it", or
+ * that no named screen does.
+ */
+export function shownOnLine(dashboardName: string, showing: Array<{ id: string; name: string }>, screenId: string | null): string {
+  if (showing.length === 0) return `No named screen shows ${dashboardName}`;
+  if (screenId && showing.length === 1 && showing[0]!.id === screenId) return 'Only this screen shows it';
+  return `${dashboardName} is shown on: ${showing.map((s) => s.name).join(', ')}`;
+}
+
+/**
+ * The Editing picker's list on a named screen (#1527): what the screen shows,
+ * Normally first and then its switches in order, each once; then the other
+ * dashboards, which open with no screen.
+ */
+export function editingChoices<D extends { id: string; isDefault: boolean }>(
+  plan: ScreenPlan,
+  dashboards: D[],
+): { shown: D[]; other: D[] } {
+  const byId = new Map(dashboards.map((d) => [d.id, d]));
+  const normally = (plan.dashboardId && byId.get(plan.dashboardId)) || dashboards.find((d) => d.isDefault);
+  const ids: string[] = [];
+  for (const id of [normally?.id, ...plan.switches.map((s) => s.dashboardId)]) {
+    if (id && byId.has(id) && !ids.includes(id)) ids.push(id);
+  }
+  return { shown: ids.map((id) => byId.get(id)!), other: dashboards.filter((d) => !ids.includes(d.id)) };
+}

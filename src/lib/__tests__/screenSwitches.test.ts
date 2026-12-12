@@ -9,11 +9,15 @@
 import {
   busTimeAt,
   daysShort,
+  editingChoices,
   MAX_SWITCHES,
   parseSwitches,
   samePlan,
+  savedMessage,
   screenDashboardAt,
   screenShows,
+  screensShowing,
+  shownOnLine,
   staysAwake,
   switchAt,
   switchesSchema,
@@ -252,5 +256,41 @@ describe('in words', () => {
   it('a switch, for the summary line', () => {
     expect(switchInWords(bus, 'School run', (t) => t)).toBe('School run at bus time');
     expect(switchInWords(morning, 'School run', (t) => t)).toBe('School run Mon–Fri 07:00 to 07:45');
+  });
+});
+
+describe('which screens a dashboard reaches, in the editor (#1527)', () => {
+  const MAIN = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  const dashboards = [
+    { id: MAIN, isDefault: true, name: 'Main' },
+    { id: SCHOOL, isDefault: false, name: 'School' },
+    { id: NIGHT, isDefault: false, name: 'Night' },
+    { id: KITCHEN, isDefault: false, name: 'Kitchen' },
+  ];
+  const den = { id: 'den', name: 'Den', dashboardId: null, switches: [morning] };
+  const hall = { id: 'hall', name: 'Hall', dashboardId: SCHOOL, switches: [] };
+  const attic = { id: 'attic', name: 'Attic', dashboardId: KITCHEN, switches: [] };
+
+  it('lists what a named screen shows, Normally first, each once, then the others', () => {
+    const { shown, other } = editingChoices({ dashboardId: null, switches: [morning, bus, night] }, dashboards);
+    expect(shown.map((d) => d.name)).toEqual(['Main', 'School', 'Night']);
+    expect(other.map((d) => d.name)).toEqual(['Kitchen']);
+  });
+
+  it('names every screen that shows it, the edited one by its plan as held', () => {
+    const school = dashboards[1]!;
+    expect(screensShowing(school, [den, hall, attic]).map((s) => s.name)).toEqual(['Den', 'Hall']);
+    // Den's morning switch removed in the editor, not yet saved.
+    expect(screensShowing(school, [den, hall, attic], { id: 'den', plan: { dashboardId: null, switches: [] } })
+      .map((s) => s.name)).toEqual(['Hall']);
+  });
+
+  it('says it under Editing and after Done', () => {
+    expect(shownOnLine('School', [den, hall], 'den')).toBe('School is shown on: Den, Hall');
+    expect(shownOnLine('School', [hall], 'hall')).toBe('Only this screen shows it');
+    expect(shownOnLine('School', [], null)).toBe('No named screen shows School');
+    expect(savedMessage([den, hall])).toBe('Saved. Den and Hall show the change.');
+    expect(savedMessage([den, hall, attic])).toBe('Saved. Den, Hall and Attic show the change.');
+    expect(savedMessage([hall])).toBe('Saved');
   });
 });

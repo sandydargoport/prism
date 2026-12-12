@@ -15,6 +15,7 @@ import { forgetKeptPanel, keepPanelFor, panelKeptFor } from './canvasPanel';
 import { dashboardScope, isBuiltIn, LookSheet, WidgetsSheet } from './EditorSheets';
 import { ScreenSheet } from './ScreenSheet';
 import { EditorHeader, openOtherScreen, useScreens, type DashboardJob } from './EditorHeader';
+import { canvasEditLink } from '@/lib/displays/editPlace';
 import type { DashboardInfo } from './LayoutEditorTypes';
 import { useMeasureMode } from './useMeasureMode';
 import { useLayoutEditorState } from './useLayoutEditorState';
@@ -217,6 +218,31 @@ export function LayoutEditor({
     if (ok) onSelectScreensaverTemplate?.(copy.widgets);
   };
 
+  // Leaving the editor with changes not saved asks first, as a switch does
+  // (#1527): the back link on the page, and a dashboard this screen does not
+  // show, which opens with no screen. Save saves as Done does, then goes.
+  const leaveTo = async (href: string, question: string) => {
+    const go = () => (window.top ?? window).location.assign(href);
+    if (!(anyChanged || screenDirty)) { go(); return; }
+    const choice = await askSwitch(question);
+    if (choice === 'stay') return;
+    if (choice === 'discard') { go(); return; }
+    if (saveBlocked) {
+      setSheet(hasScreen ? 'screen' : 'widgets');
+      toast({ title: saveBlocked, variant: 'destructive' });
+      return;
+    }
+    if (host) host.next = href;
+    await state.handleSave();
+  };
+  // Set after every render, so the page's back link asks with what is held now.
+  useEffect(() => {
+    const page = remoteEditHost();
+    if (!page) return;
+    page.leave = (href) => { void leaveTo(href, 'The changes made here are not saved yet.'); };
+    return () => { delete page.leave; };
+  });
+
   if (measureMode) {
     return onEditorPage(
       <LayoutEditorMeasureBar
@@ -374,6 +400,8 @@ export function LayoutEditor({
         dashboards={allDashboards}
         currentDashboardId={currentDashboardId}
         onPickDashboard={(d) => { void pickDashboard(d); }}
+        onPickOther={screenId ? (d) => { void leaveTo(canvasEditLink(d.id), 'The changes made here are not saved yet.'); } : undefined}
+        screenPlan={screenId ? screenPlan : null}
         jobs={jobs}
         menuNote={builtIn ? 'Glance is built in. You can change what it shows and reset it, but not delete it. Make a copy to arrange one of your own.' : undefined}
       />

@@ -98,11 +98,11 @@ test.describe('canvas editor (#1265)', () => {
         expect(s.left, `${id} is beside the canvas`).toBeGreaterThanOrEqual(picture.right);
         expect(s.bottom, `${id} ends inside the window`).toBeLessThanOrEqual(900 + 0.5);
         if (id === 'screen') {
-          // A device nobody named (#1349): its idle rows work, inside the
-          // panel, and it has no times until it is named; Add a time asks.
+          // A device nobody named (#1349, #1527): the idle rows of New and
+          // unnamed screens work, inside the panel, and it has no times until
+          // it is named; Add a time asks.
           expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth), 'nothing runs past the panel').toBeLessThanOrEqual(0);
-          await expect(sheet.locator('[data-screen-scope]')).toHaveText('Not named yet · This screen');
-          await expect(sheet.getByLabel('Idle after')).toBeVisible();
+          await expect(sheet.locator('[data-screen-scope]')).toHaveText('New and unnamed screens');
           await expect(sheet.getByLabel('By day it shows')).toBeVisible();
           await expect(sheet.getByLabel('At night it shows')).toBeVisible();
           await expect(sheet.locator('[data-switch-row]')).toHaveCount(0);
@@ -120,7 +120,9 @@ test.describe('canvas editor (#1265)', () => {
       expect(tall.width / tall.height).toBeCloseTo(1080 / 1920, 2);
       // The room also holds what the frame draws under the picture (#1348).
       const below = await rect(page, '[data-canvas-below]');
-      expect(Math.abs(tall.height + below.height - room.height)).toBeLessThan(2);
+      // The picture takes the room less the caption's 48 px (CAPTION_ROOM), and the caption fits in it.
+      expect(Math.abs(tall.height + 48 - room.height)).toBeLessThan(1.5);
+      expect(tall.height + below.height).toBeLessThanOrEqual(room.height + 0.5);
 
       // Cancel goes back to the dashboard.
       await page.locator('[data-editor-cancel]').click();
@@ -460,6 +462,91 @@ test.describe('canvas editor (#1265)', () => {
       const saved = (await (await page.request.get(`/api/layouts/${layout.id}`)).json()) as { widgets: Array<{ backgroundColor?: string }> };
       expect(saved.widgets.every((w) => w.backgroundColor === 'glass')).toBe(true);
     } finally { await cleanup(); }
+  });
+
+  test('on a device with no name the Screen tab edits New and unnamed screens, and Done saves it for the household (#1527)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { layout, cleanup } = await dashboard(page);
+    const settings = async () => (await (await page.request.get('/api/settings')).json()).settings as Record<string, unknown>;
+    const before = (await settings()).screenStartingDay ?? null;
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+      await page.locator('[data-editor-open="screen"]').click();
+      const sheet = page.locator('[data-editor-sheet="screen"]');
+      await expect(sheet.locator('[data-screen-scope]')).toHaveText('New and unnamed screens');
+      // This browser's own settings wait for a name.
+      await expect(sheet.locator('[data-screen-look], [data-screen-advanced]')).toHaveCount(0);
+      // By day the dashboard, at night the screen off: unlike any seeded day.
+      await sheet.getByLabel('By day it shows').selectOption({ label: 'The dashboard, quieter' });
+      await sheet.getByLabel('At night it shows').selectOption({ label: 'Screen off' });
+      await page.locator('[data-editor-done]').click();
+      await page.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
+      // The household's day, as Settings > Screens reads it; no copy in this browser.
+      await expect.poll(async () => ((await settings()).screenStartingDay as { night?: string } | undefined)?.night, { timeout: 30_000 }).toBe('off');
+      expect(await page.evaluate(() => localStorage.getItem('prism-screen-day'))).toBeNull();
+      await page.request.post('/api/auth/verify-pin', { data: { userId: getSeededParentId(), pin: PIN } });
+      await page.goto('/settings?section=displays');
+      await expect(page.locator('[data-new-screens-idle="night"]')).toHaveValue('off', { timeout: 30_000 });
+    } finally {
+      if (before !== null) await page.request.patch('/api/settings', { data: { key: 'screenStartingDay', value: before } });
+      await cleanup();
+    }
+  });
+
+  test('the back link asks first when there are changes not saved (#1527)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { layout, cleanup } = await dashboard(page);
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+      await page.locator('[data-editor-open="look"]').click();
+      await page.locator('[data-editor-sheet="look"]').getByLabel('Text size').selectOption('150');
+      await page.locator('[data-editor-back]').click();
+      const prompt = page.locator('[data-switch-prompt]');
+      await expect(prompt).toBeVisible();
+      await prompt.getByRole('button', { name: 'Stay' }).click();
+      await expect(prompt).toHaveCount(0);
+      expect(new URL(page.url()).pathname).toBe(`/edit/${layout.id}`);
+      // Discard leaves without it.
+      await page.locator('[data-editor-back]').click();
+      await prompt.getByRole('button', { name: 'Discard' }).click();
+      await page.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
+      expect((await (await page.request.get(`/api/layouts/${layout.id}`)).json()).fontScale ?? null).toBeNull();
+    } finally { await cleanup(); }
+  });
+
+  test('a dashboard two screens show names both under Editing and in Saved (#1527)', async ({ page, browser }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { layout, cleanup } = await dashboard(page);
+    // Two screens named from another browser, so this one stays unnamed.
+    const ids: string[] = [];
+    const stamp = Date.now();
+    const names = [`Den ${stamp}`, `Hall ${stamp}`];
+    try {
+      for (const name of names) {
+        // Each POST names the browser that sends it; a fresh one for each.
+        const ctx = await browser.newContext({ baseURL: test.info().project.use.baseURL });
+        await ctx.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+        const res = await ctx.request.post('/api/displays', { data: { name } });
+        expect(res.ok()).toBe(true);
+        const { display } = await res.json() as { display: { id: string } };
+        ids.push(display.id);
+        expect((await page.request.patch(`/api/displays/${display.id}`, { data: { dashboardId: layout.id } })).ok()).toBe(true);
+        await ctx.close();
+      }
+      await openCanvas(page, layout.slug, layout.id);
+      await expect(page.locator('[data-editor-header] [data-editing-shown-on]')).toHaveText(new RegExp(`is shown on: (${names[0]}, ${names[1]}|${names[1]}, ${names[0]})$`));
+      await page.locator('[data-editor-open="look"]').click();
+      await page.locator('[data-editor-sheet="look"]').getByLabel('Text size').selectOption('150');
+      await page.locator('[data-editor-done]').click();
+      await page.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
+      const toast = page.locator('[data-toast-text]').filter({ hasText: /^Saved\. / });
+      await expect(toast).toBeVisible({ timeout: 15_000 });
+      for (const name of names) await expect(toast).toContainText(name);
+      await expect(toast).toContainText('show the change.');
+    } finally {
+      for (const id of ids) await page.request.delete(`/api/displays/${id}`);
+      await cleanup();
+    }
   });
 
   test('a named device editing a dashboard with no screen has no Screen tab; its own screen\'s editor has (#1350)', async ({ page }) => {

@@ -23,7 +23,7 @@
  * (#1341): the dashboard and switches are held on the editor page, the
  * screen's settings in its in-memory layer, the idle looks with the editor.
  *
- * A device nobody named keeps its idle rows; Normally and Add a time ask for
+ * A device nobody named edits New and unnamed screens' idle rows (#1527); Normally and Add a time ask for
  * a name first, in place. A dashboard edited with no screen has no Screen tab.
  */
 import * as React from 'react';
@@ -492,7 +492,9 @@ export function ScreenSheet({
       <NameThisDevice shows={dashboardName(defaultId)} onNamed={onDeviceNamed} chip={chip} field={field} autoOpen />
     </div>
   );
-  const scope = screenId ? (name ? `${name} · This screen` : 'This screen') : 'Not named yet · This screen';
+  // With no name, the day here is the household's (#1527): what every new
+  // and unnamed screen goes by, as Settings > Screens sets it.
+  const scope = screenId ? (name ? `${name} · This screen` : 'This screen') : 'New and unnamed screens';
 
   return (
     <div className="flex flex-col gap-5 pointer-fine:gap-4" data-screen-sheet>
@@ -552,14 +554,19 @@ export function ScreenSheet({
       {ownsDay && (
         <section className="flex flex-col gap-3" aria-labelledby={fieldId('idle')} data-screen-own>
           <h3 id={fieldId('idle')} className={HEADING} data-screen-heading>When idle</h3>
-          <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2.5">
+          {unnamed && (
+            <p className={note} data-unnamed-day-note>
+              This is the idle and night look for every new and unnamed screen, the same as in Settings &gt; Screens. Name this screen to give it its own.
+            </p>
+          )}
+          {!unnamed && <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] items-center gap-x-2.5">
             <label htmlFor={fieldId('after')} className="text-body font-medium">Idle after</label>
             <div className="max-w-[12rem]">
               <Select id={fieldId('after')} value={timeout} data-idle-after onChange={(e) => setTimeout(Number(e.target.value))}>
                 {SCREENSAVER_TIMEOUT_OPTIONS.map((o) => <option key={o.value} value={o.value}>{IDLE_AFTER_SHORT[o.value] ?? o.label}</option>)}
               </Select>
             </div>
-          </div>
+          </div>}
           <div className="grid grid-cols-[5.5rem_minmax(0,1fr)_minmax(0,1fr)] items-center gap-x-2.5 gap-y-2" data-idle-grid>
             <span />
             <span className="text-caption font-medium text-muted-foreground" data-idle-head="day">By day</span>
@@ -645,12 +652,13 @@ export function ScreenSheet({
                   onChange={(m) => change({ switch: { ...rule, dawnOffset: m } })} />
               </div>
             )}
-            <PhotoFrameMotion />
+            {!unnamed && <PhotoFrameMotion />}
           </Disclosure>
         </section>
       )}
 
-      {ownsDay && (
+      {/* This browser's own settings: a screen with a name has them (#1527). */}
+      {!!screenId && (
         <Disclosure label="This screen: light or dark, photos behind the dashboard" defaultOpen data-screen-look>
             <div className="grid grid-cols-1 items-center gap-x-3 gap-y-1 text-body sm:grid-cols-[10rem_minmax(0,1fr)]">
               <span id={fieldId('mode')}>Light or dark</span>
@@ -684,7 +692,7 @@ export function ScreenSheet({
         </Disclosure>
       )}
 
-      {ownsDay && (
+      {!!screenId && (
         <Disclosure label="Advanced: orientation, performance, keyboard, auto-hide, sign out, notices" data-screen-advanced>
           <ScreenOptions />
         </Disclosure>

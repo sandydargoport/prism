@@ -21,7 +21,8 @@ The editor looks the same on every device. It opens on a canvas: the dashboard l
 The header:
 
 - The screen's drop-down lists every named screen, set to this one. Picking another opens that screen's editor, asking first when changes are not saved. The pencil beside it renames the screen in place: Enter or leaving the field saves it at once, as *Settings > Screens* renames one; Esc keeps the old name. Editing a dashboard with no screen, it says **No screen**, and on a device with no name, **Not named yet**.
-- **Editing** lists every dashboard, Glance first. Picking another opens it on the canvas, on the same tab. It never changes what the screen shows, which is **Screen > Shows > Normally**.
+- **Editing** lists every dashboard, Glance first. On a named screen it lists what that screen shows first (Normally, then its times), then **Other dashboards...**; one of those opens with no screen in the header. Picking another opens it on the canvas, on the same tab. It never changes what the screen shows, which is **Screen > Shows > Normally**.
+- Under them, a line names the screens that show the dashboard, for example "Main is shown on: Den, Hall" or "Only this screen shows it": a change reaches every one of them. After **Done**, **Saved** names them too when there is more than one ("Saved. Den and Hall show the change.").
 - The **...** menu: **New dashboard**, **Make a copy**, **Rename**, **Export**, **Import**, **Share to the gallery**, **Reset** and **Delete** (see [Multiple dashboards](#multiple-dashboards)). On Glance it has no Rename, Import or Share, and Delete is off.
 
 Each tab opens with a line that says whose settings it holds: "Hallway · This screen" on **Screen**, "Main · Every screen that shows it" on **Widgets** and **Look**. A section ends with at most one fold, named **Advanced**. What each tab holds:
@@ -35,14 +36,14 @@ Each tab opens with a line that says whose settings it holds: "Hallway · This s
   - **This screen: light or dark, photos behind the dashboard**: **Light or dark** (Light, Dark, or Light by day, dark at night, which is dark through the night set under **When idle > Advanced > Night is**), **Photos behind the dashboard** and **New photo every**.
   - **Advanced**: **Orientation**, **Performance**, **On-screen keyboard**, **Auto-hide navigation**, **Sign out after** and **Notices**.
 
-  On a device with no name, the tab starts with **Name this screen**, which asks for a name, with **Or it is** to take back a name the device had before (after a browser reset, say); once named, the button is gone. The idle rows work and apply to that device, and **Normally** and **Add a time** ask for the name first, in place. Editing a dashboard with no screen, from a laptop say, there is no Screen tab, so nothing in the editor can change that device's own settings.
+  On a device with no name, the tab starts with **Name this screen**, which asks for a name, with **Or it is** to take back a name the device had before (after a browser reset, say); once named, the button is gone. The tab is headed **New and unnamed screens**: its idle rows set the idle and night look of every device nobody named, the same setting as *Settings > Screens > New and unnamed screens show*, and **Done** saves it there. Light or dark, the photos, **Idle after** and **Advanced** wait for a name. **Normally** and **Add a time** ask for the name first, in place. Editing a dashboard with no screen from a named device, there is no Screen tab, so nothing in the editor can change that device's own settings.
 - **Look**: the dashboard's **Text size**, and under **All widgets** one **Fill**, **Outline** and **Text** colour for every widget (see [Text size](#text-size) and [Widget properties](#widget-properties)). On Glance it has the text size only, since Glance has no cards.
 
 Over the canvas, the toggles **In use | Idle** and **Day | Night** pick which of the screen's four states it draws, each as the screen draws it, and the line under the canvas names it: "Main, idle, at night: a photo frame, 50% darker. 1280 x 800." (see [Idle, away and sitter screens](DISPLAY-MODES.md)).
 
 Everything in the editor waits for **Done**, including the text size and the screen's own settings, on a device with no name too. A dot on a tab means that tab has changes you haven't saved, and **Unsaved changes** beside **Done** says so for the whole editor. **Done** saves everything and **Cancel** puts it all back. The header menu's jobs that make, copy, delete or import a dashboard are their own actions, as before, and a rename saves at once.
 
-Opening another dashboard from **Editing**, or another screen from the screen's drop-down, with changes not saved asks first: **Save and switch** saves them and opens it, **Discard** opens it without them, and **Stay** keeps you where you are.
+Opening another dashboard from **Editing**, another screen from the screen's drop-down, or leaving by the back link in the top-left corner, with changes not saved asks first: **Save and switch** saves them and opens it, **Discard** opens it without them, and **Stay** keeps you where you are.
 
 ### Glance, the built-in dashboard
 

@@ -6,7 +6,9 @@
  *
  *   Hallway screen  ·  Editing [Main dashboard v]  [...]
  *
- * The screen drop-down opens another screen's editor, and the pencil beside
+ * Under them, the screens that show the dashboard: a change reaches them all
+ * (#1527). On a named screen Editing lists what the screen shows first; any
+ * other dashboard opens with no screen. The screen drop-down opens another screen's editor, and the pencil beside
  * it renames this one, at once, as Settings > Screens does: a name is not
  * part of Done. Editing changes only which dashboard the canvas has open; it
  * never changes what the screen shows, which is Screen > Shows > Normally.
@@ -25,10 +27,12 @@ import { screenEditLink } from '@/lib/displays/editPlace';
 import type { SwitchChoice } from './SwitchPrompt';
 import type { DashboardInfo } from './LayoutEditorTypes';
 import { cn } from '@/lib/utils';
+import { editingChoices, screensShowing, shownOnLine, type ScreenPlan, type ScreenSwitch } from '@/lib/screenSwitches';
 
 const NAME_MAX = 60;
 
-export type Named = { id: string; name: string };
+/** A named screen, and what it shows (#1527), for the line under Editing. */
+export type Named = { id: string; name: string; dashboardId: string | null; switches: ScreenSwitch[] };
 
 /** The named screens, once read; null before. */
 export function useScreens(): [Named[] | null, React.Dispatch<React.SetStateAction<Named[] | null>>] {
@@ -43,7 +47,9 @@ export function useScreens(): [Named[] | null, React.Dispatch<React.SetStateActi
       } catch { /* no list: no picker */ }
       if (!live) return;
       setScreens(((data?.displays ?? []) as Array<Partial<Named>>)
-        .flatMap((d) => (typeof d.id === 'string' && typeof d.name === 'string' ? [{ id: d.id, name: d.name }] : [])));
+        .flatMap((d) => (typeof d.id === 'string' && typeof d.name === 'string'
+          ? [{ id: d.id, name: d.name, dashboardId: d.dashboardId ?? null, switches: Array.isArray(d.switches) ? d.switches : [] }]
+          : [])));
     })();
     return () => { live = false; };
   }, []);
@@ -155,7 +161,7 @@ function JobsMenu({ jobs, note }: { jobs: DashboardJob[]; note?: string }) {
 
 export function EditorHeader({
   screenId, deviceNamed, screens, onScreensChange, onPickScreen, onRenamed,
-  dashboards, currentDashboardId, onPickDashboard, jobs, menuNote,
+  dashboards, currentDashboardId, onPickDashboard, onPickOther, screenPlan = null, jobs, menuNote,
 }: {
   /** The named screen being edited, or null for a dashboard on its own. */
   screenId: string | null;
@@ -172,6 +178,10 @@ export function EditorHeader({
   currentDashboardId?: string;
   /** Open another dashboard on the canvas. */
   onPickDashboard: (d: DashboardInfo) => void;
+  /** On a named screen, open a dashboard it does not show, with no screen (#1527). */
+  onPickOther?: (d: DashboardInfo) => void;
+  /** The edited screen's dashboard and switches as held in the editor (#1527). */
+  screenPlan?: ScreenPlan | null;
   jobs: DashboardJob[];
   menuNote?: string;
 }) {
@@ -219,6 +229,11 @@ export function EditorHeader({
   // Built in first, then the family's own in their order.
   const listed = [...dashboards.filter(builtIn), ...dashboards.filter((d) => !builtIn(d))];
   const hasPicker = !!screenId || (screens?.length ?? 0) > 0;
+  // On a named screen, Editing lists what it shows, then the others (#1527).
+  const groups = screenId && screenPlan ? editingChoices(screenPlan, listed) : null;
+  const current = dashboards.find((d) => d.id === currentDashboardId);
+  const showing = current && screens ? screensShowing(current, screens, screenId && screenPlan ? { id: screenId, plan: screenPlan } : null) : null;
+  const option = (d: DashboardInfo) => <option key={d.id} value={d.id}>{withKind(d.name, 'dashboard')}</option>;
 
   const header = (
     <div className="flex flex-col gap-1 pb-2" data-editor-header>
@@ -234,7 +249,7 @@ export function EditorHeader({
           </form>
         ) : hasPicker ? (
           <span className="flex min-w-0 items-center gap-1">
-            <label htmlFor="editor-header-screen" className="sr-only">Screen</label>
+            <label htmlFor="editor-header-screen" className="text-body text-muted-foreground">Screen</label>
             <Select id="editor-header-screen" value={screenId ?? ''} className="font-medium" data-screen-pick
               onChange={(e) => { if (e.target.value && e.target.value !== screenId) onPickScreen?.(e.target.value); }}>
               {!screenId && <option value="">{deviceNamed ? 'No screen' : 'Not named yet'}</option>}
@@ -256,13 +271,25 @@ export function EditorHeader({
         <Select id="editor-header-editing" value={currentDashboardId ?? ''} data-editor-editing
           onChange={(e) => {
             const d = dashboards.find((x) => x.id === e.target.value);
-            if (d && d.id !== currentDashboardId) onPickDashboard(d);
+            if (!d || d.id === currentDashboardId) return;
+            if (groups && onPickOther && groups.other.some((o) => o.id === d.id)) onPickOther(d);
+            else onPickDashboard(d);
           }}>
           {!dashboards.some((d) => d.id === currentDashboardId) && <option value={currentDashboardId ?? ''}>…</option>}
-          {listed.map((d) => <option key={d.id} value={d.id}>{withKind(d.name, 'dashboard')}</option>)}
+          {groups ? (
+            <>
+              <optgroup label="On this screen" data-editing-group="shown">{groups.shown.map(option)}</optgroup>
+              {groups.other.length > 0 && (
+                <optgroup label="Other dashboards..." data-editing-group="other">{groups.other.map(option)}</optgroup>
+              )}
+            </>
+          ) : listed.map(option)}
         </Select>
         <JobsMenu jobs={jobs} note={menuNote} />
       </div>
+      {current && showing && (
+        <p className="m-0 text-caption text-muted-foreground" data-editing-shown-on>{shownOnLine(current.name, showing, screenId)}</p>
+      )}
       {problem && <p role="alert" className="m-0 text-body text-destructive">{problem}</p>}
     </div>
   );

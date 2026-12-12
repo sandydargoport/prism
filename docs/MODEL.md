@@ -187,7 +187,7 @@ The precedence sentence, shown in Help and under the Shows rows:
 
 - **The screen owns time. The dashboard owns content.** A dashboard never holds a clock time or a night rule.
 - **A switch changes what the screen shows. Night changes how it idles.** Both sit on the Screen tab, and the UI says in one line that they are different kinds of thing.
-- **Household values are starting points.** A new screen copies them once and then holds its own. Nothing is shared and nothing is picked from a list. An unnamed device uses the household values until it sets its own.
+- **Household values are starting points.** A new screen copies them once and then holds its own. Nothing is shared and nothing is picked from a list. An unnamed device uses the household values, and its editor's Screen tab edits them (#1527).
 - **One function answers "what is on this screen now".** The wall, the editor's canvas, the day strip and the screen's sentence all call it, and a test holds them to it (#1344).
 - **From a phone you edit a screen, never the phone.** The editor on a phone draws the wall at the wall's size. The phone's own cards are under More > This phone.
 - **One button, one job.** On a phone the round button means Add. The bar goes to pages. More holds everything else, and nothing appears in two of them.
