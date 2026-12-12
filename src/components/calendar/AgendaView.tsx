@@ -10,6 +10,7 @@ import {
   startOfDay,
 } from 'date-fns';
 import { useTranslations } from 'next-intl';
+import { useCallback } from 'react';
 import { Calendar, UtensilsCrossed } from 'lucide-react';
 import { useDraggable } from '@dnd-kit/core';
 import { CSS } from '@dnd-kit/utilities';
@@ -28,6 +29,7 @@ import {
   type TimeFormat,
 } from '@/lib/utils/timeFormat';
 import { withoutEndedEvents } from '@/lib/utils/pastEvents';
+import { useStuckPins } from '@/lib/hooks/useStuckPins';
 import { usePastEventsMode } from '@/lib/hooks/usePastEventsMode';
 import { eventsOverlappingRange } from '@/lib/utils/calendarRange';
 import { useDateLabels, type DateLabels } from '@/lib/hooks/useDateLabels';
@@ -175,6 +177,11 @@ export function AgendaView({
     candidate: Boolean(row.startCandidate),
   })));
   const listRef = useStartAtNext(startAtNext ? withOneEnded(startAnchor(entries), entries) : null);
+  const pinRef = useStuckPins();
+  const setList = useCallback((el: HTMLElement | null) => {
+    pinRef(el);
+    if (startAtNext) listRef(el);
+  }, [pinRef, listRef, startAtNext]);
 
   if (eventsByDay.length === 0) {
     return (
@@ -186,7 +193,7 @@ export function AgendaView({
   }
 
   return (
-    <div ref={startAtNext ? listRef : undefined} data-agenda-list className="overflow-auto h-full -mr-2 pr-2">
+    <div ref={setList} data-agenda-list className="overflow-auto h-full -mr-2 pr-2">
       <div className="flex flex-col gap-(--agenda-group-gap)">
         {eventsByDay.map(({ date, dayKey, rows }, i) => (
           <AgendaDaySection
@@ -268,7 +275,9 @@ function AgendaDaySection({
       {/* The heading and the day's all-day events stay pinned while the day
           scrolls (#1509): an agenda opened at mid-day still says which day
           it is and what spans it. */}
-      <div data-scroll-pin="" data-agenda-day-pin="" className={cn('sticky top-0 z-10 pb-(--agenda-row-gap)', cards ? 'bg-background' : 'bg-card')}>
+      {/* No ground of its own until rows pass under it (#1550); then the
+          widget's own fill (globals.css "Pinned agenda day"). */}
+      <div data-scroll-pin="" data-agenda-day-pin="" data-keep-bg="" className={cn('sticky top-0 z-10 pb-(--agenda-row-gap)', cards ? 'data-stuck:bg-background' : 'data-stuck:bg-card')}>
       <div className="flex items-baseline gap-2 mb-2">
         <span className="text-title text-foreground" style={{ fontFamily: 'var(--font-display)' }} data-agenda-day-word>
           {agendaDayWord(date, displayTimezone, t, d)}
