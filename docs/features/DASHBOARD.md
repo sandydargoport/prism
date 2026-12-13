@@ -173,10 +173,12 @@ On the live dashboard the box around your widgets is stretched to fill the real 
 
 #### Placing and sizing widgets
 
-- **Drag** a widget to move it on the grid.
+- **Drag** a widget to move it on the grid. The first drag moves it, selected or not, and selects it.
+- A widget dropped on another is tinted red, as is the one under it, and a line under the canvas and beside **Done** names both, for example "Clock overlaps Chores." Move one off to clear it.
+- A widget that runs past the bottom of the screen makes the screen shrink the whole dashboard to fit it in. **Done** asks first and names that widget; **Cancel** goes back to arranging, **Save anyway** saves it as it is.
 - **Tap** a widget to select it; it is marked **Move**. Tap it again for resize mode, marked **Resize**, and drag the handles on its edges and corners. A third tap lets it go.
 - With a widget selected, **Delete** or **Backspace** removes it, with **Undo** in the message that follows. The arrow keys move it one cell, or in resize mode make it wider or taller (right, down) or narrower or shorter (left, up). No key acts while you type in a field or hold Ctrl, Alt or Cmd.
-- In the **Widgets** panel, **On this dashboard** lists each widget with its **X**, **Y**, **W** and **H**, for exact placement. Tap a widget's name there to pick it, as a tap on the screen does; the **×** beside the name hides it, and **+ Add widget** brings back a hidden one. A widget added new takes the fill, outline and text the other widgets all share; where they differ, it starts with the theme's default.
+- In the **Widgets** panel, **On this dashboard** lists each widget. Tap a widget's name there to pick it, as a tap on the screen does; the **×** beside the name hides it. **+ Add widget** adds one, or brings back a hidden one: it lands inside the screen (smaller when its own size has no room), is selected with its settings open, and the list closes. **Exact position**, under the list, has each widget's **X**, **Y**, **W** and **H** for exact placement. A widget added new takes the fill, outline and text the other widgets all share; where they differ, it starts with the theme's default.
 
 The widgets are **Clock, Weather, Calendar, Tasks, Chores, Shopping, Meals, Messages, Photos, Points/Goals, Birthdays, Wishes, and Bus Tracker.**
 

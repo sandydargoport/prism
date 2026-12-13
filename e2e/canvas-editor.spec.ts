@@ -493,6 +493,56 @@ test.describe('canvas editor (#1265)', () => {
     }
   });
 
+  test('on a full dashboard a new widget lands inside the screen, selected, and the list closes (#1520)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    // The screen (48 by 27) is full but for a 24 by 9 gap at the bottom right.
+    const { layout, cleanup } = await dashboard(page, [
+      { i: 'tasks', x: 0, y: 0, w: 24, h: 27 },
+      { i: 'clock', x: 24, y: 0, w: 24, h: 18 },
+    ]);
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+      const frame = page.frameLocator('[data-remote-frame]');
+      const sheet = page.locator('[data-editor-sheet="widgets"]');
+      await sheet.locator('[data-add-widget]').click();
+      await sheet.locator('[data-add-widget-pick="calendar"]').click();
+
+      // The list closes; Calendar is selected, here and on the canvas, its settings open.
+      await expect(sheet.locator('[data-add-widget-list]')).toHaveCount(0);
+      await expect(sheet.locator('[data-widget-settings="calendar"]')).toBeVisible();
+      const added = frame.locator('[data-editor-widget="calendar"]');
+      await expect(added).toHaveClass(/ring-blue-500/);
+
+      // Wholly inside the screen the frame draws, and on top of nothing.
+      const [w, h] = await frameSize(page);
+      const box = await added.evaluate((el) => el.getBoundingClientRect().toJSON() as Rect);
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.top).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(w!);
+      expect(box.bottom, 'above the bottom of the screen').toBeLessThanOrEqual(h!);
+      await expect(frame.locator('[data-editor-overlap]')).toHaveCount(0);
+      await expect(page.locator('[data-canvas-overlap]')).toHaveCount(0);
+    } finally { await cleanup(); }
+  });
+
+  test('Done asks first when a widget runs past the bottom of the screen, and names it (#1520)', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    const { layout, cleanup } = await dashboard(page, [
+      { i: 'clock', x: 0, y: 0, w: 16, h: 12 },
+      { i: 'tasks', x: 16, y: 20, w: 16, h: 12 },
+    ]);
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+      await page.locator('[data-editor-done]').click();
+      const ask = page.getByRole('alertdialog');
+      await expect(ask).toContainText('Tasks is past the bottom of the screen');
+      await ask.getByRole('button', { name: 'Cancel' }).click();
+      // Still arranging.
+      expect(new URL(page.url()).pathname).toBe(`/edit/${layout.id}`);
+      await expect(page.locator('[data-editor-done]')).toBeVisible();
+    } finally { await cleanup(); }
+  });
+
   test('the back link asks first when there are changes not saved (#1527)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     const { layout, cleanup } = await dashboard(page);

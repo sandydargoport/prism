@@ -5,7 +5,8 @@ import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
 import { WIDGET_COLORS } from './LayoutPreview';
 import { WIDGET_REGISTRY, ALL_WIDGET_TYPES, SCREENSAVER_WIDGETS } from '@/components/widgets/widgetRegistry';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
-import { findNextFreeSlot } from '@/lib/utils/widgetPlacement';
+import { useScreenRows } from '@/lib/hooks/useScreenSafeZones';
+import { placeNewWidget } from './arrangement';
 import { withSharedLook } from './widgetLook';
 
 interface CoordinateEditorProps {
@@ -16,9 +17,12 @@ interface CoordinateEditorProps {
   /** The widget selected on the canvas or here (#1323): its row is marked, and a tap on a row selects it. */
   selectedWidgetId?: string | null;
   onSelectWidget?: (widgetId: string | null) => void;
+  /** The screen's orientation, whose rows a new widget is placed inside (#1520). */
+  orientation?: 'landscape' | 'portrait';
 }
 
-export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidgetChange, selectedWidgetId = null, onSelectWidget }: CoordinateEditorProps) {
+export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidgetChange, selectedWidgetId = null, onSelectWidget, orientation = 'landscape' }: CoordinateEditorProps) {
+  const rows = useScreenRows(orientation);
   const [focusedWidget, setFocusedWidget] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const addRef = useRef<HTMLDivElement>(null);
@@ -72,25 +76,25 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
     return () => document.removeEventListener('mousedown', handler);
   }, [addOpen]);
 
+  // A new widget lands inside the screen, smaller when its own size has no
+  // room, is selected so its settings open, and the list closes (#1520).
+  // One shown again keeps its old place when that is still on the screen.
   const handleAddWidget = useCallback((widgetId: string) => {
-    const exists = widgets.find(w => w.i === widgetId);
-    if (exists) {
-      onWidgetsChange(widgets.map(w =>
-        w.i === widgetId ? { ...w, visible: true } : w
-      ));
+    const reg = WIDGET_REGISTRY[widgetId];
+    if (!reg) return;
+    const others = widgets.filter((w) => w.i !== widgetId);
+    const was = widgets.find(w => w.i === widgetId);
+    const place = () => placeNewWidget(others, { w: reg.defaultW, h: reg.defaultH, minW: reg.minW, minH: reg.minH }, rows);
+    if (was) {
+      const box = was.y + was.h <= rows ? {} : place();
+      onWidgetsChange(widgets.map(w => w.i === widgetId ? { ...w, ...box, visible: true } : w));
     } else {
-      const reg = WIDGET_REGISTRY[widgetId];
-      if (!reg) return;
-      // Find the first free slot row-by-row, columns inside each row — slots
-      // a new widget into top-row gaps before falling through to the bottom.
-      const { x, y } = findNextFreeSlot(widgets, reg.defaultW, reg.defaultH);
       // A new widget takes the fill, outline and text the others all share (#1339).
-      onWidgetsChange([
-        ...widgets,
-        withSharedLook(widgets, { i: widgetId, x, y, w: reg.defaultW, h: reg.defaultH, visible: true }),
-      ]);
+      onWidgetsChange([...widgets, withSharedLook(widgets, { i: widgetId, ...place(), visible: true })]);
     }
-  }, [widgets, onWidgetsChange]);
+    setAddOpen(false);
+    onSelectWidget?.(widgetId);
+  }, [widgets, onWidgetsChange, rows, onSelectWidget]);
 
   const handleRemoveWidget = useCallback((widgetId: string) => {
     onWidgetsChange(widgets.map(w =>
@@ -104,158 +108,135 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
     ));
   }, [widgets, onWidgetsChange]);
 
-  return (
-    <div className="space-y-1.5">
-      <table className="text-xs w-full">
-        <thead>
-          <tr className="text-xs text-muted-foreground border-b border-border">
-            <th className="text-left py-1 px-1">Widget</th>
-            <th className="text-center py-1 px-0.5 w-11">X</th>
-            <th className="text-center py-1 px-0.5 w-11">Y</th>
-            <th className="text-center py-1 px-0.5 w-11">W</th>
-            <th className="text-center py-1 px-0.5 w-11">H</th>
-          </tr>
-        </thead>
-        <tbody>
-          {visibleIds.map(widgetId => {
-            const widget = widgets.find(w => w.i === widgetId);
-            if (!widget || widget.visible === false) return null;
-            const reg = WIDGET_REGISTRY[widgetId];
-            const color = WIDGET_COLORS[widgetId] || '#6B7280';
-            const isFocused = focusedWidget === widgetId;
-            const isSelected = selectedWidgetId === widgetId;
-            const label = reg?.label || widgetId;
+  const shown = visibleIds
+    .map((id) => widgets.find((w) => w.i === id))
+    .filter((w): w is WidgetConfig => !!w && w.visible !== false);
+  const labelOf = (id: string) => WIDGET_REGISTRY[id]?.label || id;
 
-            return (
-              <tr
-                key={widgetId}
-                aria-selected={isSelected}
-                className={`border-b border-border/50 transition-colors ${
-                  isSelected ? 'bg-primary/15' : isFocused ? 'bg-primary/5' : ''
-                }`}
-                data-widget-row={widgetId}
+  return (
+    <div className="space-y-2">
+      <ul className="m-0 list-none space-y-1 p-0">
+        {shown.map(widget => {
+          const widgetId = widget.i;
+          const color = WIDGET_COLORS[widgetId] || '#6B7280';
+          const isFocused = focusedWidget === widgetId;
+          const isSelected = selectedWidgetId === widgetId;
+          const label = labelOf(widgetId);
+          return (
+            <li
+              key={widgetId}
+              aria-selected={isSelected}
+              className={`flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors ${
+                isSelected ? 'bg-primary/15' : isFocused ? 'bg-primary/5' : ''
+              }`}
+              data-widget-row={widgetId}
+            >
+              {/* A tap on the name selects it, as on the canvas (#1323); its settings are below the list. */}
+              <button
+                type="button"
+                onClick={() => onSelectWidget ? onSelectWidget(widgetId) : handleRemoveWidget(widgetId)}
+                aria-pressed={onSelectWidget ? isSelected : undefined}
+                className={`min-w-0 flex-1 text-left text-xs px-1.5 py-0.5 rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`}
+                style={{ backgroundColor: color, border: `1px solid ${color}` }}
+                title={onSelectWidget ? 'Tap to change its settings, below' : 'Click to hide'}
               >
-                <td className="py-1 px-1">
-                  <div className="flex items-center gap-1">
-                    {/* A tap on the name selects it, as on the canvas (#1323); its settings are below the list. */}
-                    <button
-                      type="button"
-                      onClick={() => onSelectWidget ? onSelectWidget(widgetId) : handleRemoveWidget(widgetId)}
-                      aria-pressed={onSelectWidget ? isSelected : undefined}
-                      className={`min-w-0 flex-1 text-left text-xs px-1.5 py-0.5 rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`}
-                      style={{
-                        backgroundColor: color,
-                        border: `1px solid ${color}`,
-                      }}
-                      title={onSelectWidget ? 'Tap to change its settings, below' : 'Click to hide'}
-                    >
-                      {label}
-                    </button>
-                    {onSelectWidget && (
-                      <button
-                        type="button"
-                        onClick={() => handleRemoveWidget(widgetId)}
-                        // The glyph stays small; the target is 44px by touch, 28px with a mouse, as the settings below.
-                        className="-my-2 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full text-xs text-muted-foreground hover:bg-muted hover:text-foreground pointer-fine:-my-1 pointer-fine:h-8 pointer-fine:w-8"
-                        data-widget-hide
-                        aria-label={`Hide ${label}`}
-                        title="Hide it"
-                      >
-                        ×
-                      </button>
-                    )}
-                  </div>
-                </td>
-                <td className="py-1 px-0.5">
-                  <CoordInput
-                    value={widget.x}
-                    min={0}
-                    max={47}
-                    onChange={v => handleUpdateWidget(widgetId, 'x', v)}
-                    onFocus={() => handleFocusChange(widgetId)}
-                    onBlur={() => handleFocusChange(null)}
-                  />
-                </td>
-                <td className="py-1 px-0.5">
-                  <CoordInput
-                    value={widget.y}
-                    min={0}
-                    max={119}
-                    onChange={v => handleUpdateWidget(widgetId, 'y', v)}
-                    onFocus={() => handleFocusChange(widgetId)}
-                    onBlur={() => handleFocusChange(null)}
-                  />
-                </td>
-                <td className="py-1 px-0.5">
-                  <CoordInput
-                    value={widget.w}
-                    min={reg?.minW ?? 1}
-                    max={48}
-                    onChange={v => handleUpdateWidget(widgetId, 'w', v)}
-                    onFocus={() => handleFocusChange(widgetId)}
-                    onBlur={() => handleFocusChange(null)}
-                  />
-                </td>
-                <td className="py-1 px-0.5">
-                  <CoordInput
-                    value={widget.h}
-                    min={reg?.minH ?? 1}
-                    max={120}
-                    onChange={v => handleUpdateWidget(widgetId, 'h', v)}
-                    onFocus={() => handleFocusChange(widgetId)}
-                    onBlur={() => handleFocusChange(null)}
-                  />
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-      {/* Add widget dropdown */}
+                {label}
+              </button>
+              {onSelectWidget && (
+                <button
+                  type="button"
+                  onClick={() => handleRemoveWidget(widgetId)}
+                  // The glyph stays small; the target is 44px by touch, 28px with a mouse, as the settings below.
+                  className="-my-2 flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full text-xs text-muted-foreground hover:bg-muted hover:text-foreground pointer-fine:-my-1 pointer-fine:h-8 pointer-fine:w-8"
+                  data-widget-hide
+                  aria-label={`Hide ${label}`}
+                  title="Hide it"
+                >
+                  ×
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+
+      {/* Add widget: a full-size button; the list closes on a pick (#1520). */}
       {hiddenIds.length > 0 && (
         <div className="relative" ref={addRef}>
           <button
+            type="button"
             onClick={() => setAddOpen(prev => !prev)}
-            className="px-2 py-1 text-xs bg-muted border border-border rounded-md hover:bg-accent transition-colors flex items-center gap-1"
+            aria-expanded={addOpen}
+            className="flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full border border-border bg-muted px-4 text-body font-medium transition-colors hover:bg-accent pointer-fine:min-h-9 pointer-fine:text-caption"
+            data-add-widget
           >
             + Add widget
-            <svg
-              xmlns="http://www.w3.org/2000/svg"
-              width="10"
-              height="10"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`transition-transform ${addOpen ? '' : 'rotate-180'}`}
-            >
-              <path d="m6 9 6 6 6-6" />
-            </svg>
           </button>
           {addOpen && (
-            <div className="mt-1 border border-border rounded-md py-1 max-h-[40vh] overflow-auto">
+            <div className="mt-1 max-h-[40vh] overflow-auto rounded-md border border-border py-1" data-add-widget-list>
               {hiddenIds.map(id => {
-                const reg = WIDGET_REGISTRY[id];
                 const color = WIDGET_COLORS[id] || '#6B7280';
                 return (
                   <button
+                    type="button"
                     key={id}
                     onClick={() => { handleAddWidget(id); }}
-                    className="w-full text-left px-3 py-1 text-xs hover:bg-accent transition-colors flex items-center gap-2"
+                    className="flex min-h-[44px] w-full items-center gap-2 px-3 text-left text-body transition-colors hover:bg-accent pointer-fine:min-h-8 pointer-fine:text-caption"
+                    data-add-widget-pick={id}
                   >
-                    <span
-                      className="inline-block w-2 h-2 rounded-full shrink-0"
-                      style={{ backgroundColor: color }}
-                    />
-                    {reg?.label || id}
+                    <span className="inline-block h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: color }} />
+                    {labelOf(id)}
                   </button>
                 );
               })}
             </div>
           )}
         </div>
+      )}
+
+      {/* Columns and rows by number, for whoever wants them (#1520). */}
+      {shown.length > 0 && (
+        <details className="text-caption" data-exact-position>
+          <summary className="flex min-h-[44px] cursor-pointer items-center text-muted-foreground hover:text-foreground pointer-fine:min-h-8">Exact position</summary>
+          <table className="text-xs w-full">
+            <thead>
+              <tr className="text-xs text-muted-foreground border-b border-border">
+                <th className="text-left py-1 px-1">Widget</th>
+                <th className="text-center py-1 px-0.5 w-11">X</th>
+                <th className="text-center py-1 px-0.5 w-11">Y</th>
+                <th className="text-center py-1 px-0.5 w-11">W</th>
+                <th className="text-center py-1 px-0.5 w-11">H</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(widget => {
+                const widgetId = widget.i;
+                const reg = WIDGET_REGISTRY[widgetId];
+                const cell = (field: 'x' | 'y' | 'w' | 'h', min: number, max: number) => (
+                  <td className="py-1 px-0.5">
+                    <CoordInput
+                      value={widget[field]}
+                      min={min}
+                      max={max}
+                      onChange={v => handleUpdateWidget(widgetId, field, v)}
+                      onFocus={() => handleFocusChange(widgetId)}
+                      onBlur={() => handleFocusChange(null)}
+                    />
+                  </td>
+                );
+                return (
+                  <tr key={widgetId} className="border-b border-border/50" data-position-row={widgetId}>
+                    <td className="py-1 px-1 whitespace-nowrap">{labelOf(widgetId)}</td>
+                    {cell('x', 0, 47)}
+                    {cell('y', 0, 119)}
+                    {cell('w', reg?.minW ?? 1, 48)}
+                    {cell('h', reg?.minH ?? 1, 120)}
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </details>
       )}
     </div>
   );
