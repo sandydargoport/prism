@@ -28,7 +28,10 @@ import { remoteEditHost, remotePortalRoot } from '@/lib/displays/remoteEdit';
 import { MOBILE_BREAKPOINT } from '@/lib/hooks/useIsMobile';
 import { useStoredRevision } from '@/lib/hooks/useStoredValue';
 import { SwitchPrompt, useSwitchPrompt } from './SwitchPrompt';
-import { CanvasCaption, CanvasToggles } from './CanvasToggles';
+import { CanvasCaption, CanvasOverlap, CanvasToggles } from './CanvasToggles';
+import { overlapLine, pastBottom } from './arrangement';
+import { useScreenRows } from '@/lib/hooks/useScreenSafeZones';
+import { WIDGET_REGISTRY } from '@/components/widgets/widgetRegistry';
 
 /**
  * Whether the Screen tab holds changes Done has not saved (#1341, #1349),
@@ -201,6 +204,26 @@ export function LayoutEditor({
     currentDashboardId,
     confirmDelete,
   });
+
+  // Arranging (#1520): widgets on one another are named under the picture
+  // and beside Done, and Done asks before saving a dashboard taller than its
+  // screen, which the screen would shrink whole to fit.
+  const screenRows = useScreenRows(screenGuideOrientation);
+  const widgetLabel = (id: string) => WIDGET_REGISTRY[id]?.label ?? id;
+  const overlapText = builtIn && !editingScreensaver ? null : overlapLine(currentWidgets, widgetLabel);
+  const done = async () => {
+    const past = builtIn || editingScreensaver ? [] : pastBottom(currentWidgets, screenRows);
+    if (past.length > 0) {
+      const names = past.map(widgetLabel);
+      const ok = await confirmDelete(
+        `${names.join(', ')} ${names.length === 1 ? 'is' : 'are'} past the bottom of the screen`,
+        'The screen shrinks the whole dashboard to fit it in, so every widget gets smaller. Move or shorten it to keep the sizes as they are.',
+        { confirmLabel: 'Save anyway', variant: 'default' },
+      );
+      if (!ok) return;
+    }
+    await state.handleSave();
+  };
 
   // While arranging the photo frame: the dashboard's widgets put on it
   // (#1350, once More > Use while resting), in front of the user to keep with
@@ -415,7 +438,8 @@ export function LayoutEditor({
         unsaved={anyChanged || screenDirty}
         doneLabel={state.saveFeedback || 'Done'}
         doneBlocked={saveBlocked}
-        onDone={state.handleSave}
+        doneNote={overlapText}
+        onDone={() => { void done(); }}
         onCancel={onCancel}
         previewName={editTab === 'idle' ? null : previewName}
         onLeavePreview={backToThis}
@@ -435,6 +459,7 @@ export function LayoutEditor({
         nightInUse={builtIn}
         onOpenScreen={hasScreen ? () => setSheet('screen') : undefined}
       />
+      {overlapText && <CanvasOverlap text={overlapText} />}
       {canvasCaption && <CanvasCaption text={canvasCaption} />}
 
       <CreateDashboardDialog

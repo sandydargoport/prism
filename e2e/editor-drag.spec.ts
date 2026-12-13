@@ -84,4 +84,33 @@ test.describe('editor drag (#1265)', () => {
       await expect.poll(() => frameStyle('tasks')).toBe('none');
     } finally { await cleanup(); }
   });
+
+  // #1520: a widget had to be tapped once before it would drag, and one
+  // dropped on another stacked with no sign of it.
+  test('the first drag moves an unselected widget, and dropping it on another names both (#1520)', async ({ page }) => {
+    const { frame, cleanup } = await editLayout(page);
+    try {
+      const clock = frame.locator('[data-editor-widget="clock"]');
+      const tasks = frame.locator('[data-editor-widget="tasks"]');
+      await expect(clock).not.toHaveClass(/ring-blue-500/);
+      const from = (await clock.boundingBox())!;
+      const to = (await tasks.boundingBox())!;
+      const fromInFrame = await clock.evaluate((el) => el.getBoundingClientRect().left);
+
+      // No tap first: straight into a drag, onto Tasks.
+      await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(to.x + to.width / 2, to.y + to.height / 2, { steps: 15 });
+      await page.mouse.up();
+
+      await expect.poll(() => clock.evaluate((el) => el.getBoundingClientRect().left), 'it moved').toBeGreaterThan(fromInFrame + 20);
+      await expect(clock, 'and is selected, in move mode').toHaveClass(/ring-blue-500/);
+
+      // Both are marked on the canvas, and named under it and beside Done.
+      await expect(clock).toHaveAttribute('data-editor-overlap', 'true');
+      await expect(tasks).toHaveAttribute('data-editor-overlap', 'true');
+      await expect(page.locator('[data-canvas-overlap]')).toHaveText('Clock overlaps Tasks.');
+      await expect(page.locator('[data-editor-done-note]')).toHaveText('Clock overlaps Tasks.');
+    } finally { await cleanup(); }
+  });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import { createElement, useEffect, useMemo, useState, useCallback } from 'react';
+import { createElement, useEffect, useMemo, useRef, useState, useCallback } from 'react';
 import { toast } from '@/components/ui/use-toast';
 import { ToastAction, type ToastActionElement } from '@/components/ui/toast';
 import { editorKeyAction, isTypingTarget } from './editorKeys';
@@ -25,6 +25,7 @@ import type { EditorTheme } from './gridEditorTypes';
 import { useEmptyWidgets } from './useEmptyWidgets';
 import { canHideWhenEmpty, hidesWhenEmpty } from './hideWhenEmpty';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
+import { overlappingIds } from '../arrangement';
 
 type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'se' | 'sw';
 
@@ -60,6 +61,12 @@ export interface CssGridEditorProps {
    * picked and set to stay.
    */
   fadedIds?: ReadonlySet<string>;
+}
+
+/** Set for the rest of this task, so the click a drop ends with is not a tap. */
+function markJustDragged(flag: { current: boolean }) {
+  flag.current = true;
+  setTimeout(() => { flag.current = false; }, 0);
 }
 
 /** How much of a fading widget the canvas still draws, idle (#1348). */
@@ -151,6 +158,7 @@ export function CssGridEditor({
 
   // Cycle: unselected → move → resize → deselect
   const handleWidgetClick = useCallback((id: string) => {
+    if (justDragged.current) return;
     if (selectedWidget !== id) {
       onSelectWidget(id);
       setEditMode('move');
@@ -172,14 +180,33 @@ export function CssGridEditor({
     () => layout.filter(w => w.visible !== false),
     [layout],
   );
+  // Widgets on top of one another are tinted, so neither is lost (#1520).
+  const overlapping = useMemo(() => overlappingIds(layout), [layout]);
 
+  // The selected widget is brought into view, picked here or in the list (#1520).
+  useEffect(() => {
+    if (!selectedWidget) return;
+    document.querySelector(`[data-editor-widget="${selectedWidget}"]`)
+      ?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
+  }, [selectedWidget]);
+
+  // The click a drag ends with must not count as a tap on the widget.
+  const justDragged = useRef(false);
+
+  // The first drag picks the widget up, selected or not (#1520).
   const handleDragStart = useCallback((event: DragStartEvent) => {
-    setActiveId(event.active.id as string);
-  }, []);
+    const id = event.active.id as string;
+    setActiveId(id);
+    if (selectedWidget !== id) {
+      onSelectWidget(id);
+      setEditMode('move');
+    }
+  }, [selectedWidget, onSelectWidget]);
 
   const handleDragEnd = useCallback((event: DragEndEvent) => {
     const { active, delta } = event;
     setActiveId(null);
+    markJustDragged(justDragged);
 
     const deltaCol = Math.round(delta.x / step);
     const deltaRow = Math.round(delta.y / step);
@@ -306,6 +333,7 @@ export function CssGridEditor({
             isDragging={activeId === w.i}
             editMode={selectedWidget === w.i ? editMode : 'move'}
             onSelect={handleWidgetClick}
+            overlaps={overlapping.has(w.i)}
             onResizeStart={handleResizeStart}
             renderWidget={renderWidget}
             theme={theme}
@@ -388,6 +416,8 @@ interface DraggableWidgetProps {
   reportEmpty: (empty: boolean) => void;
   /** Empty now and so hidden on the live screen, always or only when idle. */
   emptyHidden: 'always' | 'idle' | null;
+  /** Covers another widget, or is covered (#1520). */
+  overlaps?: boolean;
 }
 
 function DraggableWidget({
@@ -404,11 +434,13 @@ function DraggableWidget({
   faded = false,
   reportEmpty,
   emptyHidden,
+  overlaps = false,
 }: DraggableWidgetProps) {
   const inMoveMode = isSelected && editMode === 'move';
   const inResizeMode = isSelected && editMode === 'resize';
 
-  // Only attach dnd-kit drag listeners in move mode
+  // Drags in move mode, and unselected too, so the first drag moves it (#1520).
+  const draggable = !inResizeMode;
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: widget.i,
     disabled: inResizeMode,
@@ -442,9 +474,14 @@ function DraggableWidget({
         ...widgetStyle,
       }}
       onClick={(e) => { e.stopPropagation(); onSelect(widget.i); }}
-      {...(inMoveMode ? listeners : {})}
-      {...(inMoveMode ? attributes : {})}
+      {...(draggable ? listeners : {})}
+      {...(draggable ? attributes : {})}
+      data-editor-overlap={overlaps || undefined}
     >
+      {/* On top of another widget: tinted, until it is moved off (#1520). */}
+      {overlaps && !isDragging && (
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-10 rounded-lg bg-destructive/25 ring-2 ring-inset ring-destructive" data-editor-overlap-tint />
+      )}
       {/* Border overlay: dashed for move, solid for resize (accessible: pattern + color).
           An unselected widget has none until it is pointed at or focused (#1338). */}
       <div data-editor-frame className={`absolute inset-0 z-10 border-2 ${

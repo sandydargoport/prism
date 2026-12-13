@@ -45,6 +45,8 @@ export interface EditorBarProps {
   doneLabel?: string;
   /** Why Done cannot save right now, or null. */
   doneBlocked?: string | null;
+  /** A warning beside Done, such as two widgets on top of each other (#1520). */
+  doneNote?: string | null;
   onDone: () => void;
   onCancel: () => void;
   /** Showing another dashboard as it is saved, by its name (#1294). */
@@ -54,7 +56,7 @@ export interface EditorBarProps {
 }
 
 export const EditorBar = React.forwardRef<HTMLDivElement, EditorBarProps>(function EditorBar(
-  { open, onOpenChange, sheet, tabs, dirty = {}, unsaved = false, doneLabel = 'Done', doneBlocked = null, onDone, onCancel, previewName = null, onLeavePreview },
+  { open, onOpenChange, sheet, tabs, dirty = {}, unsaved = false, doneLabel = 'Done', doneBlocked = null, doneNote = null, onDone, onCancel, previewName = null, onLeavePreview },
   ref,
 ) {
   const title = SHEETS.find((s) => s.id === open)?.label;
@@ -76,7 +78,9 @@ export const EditorBar = React.forwardRef<HTMLDivElement, EditorBarProps>(functi
   return (
     <div ref={ref} className="flex flex-col gap-3 lg:h-full lg:min-h-0" data-editor-bar data-editor-panels>
       <div className="flex min-h-[44px] shrink-0 items-center justify-end gap-2" data-editor-actions>
-        {unsaved && <span className="mr-auto text-caption text-muted-foreground" data-editor-unsaved>Unsaved changes</span>}
+        {doneNote ? (
+          <span role="status" className="mr-auto min-w-0 text-caption font-medium text-destructive" data-editor-done-note>{doneNote}</span>
+        ) : unsaved && <span className="mr-auto text-caption text-muted-foreground" data-editor-unsaved>Unsaved changes</span>}
         <button
           type="button"
           onClick={onCancel}

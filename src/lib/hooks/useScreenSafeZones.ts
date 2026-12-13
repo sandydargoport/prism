@@ -141,3 +141,13 @@ export function useScreenSafeZones() {
 
   return { zones, screens, setScreens, resetToDefaults, allSizeNames };
 }
+
+/**
+ * How many grid rows the screen has (#1520): the tallest configured screen
+ * for the orientation, as the live dashboard fits its design to (27 for a
+ * 1080p landscape screen). A widget below it makes the whole layout shrink.
+ */
+export function useScreenRows(orientation: 'landscape' | 'portrait'): number {
+  const { zones } = useScreenSafeZones();
+  return Math.max(...zones[orientation].map((z) => z.rows));
+}

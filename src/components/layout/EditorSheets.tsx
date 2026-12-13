@@ -127,7 +127,7 @@ export function WidgetsSheet({
       )}
       <section>
         <h3 className={section}>{editingScreensaver ? 'On the photo frame' : 'On this dashboard'}</h3>
-        <CoordinateEditor widgets={widgets} onWidgetsChange={change} mode={mode} onFocusedWidgetChange={onFocusedWidgetChange}
+        <CoordinateEditor widgets={widgets} onWidgetsChange={change} mode={mode} onFocusedWidgetChange={onFocusedWidgetChange} orientation={orientation}
           selectedWidgetId={selected?.i ?? null} onSelectWidget={onSelectedWidgetChange} />
       </section>
       {/* The selected widget's own settings, under the list, following the selection (#1323). */}

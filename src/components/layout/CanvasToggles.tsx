@@ -93,6 +93,13 @@ export function CanvasToggles({ idle, night, onIdleChange, onNightChange, nightI
   ));
 }
 
+/** Under the picture: which widgets sit on one another (#1520). */
+export function CanvasOverlap({ text }: { text: string }) {
+  return at('below', (
+    <p role="status" className="m-0 pt-2 text-body font-medium text-destructive" data-canvas-overlap>{text}</p>
+  ));
+}
+
 export function CanvasCaption({ text }: { text: string }) {
   return at('below', (
     <p className="m-0 pt-2 text-body text-foreground" aria-live="polite" data-canvas-caption>{text}</p>
