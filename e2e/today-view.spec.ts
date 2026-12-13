@@ -399,7 +399,8 @@ test.describe('the Today view', () => {
   });
 
   // #926: calm idle and night.
-  test('going idle fades the sentences, keeps the clock still, and the first tap only wakes', async ({ page }) => {
+  // #1555: needs rewriting for the screen-owned idle (#1345, #1527).
+  test.fixme('going idle fades the sentences, keeps the clock still, and the first tap only wakes', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const d = new Date();
     await page.clock.setFixedTime(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 9));
@@ -436,7 +437,8 @@ test.describe('the Today view', () => {
     }
   });
 
-  test('idle, everything on Simple drifts slowly against burn-in, and settles back on waking', async ({ page }) => {
+  // #1555: needs rewriting for the screen-owned idle (#1345, #1527).
+  test.fixme('idle, everything on Simple drifts slowly against burn-in, and settles back on waking', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await login(page);
     const layout = await (await page.request.post('/api/layouts', { data: { name: `Drift e2e ${Date.now()}`, widgets: TODAY_TEMPLATE.widgets, view: 'today' } })).json();
@@ -710,7 +712,8 @@ test.describe('the Today view', () => {
   });
 
   // #1152: Through the day shows the screen in each state at once.
-  test('idle at night shows the night look on Today, and in use by day brings the day back', async ({ page }) => {
+  // #1555: needs rewriting for the screen-owned idle (#1345, #1527).
+  test.fixme('idle at night shows the night look on Today, and in use by day brings the day back', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const d = new Date();
     await page.clock.setFixedTime(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 10));

@@ -15,7 +15,8 @@ Name each spec in backticks, one per line; the job reads the names from here.
 
 ## Not in CI
 
-- `today-view.spec.ts`: the two idle tests force idle with `prism:screensaver`, which no longer idles Today since the screen owns its idle (#1345); the tests need rewriting.
-- `phone-today.spec.ts`: Today on a phone scrolls (955px page in an 844px window) where the test says it fits, and the status-bar sweep visits nine pages, past the time limit on a cold dev server; needs triage.
-- `page-change-requests.spec.ts`: counts API requests per page change, which a dev server compiling each page on first visit inflates; needs a warm or production server.
+Only the diagnostic below. A test that cannot pass yet is marked `test.fixme`
+with an issue number inside a spec that runs; a whole file is never kept out
+for a few of its tests (#1521). A jest test holds this list to the one name.
+
 - `ui-audit.spec.ts`: a diagnostic that never fails and takes about 8 minutes; run by hand with `npm run test:ui-audit`.

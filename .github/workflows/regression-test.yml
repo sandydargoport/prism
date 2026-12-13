@@ -4,7 +4,7 @@ name: Regression test
 # one, a later refactor can undo the change and nothing notices.
 #
 # This asks the question rather than judging the answer: a fix: or feat: pull
-# request passes when it changes a test file, or when its body says in one line
+# request passes when it changes a test file CI runs, or when its body says in one line
 # why it has none ("No regression test: <reason>"). Dependency bumps, docs and
 # other prefixes are not checked.
 # Only pull requests into master: a stacked pull request is checked when it is
@@ -51,7 +51,29 @@ jobs:
               per_page: 100,
             });
             const isTest = (f) => /(__tests__\/|\.test\.[cm]?[jt]sx?$|\.spec\.[cm]?[jt]sx?$|^e2e\/)/.test(f);
-            const tests = files.map((f) => f.filename).filter(isTest);
+            // A spec listed under "Not in CI" in e2e/NOT_IN_CI.md never runs,
+            // so changing it guards nothing and does not count (#1521).
+            let notInCi = [];
+            try {
+              const { data } = await github.rest.repos.getContent({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                path: 'e2e/NOT_IN_CI.md',
+                ref: pr.head.sha,
+              });
+              const text = Buffer.from(data.content, 'base64').toString('utf8');
+              const section = (text.split(/^## Not in CI\s*$/m)[1] || '').split(/^## /m)[0];
+              notInCi = [...section.matchAll(/`([^`]+\.spec\.ts)`/g)].map((m) => m[1]);
+            } catch (e) {
+              core.info(`e2e/NOT_IN_CI.md not read: ${e.message}`);
+            }
+            const neverRuns = (f) => notInCi.some((name) => f === `e2e/${name}`);
+            const changed = files.map((f) => f.filename).filter(isTest);
+            const skipped = changed.filter(neverRuns);
+            if (skipped.length > 0) {
+              core.info(`Not counted, listed under "Not in CI":\n  ${skipped.join('\n  ')}`);
+            }
+            const tests = changed.filter((f) => !neverRuns(f));
             if (tests.length > 0) {
               core.info(`Test files changed:\n  ${tests.join('\n  ')}`);
               return;
@@ -64,7 +86,7 @@ jobs:
             }
 
             core.setFailed(
-              'This fix:/feat: PR changes no test file. Add the test that fails if this ' +
+              'This fix:/feat: PR changes no test file that CI runs. Add the test that fails if this ' +
               'change is reverted, or add one line to the PR body: ' +
               '"No regression test: <why>".'
             );

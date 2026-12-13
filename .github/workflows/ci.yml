@@ -81,7 +81,7 @@ jobs:
 
       # Integration tests (src/lib/db/__tests__/integration.test.ts) require
       # a real Postgres + seeded schema. They self-skip when E2E_HAS_TEST_DB
-      # is not '1' (this job doesn't set it), so a plain jest run is enough.
+      # is not '1' (this job doesn't set it); the E2E modality job runs them.
       #
       # Once per time zone (see scripts/test-tz.sh for the list). The runner is
       # UTC, and a date bug that only shows away from UTC passed here every
@@ -271,6 +271,18 @@ jobs:
       # measured in both, landscape and portrait (#689).
       - name: Run screensaver geometry suite
         run: npx playwright test e2e/screensaver-geometry.spec.ts --reporter=list
+
+      # The database integration suite (src/lib/db/__tests__/integration.test.ts)
+      # needs a real Postgres and Redis, which only this job has. It deletes
+      # every user, so it gets a database of its own, built the same way.
+      - name: Run database integration suite
+        env:
+          TEST_DATABASE_URL: postgresql://prism@postgres:5432/prism_test
+        run: |
+          psql -h postgres -U prism -d prism -v ON_ERROR_STOP=1 -c 'CREATE DATABASE prism_test'
+          psql -h postgres -U prism -d prism_test -v ON_ERROR_STOP=1 -q -f src/lib/db/init/02-schema.sql
+          DATABASE_URL="$TEST_DATABASE_URL" node scripts/migrate.js
+          npx jest src/lib/db/__tests__/integration.test.ts --ci
 
       - name: Upload Playwright report on failure
         if: failure()
