@@ -113,7 +113,7 @@ export async function POST(request: NextRequest) {
 
         // Perform sync by calling the individual sync endpoint logic
         const syncResponse = await fetch(
-          `${selfOrigin(request.url)}/api/shopping-list-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/shopping-list-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {

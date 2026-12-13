@@ -64,7 +64,7 @@ export async function POST(request: NextRequest) {
     const results = await Promise.allSettled(
       sourcesToSync.map(async (source) => {
         const res = await fetch(
-          `${selfOrigin(request.url)}/api/task-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/task-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {

@@ -60,8 +60,9 @@ async function innerUrl(load: () => Promise<{ POST: (r: NextRequest) => Promise<
 }
 
 describe.each(routes)('%s sync-all', (name, load) => {
-  it('calls the port the request arrived on when BASE_URL and PORT are unset', async () => {
-    const url = await innerUrl(load, `http://localhost:3101/api/${name}/sync-all`);
+  it('calls the port this server listens on, whatever port the request names', async () => {
+    process.env.PORT = '3101';
+    const url = await innerUrl(load, `http://localhost:6379/api/${name}/sync-all`);
     expect(url).toBe(`http://127.0.0.1:3101/api/${name}/src-1/sync`);
   });
 

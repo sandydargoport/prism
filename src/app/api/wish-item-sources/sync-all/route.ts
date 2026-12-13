@@ -47,7 +47,7 @@ export async function POST(request: NextRequest) {
     for (const source of sources) {
       try {
         const syncResponse = await fetch(
-          `${selfOrigin(request.url)}/api/wish-item-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/wish-item-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {
