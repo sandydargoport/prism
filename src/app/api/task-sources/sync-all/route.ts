@@ -5,6 +5,7 @@ import { taskSources } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { selfOrigin } from '@/lib/utils/selfOrigin';
 
 /**
  * POST /api/task-sources/sync-all
@@ -63,7 +64,7 @@ export async function POST(request: NextRequest) {
     const results = await Promise.allSettled(
       sourcesToSync.map(async (source) => {
         const res = await fetch(
-          `${process.env.BASE_URL || 'http://localhost:3000'}/api/task-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/task-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {

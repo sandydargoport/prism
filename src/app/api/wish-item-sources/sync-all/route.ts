@@ -7,6 +7,7 @@ import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import type { SyncResult } from '@/lib/integrations/wish-items/types';
 import { logError } from '@/lib/utils/logError';
+import { selfOrigin } from '@/lib/utils/selfOrigin';
 
 /**
  * POST /api/wish-item-sources/sync-all
@@ -46,7 +47,7 @@ export async function POST(request: NextRequest) {
     for (const source of sources) {
       try {
         const syncResponse = await fetch(
-          `${process.env.BASE_URL || 'http://localhost:3000'}/api/wish-item-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/wish-item-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {

@@ -9,6 +9,7 @@ import { decrypt, encrypt } from '@/lib/utils/crypto';
 import { logActivity } from '@/lib/services/auditLog';
 import type { ShoppingProviderTokens, SyncResult } from '@/lib/integrations/shopping/types';
 import { logError } from '@/lib/utils/logError';
+import { selfOrigin } from '@/lib/utils/selfOrigin';
 
 /**
  * POST /api/shopping-list-sources/sync-all
@@ -112,7 +113,7 @@ export async function POST(request: NextRequest) {
 
         // Perform sync by calling the individual sync endpoint logic
         const syncResponse = await fetch(
-          `${process.env.BASE_URL || 'http://localhost:3000'}/api/shopping-list-sources/${source.id}/sync`,
+          `${selfOrigin()}/api/shopping-list-sources/${source.id}/sync`,
           {
             method: 'POST',
             headers: {
