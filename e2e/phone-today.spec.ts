@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 import { getFirstParent, getSeededParentId, verifySettingsPinViaAPI } from './helpers/auth';
 import { TODAY_TEMPLATE } from '../src/lib/constants/layoutTemplates';
@@ -11,6 +11,25 @@ import { deleteLayout } from './helpers/cleanup';
  */
 const HAS_TEST_DB = process.env.E2E_HAS_TEST_DB === '1';
 const PIN = process.env.E2E_PIN || '1234';
+
+/**
+ * The page reads only what carries `tag`: every list in the answers it reads
+ * for the day (events, tasks, chores, shopping, birthdays) keeps just the
+ * entries that mention it (#1559).
+ */
+async function onlyTagged(page: Page, tag: string) {
+  const keep = (v: unknown): unknown =>
+    Array.isArray(v) ? v.filter((x) => JSON.stringify(x).includes(tag))
+      : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, Array.isArray(x) ? keep(x) : x]))
+        : v;
+  await page.route(/\/api\/(events|tasks|chores|shopping-lists|shopping-items|birthdays)(\?|$)/, async (route) => {
+    if (route.request().method() !== 'GET') return route.continue();
+    const res = await route.fetch();
+    const type = res.headers()['content-type'] ?? '';
+    if (!res.ok() || !type.includes('json')) return route.fulfill({ response: res });
+    return route.fulfill({ response: res, json: keep(await res.json()) });
+  });
+}
 
 // The iPhone home-screen app reports the status bar's height only with the
 // translucent style; without it the top line sat blurred under the status bar
@@ -211,11 +230,14 @@ test.describe('Today on a phone', () => {
   test.skip(!HAS_TEST_DB, 'needs the seeded test database');
   test.setTimeout(90_000);
 
-  // #1559: fits one screen only on a quiet day; fails when earlier specs leave a busy one.
-  test.fixme('header, sentences and lines in order, nothing under the floor, no sideways scroll, the next event opens its sheet', async ({ page }) => {
+  // #1559: a busy day scrolls on a phone, as it should, so the page is shown
+  // a known quiet day: only what this test made, whatever earlier specs left
+  // in the shared database.
+  test('header, sentences and lines in order, nothing under the floor, no sideways scroll, the next event opens its sheet', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
     const tag = Date.now();
+    await onlyTagged(page, String(tag));
     // Under way all day from 00:01, so it is the earliest event still going
     // whenever the test runs; and one tomorrow so the sentences have a day.
     const later = new Date(); later.setHours(0, 1, 0, 0);
