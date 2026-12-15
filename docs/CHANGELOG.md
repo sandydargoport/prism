@@ -5,13 +5,34 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
+- **Repeating tasks.** A task has **Repeat**, with the same choices as a repeating event. Ticking one completes it and adds the next; a task ticked late is not overdue again at once. ([#1495](https://github.com/sandydargoport/prism/issues/1495))
+- **One meal on several days.** When adding a meal, **Days** takes more than one day, and saving puts the meal on each. ([#1496](https://github.com/sandydargoport/prism/issues/1496))
+- **Tasks due on Glance.** A new **Tasks due** line, off until turned on in More > Edit layout > Widgets, counts tasks due today or overdue and ticks them off. ([#1498](https://github.com/sandydargoport/prism/issues/1498))
+- **Glance counts the shopping list you choose.** With two or more lists, the **Shopping list** row in More > Edit layout > Widgets picks the one the line counts. ([#1497](https://github.com/sandydargoport/prism/issues/1497))
+- **Custom chore frequency.** The chore editor's **Frequency** has **Custom**, repeating every 1 to 365 days. ([#1494](https://github.com/sandydargoport/prism/issues/1494))
+- **The bus card counts down to when the bus usually comes.** Before the first stop it shows the earliest the bus has reached your stop lately, and the timetable lateness is gone. ([#1512](https://github.com/sandydargoport/prism/issues/1512))
+- **Trusted screens are listed under Settings > Security**, each with its own Remove. ([#1529](https://github.com/sandydargoport/prism/issues/1529))
 - **Postpone a chore, or skip a round.** The **…** on a chore's row has Postpone a day, Postpone a week and, with a parent's PIN, Skip this round. The chore keeps its usual repeat, a skip earns no points, and History lists each one with who did it. ([#1185](https://github.com/sandydargoport/prism/issues/1185))
 
 ### Changed
+- **The layout editor.** On a phone or computer, + Add widget places the new widget inside the screen at the first free spot, selects it and scrolls to it; an unselected widget drags on the first try; overlapping widgets are shown. ([#1520](https://github.com/sandydargoport/prism/issues/1520))
+- **The editor's preview pills are labelled Preview.** Day / Night hides while In use is chosen, Look > All widgets applies a pick to every widget at once, and a save says Saved. ([#1528](https://github.com/sandydargoport/prism/issues/1528))
+- **The Screen tab on an unnamed device edits "New and unnamed screens".** Its idle and night look is the household's setting for those screens. On a named screen, Editing lists what that screen shows, then other dashboards. ([#1527](https://github.com/sandydargoport/prism/issues/1527))
+- **The agenda pins each day's heading and all-day events** while it scrolls, and on a dashboard it opens with the last ended event above the next one. ([#1509](https://github.com/sandydargoport/prism/issues/1509))
 - **A Voice or bus token reaches only its own endpoints.** A token made with the Voice API only or Live bus position provider scope gets a 403 from every endpoint outside its scope. The read-only Home Assistant sensors keep working with a Voice token and show what the wall display shows. A Full access token is unchanged.
 
 ### Fixed
 
+- **The bus ETA no longer jumps at the first stop**, and it is never later than the bus. ([#1511](https://github.com/sandydargoport/prism/issues/1511))
+- **The bus map's route line is smooth** instead of wobbling with the GPS. ([#1510](https://github.com/sandydargoport/prism/issues/1510))
+- **A swipe that starts on a meal, chore or task scrolls the calendar.** Dragging one now takes a half-second press with a finger. ([#1493](https://github.com/sandydargoport/prism/issues/1493))
+- **On a see-through calendar, the pinned agenda day has no band** until rows scroll under it, then it takes the card's glass. ([#1550](https://github.com/sandydargoport/prism/issues/1550))
+- **The arc's All day line names each event once.** ([#1492](https://github.com/sandydargoport/prism/issues/1492))
+- **Shopping list pills count only items still to buy.** ([#1487](https://github.com/sandydargoport/prism/issues/1487))
+- **The Chores category filter shows each category's emoji.** ([#1499](https://github.com/sandydargoport/prism/issues/1499))
+- **Sync all reaches its own server directly**, so it works behind a reverse proxy. ([#1522](https://github.com/sandydargoport/prism/issues/1522))
+- **The last parent cannot be demoted**, and demoting another parent needs their PIN.
+- **An unreadable database answers 503** instead of opening the setup window.
 - **Outbound requests connect to the address that was checked.** Calendar feeds, photo servers and recipe sites are reached at the address Prism checked, CalDAV and CardDAV requests get the same check on every redirect and link, and the recipe importer's browser fallback opens no WebSockets and starts only for a parent. (#1530)
 - **Photos from a photo server are served only as pictures or videos.** Anything else the server sends back, such as a web page, gets an error instead of being passed to the browser. A photo server on the home network is also followed only on the address it was added with. ([#1524](https://github.com/sandydargoport/prism/issues/1524))
 - **A calendar feed that is too big or too slow shows a sync error.** A feed now has 30 seconds to arrive, may be up to 10 MB, and may hold up to 20,000 events; past any of these the calendar shows the reason as its sync error. Bus emails and recipe pages are read in time that grows with their length, not faster, so a very long one cannot stall the server. ([#1525](https://github.com/sandydargoport/prism/issues/1525))
