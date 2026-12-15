@@ -4,6 +4,8 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.33.0] – 2026-12-15
+
 ### Added
 - **Repeating tasks.** A task has **Repeat**, with the same choices as a repeating event. Ticking one completes it and adds the next; a task ticked late is not overdue again at once. ([#1495](https://github.com/sandydargoport/prism/issues/1495))
 - **One meal on several days.** When adding a meal, **Days** takes more than one day, and saving puts the meal on each. ([#1496](https://github.com/sandydargoport/prism/issues/1496))
@@ -56,6 +58,9 @@ All notable changes to Prism are documented in this file.
 - **The browser-test server keeps idle connections for 10 minutes.** Node closes an idle connection after 5 seconds, and a test request that reused one just then failed with ECONNRESET now and then on CI.
 - **The browser tests run against a production build.** They ran on the webpack dev server, which compiles each page the first time it is asked for: the first test to open a page sometimes timed out on CI, and over a full run the server grew to about 4.3 GB, past the memory a local test stack has. CI now runs `npm run build` and the tests use `next start`, which peaked at 0.46 GB over the same specs. `E2E_SERVER=dev` brings the dev server back, and with it Playwright first opens the busiest pages on CI so no test waits on their compile.
 - **Icons come from lucide-react 1.** The same icons are used; some are drawn a little differently, and the visual baselines are updated to match.
+
+### Known issues
+- **On an iPhone, a named screen's editor can crash the tab** (Settings > Screens > Edit). Edit the dashboard from a computer or the wall display meanwhile. ([#1557](https://github.com/sandydargoport/prism/issues/1557))
 
 ## [1.32.0] – 2026-12-05
 
