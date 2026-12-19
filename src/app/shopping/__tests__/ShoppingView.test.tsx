@@ -28,7 +28,7 @@ const categories = [
   { id: 'dairy', name: 'Dairy', emoji: '🥛', color: '#3B82F6' },
 ];
 
-const mockAddItem = jest.fn(async () => ({}));
+const mockAddItem = jest.fn(async (..._args: unknown[]) => ({}));
 jest.mock('../useShoppingViewData', () => ({
   useShoppingViewData: () => ({
     lists: [list], loading: mockLoading, error: null, refreshLists: jest.fn(), familyMembers: [],
