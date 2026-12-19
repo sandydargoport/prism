@@ -185,7 +185,8 @@ export async function syncScreenSettings(): Promise<SyncResult> {
   const now = readLocalSettings();
   const applied: string[] = [];
   for (const [key, value] of Object.entries(diffSettings(now, result.settings))) {
-    if (now[key] !== local[key]) continue;
+    const k = key as keyof ScreenSettings;
+    if (now[k] !== local[k]) continue;
     writeStored(key, value ?? null);
     applied.push(key);
   }
