@@ -129,6 +129,23 @@ describe('syncScreenSettings', () => {
     expect(loadBase()?.switches).toEqual(row.switches);
   });
 
+  it('a change made on the screen while a sync is out is kept and sent next round', async () => {
+    await syncScreenSettings();
+    const respond = global.fetch as jest.Mock;
+    const real = respond.getMockImplementation()!;
+    respond.mockImplementationOnce(async (url: string, init?: RequestInit) => {
+      const res = await real(url, init);
+      localStorage.setItem('prism-screensaver-drift', 'off'); // changed while the request was out
+      return res;
+    });
+    const result = await syncScreenSettings();
+    expect(result.applied).not.toContain('prism-screensaver-drift');
+    expect(localStorage.getItem('prism-screensaver-drift')).toBe('off');
+    expect(hasLocalChanges()).toBe(true);
+    await syncScreenSettings();
+    expect(row.settings['prism-screensaver-drift']).toBe('off');
+  });
+
   it('forgets its base when the screen no longer exists', async () => {
     await syncScreenSettings();
     expect(loadBase()).not.toBeNull();
