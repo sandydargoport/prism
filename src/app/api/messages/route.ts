@@ -15,6 +15,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, boolFilter, idFilter, intParam } from '@/lib/cache/listFilters';
 import { getDisplayAuth } from '@/lib/auth';
 import { withAuth } from '@/lib/api/withAuth';
 import { db } from '@/lib/db/client';
@@ -61,12 +62,16 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const authorId = searchParams.get('authorId');
-    const pinned = searchParams.get('pinned');
-    const important = searchParams.get('important');
+    // Each filter is checked before it reaches the cache key (#1535).
+    const authorId = idFilter(searchParams.get('authorId'));
+    if (authorId === INVALID) return badFilter('authorId');
+    const pinned = boolFilter(searchParams.get('pinned'));
+    if (pinned === INVALID) return badFilter('pinned');
+    const important = boolFilter(searchParams.get('important'));
+    if (important === INVALID) return badFilter('important');
     const includeExpired = searchParams.get('includeExpired') === 'true';
-    const limit = Math.min(parseInt(searchParams.get('limit') || '20'), 100);
-    const offset = parseInt(searchParams.get('offset') || '0');
+    const limit = intParam(searchParams.get('limit'), 20, 1, 100);
+    const offset = intParam(searchParams.get('offset'), 0, 0, 100000);
 
     const cacheKey = `messages:${authorId ?? 'all'}:${pinned ?? 'any'}:${important ?? 'any'}:${includeExpired}:${limit}:${offset}`;
 
@@ -79,11 +84,11 @@ export async function GET(request: NextRequest) {
       }
 
       if (pinned !== null) {
-        conditions.push(eq(familyMessages.pinned, pinned === 'true'));
+        conditions.push(eq(familyMessages.pinned, pinned));
       }
 
       if (important !== null) {
-        conditions.push(eq(familyMessages.important, important === 'true'));
+        conditions.push(eq(familyMessages.important, important));
       }
 
       // By default, exclude expired messages

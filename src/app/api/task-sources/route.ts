@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, idFilter } from '@/lib/cache/listFilters';
 import { db } from '@/lib/db/client';
 import { taskSources, taskLists, users } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -15,7 +16,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
+    // Checked before it reaches the cache key (#1535).
+    const userId = idFilter(searchParams.get('userId'));
+    if (userId === INVALID) return badFilter('userId');
 
     const cacheKey = userId ? `task-sources:user:${userId}` : 'task-sources:all';
 

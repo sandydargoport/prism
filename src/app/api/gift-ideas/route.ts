@@ -8,6 +8,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, idFilter } from '@/lib/cache/listFilters';
 import { requireAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { giftIdeas, users } from '@/lib/db/schema';
@@ -27,7 +28,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const forUserId = searchParams.get('forUserId');
+    // Checked before it reaches the cache key (#1535).
+    const forUserId = idFilter(searchParams.get('forUserId'));
+    if (forUserId === INVALID) return badFilter('forUserId');
 
     const cacheKey = `gift-ideas:${auth.userId}:${forUserId || 'all'}`;
 

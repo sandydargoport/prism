@@ -19,6 +19,7 @@
  */
 
 import { birthdayTitle, parseDisplayRules, type DisplayRules } from '@/lib/calendar/displayRules';
+import { INVALID, badFilter, boolFilter, idFilter, intParam } from '@/lib/cache/listFilters';
 import { floatingUtcToDateKey, todayKey } from '@/lib/utils/zonedDate';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole, getDisplayAuth } from '@/lib/auth';
@@ -78,10 +79,13 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const startDateStr = searchParams.get('startDate');
     const endDateStr = searchParams.get('endDate');
-    const calendarId = searchParams.get('calendarId');
-    const allDay = searchParams.get('allDay');
-    const limit = Math.min(parseInt(searchParams.get('limit') || '100'), MAX_CALENDAR_EVENTS);
-    const offset = parseInt(searchParams.get('offset') || '0');
+    // Each filter is checked before it reaches the cache key (#1535).
+    const calendarId = idFilter(searchParams.get('calendarId'));
+    if (calendarId === INVALID) return badFilter('calendarId');
+    const allDay = boolFilter(searchParams.get('allDay'));
+    if (allDay === INVALID) return badFilter('allDay');
+    const limit = intParam(searchParams.get('limit'), 100, 1, MAX_CALENDAR_EVENTS);
+    const offset = intParam(searchParams.get('offset'), 0, 0, 100000);
 
     // Validate required date range
     if (!startDateStr || !endDateStr) {
@@ -126,11 +130,11 @@ export async function GET(request: NextRequest) {
     }
 
     if (allDay !== null) {
-      conditions.push(eq(events.allDay, allDay === 'true'));
+      conditions.push(eq(events.allDay, allDay));
     }
 
     // Cache key includes query params for unique results per request
-    const cacheKey = `events:${startDateStr}:${endDateStr}:${calendarId || 'all'}:${allDay || 'all'}:${limit}:${offset}`;
+    const cacheKey = `events:${startDate.toISOString()}:${endDate.toISOString()}:${calendarId ?? 'all'}:${allDay ?? 'all'}:${limit}:${offset}`;
 
     const data = await getCached(cacheKey, async () => {
       // Fetch events with calendar source and user data

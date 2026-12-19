@@ -37,7 +37,7 @@ export async function PATCH(
       .update(photoSources)
       .set(updates)
       .where(eq(photoSources.id, id))
-      .returning(photoSourceColumns);
+      .returning(photoSourceColumns());
 
     if (!updated) {
       return NextResponse.json({ error: 'Source not found' }, { status: 404 });

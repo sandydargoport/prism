@@ -227,12 +227,17 @@ describe('GET /api/gift-ideas', () => {
       [sampleIdea],
     ];
 
-    const res = await GET(makeGetRequest({ forUserId: 'child-1' }));
+    const res = await GET(makeGetRequest({ forUserId: '00000000-0000-4000-8000-0000000000c1' }));
     const data = await res.json();
 
     expect(res.status).toBe(200);
     expect(data.ideas).toHaveLength(1);
     expect(data.ideas[0].forUserId).toBe('child-1');
+  });
+
+  it('refuses a forUserId that is not an id (#1535)', async () => {
+    const res = await GET(makeGetRequest({ forUserId: 'anything-at-all' }));
+    expect(res.status).toBe(400);
   });
 
   it('returns 401 when not authenticated', async () => {

@@ -42,7 +42,9 @@ it('returns the list columns, without tokens (#1535)', async () => {
     { params: Promise.resolve({ id: 's1' }) },
   );
   expect(res.status).toBe(200);
-  expect(mockReturning).toHaveBeenCalledWith(photoSourceColumns);
+  const cols = mockReturning.mock.calls[0][0] as Record<string, unknown>;
+  expect(Object.keys(cols).sort()).toEqual(Object.keys(photoSourceColumns()).sort());
+  expect(cols).not.toHaveProperty('accessToken');
   const body = await res.json();
   expect(body).toEqual({ id: 's1', name: 'Garden' });
   expect(JSON.stringify(body)).not.toContain('enc:');

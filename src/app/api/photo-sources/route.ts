@@ -22,7 +22,7 @@ export async function GET() {
 
   try {
     const sources = await db
-      .select(photoSourceColumns)
+      .select(photoSourceColumns())
       .from(photoSources)
       // Order by dedup priority (lower = preferred) so the settings list
       // reads top-to-bottom as the preference order, then createdAt as a
