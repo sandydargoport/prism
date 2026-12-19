@@ -45,7 +45,14 @@ export function isBuiltInChoreCategory(key: string): boolean {
 
 /** The key a new category gets from its name: "Car Care" becomes "car-care". */
 export function choreCategoryKey(label: string): string {
-  return label.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 50);
+  const dashed = label.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-');
+  // Trim the dashes at each end by index, not a regex, so a long run of
+  // dashes costs one pass (CodeQL js/polynomial-redos).
+  let start = 0;
+  let end = dashed.length;
+  while (start < end && dashed[start] === '-') start++;
+  while (end > start && dashed[end - 1] === '-') end--;
+  return dashed.slice(start, end).slice(0, 50);
 }
 
 /**
