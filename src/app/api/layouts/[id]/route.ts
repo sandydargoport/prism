@@ -73,6 +73,12 @@ export async function PATCH(
       );
     }
 
+    // Changing a dashboard is for parents, as choosing what a screen shows is
+    // (#1223). That includes the upgrade carry-over below (#1535); a child's
+    // browser keeps its copy and hands it over once a parent is signed in.
+    const denied = requireRole(auth, 'canModifySettings');
+    if (denied) return denied;
+
     // The upgrade from v1.30.1 (#1154): a browser offers the screensaver it
     // kept to the dashboard it shows. Kept only while the dashboard has none
     // of its own, so it never replaces one somebody saved.
@@ -88,11 +94,6 @@ export async function PATCH(
       const [row] = await db.select().from(layouts).where(eq(layouts.id, id));
       return NextResponse.json(row);
     }
-
-    // Changing a dashboard is for parents, as choosing what a screen shows is
-    // (#1223). The carry-over above only fills an empty slot, so any session may.
-    const denied = requireRole(auth, 'canModifySettings');
-    if (denied) return denied;
 
     const validation = validateRequest(updateLayoutSchema, body);
     if (!validation.success) {

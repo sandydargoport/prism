@@ -1,7 +1,7 @@
 /**
  * Dashboards are for parents (#1223): making, changing and deleting one needs
  * the settings right, as choosing what a screen shows does. The upgrade's
- * carry-over, which only fills an empty slot, stays open to any session.
+ * carry-over needs the same right (#1535).
  */
 const mockAuth = jest.fn();
 const mockUpdateSet = jest.fn();
@@ -82,10 +82,10 @@ describe.each([
     expect((await MAKE_DEFAULT(req('POST'), params)).status).toBe(403);
     expect(mockUpdateSet).not.toHaveBeenCalled();
   });
-  it('can still hand over the upgrade carry-over', async () => {
+  it('cannot hand over the upgrade carry-over (#1535)', async () => {
     const res = await PATCH(req('PATCH', { carryOver: true, screensaverWidgets: [] }), params);
-    expect(res.status).toBe(200);
-    expect(mockUpdateSet).toHaveBeenCalled();
+    expect(res.status).toBe(403);
+    expect(mockUpdateSet).not.toHaveBeenCalled();
   });
 });
 
@@ -96,5 +96,10 @@ describe('a parent', () => {
   });
   it('can delete one', async () => {
     expect((await DELETE(req("DELETE"), params)).status).toBe(200);
+  });
+  it('can hand over the upgrade carry-over', async () => {
+    const res = await PATCH(req('PATCH', { carryOver: true, screensaverWidgets: [] }), params);
+    expect(res.status).toBe(200);
+    expect(mockUpdateSet).toHaveBeenCalled();
   });
 });
