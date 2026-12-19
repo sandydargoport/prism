@@ -1,4 +1,6 @@
-import { exec } from 'child_process';
+import { exec, spawn } from 'child_process';
+import { createReadStream } from 'fs';
+import { createGunzip } from 'zlib';
 import { promisify } from 'util';
 import fs from 'fs/promises';
 import path from 'path';
@@ -9,6 +11,17 @@ const BACKUP_DIR = '/app/backups';
 const DB_HOST = 'db';
 const DB_NAME = 'prism';
 const DB_USER = 'prism';
+
+/**
+ * A backup file name: letters, digits, dot, dash and underscore, ending in
+ * .sql or .sql.gz, with no "..". Anything else is refused before the file
+ * system or psql sees it (#1535).
+ */
+export const BACKUP_NAME_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_.-]*\.sql(\.gz)?$/;
+
+export function isValidBackupName(filename: string): boolean {
+  return BACKUP_NAME_PATTERN.test(filename) && !filename.includes('..');
+}
 
 // All tables in dependency order (children before parents for truncate)
 const ALL_TABLES = [
@@ -157,12 +170,10 @@ export async function createBackup(): Promise<{ success: boolean; filename?: str
  * Restore from a backup file
  */
 export async function restoreBackup(filename: string): Promise<{ success: boolean; error?: string }> {
-  const filePath = path.join(BACKUP_DIR, filename);
-
-  // Security: prevent path traversal
-  if (filename.includes('..') || filename.includes('/')) {
+  if (!isValidBackupName(filename)) {
     return { success: false, error: 'Invalid filename' };
   }
+  const filePath = path.join(BACKUP_DIR, filename);
 
   const dbPassword = process.env.DB_PASSWORD;
   if (!dbPassword) {
@@ -170,28 +181,8 @@ export async function restoreBackup(filename: string): Promise<{ success: boolea
   }
 
   try {
-    // Check file exists
     await fs.access(filePath);
-
-    // Determine if compressed
-    const isCompressed = filename.endsWith('.gz');
-
-    // Build restore command.
-    // PGPASSWORD is passed via env to avoid shell injection.
-    const pgEnv = { ...process.env, PGPASSWORD: dbPassword };
-    let command: string;
-    if (isCompressed) {
-      command = `gunzip -c "${filePath}" | psql -h ${DB_HOST} -U ${DB_USER} -d ${DB_NAME} --quiet`;
-    } else {
-      command = `psql -h ${DB_HOST} -U ${DB_USER} -d ${DB_NAME} --quiet < "${filePath}"`;
-    }
-
-    await execAsync(command, {
-      shell: '/bin/sh',
-      timeout: 600000, // 10 minute timeout
-      env: pgEnv,
-    });
-
+    await runPsqlWithFile(filePath, filename.endsWith('.gz'), dbPassword);
     return { success: true };
   } catch (error) {
     console.error('Error restoring backup:', error);
@@ -203,11 +194,40 @@ export async function restoreBackup(filename: string): Promise<{ success: boolea
 }
 
 /**
+ * Feed a backup file to psql on stdin. psql runs without a shell and the
+ * file path is never part of a command line (#1535).
+ */
+function runPsqlWithFile(filePath: string, compressed: boolean, dbPassword: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const psql = spawn('psql', ['-h', DB_HOST, '-U', DB_USER, '-d', DB_NAME, '--quiet'], {
+      env: { ...process.env, PGPASSWORD: dbPassword },
+      timeout: 600000, // 10 minute timeout
+    });
+    let stderr = '';
+    psql.stderr?.on('data', (chunk) => { stderr += String(chunk); });
+    psql.on('error', reject);
+    psql.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(stderr.trim() || `psql exited with code ${code}`));
+    });
+    const source = createReadStream(filePath);
+    source.on('error', (err) => { psql.kill(); reject(err); });
+    if (compressed) {
+      const gunzip = createGunzip();
+      gunzip.on('error', (err) => { psql.kill(); reject(err); });
+      source.pipe(gunzip).pipe(psql.stdin);
+    } else {
+      source.pipe(psql.stdin);
+    }
+  });
+}
+
+/**
  * Delete a backup file
  */
 export async function deleteBackup(filename: string): Promise<{ success: boolean; error?: string }> {
   // Security: prevent path traversal
-  if (filename.includes('..') || filename.includes('/')) {
+  if (!isValidBackupName(filename)) {
     return { success: false, error: 'Invalid filename' };
   }
 
@@ -230,7 +250,7 @@ export async function deleteBackup(filename: string): Promise<{ success: boolean
  */
 export async function getBackupPath(filename: string): Promise<string | null> {
   // Security: prevent path traversal
-  if (filename.includes('..') || filename.includes('/')) {
+  if (!isValidBackupName(filename)) {
     return null;
   }
 
