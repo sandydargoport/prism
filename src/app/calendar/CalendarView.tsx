@@ -32,6 +32,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { AddEventModal } from '@/components/modals';
 import { EventSheet } from '@/components/calendar/EventSheet';
+import { toEditableEvent } from '@/components/calendar/useEventSheet';
 import { PersonMark } from '@/components/ui/PersonMark';
 import { ManageCalendarsModal } from './ManageCalendarsModal';
 import { PendingDeletionsModal } from './PendingDeletionsModal';
@@ -127,6 +128,8 @@ function CalendarViewHydrated() {
     events, loading, error, refreshEvents,
     goToToday, goToPrevious, goToNext, getDateRangeTitle,
   } = useCalendarViewData();
+  // The event whose fields prefill a new one (#1491).
+  const [copyingEvent, setCopyingEvent] = useState<CalendarEvent | null>(null);
   // A spinner only while there is nothing to show: paging into the next
   // quarter fetches its window behind the events already on screen (#1082).
   const firstLoad = loading && events.length === 0;
@@ -673,6 +676,7 @@ function CalendarViewHydrated() {
             event={selectedEvent}
             onClose={() => setSelectedEvent(null)}
             onEdit={() => { setEditingEvent(selectedEvent); setSelectedEvent(null); }}
+            onCopy={() => { setCopyingEvent(selectedEvent); setSelectedEvent(null); }}
             onDeleted={() => { setSelectedEvent(null); refreshEvents(); }}
             canHide={!activeUser || activeUser.role === 'parent'}
             onHiddenChange={() => { setSelectedEvent(null); refreshEvents(); }}
@@ -680,23 +684,11 @@ function CalendarViewHydrated() {
         )}
 
         <AddEventModal
-          open={showAddEvent || editingEvent !== null}
-          onOpenChange={(open) => { if (!open) { setShowAddEvent(false); setEditingEvent(null); } }}
-          event={editingEvent ? {
-            id: editingEvent.id,
-            title: editingEvent.title,
-            description: editingEvent.description,
-            location: editingEvent.location,
-            startTime: editingEvent.startTime,
-            endTime: editingEvent.endTime,
-            allDay: editingEvent.allDay,
-            color: editingEvent.color,
-            recurring: editingEvent.recurring ?? false,
-            recurrenceRule: editingEvent.recurrenceRule ?? undefined,
-            reminderMinutes: editingEvent.reminderMinutes ?? undefined,
-            calendarSourceId: editingEvent.calendarId !== 'local' ? editingEvent.calendarId : undefined,
-          } : undefined}
-          onEventCreated={() => { refreshEvents(); setShowAddEvent(false); setEditingEvent(null); }}
+          open={showAddEvent || editingEvent !== null || copyingEvent !== null}
+          onOpenChange={(open) => { if (!open) { setShowAddEvent(false); setEditingEvent(null); setCopyingEvent(null); } }}
+          event={editingEvent ? toEditableEvent(editingEvent) : undefined}
+          copyFrom={copyingEvent ? toEditableEvent(copyingEvent) : undefined}
+          onEventCreated={() => { refreshEvents(); setShowAddEvent(false); setEditingEvent(null); setCopyingEvent(null); }}
         />
 
         {showManageCalendars && (

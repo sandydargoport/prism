@@ -197,9 +197,9 @@ Tapping an event opens its event sheet, the same one wherever you tap it: on the
 - when and where, as a sentence, for example "Thursday, November 5, 4 to 5:30, at Community Park"
 - the event's notes, and the calendars it is on
 - **Hide in Prism** (see [Hiding an event](#hiding-an-event))
-- **Delete**, **Close** and **Edit**.
+- **Delete**, **Close**, **Edit** and **Copy**.
 
-**Edit** opens the full event form. On the calendar widget, the **+** in its header adds an event on the day the widget shows.
+**Edit** opens the full event form. **Copy** opens the form for a new event filled in from this one: title, location, notes, calendar, all-day, times, reminder and repeat. Change the date or time and save; the original stays as it was. A copy of a repeating event starts a new series of its own. On the calendar widget, the **+** in its header adds an event on the day the widget shows.
 
 Tasks, chores and meals on the calendar widget open their own edit windows, the same ones the calendar subpage uses. The windows load only when needed, so they don't slow down the dashboard's first paint. Most calendar jobs can be done from the dashboard: edit a chore, drag a meal or open an event's sheet, all without going to `/calendar`.
 

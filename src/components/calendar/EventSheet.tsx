@@ -37,10 +37,12 @@ export function eventSentence(p: {
   return [p.day, when, p.location ? `${p.at} ${p.location}` : ''].filter(Boolean).join(', ');
 }
 
-export function EventSheet({ event, onClose, onEdit, onDeleted, canHide, onHiddenChange }: {
+export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide, onHiddenChange }: {
   event: { id: string; title: string; startTime: Date; endTime: Date; allDay: boolean; color: string; location?: string; description?: string; calendarName: string; inSeries?: boolean; alsoIds?: string[]; alsoCalendarNames?: string[]; alsoColors?: string[] };
   onClose: () => void;
   onEdit: () => void;
+  /** Open the Add Event form prefilled from this event (#1491). */
+  onCopy?: () => void;
   onDeleted: () => void;
   /**
    * Show Hide in Prism: to a parent, and to anyone not signed in, who is asked
@@ -208,6 +210,7 @@ export function EventSheet({ event, onClose, onEdit, onDeleted, canHide, onHidde
           <div className="flex gap-2">
             <Button variant="outline" onClick={onClose}>{tActions('close')}</Button>
             <Button onClick={onEdit}>{tActions('edit')}</Button>
+            {onCopy && <Button variant="outline" onClick={onCopy}>{tActions('copy')}</Button>}
           </div>
         </div>
       </DialogContent>
