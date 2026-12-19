@@ -51,6 +51,8 @@ RUN apk add --no-cache \
         postgresql19-contrib \
         postgresql18 \
         postgresql18-contrib \
+        postgresql17 \
+        postgresql17-contrib \
         redis \
         chromium \
         nss \

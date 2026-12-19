@@ -55,8 +55,13 @@ chown postgres:postgres "$NEW_DIR" "$WORK_DIR"
 chmod 700 "$NEW_DIR"
 
 # The same options run.sh gives initdb on first boot, so pg_upgrade finds
-# matching encoding and locale.
-sudo -u postgres "$NEW_BIN/initdb" -D "$NEW_DIR" --auth=trust --encoding=UTF8 --no-locale >/dev/null
+# matching encoding and locale. Checksums must match the old data too:
+# Postgres 18 turned them on by default, so data made by 17 has none.
+CHECKSUMS=--data-checksums
+if sudo -u postgres "$OLD_BIN/pg_controldata" "$PG_DATA" | grep -qE '^Data page checksum version: +0$'; then
+    CHECKSUMS=--no-data-checksums
+fi
+sudo -u postgres "$NEW_BIN/initdb" -D "$NEW_DIR" --auth=trust --encoding=UTF8 --no-locale "$CHECKSUMS" >/dev/null
 
 # pg_upgrade writes its logs into the current directory.
 if ! (cd "$WORK_DIR" && sudo -u postgres "$NEW_BIN/pg_upgrade" \

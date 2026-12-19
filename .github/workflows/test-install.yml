@@ -14,6 +14,7 @@ on:
       - '.github/workflows/test-install.yml'
       - 'ha-app/**'
       - 'scripts/test-ha-pg-upgrade.sh'
+      - 'scripts/check-ha-pg-majors.sh'
   pull_request:
     branches: [master, main]
     paths:
@@ -27,6 +28,7 @@ on:
       - '.github/workflows/test-install.yml'
       - 'ha-app/**'
       - 'scripts/test-ha-pg-upgrade.sh'
+      - 'scripts/check-ha-pg-majors.sh'
   workflow_dispatch:  # Allow manual trigger
 
 # Read-only token: no job here writes to the repo (CodeQL
@@ -43,6 +45,10 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0  # the release tags, for check-ha-pg-majors.sh
+      - name: The image keeps the last release's Postgres major
+        run: bash scripts/check-ha-pg-majors.sh
       - name: Upgrade an older-major bundled database
         run: bash scripts/test-ha-pg-upgrade.sh
 
