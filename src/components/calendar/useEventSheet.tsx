@@ -37,6 +37,8 @@ export function useEventSheet(onChanged: () => void): {
   const [selected, setSelected] = useState<CalendarEvent | null>(null);
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const [addingOn, setAddingOn] = useState<Date | null>(null);
+  const [copying, setCopying] = useState<CalendarEvent | null>(null);
+  const closeForm = () => { setEditing(null); setAddingOn(null); setCopying(null); };
 
   const element = (
     <>
@@ -45,18 +47,20 @@ export function useEventSheet(onChanged: () => void): {
           event={selected}
           onClose={() => setSelected(null)}
           onEdit={() => { setEditing(selected); setSelected(null); }}
+          onCopy={() => { setCopying(selected); setSelected(null); }}
           onDeleted={() => { setSelected(null); onChanged(); }}
           canHide={!activeUser || activeUser.role === 'parent'}
           onHiddenChange={() => { setSelected(null); onChanged(); }}
         />
       )}
-      {(editing || addingOn) && (
+      {(editing || addingOn || copying) && (
         <AddEventModal
           open
-          onOpenChange={(open) => { if (!open) { setEditing(null); setAddingOn(null); } }}
+          onOpenChange={(open) => { if (!open) closeForm(); }}
           event={editing ? toEditableEvent(editing) : undefined}
+          copyFrom={copying ? toEditableEvent(copying) : undefined}
           defaultDate={addingOn ?? undefined}
-          onEventCreated={() => { setEditing(null); setAddingOn(null); onChanged(); }}
+          onEventCreated={() => { closeForm(); onChanged(); }}
         />
       )}
     </>

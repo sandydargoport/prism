@@ -98,6 +98,11 @@ export interface AddEventModalProps {
   event?: EventToEdit;
   /** Pre-fill start date when creating */
   defaultDate?: Date;
+  /**
+   * Event to copy (#1491): the form opens as a new event prefilled from it.
+   * Saving creates a separate event; the source's id and series are not kept.
+   */
+  copyFrom?: EventToEdit;
 }
 
 /**
@@ -167,8 +172,10 @@ export function AddEventModal({
   onEventCreated,
   event,
   defaultDate,
+  copyFrom,
 }: AddEventModalProps) {
   const isEditMode = !!event;
+  const source = event ?? copyFrom;
   const t = useTranslations('calendar');
   const tActions = useTranslations('common.actions');
   const d = useDateLabels();
@@ -266,38 +273,42 @@ export function AddEventModal({
   // object, so a refreshed copy of the same event does not overwrite what is
   // being typed. The timezone is in the key because the times are shown in it.
   const fillKey = open
-    ? `${event?.id ?? 'new'}|${defaultDate?.getTime() ?? ''}|${displayTimezone}`
+    ? `${event?.id ?? (copyFrom ? `copy:${copyFrom.id}` : 'new')}|${defaultDate?.getTime() ?? ''}|${displayTimezone}`
     : null;
   useResetOn(fillKey, () => {
     if (!open) return;
     setError(null);
-    if (event) {
-      setTitle(event.title);
-      setDescription(event.description || '');
-      setLocation(event.location || '');
-      const isAllDay = event.allDay || false;
+    if (source) {
+      setTitle(source.title);
+      setDescription(source.description || '');
+      setLocation(source.location || '');
+      const isAllDay = source.allDay || false;
       setAllDay(isAllDay);
       const sd = isAllDay
-        ? formatAllDayDate(event.startTime)
-        : formatDateLocal(event.startTime, displayTimezone);
+        ? formatAllDayDate(source.startTime)
+        : formatDateLocal(source.startTime, displayTimezone);
       const ed = isAllDay
-        ? formatAllDayEndDate(event.startTime, event.endTime)
-        : formatDateLocal(event.endTime, displayTimezone);
+        ? formatAllDayEndDate(source.startTime, source.endTime)
+        : formatDateLocal(source.endTime, displayTimezone);
       setStartDate(sd);
       setEndDate(ed);
       if (!isAllDay) {
-        const s = formatDateTimeLocal(event.startTime, displayTimezone);
-        const e = formatDateTimeLocal(event.endTime, displayTimezone);
+        const s = formatDateTimeLocal(source.startTime, displayTimezone);
+        const e = formatDateTimeLocal(source.endTime, displayTimezone);
         setStartTimeStr(s.split('T')[1] ?? '09:00');
         setEndTimeStr(e.split('T')[1] ?? '10:00');
       } else {
         setStartTimeStr('');
         setEndTimeStr('');
       }
-      setRepeat(repeatFromRule(event.recurrenceRule, sd, displayTimezone));
-      setReminderMinutes(event.reminderMinutes ?? '');
-      setPickedCalendarId(event.calendarSourceId || '');
-      setShowMore(!!(event.description || event.location || event.reminderMinutes || event.recurrenceRule));
+      setRepeat(repeatFromRule(source.recurrenceRule, sd, displayTimezone));
+      setReminderMinutes(source.reminderMinutes ?? '');
+      // A copy lands on the source's calendar only when that calendar takes
+      // new events; a subscription or hidden calendar falls back to the default.
+      const keepCalendar = !copyFrom
+        || writableCalendars.some((c) => c.id === source.calendarSourceId);
+      setPickedCalendarId(keepCalendar ? source.calendarSourceId || '' : '');
+      setShowMore(!!(source.description || source.location || source.reminderMinutes || source.recurrenceRule));
       return;
     }
     setTitle(''); setDescription(''); setLocation('');
