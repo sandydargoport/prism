@@ -22,7 +22,7 @@ All notable changes to Prism are documented in this file.
 - **Voice typing on a wall display.** The https guide and Help now explain what the keyboard's mic key needs on a kiosk opened by an http:// address: Google Chrome, the secure-origin flag, a reboot and a microphone. ([#1508](https://github.com/sandydargoport/prism/issues/1508))
 
 ### Fixed
-- **The on-screen keyboard's Enter key adds a shopping item.** On a tablet, Enter on Prism's own keyboard now submits the field it is in, as a hardware Enter does, so Shopping's "Add an item" box and other fields that add on Enter work again. ([#1585](https://github.com/sandydargoport/prism/issues/1585))
+- **Adding a shopping item on a tablet works.** Shopping's "Add an item" box has a **+** button to tap, and Enter on Prism's own on-screen keyboard now submits the field it is in, as a hardware Enter does, so other fields that add on Enter work from that keyboard too. ([#1585](https://github.com/sandydargoport/prism/issues/1585))
 
 ## [1.33.1] – 2026-12-19
 

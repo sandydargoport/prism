@@ -59,7 +59,7 @@ Sync runs both ways, and when the two sides disagree the newest change wins. Ite
 
 You can add an item two ways:
 
-1. Type in the **Add an item** field at the top of the list and press Enter. Prism asks where it goes (*Where does milk go?*) and offers the categories, this list's first. Tap one to file the item there, or **Skip** to leave it under Other. The item is saved before the question, so walking away leaves it under Other. On a phone, the round button at the bottom right takes you to the same field.
+1. Type in the **Add an item** field at the top of the list and tap the **+** beside it, or press Enter. Prism asks where it goes (*Where does milk go?*) and offers the categories, this list's first. Tap one to file the item there, or **Skip** to leave it under Other. The item is saved before the question, so walking away leaves it under Other. On a phone, the round button at the bottom right takes you to the same field.
 2. Scan a barcode with the phone camera or a USB scanner (see below). Prism fills in the name from Open Food Facts and picks a category.
 
 To set a quantity, unit or note, add the item, then tap the pencil at the end of its row. Each item has:
