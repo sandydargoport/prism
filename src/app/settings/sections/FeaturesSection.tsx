@@ -110,7 +110,7 @@ export function FeaturesSection() {
             <CardTitle>Dock order</CardTitle>
             <CardDescription>
               The dock shows Home first, then these pages from left to right.
-              On a phone, the pages past the fifth place move into More.
+              On a phone, the pages past the fourth place move into More.
             </CardDescription>
           </CardHeader>
           <CardContent>

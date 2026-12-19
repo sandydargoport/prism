@@ -9,6 +9,8 @@
 import { render, screen, fireEvent, act, renderHook, waitFor } from '@testing-library/react';
 import { FeaturesSection } from '../FeaturesSection';
 import { useHiddenPages } from '@/lib/hooks/useHiddenPages';
+import { dockLayout, DOCK_SIZE_NARROW } from '@/lib/constants/dock';
+import { ALL_NAV_ITEMS } from '@/lib/constants/navItems';
 
 let saved: { hiddenPages: string[]; dockPages: string[] | null };
 
@@ -69,5 +71,16 @@ describe('Settings → Features and the dock', () => {
     act(() => { fireEvent.click(screen.getByLabelText('Move Calendar later')); });
     expect(order()).toEqual(['/chores', '/calendar', '/tasks']);
     expect(dock.result.current.dockPages).toEqual(['/', '/chores', '/goals', '/calendar', '/tasks']);
+  });
+
+  it('says how many of the listed pages stay on a phone dock (#1174)', async () => {
+    saved.dockPages = ['/', '/calendar', '/tasks', '/chores', '/shopping', '/meals'];
+    render(<FeaturesSection />);
+    await waitFor(() => expect(screen.getByTestId('dock-order')).toBeTruthy());
+    const listed = Array.from(document.querySelectorAll('[data-dock-order]')).map((e) => e.getAttribute('data-dock-order')!);
+    const { dock } = dockLayout(ALL_NAV_ITEMS, listed, DOCK_SIZE_NARROW);
+    const onPhone = dock.filter((i) => i.href !== '/').length;
+    const ordinals = ['', 'first', 'second', 'third', 'fourth', 'fifth'];
+    expect(screen.getByText(new RegExp(`pages past the ${ordinals[onPhone]} place move into More`))).toBeTruthy();
   });
 });
