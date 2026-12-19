@@ -52,3 +52,22 @@ chromium --unsafely-treat-insecure-origin-as-secure=http://<server-ip>:3000 \
 ```
 
 This changes only that browser on that one device. Every other device still needs one of the options above.
+
+## Voice typing on a wall display
+
+The mic key on the on-screen keyboard uses the browser's built-in speech recognition. It needs three things:
+
+1. **A secure page.** The browser only allows the microphone on `https://`, or on an `http://` address listed in the flag above. On a plain `http://` page, Prism shows "Voice input needs a secure (https://) address." and does not start listening.
+2. **Google Chrome, not Debian's Chromium.** Chromium builds from Linux distributions have no speech service, so dictation fails with "Speech recognition needs an internet connection." Google Chrome includes the service. Your speech is sent to Google to be turned into text, the same as dictation in Chrome anywhere else. Prism adds no speech service of its own.
+3. **A microphone**, such as a USB microphone or a webcam with one built in.
+
+On a kiosk that opens Prism by an `http://` address, add the flag to the line in the kiosk's start-up script (for example `~/.xinitrc`) that starts Chrome:
+
+```bash
+google-chrome --kiosk \
+  --unsafely-treat-insecure-origin-as-secure=http://<server-ip>:3000 \
+  --user-data-dir=$HOME/.prism-kiosk \
+  http://<server-ip>:3000
+```
+
+Then reboot the display. Restarting only the browser can keep the old flags. The first time you tap the mic key, Chrome asks for microphone access; allow it. Chrome may show a bar saying the flag is unsupported. It is harmless.
