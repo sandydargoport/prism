@@ -12,7 +12,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
-import { requireAuth } from '@/lib/auth';
+import { requireAuth, getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { maintenanceReminders, users } from '@/lib/db/schema';
 import { eq, and, lte, asc } from 'drizzle-orm';
@@ -30,8 +30,12 @@ import { addDaysToKey, todayKey } from '@/lib/utils/zonedDate';
  * - upcoming: "true" to show only upcoming/overdue items
  */
 export async function GET(request: NextRequest) {
-  const auth = await requireAuth();
-  if (auth instanceof NextResponse) return auth;
+  // Reads use display auth (like /api/chores) so a wall display with nobody
+  // signed in still sees what is due. Writes stay signed-in only.
+  const auth = await getDisplayAuth();
+  if (!auth) {
+    return NextResponse.json({ reminders: [] });
+  }
 
   try {
     const { searchParams } = new URL(request.url);
