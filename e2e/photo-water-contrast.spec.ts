@@ -1,4 +1,5 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './helpers/test';
+import type { Page } from '@playwright/test';
 import fs from 'fs';
 import path from 'path';
 import { getSeededParentId } from './helpers/auth';
