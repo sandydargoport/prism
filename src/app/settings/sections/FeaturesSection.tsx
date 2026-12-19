@@ -19,6 +19,23 @@ export function FeaturesSection() {
     else if (!dockFull) setDockPages([...onDock, href]);
   };
 
+  // The dock's order (#1174): the pages on the dock, in the order the dock
+  // shows them. Moving one swaps it with its neighbour in the saved list, so a
+  // page that is switched off keeps its place for when it comes back.
+  const ordered = onDock
+    .filter((h) => h !== '/' && h !== '/settings' && !hiddenPages.includes(h))
+    .map((h) => HIDEABLE_NAV_ITEMS.find((i) => i.href === h))
+    .filter((i): i is (typeof HIDEABLE_NAV_ITEMS)[number] => !!i);
+  const moveDock = (index: number, by: -1 | 1) => {
+    const a = ordered[index];
+    const b = ordered[index + by];
+    if (!a || !b) return;
+    const next = [...onDock];
+    next[next.indexOf(a.href)] = b.href;
+    next[onDock.indexOf(b.href)] = a.href;
+    setDockPages(next);
+  };
+
   const togglePage = (href: string) => {
     const isCurrentlyHidden = hiddenPages.includes(href);
     if (isCurrentlyHidden) {
@@ -86,6 +103,53 @@ export function FeaturesSection() {
           })}
         </CardContent>
       </Card>
+
+      {ordered.length > 1 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Dock order</CardTitle>
+            <CardDescription>
+              The dock shows Home first, then these pages from left to right.
+              On a phone, the pages past the fourth place move into More.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ol className="space-y-1" data-testid="dock-order">
+              {ordered.map((item, i) => {
+                const Icon = item.icon;
+                return (
+                  <li key={item.href} className="flex items-center justify-between" data-dock-order={item.href}>
+                    <div className="flex items-center gap-3">
+                      <Icon className="h-5 w-5 text-muted-foreground" />
+                      <span className="text-sm font-medium">{item.label}</span>
+                    </div>
+                    <div className="flex items-center gap-1">
+                      <button
+                        type="button"
+                        className="flex h-11 w-11 items-center justify-center rounded-md border text-lg disabled:opacity-30"
+                        aria-label={`Move ${item.label} earlier`}
+                        disabled={i === 0}
+                        onClick={() => moveDock(i, -1)}
+                      >
+                        &uarr;
+                      </button>
+                      <button
+                        type="button"
+                        className="flex h-11 w-11 items-center justify-center rounded-md border text-lg disabled:opacity-30"
+                        aria-label={`Move ${item.label} later`}
+                        disabled={i === ordered.length - 1}
+                        onClick={() => moveDock(i, 1)}
+                      >
+                        &darr;
+                      </button>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
