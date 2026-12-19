@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from '@/lib/auth';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { parseRecipeFromUrl } from '@/lib/utils/recipeParser';
 import { logError } from '@/lib/utils/logError';
+import { importedImageUrl } from '@/lib/utils/importedImageUrl';
 
 /**
  * Validate that a URL doesn't point to a private/internal network address.
@@ -82,6 +83,9 @@ export async function POST(request: NextRequest) {
         { status: 422 }
       );
     }
+
+    // Only an http or https image is kept (#1535).
+    parsedRecipe.imageUrl = importedImageUrl(parsedRecipe.imageUrl, { base: body.url });
 
     // Option to just preview without saving
     if (body.preview) {

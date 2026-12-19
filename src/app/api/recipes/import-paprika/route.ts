@@ -5,6 +5,7 @@ import { requireAuth, requireRole } from '@/lib/auth';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { parsePaprikaHtml } from '@/lib/utils/paprikaParser';
 import { logError } from '@/lib/utils/logError';
+import { importedImageUrl } from '@/lib/utils/importedImageUrl';
 
 export async function POST(request: NextRequest) {
   const auth = await requireAuth();
@@ -32,7 +33,11 @@ export async function POST(request: NextRequest) {
     }
 
     // Parse recipes from HTML
-    const parsedRecipes = parsePaprikaHtml(body.html);
+    // Only an http or https image, or one inlined in the export, is kept (#1535).
+    const parsedRecipes = parsePaprikaHtml(body.html).map((recipe) => ({
+      ...recipe,
+      imageUrl: importedImageUrl(recipe.imageUrl, { allowDataImage: true }),
+    }));
 
     if (parsedRecipes.length === 0) {
       return NextResponse.json(
