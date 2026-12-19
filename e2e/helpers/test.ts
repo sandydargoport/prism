@@ -1,4 +1,4 @@
-import { test as base } from '@playwright/test';
+import { test as base, type Browser, type BrowserContext } from '@playwright/test';
 
 export * from '@playwright/test';
 
@@ -21,20 +21,39 @@ export function standInWeather(now = new Date()) {
   };
 }
 
+/** Routes the stand-in weather on a context, for every page it opens. */
+export async function routeStandInWeather(context: BrowserContext) {
+  await context.route('**/api/weather*', (route) => route.fulfill({ json: standInWeather() }));
+}
+
 /**
  * `test` with the stand-in weather on by default. Specs import `test` and
  * `expect` from here, not from '@playwright/test'. The route sits on the
  * browser context, so a spec's own `page.route('**\/api/weather*')` still wins
  * (page routes are tried first). A spec that needs the real service opts in
- * with `test.use({ liveWeather: true })`. Pages in a context a spec makes
- * itself (`browser.newContext()`) do not get it.
+ * with `test.use({ liveWeather: true })`. Contexts a spec makes itself with
+ * `browser.newContext()` get the stand-in too: `standInForNewContexts` wraps
+ * `newContext` for the length of each test.
  */
-export const test = base.extend<{ liveWeather: boolean }>({
+export const test = base.extend<{ liveWeather: boolean; standInForNewContexts: void }>({
   liveWeather: [false, { option: true }],
   context: async ({ context, liveWeather }, provide) => {
-    if (!liveWeather) {
-      await context.route('**/api/weather*', (route) => route.fulfill({ json: standInWeather() }));
-    }
+    if (!liveWeather) await routeStandInWeather(context);
     await provide(context);
   },
+  standInForNewContexts: [async ({ browser, liveWeather }, provide) => {
+    const original = browser.newContext;
+    if (!liveWeather) {
+      browser.newContext = async (...args: Parameters<Browser['newContext']>) => {
+        const context = await original.apply(browser, args);
+        await routeStandInWeather(context);
+        return context;
+      };
+    }
+    try {
+      await provide();
+    } finally {
+      browser.newContext = original;
+    }
+  }, { auto: true }],
 });

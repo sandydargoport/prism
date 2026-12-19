@@ -40,7 +40,7 @@ describe('the browser-test server', () => {
       const body = job(name);
       expect({ name, builds: /npm run build/.test(body) }).toEqual({ name, builds: false });
       expect({ name, needsBuild: /needs: \[[^\]]*\bbuild\b/.test(body) }).toEqual({ name, needsBuild: true });
-      const download = body.search(/download-artifact@[^\n]*\n\s+with:\n\s+name: next-build\n\s+path: \.next/);
+      const download = body.search(/download-artifact@[0-9a-f]{40}  # v\d+\.\d+\.\d+\n\s+with:\n\s+name: next-build\n\s+path: \.next/);
       expect({ name, downloads: download >= 0 }).toEqual({ name, downloads: true });
       expect(download).toBeLessThan(body.indexOf('npx playwright test'));
     }

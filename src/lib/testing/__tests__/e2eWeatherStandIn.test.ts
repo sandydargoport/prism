@@ -13,7 +13,15 @@ describe('the stand-in weather for browser tests', () => {
   it('is routed by the shared test fixture unless a spec opts in to the live service', () => {
     const fixture = readFileSync(join(E2E, 'helpers/test.ts'), 'utf8');
     expect(fixture).toMatch(/liveWeather: \[false, \{ option: true \}\]/);
-    expect(fixture).toMatch(/if \(!liveWeather\) \{\s*await context\.route\('\*\*\/api\/weather\*'/);
+    expect(fixture).toMatch(/context\.route\('\*\*\/api\/weather\*'/);
+    expect(fixture).toMatch(/if \(!liveWeather\) await routeStandInWeather\(context\)/);
+  });
+
+  it('also covers contexts a spec opens itself with browser.newContext()', () => {
+    const fixture = readFileSync(join(E2E, 'helpers/test.ts'), 'utf8');
+    const wrap = fixture.split('standInForNewContexts: [')[1] ?? '';
+    expect(wrap).toMatch(/browser\.newContext = async[\s\S]*await routeStandInWeather\(context\)/);
+    expect(wrap).toMatch(/\{ auto: true \}/);
   });
 
   it('is what every spec gets, because every spec takes `test` from the fixture', () => {
