@@ -18,6 +18,11 @@ describe('dockLayout', () => {
     expect(dock.map((i) => i.href)).not.toContain('/settings');
   });
 
+  it('offers Maintenance in More (#1444)', () => {
+    const { more } = dockLayout(ALL_NAV_ITEMS);
+    expect(more.find((i) => i.href === '/maintenance')?.label).toBe('Maintenance');
+  });
+
   it('tops the dock up from the other pages when a chosen one is hidden', () => {
     const visible = ALL_NAV_ITEMS.filter((i) => i.href !== '/meals' && i.href !== '/photos');
     const { dock, more } = dockLayout(visible);

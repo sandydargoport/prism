@@ -13,6 +13,7 @@ import {
   Baby,
   Globe,
   Trees,
+  Wrench,
   Settings,
 } from 'lucide-react';
 
@@ -41,6 +42,7 @@ export const ALL_NAV_ITEMS: NavItem[] = [
   { label: 'Babysitter', i18nKey: 'nav.babysitter', href: '/babysitter', icon: Baby },
   { label: 'Travel', i18nKey: 'nav.travel', href: '/travel', icon: Globe },
   { label: 'Weekend', i18nKey: 'nav.weekend', href: '/weekend', icon: Trees },
+  { label: 'Maintenance', i18nKey: 'nav.maintenance', href: '/maintenance', icon: Wrench },
   { label: 'Settings', i18nKey: 'nav.settings', href: '/settings', icon: Settings },
 ];
 

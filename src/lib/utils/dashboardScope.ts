@@ -36,6 +36,7 @@ export const SCOPED_ROUTES = [
   '/babysitter',
   '/travel',
   '/weekend',
+  '/maintenance',
 ] as const;
 
 /** The query key that carries the display a settings visit should return to. */

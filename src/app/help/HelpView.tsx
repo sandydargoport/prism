@@ -39,6 +39,7 @@ function useSections(isMobile: boolean): HelpSection[] {
       { id: 'birthdays', title: 'Birthdays & Milestones', content: <BirthdaysHelp /> },
       { id: 'weekend', title: 'Weekend Ideas', content: <WeekendHelp /> },
       { id: 'travel', title: 'Travel Map', content: <TravelHelp /> },
+      { id: 'maintenance', title: 'Maintenance', content: <MaintenanceHelp /> },
       { id: 'photos', title: 'Photos', desktopOnly: true, content: <PhotosHelp /> },
       { id: 'bus', title: 'Bus Tracking', content: <BusHelp /> },
       { id: 'away-mode', title: 'Away Mode', desktopOnly: true, content: <AwayModeHelp /> },
@@ -963,6 +964,21 @@ function TravelHelp() {
         <Li><strong>Trips</strong>: Group multiple stops into a trip</Li>
       </Ul>
       <P>For satellite-quality globe imagery you can add a Mapbox token in Settings; the globe still works without one.</P>
+    </>
+  );
+}
+
+function MaintenanceHelp() {
+  return (
+    <>
+      <P>Reminders for jobs that come round every few months, like the furnace filter or an oil change. Open <Go>More &gt; Maintenance</Go>.</P>
+      <Ul>
+        <Li><strong>Add reminder</strong>: Give it a name, a category (Car, Home, Appliance, Yard or Other), how often it repeats and when it is next due</Li>
+        <Li><strong>Next due</strong>: The soonest is at the top; anything overdue says so in red</Li>
+        <Li><strong>Mark done</strong>: Records who did it and moves the next due date on by the reminder&apos;s schedule</Li>
+        <Li><strong>Edit or delete</strong>: Tap the pencil on a reminder; Delete is in the edit form</Li>
+        <Li><strong>Widget</strong>: Add the Maintenance widget in <Go>More &gt; Edit layout &gt; Widgets</Go> to see what is due in the next two weeks</Li>
+      </Ul>
     </>
   );
 }

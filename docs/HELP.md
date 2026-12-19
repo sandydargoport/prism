@@ -105,6 +105,10 @@ The travel map is an interactive 3D globe for places you have been, places you w
 
 Weekend Ideas is a family board of local places to visit. Keep a list of ideas, mark places as visited, and add ratings, tags and favourites.
 
+### [Maintenance](features/MAINTENANCE.md)
+
+Maintenance keeps reminders for jobs that repeat every few months, like filters and oil changes. Open *More > Maintenance* to add, edit and delete them, and tap **Mark done** to move the next due date on. The Maintenance widget (*More > Edit layout > Widgets*) lists what is due in the next two weeks.
+
 ### [Bus Tracking](features/BUS.md)
 
 Bus Tracking predicts when the school bus will arrive by reading FirstView emails in Gmail. It adjusts how often it checks, finds routes on its own and keeps separate morning and afternoon trips for each student. With a walk time set on a route, the Now & Next widget says when to leave for the stop.
