@@ -49,8 +49,6 @@ export const PUBLIC_ALLOWLIST: readonly string[] = [
   'POST /api/guest-notes', // rate limited
   'GET /api/health',
   'GET /api/health/ready',
-  'GET /api/location-search',
-  'POST /api/setup/complete', // the first-run wizard
   'GET /api/setup/status',
 ];
 

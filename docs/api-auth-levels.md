@@ -193,7 +193,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/layouts/[id]` | PATCH | Parent (canModifySettings) |
 | `/api/layouts/[id]` | DELETE | Parent (canModifySettings) |
 | `/api/layouts/[id]/default` | POST | Parent (canModifySettings) |
-| `/api/location-search` | GET | Public |
+| `/api/location-search` | GET | Optional |
 | `/api/maintenance` | GET | Auth |
 | `/api/maintenance` | POST | Auth |
 | `/api/maintenance/[id]` | GET | Auth |
@@ -226,7 +226,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/photos/[id]` | PATCH | Auth |
 | `/api/photos/[id]` | DELETE | Auth |
 | `/api/photos/[id]/file` | GET | Display |
-| `/api/photos/[id]/focal` | PUT | Display |
+| `/api/photos/[id]/focal` | PUT | Everyday |
 | `/api/photos/[id]/place` | GET | Display |
 | `/api/photos/backfill-gps` | POST | Auth |
 | `/api/photos/bulk-delete` | POST | Auth |
@@ -255,7 +255,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/settings/mapboxToken` | POST | Parent (canModifySettings) |
 | `/api/settings/wifi` | GET | Auth |
 | `/api/settings/wifi` | POST | Parent (canModifySettings) |
-| `/api/setup/complete` | POST | Public |
+| `/api/setup/complete` | POST | Parent (canModifySettings) |
 | `/api/setup/credentials/google` | POST | Parent (canModifySettings) |
 | `/api/setup/credentials/kroger` | POST | Parent (canModifySettings) |
 | `/api/setup/credentials/microsoft` | POST | Parent (canModifySettings) |
