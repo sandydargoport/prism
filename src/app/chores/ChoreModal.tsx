@@ -14,7 +14,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { getCategoryEmoji } from '@/app/chores/ChoreItem';
+import { useChoreCategories } from '@/lib/hooks/useChoreCategories';
 import type { Chore, FamilyMember } from '@/types';
 import { usePets } from '@/lib/hooks/usePets';
 
@@ -46,6 +46,7 @@ export function ChoreModal({
   const [title, setTitle] = useState(chore?.title || '');
   const [description, setDescription] = useState(chore?.description || '');
   const [category, setCategory] = useState<Chore['category']>(chore?.category || 'cleaning');
+  const { categories } = useChoreCategories();
   const [frequency, setFrequency] = useState<Chore['frequency']>(chore?.frequency || (isReminder ? 'daily' : 'weekly'));
   const [startDay, setStartDay] = useState(chore?.startDay || '');
   // Custom repeats every N days (#1494); the field holds text while typing.
@@ -124,16 +125,15 @@ export function ChoreModal({
           <div>
             <label className="text-sm font-medium">Category</label>
             <div className="flex gap-2 mt-1 flex-wrap">
-              {(['cleaning', 'laundry', 'dishes', 'yard', 'pets', 'trash', 'other'] as const).map((cat) => (
+              {categories.map((cat) => (
                 <Button
-                  key={cat}
+                  key={cat.key}
                   type="button"
-                  variant={category === cat ? 'default' : 'outline'}
+                  variant={category === cat.key ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setCategory(cat)}
-                  className="capitalize"
+                  onClick={() => setCategory(cat.key)}
                 >
-                  {getCategoryEmoji(cat)} {cat}
+                  {cat.emoji} {cat.label}
                 </Button>
               ))}
             </div>

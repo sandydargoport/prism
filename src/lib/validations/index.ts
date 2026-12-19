@@ -115,10 +115,23 @@ export const updateTaskSchema = updateOf(createTaskSchema).extend({
 
 // CHORE SCHEMAS
 
+export const choreCategoryKeySchema = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Invalid category').max(50);
+
+export const createChoreCategorySchema = z.object({
+  label: z.string().trim().min(1, 'Name is required').max(50),
+  emoji: z.string().trim().min(1, 'Emoji is required').max(32),
+});
+
+export const updateChoreCategorySchema = z.object({
+  label: z.string().trim().min(1).max(50).optional(),
+  emoji: z.string().trim().min(1).max(32).optional(),
+});
+
 export const createChoreSchema = z.object({
   title: z.string().min(1, 'Title is required').max(255),
   description: z.string().max(5000).optional(),
-  category: z.enum(['cleaning', 'laundry', 'dishes', 'yard', 'pets', 'trash', 'other']),
+  // A built-in key or a custom category's key (#841).
+  category: choreCategoryKeySchema,
   assignedTo: uuidSchema.optional(),
   frequency: z.enum(['daily', 'weekly', 'biweekly', 'monthly', 'quarterly', 'semi-annually', 'annually', 'custom']),
   customIntervalDays: z.number().int().min(1).max(365).optional(),

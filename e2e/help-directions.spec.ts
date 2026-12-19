@@ -98,6 +98,9 @@ async function open(page: Page, place: string): Promise<void> {
     case 'Calendar':
       await page.goto('/calendar');
       break;
+    case 'Chores':
+      await page.goto('/chores');
+      break;
     case 'More':
       await page.goto('/');
       await openDock(page);

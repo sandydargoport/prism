@@ -111,7 +111,7 @@ export function useChores(options: UseChoresOptions = {}): UseChoresResult {
           id: string;
           title: string;
           description: string | null;
-          category: 'cleaning' | 'laundry' | 'dishes' | 'yard' | 'pets' | 'trash' | 'other';
+          category: string;
           frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'custom';
           customIntervalDays: number | null;
           lastCompleted: string | null;

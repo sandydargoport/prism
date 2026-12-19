@@ -6,7 +6,8 @@
  * card and the recipe ingredients work; the switch, pencil and bin do only
  * their own thing; a disabled chore's row does nothing.
  */
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, act } from '@testing-library/react';
+import { resetChoreCategoriesForTest } from '@/lib/hooks/useChoreCategories';
 import type { Chore } from '@/types';
 import { ChoreItem } from '../ChoreItem';
 
@@ -62,5 +63,35 @@ describe('Chores page list row', () => {
     const pill = document.querySelector('[data-status-pill="warning"]');
     expect(pill?.textContent).toContain('Completed by Robin');
     expect(screen.getByText('Water the plants').className).not.toMatch(/text-(destructive|warning)/);
+  });
+
+  // #841: a row shows its category's own name and emoji, custom ones and
+  // emoji changes to built-ins included, from the household's list.
+  describe('custom categories', () => {
+    const realFetch = global.fetch;
+    beforeEach(() => {
+      resetChoreCategoriesForTest();
+      global.fetch = jest.fn().mockResolvedValue({
+        ok: true,
+        clone() { return this; },
+        json: async () => ({ categories: [
+          { key: 'cleaning', label: 'Cleaning', emoji: '🧽', builtIn: true },
+          { key: 'car-care', label: 'Car care', emoji: '🚗', builtIn: false },
+        ] }),
+      }) as unknown as typeof fetch;
+    });
+    afterEach(() => { global.fetch = realFetch; resetChoreCategoriesForTest(); });
+
+    it('shows a custom category by its name and emoji', async () => {
+      await act(async () => { renderItem({ category: 'car-care' }); });
+      expect(document.querySelector('[data-chore-category="car-care"]')?.textContent).toBe('Car care');
+      expect(screen.getByAltText('🚗')).toBeTruthy();
+    });
+
+    it('shows the emoji a household picked for a built-in category', async () => {
+      await act(async () => { renderItem({ category: 'cleaning' }); });
+      expect(screen.getByAltText('🧽')).toBeTruthy();
+      expect(screen.queryByAltText('🧹')).toBeNull();
+    });
   });
 });

@@ -15,6 +15,7 @@
 'use client';
 
 import * as React from 'react';
+import { useChoreCategories } from '@/lib/hooks/useChoreCategories';
 import { Emoji } from '@/components/ui/Emoji';
 import { useState } from 'react';
 import { DAYS_SHORT_ARRAY, DAYS_LONG_ARRAY } from '@/lib/constants/days';
@@ -41,7 +42,7 @@ export interface CreatedChore {
   id: string;
   title: string;
   description: string | null;
-  category: 'cleaning' | 'laundry' | 'dishes' | 'yard' | 'pets' | 'trash' | 'other';
+  category: string;
   frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semi-annually' | 'annually' | 'custom';
   customIntervalDays?: number | null;
   pointValue: number;
@@ -60,7 +61,7 @@ export interface ChoreToEdit {
   id: string;
   title: string;
   description?: string;
-  category: 'cleaning' | 'laundry' | 'dishes' | 'yard' | 'pets' | 'trash' | 'other';
+  category: string;
   frequency: 'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semi-annually' | 'annually' | 'custom';
   customIntervalDays?: number;
   startDay?: string | null;
@@ -87,20 +88,6 @@ export interface AddChoreModalProps {
   chore?: ChoreToEdit;
 }
 
-/**
- * Category emoji mapping
- */
-function getCategoryEmoji(category: string): string {
-  switch (category) {
-    case 'cleaning': return '🧹';
-    case 'laundry': return '🧺';
-    case 'dishes': return '🍽️';
-    case 'yard': return '🌿';
-    case 'pets': return '🐾';
-    case 'trash': return '🗑️';
-    default: return '✨';
-  }
-}
 
 /**
  * ADD CHORE MODAL COMPONENT
@@ -112,11 +99,12 @@ export function AddChoreModal({
   chore,
 }: AddChoreModalProps) {
   const isEditMode = !!chore;
+  const { categories: choreCategories } = useChoreCategories();
 
   // Form state
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
-  const [category, setCategory] = useState<'cleaning' | 'laundry' | 'dishes' | 'yard' | 'pets' | 'trash' | 'other'>('cleaning');
+  const [category, setCategory] = useState<string>('cleaning');
   const [frequency, setFrequency] = useState<'daily' | 'weekly' | 'biweekly' | 'monthly' | 'quarterly' | 'semi-annually' | 'annually' | 'custom'>('weekly');
   const [customIntervalDays, setCustomIntervalDays] = useState<number>(7);
   const [startDay, setStartDay] = useState<string>('');
@@ -244,16 +232,15 @@ export function AddChoreModal({
           <div className="space-y-2">
             <Label>Category</Label>
             <div className="flex gap-2 flex-wrap">
-              {(['cleaning', 'laundry', 'dishes', 'yard', 'pets', 'trash', 'other'] as const).map((cat) => (
+              {choreCategories.map((cat) => (
                 <Button
-                  key={cat}
+                  key={cat.key}
                   type="button"
-                  variant={category === cat ? 'default' : 'outline'}
+                  variant={category === cat.key ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => setCategory(cat)}
-                  className="capitalize"
+                  onClick={() => setCategory(cat.key)}
                 >
-                  <Emoji e={getCategoryEmoji(cat)} /> {cat}
+                  <Emoji e={cat.emoji} /> {cat.label}
                 </Button>
               ))}
             </div>

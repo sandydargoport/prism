@@ -7,7 +7,7 @@ Household jobs that come round again: empty the dishwasher, feed the pets, take 
 ### What's in a chore
 
 - **Title** (required) and an optional description.
-- **Category**: Cleaning, Laundry, Dishes, Yard, Pets, Trash or Other. It sets the chore's icon.
+- **Category**: Cleaning, Laundry, Dishes, Yard, Pets, Trash, Other, or one the household added. It sets the chore's emoji. See [Categories](#categories).
 - **Assigned to**: one family member, or nobody, which means anyone can do it.
 - **Frequency**: daily, weekly, every two weeks, monthly, quarterly, every six months, yearly, or **Custom**, which repeats every so many days (1 to 365): pick **Custom** and fill in **Repeat every**.
 - **Times a day** (daily chores only): **Once**, or 2, 3 or 4 times, for a job such as feeding the cat morning and evening. The row then counts the day's ticks, for example *1 of 2*.
@@ -16,6 +16,14 @@ Household jobs that come round again: empty the dishwasher, feed the pets, take 
 - **Points**: what it earns when approved.
 - **Requires approval**: on by default. [Ticking a chore off](#ticking-a-chore-off) explains what it does.
 - **For** (optional): one of the household's pets, added under *Settings > Family Members*. A person still does the job; the chore shows the pet's name in its colour.
+
+### Categories
+
+Parents manage categories under *Chores > … > Manage categories*:
+
+- Tap the emoji beside any category, built-in ones included, and type or paste another.
+- **Add a category**: give it a name and an emoji, then tap **Add**. It appears in the chore form and in the Category filter.
+- Rename a category you added by editing its name, or delete it with the trash icon. Deleting a category moves its chores to **Other**. The built-in categories keep their names and cannot be deleted.
 
 ## Use it
 

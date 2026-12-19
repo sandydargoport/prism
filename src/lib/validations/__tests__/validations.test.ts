@@ -113,8 +113,11 @@ describe('createChoreSchema', () => {
     expect(createChoreSchema.safeParse(validChore).success).toBe(true);
   });
 
-  it('rejects invalid category', () => {
-    expect(createChoreSchema.safeParse({ ...validChore, category: 'swimming' }).success).toBe(false);
+  // #841: a custom category's key is accepted; a malformed one is not.
+  it('accepts a custom category key and rejects a malformed one', () => {
+    expect(createChoreSchema.safeParse({ ...validChore, category: 'car-care' }).success).toBe(true);
+    expect(createChoreSchema.safeParse({ ...validChore, category: 'Car Care!' }).success).toBe(false);
+    expect(createChoreSchema.safeParse({ ...validChore, category: '' }).success).toBe(false);
   });
 
   it('rejects invalid frequency', () => {

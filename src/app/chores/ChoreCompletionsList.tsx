@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { UserAvatar } from '@/components/ui/avatar';
 import { EmptyState } from '@/components/ui/empty-state';
-import { getCategoryEmoji } from '@/app/chores/ChoreItem';
+import { useChoreCategories } from '@/lib/hooks/useChoreCategories';
 import type { ChoreCompletion, ChoreRoundEvent } from './useChoresViewData';
 import { cn } from '@/lib/utils';
 
@@ -21,9 +21,10 @@ interface ChoreCompletionsListProps {
 /** A postponed or skipped round (#1185): never done, no points, who did it. */
 function RoundRow({ r }: { r: ChoreRoundEvent }) {
   const skipped = r.action === 'skipped';
+  const { emojiFor } = useChoreCategories();
   return (
     <div className="flex items-center gap-3 p-3 rounded-lg border border-border bg-card/85 backdrop-blur-xs" data-chore-round={r.action}>
-      <span className="text-lg shrink-0">{getCategoryEmoji(r.choreCategory)}</span>
+      <span className="text-lg shrink-0">{emojiFor(r.choreCategory)}</span>
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="font-medium">{r.choreTitle}</span>
@@ -55,6 +56,7 @@ export function ChoreCompletionsList({
   completionsLoading,
   onUndo,
 }: ChoreCompletionsListProps) {
+  const { emojiFor } = useChoreCategories();
   const entries = [
     ...completions.map((c) => ({ kind: 'done' as const, at: c.completedAt, c })),
     ...rounds.map((r) => ({ kind: 'round' as const, at: r.at, r })),
@@ -91,7 +93,7 @@ export function ChoreCompletionsList({
                   : 'border-warning/30 bg-warning/10'
               )}
             >
-              <span className="text-lg shrink-0">{getCategoryEmoji(c.choreCategory)}</span>
+              <span className="text-lg shrink-0">{emojiFor(c.choreCategory)}</span>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="font-medium">{c.choreTitle}</span>

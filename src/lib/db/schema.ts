@@ -400,8 +400,8 @@ export const chores = pgTable('chores', {
   title: varchar('title', { length: 255 }).notNull(),
   description: text('description'),
 
-  category: varchar('category', { length: 50 }).notNull()
-    .$type<'cleaning' | 'laundry' | 'dishes' | 'yard' | 'pets' | 'trash' | 'other'>(),
+  // A built-in key (cleaning, laundry, ...) or a chore_categories key (#841).
+  category: varchar('category', { length: 50 }).notNull(),
 
   // Null = anyone can do it
   assignedTo: uuid('assigned_to').references(() => users.id, { onDelete: 'set null' }),
@@ -975,6 +975,20 @@ export const dismissedBirthdays = pgTable('dismissed_birthdays', {
     .on(table.normalizedName, table.birthMonth, table.birthDay, table.eventType),
 }));
 
+
+// Custom chore categories and category emoji (#841). A row with a built-in
+// key only overrides that category's emoji. See src/lib/chores/choreCategories.ts.
+export const choreCategories = pgTable('chore_categories', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  key: varchar('key', { length: 50 }).unique().notNull(),
+  label: varchar('label', { length: 50 }).notNull(),
+  emoji: varchar('emoji', { length: 32 }).notNull(),
+  sortOrder: integer('sort_order').default(0).notNull(),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+export type ChoreCategoryRecord = typeof choreCategories.$inferSelect;
 
 export const settings = pgTable('settings', {
   id: uuid('id').defaultRandom().primaryKey(),

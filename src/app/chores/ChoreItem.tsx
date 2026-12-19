@@ -18,18 +18,7 @@ import type { Chore } from '@/types';
 import { isTaskOverdue } from '@/lib/utils/taskDue';
 import { addDaysToKey } from '@/lib/utils/zonedDate';
 import { useDisplayToday } from '@/components/providers';
-
-export function getCategoryEmoji(category: string): string {
-  switch (category) {
-    case 'cleaning': return '🧹';
-    case 'laundry': return '🧺';
-    case 'dishes': return '🍽️';
-    case 'yard': return '🌿';
-    case 'pets': return '🐾';
-    case 'trash': return '🗑️';
-    default: return '✨';
-  }
-}
+import { useChoreCategories } from '@/lib/hooks/useChoreCategories';
 
 export function ChoreItem({
   chore,
@@ -48,7 +37,8 @@ export function ChoreItem({
   const { today, timeZone } = useDisplayToday();
   const isOverdue = isTaskOverdue({ dueDate: chore.nextDue?.slice(0, 10), dueTime: chore.nextDueTime }, new Date(), timeZone);
   const isPendingApproval = !!chore.pendingApproval;
-  const categoryEmoji = getCategoryEmoji(chore.category);
+  const { emojiFor, labelFor } = useChoreCategories();
+  const categoryEmoji = emojiFor(chore.category);
 
   const formatDueDate = (dateString: string) => {
     const dueKey = dateString.slice(0, 10);
@@ -117,8 +107,8 @@ export function ChoreItem({
             </Badge>
           )}
 
-          <Badge variant="outline" className="text-xs capitalize">
-            {chore.category}
+          <Badge variant="outline" className="text-xs" data-chore-category={chore.category}>
+            {labelFor(chore.category)}
           </Badge>
         </div>
 
