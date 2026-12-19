@@ -1,13 +1,17 @@
 /**
  * PUT /api/photos/[id]/focal (#956): a narrow write a signed-out wall may make.
  */
+const mockEverydayAuth = jest.fn();
 const mockDisplayAuth = jest.fn();
 const mockReturning = jest.fn();
 const mockSelectWhere = jest.fn();
 const mockSet = jest.fn();
 
 jest.mock('@/lib/auth', () => ({ getDisplayAuth: () => mockDisplayAuth() }));
-jest.mock('@/lib/auth/everydayAuth', () => ({ screenKey: async () => 'screen-1' }));
+jest.mock('@/lib/auth/everydayAuth', () => ({
+  screenKey: async () => 'screen-1',
+  requireEverydayAuth: (job: string) => mockEverydayAuth(job),
+}));
 jest.mock('@/lib/cache/rateLimit', () => ({ rateLimitGuard: jest.fn().mockResolvedValue(null) }));
 jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 jest.mock('@/lib/db/client', () => ({
@@ -17,7 +21,7 @@ jest.mock('@/lib/db/client', () => ({
   },
 }));
 
-import { NextRequest } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 import { PUT } from '../route';
 
 const put = (body: unknown) => PUT(
@@ -28,12 +32,23 @@ const put = (body: unknown) => PUT(
 beforeEach(() => {
   jest.clearAllMocks();
   mockDisplayAuth.mockResolvedValue({ userId: 'display', role: 'guest' });
+  mockEverydayAuth.mockResolvedValue({ userId: 'display', role: 'guest', wall: true });
 });
 
 describe('PUT /api/photos/[id]/focal', () => {
   it('refuses a caller that is not this install\'s screen or a person', async () => {
-    mockDisplayAuth.mockResolvedValue(null);
+    mockEverydayAuth.mockResolvedValue(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
     expect((await put({ x: 0.5, y: 0.5 })).status).toBe(401);
+  });
+
+  it('follows the everyday-change rules, not the read-only display identity (#1535)', async () => {
+    // With the PIN required for every change, the wall may still read as the
+    // display, but it may not write.
+    mockEverydayAuth.mockResolvedValue(NextResponse.json({ error: 'Unauthorized' }, { status: 401 }));
+    mockReturning.mockResolvedValue([{ id: 'p1' }]);
+    expect((await put({ x: 0.5, y: 0.5 })).status).toBe(401);
+    expect(mockSet).not.toHaveBeenCalled();
+    expect(mockEverydayAuth).toHaveBeenCalledWith('photo_focal');
   });
 
   it('accepts only two numbers from 0 to 1', async () => {
