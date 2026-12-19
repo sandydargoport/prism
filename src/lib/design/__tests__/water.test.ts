@@ -51,6 +51,19 @@ describe('water cards', () => {
     expect(waterAlpha(0.2, PHOTO_DIM.scenery.light)).toBeLessThan(0.4);
   });
 
+  // #1179: the Photo look's cards were darker than they needed to be. They are
+  // solved to the AA floor, not 4.8:1, and a dark photo gets a thinner floor.
+  it('are only as thick as 4.5:1 needs, and thinner than before over any photo', () => {
+    expect(waterAlpha(0, PHOTO_DIM.scenery.light)).toBeLessThanOrEqual(0.12);
+    for (const dim of DIMS) {
+      for (let l = 0; l <= 1.0001; l += 0.05) {
+        const a = waterAlpha(l, dim);
+        if (a > WATER.alphaMin) expect(inkContrast(l, dim, WATER_TINT, a - 0.01)).toBeLessThan(4.5);
+      }
+    }
+    expect(waterAlpha(0.5, PHOTO_DIM.scenery.light)).toBeLessThan(0.5);
+  });
+
   it('get a little more tint without blur, never past the cap', () => {
     expect(reducedAlpha(0.3)).toBeCloseTo(0.4, 5);
     expect(reducedAlpha(WATER.alphaMax)).toBe(WATER.reducedMax);

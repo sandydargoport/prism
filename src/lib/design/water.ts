@@ -17,13 +17,14 @@ export const WATER_TINT = { r: 24, g: 21, b: 17 } as const;
 
 export const WATER = {
   /** The thinnest and thickest a water card gets. */
-  alphaMin: 0.18,
+  alphaMin: 0.12,
   alphaMax: 0.6,
   /** Before a photo is measured, and for a photo that cannot be read. */
   alphaUnknown: 0.6,
   blurPx: 10,
-  /** Text in a card: 4.5:1 plus a margin for the saturate filter. */
-  contrastCard: 4.8,
+  /** Text in a card: 4.5:1, the WCAG AA floor. The tint is solved against the
+   *  brightest cell of the photo, so most of the card reads well above it. */
+  contrastCard: 4.5,
   /** Corner text straight on the photo: the date and weather lines. */
   contrastCorner: 4.5,
   /** A shade darker than this reads as fog; past it the text shadow helps. */

@@ -77,7 +77,7 @@ export const CARD = {
    * Dark glass is thinner: light text on it stays readable over a bright
    * photo, while light glass needs more card to keep its dark grey text.
    */
-  glassAlpha: { light: 0.55, dark: 0.4 },
+  glassAlpha: { light: 0.65, dark: 0.4 },
   glassBlurPx: 24,
 } as const;
 
