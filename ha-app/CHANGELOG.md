@@ -4,6 +4,11 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.33.1] – 2026-12-19
+
+### Fixed
+- **The Home Assistant add-on opens a database made by an older Postgres.** 1.32.0 and 1.33.0 shipped Postgres 19, which could not open a bundled database made by Postgres 18, so an existing install stopped starting after the update. The add-on now upgrades the database at start and keeps the data as it was in `/data/postgres.pg18`. The add-on also names its Postgres version, so a base image update no longer changes it. ([#1570](https://github.com/sandydargoport/prism/issues/1570))
+
 ## [1.33.0] – 2026-12-15
 
 ### Added
