@@ -649,6 +649,9 @@ test.describe('the Today view', () => {
         return { next: y('[data-today-next]'), later: later.getBoundingClientRect().top };
       }, `List second ${tag}`);
       expect(order.next).toBeLessThan(order.later);
+      // #1004: what is still ahead is drawn at full strength; measured again below once it has ended.
+      const secondRow = () => list.locator('[data-today-later-row]').filter({ hasText: `List second ${tag}` });
+      const aheadOpacity = await secondRow().evaluate((el) => { let o = 1; for (let n: Element | null = el; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return o; });
       // #1034: only the event's words open it, not a tap anywhere across the list.
       const widths = await page.evaluate(() => {
         const wrap = document.querySelector('[data-today-list-wrap]')!.getBoundingClientRect().width;
@@ -680,6 +683,9 @@ test.describe('the Today view', () => {
       await expect(earlier.locator('[data-today-later-row]').filter({ hasText: `List first ${tag}` })).toBeVisible();
       await expect(earlier.locator('[data-today-later-row]').filter({ hasText: `List second ${tag}` })).toBeVisible();
       await expect(list.locator('[data-today-group="laterToday"] [data-today-later-row]').filter({ hasText: String(tag) })).toHaveCount(0);
+      // #1004: an event that ended today has lower contrast than one still ahead.
+      const endedOpacity = await secondRow().evaluate((el) => { let o = 1; for (let n: Element | null = el; n; n = n.parentElement) o *= parseFloat(getComputedStyle(n).opacity); return o; });
+      expect(endedOpacity, 'an ended event is quieter than one still ahead').toBeLessThan(aheadOpacity * 0.8);
 
       // Switched on, the arc comes back in its place.
       const arcOn = TODAY_TEMPLATE.widgets.map((w) => (w.i === 'calendar' ? { ...w, settings: { ...(w.settings ?? {}), arc: true } } : w));

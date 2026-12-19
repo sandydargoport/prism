@@ -14,7 +14,7 @@ import { useAuth, useTimeFormat } from '@/components/providers';
 import { toast } from '@/components/ui/use-toast';
 import { Button } from '@/components/ui/button';
 import { getDisplayDateKey, toDisplayDate } from '@/lib/utils/timeFormat';
-import { birthdayNudge, choresLeft, encodePutOff, occasionOf, tasksDue, type BirthdayLike, type ChoreLike, type TaskLike } from '@/lib/today/quietLines';
+import { birthdayNudge, choresDoneToday, choresLeft, encodePutOff, occasionOf, tasksDue, type BirthdayLike, type ChoreLike, type TaskLike } from '@/lib/today/quietLines';
 
 /** Put-off nudges, each as a digest of its occasion (encodePutOff). */
 const PUT_OFF_KEY = 'prism-nudge-put-off';
@@ -65,6 +65,9 @@ export function QuietLines({ chores, tasks = [], lists, listId, birthdays, now, 
   const today = toDisplayDate(now, displayTimezone);
   const todayKey = getDisplayDateKey(now, displayTimezone);
   const left = choresLeft(chores, todayKey);
+  // What is finished takes less room (#1004): ticked chores leave the rings,
+  // and once none are left, one slim, quieter line says so.
+  const allDone = left.length === 0 && choresDoneToday(chores, todayKey, (d) => getDisplayDateKey(d, displayTimezone)).length > 0;
   const due = tasksDue(tasks, todayKey);
   const list = lists.find((l) => l.id === listId) ?? lists[0];
   const toBuy = list ? list.items.filter((i) => !i.checked).length : 0;
@@ -97,7 +100,7 @@ export function QuietLines({ chores, tasks = [], lists, listId, birthdays, now, 
     notNow();
   };
 
-  if (left.length === 0 && due.length === 0 && !list && !nudge) return null;
+  if (left.length === 0 && !allDone && due.length === 0 && !list && !nudge) return null;
 
   return (
     <div className={inline ? 'flex flex-wrap items-center justify-end gap-x-6' : onPaper ? 'flex flex-col items-start gap-3' : 'flex flex-col items-end gap-3 text-right'} data-today-quiet>
@@ -133,6 +136,10 @@ export function QuietLines({ chores, tasks = [], lists, listId, birthdays, now, 
             ))}
           </span>
         </div>
+      )}
+
+      {allDone && (
+        <p className="m-0 text-caption opacity-60" data-today-chores-done>{t('choresAllDone')}</p>
       )}
 
       {due.length > 0 && (

@@ -95,6 +95,29 @@ describe('ChoresWidget', () => {
     expect(screen.getByTestId('widget-empty')).toBeTruthy();
   });
 
+  // #1004: what is finished takes less room.
+  it('moves a chore ticked today to one slim line after the open ones', () => {
+    const { container } = render(<ChoresWidget chores={[
+      { ...mockChore, id: 'd1', title: 'Water the plants', nextDue: '2099-01-01', lastCompleted: new Date() },
+      { ...mockChore, id: 'o1', title: 'Empty the bins', nextDue: '2020-01-01' },
+    ]} />);
+    const rows = Array.from(container.querySelectorAll('[role="button"][aria-label^="Complete"]'));
+    expect(rows.map((r) => r.getAttribute('aria-label'))).toEqual(['Complete Empty the bins']);
+    const done = container.querySelector('[data-chore-finished="d1"]');
+    expect(done?.textContent).toContain('Water the plants');
+    expect(container.querySelector('.line-through')).toBeNull();
+    expect(container.querySelector('[data-chores-all-done]')).toBeNull();
+  });
+
+  it('says All done today when every chore is ticked', () => {
+    const { container } = render(<ChoresWidget chores={[
+      { ...mockChore, id: 'd1', title: 'Water the plants', nextDue: '2099-01-01', lastCompleted: new Date() },
+    ]} />);
+    expect(container.querySelector('[data-chores-all-done]')?.textContent).toBe('All done today');
+    expect(container.querySelector('[data-chore-finished]')).toBeNull();
+    expect(container.querySelector('[role="button"][aria-label^="Complete"]')).toBeNull();
+  });
+
   // #1109: a chore or reminder with a time shows it, and Late once its day has gone.
   // #996: a chore for a pet shows the pet's name.
   it('shows the pet a chore is for', () => {

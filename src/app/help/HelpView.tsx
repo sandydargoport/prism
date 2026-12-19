@@ -219,7 +219,7 @@ function GettingStarted() {
 function GlanceHelp() {
   return (
     <>
-      <P>Glance is the built-in front page. It shows the day as one scene over your photos: the clock and the date, the weather, <strong>Next</strong> and <strong>Later today</strong>, and the coming days written as sentences. Tap an event to open it.</P>
+      <P>Glance is the built-in front page. It shows the day as one scene over your photos: the clock and the date, the weather, <strong>Next</strong> and <strong>Later today</strong>, and the coming days written as sentences. Tap an event to open it. What is finished takes less room: an event that has ended moves under <strong>Earlier today</strong>, fainter, and once every chore is ticked the chores line becomes one small <strong>All done today</strong>.</P>
       <P>Quiet lines sit at the bottom right. One says how many chores are left, with a ring to tick each one. One says how many tasks are due today or overdue, with a ring to tick each, once <strong>Tasks due</strong> is turned on. One gives the shopping list&apos;s count, with a plus to add to it. When a birthday is near, one offers to put mailing a card on the to-do list, with <strong>Add it</strong> or <strong>Not now</strong>. A line with nothing to say drops out.</P>
 
       <H2>Choosing what it shows</H2>
@@ -571,6 +571,7 @@ function ChoresHelp() {
       <P>The Chores page opens on what to do: <strong>Due today</strong> (late ones and those with no due date included), <strong>Tomorrow</strong> and <strong>Later this week</strong>, each with the person&apos;s dot. Tap a chore to tick it; it leaves the list, and the toast has <strong>Undo</strong>. A chore waiting for a parent shows on one line with <strong>Approve</strong>.</P>
       <H2>Postpone or Skip</H2>
       <P>The <strong>&hellip;</strong> at the end of a chore&apos;s row has <strong>Postpone a day</strong> and <strong>Postpone a week</strong>: the chore moves to that day and says <strong>Postponed</strong>. It keeps its usual repeat, so the round after it is due on its normal day. <strong>Skip this round</strong> asks for a parent&apos;s PIN and lets this round go: no points, and the next round comes on its normal day. History lists each postpone and skip with who did it.</P>
+      <P>In the Chores widget on a dashboard, a chore ticked today moves to the end as one slim, quieter line, so the open ones stand out. When every chore is done, the widget says <strong>All done today</strong>. To take a tick back, use the Chores page, which keeps full rows.</P>
       <P>Setting chores up is under <strong>Manage</strong>: every chore with its switch, points and category, the filters, and Group by Person. <strong>Done</strong> goes back to the list.</P>
       <H2>How It Works</H2>
       <Ul>
