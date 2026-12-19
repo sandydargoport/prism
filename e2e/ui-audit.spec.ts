@@ -22,7 +22,7 @@
  * client-side localStorage tweak would not take effect.
  */
 
-import { test, expect, Page } from '@playwright/test';
+import { test, expect, Page } from './helpers/test';
 import { runTestDb } from './helpers/testDb';
 import { mkdirSync, writeFileSync } from 'fs';
 import path from 'path';

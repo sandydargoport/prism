@@ -24,6 +24,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **Adding a shopping item on a tablet works.** Shopping's "Add an item" box has a **+** button to tap, and Enter on Prism's own on-screen keyboard now submits the field it is in, as a hardware Enter does, so other fields that add on Enter work from that keyboard too. ([#1585](https://github.com/sandydargoport/prism/issues/1585))
+- **A screen setting changed during a sync is kept.** On a named screen, a setting changed while the screen was sending its settings to the server could be put back to the old value and never sent. It is now kept and sent on the next round.
 
 ## [1.33.1] – 2026-12-19
 

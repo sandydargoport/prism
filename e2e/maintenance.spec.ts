@@ -2,7 +2,7 @@
  * Maintenance (#1444): the page reached from More lists reminders, adds one,
  * marks it done (which moves its next due date on) and deletes it.
  */
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/test';
 import { loginViaAPI, logout, getFirstParent, FamilyMember } from './helpers/auth';
 import { openDock } from './helpers/dock';
 import { waitForQuiet } from './helpers/network';

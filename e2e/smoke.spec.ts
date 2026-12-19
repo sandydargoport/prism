@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/test';
 
 test.describe('Smoke Tests', () => {
   test('homepage loads', async ({ page }) => {

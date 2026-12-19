@@ -1,4 +1,4 @@
-import { test, expect, type APIRequestContext, type Page } from '@playwright/test';
+import { test, expect, type APIRequestContext, type Page } from './helpers/test';
 import { getSeededParentId } from './helpers/auth';
 import { runTestDb } from './helpers/testDb';
 

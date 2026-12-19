@@ -1,4 +1,4 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Page } from './helpers/test';
 import { openDock } from './helpers/dock';
 import path from 'path';
 import { getSeededParentId } from './helpers/auth';

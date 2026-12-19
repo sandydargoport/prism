@@ -11,7 +11,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { test, expect, type Locator, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from './helpers/test';
 import { getFirstParent, verifySettingsPinViaAPI, type FamilyMember } from './helpers/auth';
 import { openDock } from './helpers/dock';
 import { waitForQuiet } from './helpers/network';

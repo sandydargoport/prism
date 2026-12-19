@@ -179,8 +179,14 @@ export async function syncScreenSettings(): Promise<SyncResult> {
   const result = await post(base ? diffSettings(base.settings, local) : local, base?.displayId ?? null);
   if (!result) return { applied: [], planChanged: false };
 
+  // A setting changed here while the request was out keeps its new value: it
+  // differs from the base saved below, so the next round sends it. Writing
+  // the server's older value over it lost the change for good.
+  const now = readLocalSettings();
   const applied: string[] = [];
-  for (const [key, value] of Object.entries(diffSettings(readLocalSettings(), result.settings))) {
+  for (const [key, value] of Object.entries(diffSettings(now, result.settings))) {
+    const k = key as keyof ScreenSettings;
+    if (now[k] !== local[k]) continue;
     writeStored(key, value ?? null);
     applied.push(key);
   }

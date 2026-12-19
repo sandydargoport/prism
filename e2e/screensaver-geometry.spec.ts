@@ -1,4 +1,4 @@
-import { test, expect, request, type APIRequestContext, type FrameLocator, type Page } from '@playwright/test';
+import { test, expect, request, type APIRequestContext, type FrameLocator, type Page } from './helpers/test';
 import { canvasShows, onCanvas } from './helpers/canvasEditor';
 import { getFirstParent, getSeededParentId, verifySettingsPinViaAPI } from './helpers/auth';
 import {

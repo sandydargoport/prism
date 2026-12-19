@@ -46,7 +46,7 @@
  *   against this seed — never against a live local deployment.
  */
 
-import { test, expect, Page, type Locator } from '@playwright/test';
+import { test, expect, Page, type Locator } from './helpers/test';
 import { openDock } from './helpers/dock';
 import { runTestDb } from './helpers/testDb';
 import { loginViaAPI, verifySettingsPinViaAPI } from './helpers/auth';

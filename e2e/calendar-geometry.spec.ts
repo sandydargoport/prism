@@ -1,4 +1,4 @@
-import { test, expect, type Page, type TestInfo, type BrowserType } from '@playwright/test';
+import { test, expect, type Page, type TestInfo, type BrowserType } from './helpers/test';
 import { getSeededParentId } from './helpers/auth';
 import { waitForQuiet } from './helpers/network';
 import { runSQL } from './helpers/reset';

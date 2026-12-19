@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/test';
 import { openDock } from './helpers/dock';
 import { waitForQuiet } from './helpers/network';
 import { getSeededParentId } from './helpers/auth';

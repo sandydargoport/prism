@@ -1,4 +1,4 @@
-import { test, expect, request, type APIRequestContext, type Page } from '@playwright/test';
+import { test, expect, request, type APIRequestContext, type Page } from './helpers/test';
 import { openDock } from './helpers/dock';
 import { canvasShows, onCanvas } from './helpers/canvasEditor';
 import { getSeededParentId } from './helpers/auth';
