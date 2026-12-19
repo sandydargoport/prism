@@ -23,7 +23,7 @@ export function useMealsViewData() {
   const today = parseISO(useLocalDateKey(displayTimezone));
   const defaultWeekStart = startOfWeek(today, { weekStartsOn });
   const { requireAuth } = useAuth();
-  const { confirm, dialogProps: confirmDialogProps } = useConfirmDialog();
+  const { confirm, choose, dialogProps: confirmDialogProps } = useConfirmDialog();
 
   const [currentWeek, setCurrentWeek] = useState<Date>(defaultWeekStart);
   const weekOfString = format(currentWeek, 'yyyy-MM-dd');
@@ -101,9 +101,17 @@ export function useMealsViewData() {
   };
 
   const deleteMeal = async (mealId: string) => {
-    if (!await confirm('Delete this meal?', 'This will remove the meal from the planner.')) return;
+    // A repeating meal (#1572) can go alone, or with every later one, which
+    // ends the repeat.
+    const repeating = meals.find((m) => m.id === mealId)?.seriesId;
+    let scope = '';
+    if (repeating) {
+      const pick = await choose('Delete this repeating meal?', 'Delete only this one, or this one and every later one, which stops the repeat.', { confirmLabel: 'This meal', altLabel: 'This and later ones' });
+      if (!pick) return;
+      if (pick === 'alt') scope = '?scope=later';
+    } else if (!await confirm('Delete this meal?', 'This will remove the meal from the planner.')) return;
     try {
-      await fetch(`/api/meals/${mealId}`, { method: 'DELETE' });
+      await fetch(`/api/meals/${mealId}${scope}`, { method: 'DELETE' });
       await fetchMeals();
     } catch (err) {
       console.error('Failed to delete meal:', err);

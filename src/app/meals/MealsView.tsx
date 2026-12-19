@@ -27,6 +27,10 @@ import {
   Soup,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { RepeatPicker, type Repeat } from '@/components/modals/RepeatPicker';
+import { buildRepeatRule } from '@/lib/utils/repeatRule';
+import { mealDate } from '@/lib/utils/mealDate';
+import { useTimeFormat } from '@/components/providers';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -375,6 +379,10 @@ export function MealModal({ weekOf, meal, defaultDay, dayOptions, recipes, onClo
       : dayOptions.filter((d) => d === option || prev.includes(d)));
   };
   const [mealType, setMealType] = useState<Meal['mealType']>(meal?.mealType || 'dinner');
+  // A new meal can repeat (#1572), counted from its (first) day.
+  const { displayTimezone } = useTimeFormat();
+  const [repeat, setRepeat] = useState<Repeat>({ kind: 'none' });
+  const repeatStart = mealDate(weekOf, days[0] ?? initialDay);
   const [mealTime, setMealTime] = useState<string>(meal?.mealTime || '');
   const [prepTime, setPrepTime] = useState(meal?.prepTime?.toString() || '');
   const [cookTime, setCookTime] = useState(meal?.cookTime?.toString() || '');
@@ -410,6 +418,9 @@ export function MealModal({ weekOf, meal, defaultDay, dayOptions, recipes, onClo
     onSave({
       name: name.trim(), description: description.trim() || undefined, weekOf, dayOfWeek: days[0], mealType,
       ...(meal ? {} : { daysOfWeek: days }),
+      ...(meal || repeat.kind === 'none' ? {} : {
+        repeat: repeat.kind === 'custom' ? buildRepeatRule(repeat.spec, repeatStart, true, displayTimezone) : repeat.rule,
+      }),
       mealTime: mealTime || null,
       prepTime: prepTime ? parseInt(prepTime) : undefined, cookTime: cookTime ? parseInt(cookTime) : undefined,
       recipeUrl: recipeUrl.trim() || undefined, recipeId: selectedRecipeId || undefined,
@@ -516,6 +527,18 @@ export function MealModal({ weekOf, meal, defaultDay, dayOptions, recipes, onClo
             </div>
             {!meal && <p className="text-xs text-muted-foreground mt-1">Pick more than one day to put the meal on each, such as leftovers.</p>}
           </div>
+          {/* Repeat (#1572): each picked day repeats on its own. */}
+          {!meal && (
+            <div data-meal-repeat>
+              <label className="text-sm font-medium">Repeat</label>
+              <RepeatPicker value={repeat} onChange={setRepeat} startKey={repeatStart} timeZone={displayTimezone} />
+              {repeat.kind !== 'none' && (
+                <p className="text-xs text-muted-foreground mt-1">
+                  {days.length > 1 ? 'Each day you picked repeats.' : 'It goes on the planner ahead of time.'} Delete one to choose between that meal and every later one.
+                </p>
+              )}
+            </div>
+          )}
           <div>
             <label className="text-sm font-medium">Meal Type</label>
             <div className="flex gap-2 mt-1 flex-wrap">

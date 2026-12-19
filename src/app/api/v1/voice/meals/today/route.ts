@@ -1,4 +1,5 @@
 import { withAuth } from '@/lib/api/withAuth';
+import { makeSeriesMealsThrough } from '@/lib/services/mealSeries';
 import { voiceOk, voiceError } from '@/lib/api/voiceResponse';
 import { phraseTodayMeals } from '@/lib/api/voicePhrases';
 import { db } from '@/lib/db/client';
@@ -20,6 +21,7 @@ export async function GET() {
   return withAuth(async () => {
     try {
       const today = todayKey(await getHouseholdTimezone());
+      await makeSeriesMealsThrough(today); // repeating meals (#1572)
 
       const rows = await db
         .select({

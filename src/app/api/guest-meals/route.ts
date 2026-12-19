@@ -20,6 +20,7 @@
  */
 
 import { NextResponse } from 'next/server';
+import { makeSeriesMealsThrough } from '@/lib/services/mealSeries';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { meals } from '@/lib/db/schema';
@@ -55,6 +56,7 @@ export async function GET() {
     }
 
     const date = todayKey(await getHouseholdTimezone());
+    await makeSeriesMealsThrough(date); // repeating meals (#1572)
 
     // Under the meals: prefix, so invalidateEntity('meals') after any meal
     // write clears this too.

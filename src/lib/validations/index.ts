@@ -209,9 +209,12 @@ export const createMealSchema = z.object({
   source: z.enum(['internal', 'external']).optional().default('internal'),
   sourceId: z.string().max(255).optional(),
   createdBy: uuidSchema.optional(),
+  // A repeating meal (#1572): an RRULE from the Repeat picker, counted from
+  // this meal's date. Checked again on the server with readRepeatInput.
+  repeat: z.string().max(500).nullable().optional(),
 });
 
-export const updateMealSchema = updateOf(createMealSchema).extend({
+export const updateMealSchema = updateOf(createMealSchema.omit({ repeat: true })).extend({
   cookedBy: uuidSchema.nullable().optional(),
 });
 

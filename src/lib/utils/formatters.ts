@@ -119,6 +119,7 @@ export function formatMealRow(row: {
   date?: string;
   source: string;
   sourceId: string | null;
+  seriesId?: string | null;
   createdAt: Date;
   updatedAt?: Date;
   createdById: string | null;
@@ -152,6 +153,7 @@ export function formatMealRow(row: {
     ...(row.date ? { date: row.date } : {}),
     source: row.source,
     sourceId: row.sourceId,
+    seriesId: row.seriesId ?? null,
     createdAt: row.createdAt.toISOString(),
     ...(row.updatedAt ? { updatedAt: row.updatedAt.toISOString() } : {}),
     createdBy: row.createdById ? {

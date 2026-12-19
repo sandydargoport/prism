@@ -18,6 +18,9 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   variant?: 'default' | 'destructive';
+  /** A second action beside the confirm button, such as "This and later ones". */
+  altLabel?: string;
+  onAlt?: () => void;
   onConfirm: () => void;
   onCancel: () => void;
 }
@@ -29,6 +32,8 @@ export function ConfirmDialog({
   confirmLabel = 'Continue',
   cancelLabel = 'Cancel',
   variant = 'destructive',
+  altLabel,
+  onAlt,
   onConfirm,
   onCancel,
 }: ConfirmDialogProps) {
@@ -43,6 +48,14 @@ export function ConfirmDialog({
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>{cancelLabel}</AlertDialogCancel>
+          {altLabel && onAlt && (
+            <AlertDialogAction
+              onClick={onAlt}
+              className={variant === 'destructive' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : undefined}
+            >
+              {altLabel}
+            </AlertDialogAction>
+          )}
           <AlertDialogAction
             onClick={onConfirm}
             className={variant === 'destructive' ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : undefined}

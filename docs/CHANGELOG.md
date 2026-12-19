@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **Repeating meals.** When adding a meal, **Repeat** offers the same choices as an event or a task, including Custom, such as pizza every Friday. Deleting one of its meals asks whether to delete that meal or that one and every later one. ([#1572](https://github.com/sandydargoport/prism/issues/1572))
+
 ## [1.33.1] – 2026-12-19
 
 ### Fixed

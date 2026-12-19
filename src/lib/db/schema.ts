@@ -782,15 +782,51 @@ export const meals = pgTable('meals', {
   source: varchar('source', { length: 50 }).default('internal').notNull(),
   sourceId: varchar('source_id', { length: 255 }),
 
+  // The series a repeating meal was made by (#1572); null for a one-off.
+  seriesId: uuid('series_id').references((): AnyPgColumn => mealSeries.id, { onDelete: 'set null' }),
+
   createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
   createdAt: timestamp('created_at').defaultNow().notNull(),
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }, (table) => ({
+  seriesIdx: index('meals_series_id_idx').on(table.seriesId),
   weekOfIdx: index('meals_week_of_idx').on(table.weekOf),
   dayOfWeekIdx: index('meals_day_of_week_idx').on(table.dayOfWeek),
   dateIdx: index('meals_date_idx').on(table.date),
 }));
 
+
+/**
+ * A repeating meal (#1572): the rule, the date it counts from, the meal's
+ * fields, and the last date meals have been made through. Meals are made
+ * ahead as a date range is read (src/lib/services/mealSeries.ts).
+ */
+export const mealSeries = pgTable('meal_series', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  rule: text('rule').notNull(),
+  startDate: date('start_date').notNull(),
+  madeThrough: date('made_through').notNull(),
+  template: jsonb('template').notNull().$type<MealSeriesTemplate>(),
+  createdBy: uuid('created_by').references(() => users.id, { onDelete: 'set null' }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+}, (table) => ({
+  madeThroughIdx: index('meal_series_made_through_idx').on(table.madeThrough),
+}));
+
+/** The fields each meal of a series is made with. */
+export interface MealSeriesTemplate {
+  name: string;
+  description: string | null;
+  recipe: string | null;
+  recipeUrl: string | null;
+  recipeId: string | null;
+  prepTime: number | null;
+  cookTime: number | null;
+  servings: number | null;
+  ingredients: string | null;
+  mealType: 'breakfast' | 'lunch' | 'dinner' | 'snack';
+  mealTime: string | null;
+}
 
 export const familyMessages = pgTable('family_messages', {
   id: uuid('id').defaultRandom().primaryKey(),
