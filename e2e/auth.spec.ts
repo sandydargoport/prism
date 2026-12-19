@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/test';
 import { loginViaAPI, loginViaUI, logout, dockSignButton, getFirstParent, getFirstChild, FamilyMember, verifySettingsPinViaAPI } from './helpers/auth';
 import { resetAll } from './helpers/reset';
 import { waitForQuiet } from './helpers/network';

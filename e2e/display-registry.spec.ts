@@ -6,7 +6,7 @@
  * the cookies are really separate: only the wall carries the display cookie.
  * Runs against a fresh-seeded database only (it adds and removes a row).
  */
-import { test, expect, type BrowserContext, type Page } from '@playwright/test';
+import { test, expect, type BrowserContext, type Page } from './helpers/test';
 import { getFirstParent, getSeededParentId, verifySettingsPinViaAPI } from './helpers/auth';
 import { deleteLayout } from './helpers/cleanup';
 import { nameThisScreen } from './helpers/nameScreen';

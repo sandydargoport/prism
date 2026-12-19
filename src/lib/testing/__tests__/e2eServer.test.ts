@@ -29,12 +29,20 @@ describe('the browser-test server', () => {
     expect(readFileSync(join(ROOT, 'playwright.config.ts'), 'utf8')).toMatch(/command:\s*e2eServerCommand\(process\.env, port\)/);
   });
 
-  it('is built before each CI browser job runs its specs', () => {
+  // #1534: one build job makes the app and each browser job downloads it,
+  // instead of four jobs building the same tree.
+  it('is built once in CI, and each browser job downloads it before its specs', () => {
     const ci = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
-    for (const job of ['e2e-modality', 'e2e-pages', 'visual-regression']) {
-      const body = ci.split(new RegExp(`^  ${job}:`, 'm'))[1]?.split(/^  [a-z0-9-]+:$/m)[0] ?? '';
-      expect({ job, builds: /run: npm run build\b/.test(body) }).toEqual({ job, builds: true });
-      expect(body.indexOf('npm run build')).toBeLessThan(body.indexOf('npx playwright test'));
+    const job = (name: string) => ci.split(new RegExp(`^  ${name}:`, 'm'))[1]?.split(/^  [a-z0-9-]+:$/m)[0] ?? '';
+    expect(job('build')).toMatch(/run: npm run build\b/);
+    expect(job('build')).toMatch(/upload-artifact@[\s\S]*name: next-build[\s\S]*include-hidden-files: true/);
+    for (const name of ['e2e-modality', 'e2e-pages', 'visual-regression']) {
+      const body = job(name);
+      expect({ name, builds: /npm run build/.test(body) }).toEqual({ name, builds: false });
+      expect({ name, needsBuild: /needs: \[[^\]]*\bbuild\b/.test(body) }).toEqual({ name, needsBuild: true });
+      const download = body.search(/download-artifact@[^\n]*\n\s+with:\n\s+name: next-build\n\s+path: \.next/);
+      expect({ name, downloads: download >= 0 }).toEqual({ name, downloads: true });
+      expect(download).toBeLessThan(body.indexOf('npx playwright test'));
     }
   });
 });

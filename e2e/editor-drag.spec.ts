@@ -1,4 +1,4 @@
-import { test, expect, type FrameLocator, type Page } from '@playwright/test';
+import { test, expect, type FrameLocator, type Page } from './helpers/test';
 import { getSeededParentId } from './helpers/auth';
 import { editOnCanvas } from './helpers/canvasEditor';
 

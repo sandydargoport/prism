@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './helpers/test';
 import { waitForQuiet } from './helpers/network';
 import path from 'path';
 import { getSeededParentId } from './helpers/auth';

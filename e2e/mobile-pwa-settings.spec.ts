@@ -16,7 +16,7 @@
  * Run gating matches the rest of the e2e suite — synthetic seed only.
  */
 
-import { test, expect, devices } from '@playwright/test';
+import { test, expect, devices } from './helpers/test';
 import { loginViaAPI } from './helpers/auth';
 import { waitForQuiet } from './helpers/network';
 
