@@ -73,6 +73,17 @@ jobs:
       - name: Secret-shape scan (project rules)
         run: bash scripts/scan-secrets.sh
 
+      # docs/api-auth-levels.md is generated from the guard each route handler
+      # calls (#1532). Fails when the committed file is stale, or when a
+      # handler has no guard and is not on the script's public allowlist.
+      # Node built-ins only, so it needs no npm install.
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        if: github.event_name != 'pull_request'
+        with:
+          node-version: 24
+      - name: API auth levels are current
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/api-auth-levels.ts --check
+
       # And a maintained catalogue for the 485 shapes nobody here thought of.
       # Pinned by version AND by the tarball's checksum: an unpinned scanner is
       # a third party that can change what blocks your merges overnight.
