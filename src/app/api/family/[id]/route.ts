@@ -15,6 +15,7 @@ import { parentCanResetPin } from '@/lib/auth/pinReset';
 import { revokeApiTokensOf } from '@/lib/auth/apiTokens';
 import { isHexColor } from '@/lib/constants/memberColors';
 import { cookies } from 'next/headers';
+import { AVATAR_URL_ERROR, isMemberAvatarUrl } from '@/lib/constants/memberAvatar';
 import { loginCaller, attemptStoreDown, logFailedPin } from '@/lib/auth/loginCaller';
 import {
   invalidateAllUserSessions,
@@ -248,6 +249,10 @@ export async function PATCH(
     }
 
     if (body.avatarUrl !== undefined) {
+      // The value already stored is sent back by the editor as it is.
+      if (body.avatarUrl !== currentMember.avatarUrl && !isMemberAvatarUrl(body.avatarUrl)) {
+        return NextResponse.json({ error: AVATAR_URL_ERROR }, { status: 400 });
+      }
       updates.avatarUrl = body.avatarUrl || null;
     }
 
