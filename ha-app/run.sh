@@ -95,6 +95,11 @@ if [ "$BUNDLED_DB" = "true" ]; then
     mkdir -p /run/postgresql
     chown postgres:postgres /run/postgresql
 
+    # An add-on update can bring a newer Postgres major than the one that
+    # created the data (#1570). Upgrade it first; refuse to start on failure
+    # rather than let Postgres reject the directory.
+    /pg-upgrade.sh "$PG_DATA" || die "the bundled database could not be upgraded to this image's Postgres"
+
     log "Starting bundled postgres"
     # On failure, surface the server log — pg_ctl only says "could not start
     # server / Examine the log output", and set -e would otherwise kill the

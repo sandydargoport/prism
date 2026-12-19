@@ -28,14 +28,16 @@ ARG PRISM_REF=master
 #   - jq, openssl  (run.sh: parse options.json, generate secrets)
 #   - libc6-compat (sharp / native modules — same pattern as root Dockerfile)
 #
-# Note on postgres version: this Dockerfile uses the unversioned
-# `postgresql` apk package, which resolves to whichever postgres major
-# the current Alpine release ships (Alpine 3.21 → postgres 17, etc.).
-# The standalone docker-compose and CI matrix run against postgres 15,
-# but Drizzle migrations are standard SQL and run cleanly on both.
-# Pinning a specific major (e.g. `postgresql15`) breaks on Alpine
-# versions that no longer carry that major in the main repo, which is
-# how the first attempt of this Dockerfile failed.
+# Postgres majors are named, never the unversioned `postgresql` (#1570).
+# The unversioned package follows the Alpine base, so a base update moved
+# the add-on from 18 to 19 and every existing bundled database stopped
+# opening. Now the server major changes only by editing this list:
+#   - the newest major is the server, set as the default below;
+#   - each older major an install may have been created under stays, so
+#     pg-upgrade.sh can pg_upgrade /data/postgres at start.
+# If Alpine drops a named major, this build fails loudly instead of an
+# existing install failing at start. To move to a new major, add it, make
+# it the default, and keep the one it replaces.
 RUN apk add --no-cache \
         bash \
         ca-certificates \
@@ -44,16 +46,21 @@ RUN apk add --no-cache \
         jq \
         openssl \
         sudo \
-        postgresql \
-        postgresql-client \
-        postgresql-contrib \
+        postgresql19 \
+        postgresql19-client \
+        postgresql19-contrib \
+        postgresql18 \
+        postgresql18-contrib \
+        postgresql17 \
+        postgresql17-contrib \
         redis \
         chromium \
         nss \
         freetype \
         harfbuzz \
         ttf-freefont \
-        libc6-compat
+        libc6-compat && \
+    pg_versions set-default 19
 
 # Clone + build Prism inside the container. `--depth 1` keeps the clone
 # small; `${PRISM_REF}` lets the release pipeline pin a specific tag.
@@ -94,7 +101,8 @@ ENV PRISM_TELEMETRY_URL=${PRISM_TELEMETRY_URL}
 # Entrypoint orchestrates: init secrets, init DB, start postgres+redis,
 # run migrations, exec Next.js. Only file from the addon's own context.
 COPY run.sh /run.sh
-RUN chmod +x /run.sh
+COPY pg-upgrade.sh /pg-upgrade.sh
+RUN chmod +x /run.sh /pg-upgrade.sh
 
 EXPOSE 3000
 

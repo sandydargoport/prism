@@ -42,6 +42,7 @@ Everything that matters lives under `/data`, which HA preserves across add-on up
 | Path | What's there |
 |---|---|
 | `/data/postgres` | Postgres data directory (the family's whole history). |
+| `/data/postgres.pg<version>` | Only after a Postgres upgrade: the data as it was before, kept until you delete it. |
 | `/data/redis` | Redis dump. |
 | `/data/photos/{originals,thumbs,cache}` | Photo originals, generated thumbs, OneDrive cache. |
 | `/data/avatars` | Family member avatar images. |
@@ -53,6 +54,8 @@ If you ever need to back up Prism outside of HA's snapshot system: stop the add-
 ## Updating
 
 When a new Prism version is published, HA Supervisor shows an **Update available** badge in the add-on panel. Click **Update**, which takes 30 s to 5 min depending on whether the published image is cached. Postgres data and your settings survive every update.
+
+When an update brings a newer Postgres version, the add-on upgrades the bundled database at its next start; the log says "Upgrading the bundled database from Postgres 18 to 19". The data as it was stays in `/data/postgres.pg18` (named after the old version). Once Prism has run well for a few days you can delete it to free the space, for example from the Terminal add-on.
 
 **First install on pre-1.8.5 versions** falls back to building from source on your host (no pre-built image existed yet). Subsequent installs (and any version 1.8.5 or later) pull the pre-built `ghcr.io/sandydargoport/prism-ha-{arch}` image directly.
 
@@ -68,6 +71,7 @@ Google refuses to register a private LAN address as an OAuth redirect URI, so th
 
 ## Troubleshooting
 
+- **"bundled postgres did not start" after updating to 1.32.0 or 1.33.0**: those versions shipped a newer Postgres that could not open an existing database. Update to 1.33.1 or later; it upgrades the database at start. Nothing was lost.
 - **"Database connection refused" on first boot**: wait ~10 seconds and refresh. The bundled Postgres takes a moment to initialize on a fresh `/data` volume. Check the add-on logs if it persists.
 - **Lost session / can't log in after update**: `/data/.prism_secrets` was wiped. Restoring a Snapshot from before the update should bring it back.
 - **Photos don't appear**: confirm `/data/photos/originals` exists and is writable. If you've changed `photos_root` in options, point it at a writable path under `/data`, `/share`, or `/media`.

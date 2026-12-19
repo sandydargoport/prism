@@ -12,6 +12,9 @@ on:
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
+      - 'ha-app/**'
+      - 'scripts/test-ha-pg-upgrade.sh'
+      - 'scripts/check-ha-pg-majors.sh'
   pull_request:
     branches: [master, main]
     paths:
@@ -23,6 +26,9 @@ on:
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
+      - 'ha-app/**'
+      - 'scripts/test-ha-pg-upgrade.sh'
+      - 'scripts/check-ha-pg-majors.sh'
   workflow_dispatch:  # Allow manual trigger
 
 # Read-only token: no job here writes to the repo (CodeQL
@@ -31,6 +37,21 @@ permissions:
   contents: read
 
 jobs:
+  ha-pg-upgrade:
+    # The Home Assistant add-on's bundled database opens after a Postgres
+    # major change (#1570): pg-upgrade.sh in the add-on's base image.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          fetch-depth: 0  # the release tags, for check-ha-pg-majors.sh
+      - name: The image keeps the last release's Postgres major
+        run: bash scripts/check-ha-pg-majors.sh
+      - name: Upgrade an older-major bundled database
+        run: bash scripts/test-ha-pg-upgrade.sh
+
   test-install:
     runs-on: ubuntu-latest
     timeout-minutes: 15
