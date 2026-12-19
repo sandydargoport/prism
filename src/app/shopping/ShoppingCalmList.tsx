@@ -178,7 +178,7 @@ export function ShoppingCalmList({ items, order, allCategories, onToggle, onEdit
           <button
             type="submit"
             disabled={!draft.trim()}
-            aria-label="Add item"
+            aria-label="Add to the list"
             className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"
             data-shopping-add-button
           >

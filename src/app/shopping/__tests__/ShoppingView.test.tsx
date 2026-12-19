@@ -210,7 +210,7 @@ describe('Adding an item (#1585)', () => {
   it('has an Add button to tap, so adding does not need the keyboard Enter', async () => {
     const { container } = render(<ShoppingView />);
     const field = container.querySelector<HTMLInputElement>('[data-shopping-add]')!;
-    const button = screen.getByRole('button', { name: 'Add item' });
+    const button = screen.getByRole('button', { name: 'Add to the list' });
     expect(button).toHaveProperty('disabled', true);
     fireEvent.change(field, { target: { value: 'Bread' } });
     expect(button).toHaveProperty('disabled', false);
