@@ -207,3 +207,25 @@ describe('VirtualKeyboard microphone key', () => {
     expect(ctx.startListening).toHaveBeenCalled();
   });
 });
+
+describe('VirtualKeyboard Enter key (#1585)', () => {
+  it('submits the form of a field that adds on Enter, such as Shopping\'s "Add an item"', () => {
+    const form = makeField('<form><input type="text"></form>') as unknown as HTMLFormElement;
+    const onSubmit = jest.fn((e: Event) => e.preventDefault());
+    form.addEventListener('submit', onSubmit);
+    openFor(form.querySelector('input')!);
+    tap('{enter}');
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the form alone when a keydown handler already took the Enter', () => {
+    const form = makeField('<form><input type="text"></form>') as unknown as HTMLFormElement;
+    const input = form.querySelector('input')!;
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') e.preventDefault(); });
+    const onSubmit = jest.fn((e: Event) => e.preventDefault());
+    form.addEventListener('submit', onSubmit);
+    openFor(input);
+    tap('{enter}');
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
