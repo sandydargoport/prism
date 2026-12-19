@@ -303,7 +303,11 @@ export function AddEventModal({
       }
       setRepeat(repeatFromRule(source.recurrenceRule, sd, displayTimezone));
       setReminderMinutes(source.reminderMinutes ?? '');
-      setPickedCalendarId(source.calendarSourceId || '');
+      // A copy lands on the source's calendar only when that calendar takes
+      // new events; a subscription or hidden calendar falls back to the default.
+      const keepCalendar = !copyFrom
+        || writableCalendars.some((c) => c.id === source.calendarSourceId);
+      setPickedCalendarId(keepCalendar ? source.calendarSourceId || '' : '');
       setShowMore(!!(source.description || source.location || source.reminderMinutes || source.recurrenceRule));
       return;
     }

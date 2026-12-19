@@ -13,6 +13,7 @@ jest.mock('@/lib/hooks', () => ({
     calendars: [
       { id: 'cal-1', provider: 'local', enabled: true, displayName: 'Family', dashboardCalendarName: 'Family', isFamily: true, color: '#336699' },
       { id: 'cal-2', provider: 'local', enabled: true, displayName: 'Sports', dashboardCalendarName: 'Sports', color: '#993366' },
+      { id: 'cal-sub', provider: 'ical', enabled: true, displayName: 'League feed', dashboardCalendarName: 'League feed', color: '#669933' },
     ],
   }),
 }));
@@ -69,5 +70,13 @@ describe('AddEventModal copy', () => {
       startTime: '2026-11-18T23:00:00.000Z',
       endTime: '2026-11-19T00:00:00.000Z',
     });
+  });
+
+  it('files a copy of a read-only calendar event under the default calendar', async () => {
+    render(<AddEventModal open onOpenChange={jest.fn()} copyFrom={{ ...source, calendarSourceId: 'cal-sub' }} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u.startsWith('/api/events'))).toBe(true));
+    const [, init] = fetchMock.mock.calls.find(([u]) => u.startsWith('/api/events'))!;
+    expect(JSON.parse(init!.body as string).calendarSourceId).toBe('cal-1');
   });
 });
