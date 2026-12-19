@@ -21,8 +21,18 @@ describe('the browser-test server', () => {
   });
 
   it('keeps idle connections as long as the dev server preload does', () => {
+    // Loading the preload replaces http.createServer, and core modules are
+    // shared by every test file in a jest worker, so put it back: left patched,
+    // e2eKeepAlive.test.ts failed whenever it ran after this file.
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    expect(KEEP_ALIVE_MS).toBe(require(join(ROOT, 'e2e/keep-alive.js')).KEEP_ALIVE_MS);
+    const http = require('http');
+    const original = http.createServer;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-require-imports
+      expect(KEEP_ALIVE_MS).toBe(require(join(ROOT, 'e2e/keep-alive.js')).KEEP_ALIVE_MS);
+    } finally {
+      http.createServer = original;
+    }
   });
 
   it('is what Playwright starts', () => {
