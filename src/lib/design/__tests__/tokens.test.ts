@@ -186,6 +186,14 @@ describe('Paper palette', () => {
     }
   });
 
+  // The Photo look's glass is light and clear (#1179): at least 45% of the
+  // photo shows through a light card, the thinnest glass the check above
+  // still passes. Dark glass (the Night look) is unchanged.
+  it('light glass lets at least 45% of the photo through, dark glass stays at 40% card', () => {
+    expect(CARD.glassAlpha.light).toBeLessThanOrEqual(0.55);
+    expect(CARD.glassAlpha.dark).toBe(0.4);
+  });
+
   // An event on a Glass card is only a tint over the glass, with no ground of
   // its own, so it fades with the card (#1442). Plain glass sits on the page
   // background: over a photo a Glass card is water, checked above. Its text
