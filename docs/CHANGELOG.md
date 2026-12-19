@@ -21,6 +21,9 @@ All notable changes to Prism are documented in this file.
 - **API auth levels from the code.** docs/api-auth-levels.md is now generated from the guard each route handler calls, and Repo hygiene fails when it is stale or a handler is unguarded and not allowlisted. ([#1532](https://github.com/sandydargoport/prism/issues/1532))
 - **Voice typing on a wall display.** The https guide and Help now explain what the keyboard's mic key needs on a kiosk opened by an http:// address: Google Chrome, the secure-origin flag, a reboot and a microphone. ([#1508](https://github.com/sandydargoport/prism/issues/1508))
 
+### Fixed
+- **Adding a shopping item on a tablet works.** Shopping's "Add an item" box has a **+** button to tap, and Enter on Prism's own on-screen keyboard now submits the field it is in, as a hardware Enter does, so other fields that add on Enter work from that keyboard too. ([#1585](https://github.com/sandydargoport/prism/issues/1585))
+
 ## [1.33.1] – 2026-12-19
 
 ### Fixed

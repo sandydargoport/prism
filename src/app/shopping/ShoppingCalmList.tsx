@@ -19,7 +19,7 @@
  * before the question, so walking away leaves it in Other, never lost.
  */
 import { useEffect, useRef, useState } from 'react';
-import { Pencil } from 'lucide-react';
+import { Pencil, Plus } from 'lucide-react';
 import { ListRow } from '@/components/ui/ListRow';
 import { Input } from '@/components/ui/input';
 import { mutedMark } from '@/lib/utils/color';
@@ -156,6 +156,7 @@ export function ShoppingCalmList({ items, order, allCategories, onToggle, onEdit
         </div>
       ) : (
         <form
+          className="flex items-center gap-2"
           onSubmit={async (e) => {
             e.preventDefault();
             const name = draft.trim();
@@ -173,6 +174,16 @@ export function ShoppingCalmList({ items, order, allCategories, onToggle, onEdit
             className="min-h-[52px] rounded-full px-5 text-body"
             data-shopping-add
           />
+          {/* A button to tap, so adding never depends on the keyboard's Enter (#1585). */}
+          <button
+            type="submit"
+            disabled={!draft.trim()}
+            aria-label="Add to the list"
+            className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground disabled:opacity-40"
+            data-shopping-add-button
+          >
+            <Plus className="h-5 w-5" aria-hidden />
+          </button>
         </form>
       )}
 

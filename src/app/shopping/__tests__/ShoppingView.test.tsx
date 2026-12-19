@@ -28,10 +28,11 @@ const categories = [
   { id: 'dairy', name: 'Dairy', emoji: '🥛', color: '#3B82F6' },
 ];
 
+const mockAddItem = jest.fn(async (..._args: unknown[]) => ({}));
 jest.mock('../useShoppingViewData', () => ({
   useShoppingViewData: () => ({
     lists: [list], loading: mockLoading, error: null, refreshLists: jest.fn(), familyMembers: [],
-    requireAuth: jest.fn(), apiAddItem: jest.fn(),
+    requireAuth: jest.fn(), apiAddItem: (...a: unknown[]) => mockAddItem(...a),
     activeListId: 'l1', setActiveListId: jest.fn(),
     showChecked: mockShowChecked, setShowChecked: jest.fn(),
     showAddItemModal: false, setShowAddItemModal: jest.fn(),
@@ -202,5 +203,18 @@ describe('the list pills on a wide screen', () => {
     const pill = container.querySelector<HTMLElement>('[data-shopping-list-pill]')!;
     // Three items, one checked off: two left to buy.
     expect(pill.textContent).toBe('Weekend groceries2');
+  });
+});
+
+describe('Adding an item (#1585)', () => {
+  it('has an Add button to tap, so adding does not need the keyboard Enter', async () => {
+    const { container } = render(<ShoppingView />);
+    const field = container.querySelector<HTMLInputElement>('[data-shopping-add]')!;
+    const button = screen.getByRole('button', { name: 'Add to the list' });
+    expect(button).toHaveProperty('disabled', true);
+    fireEvent.change(field, { target: { value: 'Bread' } });
+    expect(button).toHaveProperty('disabled', false);
+    fireEvent.click(button);
+    await waitFor(() => expect(mockAddItem).toHaveBeenCalledWith('l1', { name: 'Bread', category: 'other' }));
   });
 });

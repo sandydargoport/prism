@@ -264,8 +264,15 @@ export function VirtualKeyboard() {
         const activeInput = activeInputRef.current;
         const activeContentEditable = activeContentEditableRef.current;
         if (button === '{enter}' && !isContentEditableRef.current && activeInput) {
-          activeInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
+          const handled = !activeInput.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true }));
           activeInput.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', code: 'Enter', bubbles: true }));
+          // A browser submits a form on Enter only for a real keypress, never a
+          // synthetic one, so a form that adds on Enter (Shopping's "Add an item")
+          // did nothing from this keyboard. Submit it the way a real Enter would,
+          // unless a keydown handler already took the Enter.
+          if (!handled && activeInput instanceof HTMLInputElement && activeInput.form) {
+            activeInput.form.requestSubmit();
+          }
           if (activeInput instanceof HTMLInputElement) {
             setKeyboardVisibleRef.current(false);
           }
