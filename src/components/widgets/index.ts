@@ -59,6 +59,10 @@ export type { MealsWidgetProps, Meal } from './MealsWidget';
 export { BirthdaysWidget } from './BirthdaysWidget';
 export type { BirthdaysWidgetProps } from './BirthdaysWidget';
 
+// Countdown Widget
+export { CountdownWidget } from './CountdownWidget';
+export type { CountdownWidgetProps } from './CountdownWidget';
+
 // Photos Widget
 export { PhotoWidget } from './PhotoWidget';
 export type { PhotoWidgetProps } from './PhotoWidget';

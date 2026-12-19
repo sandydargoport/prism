@@ -371,3 +371,30 @@ describe('keys pressed in the settings reach the canvas (#987)', () => {
     expect(heard).toEqual(['ArrowRight']);
   });
 });
+
+describe("the Countdown widget's own settings (#1231)", () => {
+  const countdown: WidgetConfig = { i: 'countdown', x: 0, y: 0, w: 10, h: 8 };
+  const lastSettings = (spy: jest.Mock) => spy.mock.calls[spy.mock.calls.length - 1][0].settings;
+
+  it('stores a typed label, date and Show hours on the widget', () => {
+    const onChange = jest.fn();
+    const { rerender } = render(<WidgetStylePanel widget={countdown} onChange={onChange} />);
+    expect(screen.getByRole('heading', { name: 'Counts to' })).toBeTruthy();
+    fireEvent.change(screen.getByLabelText('Countdown label'), { target: { value: 'Vacation' } });
+    expect(lastSettings(onChange)).toEqual({ label: 'Vacation' });
+
+    const linked = { ...countdown, settings: { label: 'Vacation', eventId: 'evt-1', date: '2027-01-10' } };
+    rerender(<WidgetStylePanel widget={linked} onChange={onChange} />);
+    fireEvent.change(screen.getByLabelText('Countdown date'), { target: { value: '2027-02-01' } });
+    // A typed date is the user's own: the event link goes.
+    expect(lastSettings(onChange)).toEqual({ label: 'Vacation', date: '2027-02-01' });
+
+    fireEvent.click(screen.getByRole('switch', { name: 'Show hours under a day' }));
+    expect(lastSettings(onChange)).toMatchObject({ showTime: true });
+  });
+
+  it('is not offered on other widgets', () => {
+    render(<WidgetStylePanel widget={LAYOUT[1]!} onChange={() => {}} />);
+    expect(screen.queryByRole('heading', { name: 'Counts to' })).toBeNull();
+  });
+});

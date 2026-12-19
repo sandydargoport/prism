@@ -30,6 +30,7 @@ import { useRemoveBirthday } from './useRemoveBirthday';
 import type { useDashboardData } from './useDashboardData';
 import { useMobileCardOrder, useHiddenCards } from './useMobileCardOrder';
 import { PhoneCardsSheet } from './PhoneCardsSheet';
+import { readCountdownSettings } from '@/lib/countdown';
 import { PHONE_CARDS_EVENT, PHONE_REORDER_EVENT } from '@/lib/constants/dock';
 import { useBusTracking } from '@/lib/hooks/useBusTracking';
 import { isTrackLive, pickShownTrack, useBusLive } from '@/lib/hooks/useBusLive';
@@ -37,12 +38,12 @@ import { BusLiveView } from '@/components/widgets/bus/BusLiveView';
 import { useNow } from '@/lib/hooks/useNow';
 import {
   WeatherCard, ClockCard, CalendarCard, ChoresCard, TasksCard,
-  ShoppingCard, MealsCard, MessagesCard, BirthdaysCard, PointsCard,
+  ShoppingCard, MealsCard, MessagesCard, BirthdaysCard, CountdownCard, PointsCard,
   WishesCard, PhotosCard, RecipesCard, BusTrackingCard, MobileLayoutProvider,
 } from './MobileCards';
 import {
   WeatherTile, ClockTile, CalendarTile, ChoresTile, TasksTile,
-  ShoppingTile, MealsTile, MessagesTile, BirthdaysTile, PointsTile,
+  ShoppingTile, MealsTile, MessagesTile, BirthdaysTile, CountdownTile, PointsTile,
   WishesTile, PhotosTile, RecipesTile, BusTrackingTile,
 } from './TileCards';
 
@@ -78,9 +79,11 @@ function SortableCard({ id, children }: { id: string; children: React.ReactNode 
 
 export interface MobileDashboardProps {
   data: ReturnType<typeof useDashboardData>;
+  /** The countdown widget's settings from the dashboard's layout (#1231). */
+  countdown?: Record<string, unknown>;
 }
 
-export const MobileDashboard = memo(function MobileDashboard({ data }: MobileDashboardProps) {
+export const MobileDashboard = memo(function MobileDashboard({ data, countdown }: MobileDashboardProps) {
   const { order, setOrder } = useMobileCardOrder();
   const { routes: busRoutes, allRoutes: allBusRoutes } = useBusTracking();
   const busLive = useBusLive(allBusRoutes.length > 0);
@@ -154,12 +157,13 @@ export const MobileDashboard = memo(function MobileDashboard({ data }: MobileDas
     meals: <MealsTile data={data.meals} />,
     messages: <MessagesTile data={data.messages} />,
     birthdays: <BirthdaysTile data={data.birthdays} onOpen={openBirthdays} />,
+    countdown: <CountdownTile settings={countdown} events={data.calendar.events} />,
     points: <PointsTile data={data.points} />,
     wishes: <WishesTile />,
     photos: <PhotosTile />,
     recipes: <RecipesTile />,
     busTracking: <BusTrackingTile routes={busRoutes} live={liveBus} provider={busLive.provider} onOpen={busMoving ? openBus : undefined} />,
-  }), [data, busRoutes, liveBus, busLive.provider, openBirthdays, busMoving, openBus]);
+  }), [data, busRoutes, liveBus, busLive.provider, openBirthdays, busMoving, openBus, countdown]);
 
   const cardMap: Record<string, React.ReactNode> = useMemo(() => ({
     weather: <WeatherCard data={data.weather} />,
@@ -171,6 +175,7 @@ export const MobileDashboard = memo(function MobileDashboard({ data }: MobileDas
     meals: <MealsCard data={data.meals} />,
     messages: <MessagesCard data={data.messages} />,
     birthdays: <BirthdaysCard data={data.birthdays} onOpen={openBirthdays} />,
+    countdown: <CountdownCard settings={countdown} events={data.calendar.events} />,
     points: <PointsCard data={data.points} />,
     wishes: <WishesCard />,
     photos: <PhotosCard />,
@@ -181,7 +186,7 @@ export const MobileDashboard = memo(function MobileDashboard({ data }: MobileDas
         liveMap={busMoving ? busMap : undefined} onOpen={busMoving ? openBus : undefined}
       />
     ),
-  }), [data, busRoutes, liveBus, busLive.provider, openBirthdays, busMoving, busMap, openBus]);
+  }), [data, busRoutes, liveBus, busLive.provider, openBirthdays, busMoving, busMap, openBus, countdown]);
 
   const cardHasContent: Record<string, boolean> = useMemo(() => ({
     weather: !data.weather.loading && !!data.weather.data,
@@ -193,12 +198,13 @@ export const MobileDashboard = memo(function MobileDashboard({ data }: MobileDas
     meals: true,
     messages: true,
     birthdays: (data.birthdays.birthdays?.length ?? 0) > 0,
+    countdown: readCountdownSettings(countdown).date !== undefined || readCountdownSettings(countdown).eventId !== undefined,
     points: !data.points.loading && (data.points.goals?.length ?? 0) > 0,
     wishes: true,
     photos: true,
     recipes: true,
     busTracking: (busRoutes?.length ?? 0) > 0 || liveBus !== null,
-  }), [data, busRoutes, liveBus, busLive.provider]);
+  }), [data, busRoutes, liveBus, busLive.provider, countdown]);
 
   const visibleOrder = useMemo(
     () => order.filter((id) => !hiddenCards.includes(id) && cardHasContent[id] !== false),

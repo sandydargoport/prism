@@ -20,6 +20,7 @@ export const WIDGET_CONSTRAINTS: Record<string, { minW: number; minH: number }> 
   points:      { minW: 8, minH: 8 },
   busTracking: { minW: 8, minH: 6 },
   nowNext:     { minW: 12, minH: 4 },
+  countdown:   { minW: 6, minH: 4 },
 };
 
 export const VALID_WIDGET_IDS = Object.keys(WIDGET_CONSTRAINTS);

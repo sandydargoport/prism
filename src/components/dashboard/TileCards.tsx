@@ -4,12 +4,15 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { format } from 'date-fns';
 import Link from 'next/link';
 import {
-  Calendar, Cloud, Sun, CloudRain, CloudSnow, CloudSun,
+  Calendar, Hourglass, Cloud, Sun, CloudRain, CloudSnow, CloudSun,
   MessageSquare, CheckSquare, ClipboardList, ShoppingCart,
   UtensilsCrossed, Cake, Trophy, Heart, Bus, Clock,
   Image as ImageIcon, ChefHat, ChevronRight,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useCountdown } from '@/lib/hooks/useCountdown';
+import { countdownAmount } from '@/lib/countdown';
+import type { CalendarEvent } from '@/types/calendar';
 import type { useDashboardData } from './useDashboardData';
 import type { BusRouteStatus, BusPrediction } from '@/lib/hooks/useBusTracking';
 import type { LiveTrack } from '@/lib/hooks/useBusLive';
@@ -203,6 +206,16 @@ export function MessagesTile({ data }: { data: DashData['messages'] }) {
         ? <><TileLine>{latest.author?.name}</TileLine><TileLine dim>{latest.message}</TileLine></>
         : <TileLine dim>No messages</TileLine>
       }
+    </TileShell>
+  );
+}
+
+export function CountdownTile({ settings, events }: { settings?: Record<string, unknown>; events?: CalendarEvent[] }) {
+  const r = useCountdown(settings, events);
+  return (
+    <TileShell icon={<Hourglass className="h-4 w-4 text-rose-500" />} title="Countdown">
+      <TileLine>{r.kind === 'none' ? 'No date set' : r.kind === 'today' ? 'Today!' : countdownAmount(r)}</TileLine>
+      {r.kind !== 'none' && r.label && <TileLine dim>{r.kind === 'today' || r.direction === 'until' ? r.label : `since ${r.label}`}</TileLine>}
     </TileShell>
   );
 }
