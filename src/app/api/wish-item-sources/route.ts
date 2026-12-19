@@ -7,6 +7,7 @@ import { getCached } from '@/lib/cache/redis';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { encryptTokenInput } from '@/lib/utils/crypto';
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth();
@@ -131,8 +132,8 @@ export async function POST(request: NextRequest) {
         externalListName: body.externalListName || null,
         memberId: body.memberId,
         syncEnabled: body.syncEnabled !== false,
-        accessToken: body.accessToken || null,
-        refreshToken: body.refreshToken || null,
+        accessToken: encryptTokenInput(body.accessToken),
+        refreshToken: encryptTokenInput(body.refreshToken),
         tokenExpiresAt: body.tokenExpiresAt ? new Date(body.tokenExpiresAt) : null,
       })
       .returning();

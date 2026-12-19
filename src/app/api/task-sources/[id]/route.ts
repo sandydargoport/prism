@@ -6,6 +6,7 @@ import { requireAuth, requireRole } from '@/lib/auth';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { encryptTokenInput } from '@/lib/utils/crypto';
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -97,11 +98,11 @@ export async function PATCH(
     }
 
     if ('accessToken' in body) {
-      updateData.accessToken = body.accessToken || null;
+      updateData.accessToken = encryptTokenInput(body.accessToken);
     }
 
     if ('refreshToken' in body) {
-      updateData.refreshToken = body.refreshToken || null;
+      updateData.refreshToken = encryptTokenInput(body.refreshToken);
     }
 
     if ('tokenExpiresAt' in body) {
