@@ -23,6 +23,44 @@ test.describe('Dashboard', () => {
     await logout(page);
   });
 
+  // #1004: what is finished takes less room. The chores list is stubbed so
+  // the measurement does not depend on the seed or the date.
+  test('a chore ticked today is a slim line after the open ones, and a finished list says All done today', async ({ page }) => {
+    const base = { category: 'other', frequency: 'daily', enabled: true, requiresApproval: false, pointValue: 0, createdAt: '2026-01-01T00:00:00Z' };
+    const open = { ...base, id: 'e2e-open', title: 'Empty the bins', nextDue: '2020-01-01' };
+    const done = { ...base, id: 'e2e-done', title: 'Water the plants', nextDue: '2099-01-01', lastCompleted: new Date().toISOString() };
+    let chores: object[] = [done, open];
+    await page.route('**/api/chores?*', (route) => route.fulfill({ json: { chores } }));
+    await page.route('**/api/chores', (route) => route.request().method() === 'GET' ? route.fulfill({ json: { chores } }) : route.continue());
+
+    await page.goto('/');
+    await waitForQuiet(page);
+    const widget = page.locator('.widget-cell[data-widget="chores"]');
+    const openRow = widget.getByRole('button', { name: 'Complete Empty the bins' });
+    const doneRow = widget.locator('[data-chore-finished="e2e-done"]');
+    await expect(openRow).toBeVisible({ timeout: 10000 });
+    await expect(doneRow).toBeVisible();
+
+    const openBox = await openRow.evaluate((el) => el.getBoundingClientRect().toJSON());
+    const doneBox = await doneRow.evaluate((el) => el.getBoundingClientRect().toJSON());
+    expect(doneBox.height).toBeLessThan(openBox.height);
+    expect(doneBox.top).toBeGreaterThanOrEqual(openBox.bottom);
+    const fontSize = (l: typeof openRow) =>
+      l.evaluate((el) => parseFloat(getComputedStyle(el.querySelector('span:not([aria-hidden])') ?? el).fontSize));
+    const openSize = await fontSize(openRow);
+    const doneSize = await fontSize(doneRow);
+    expect(doneSize).toBeLessThan(openSize);
+    expect(await widget.locator('.line-through').count()).toBe(0);
+
+    // Everything done: one line, no struck-through rows.
+    chores = [done];
+    await page.reload();
+    await waitForQuiet(page);
+    await expect(widget.getByText('All done today')).toBeVisible({ timeout: 10000 });
+    expect(await widget.getByRole('button', { name: /^Complete / }).count()).toBe(0);
+    expect(await widget.locator('.line-through').count()).toBe(0);
+  });
+
   test('dashboard renders widgets after login', async ({ page }) => {
     await page.goto('/');
     await waitForQuiet(page);

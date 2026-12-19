@@ -79,6 +79,8 @@ On the Glance front page, a quiet line in the bottom corner says how many chores
 
 The Chores widget on a grid dashboard lists the same chores.
 
+In the Chores widget, a chore ticked today moves to the end of the list as one slim, quieter line, so what is left to do keeps the room. When every chore is done, the widget says "All done today" in one line. On Glance, ticked chores leave the rings, and once none are left the chores line becomes one small "All done today". The Chores page keeps full rows, since that is where a tick is taken back.
+
 ### Points and goals
 
 Approved chores add their points to the person who did them, and those points fill that person's goals in priority order. [Goals & Points](GOALS.md) covers how.

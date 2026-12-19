@@ -9,6 +9,7 @@ export interface ChoreLike {
   enabled: boolean;
   nextDue?: string | null;
   pendingApproval?: unknown;
+  lastCompleted?: string | Date | null;
   assignedTo?: { id: string; name: string; color: string } | null;
 }
 
@@ -19,6 +20,20 @@ export interface ChoreLike {
  */
 export function choresLeft<T extends ChoreLike>(chores: T[], todayKey: string): T[] {
   return chores.filter((c) => c.enabled && !c.pendingApproval && (!c.nextDue || c.nextDue.slice(0, 10) <= todayKey));
+}
+
+/**
+ * Chores ticked today (#1004): the last tick fell on today's date key and the
+ * next round is after today. Ticks are compared by the date key the caller
+ * gives for them, so the household's zone decides what "today" is.
+ */
+export function choresDoneToday<T extends ChoreLike>(chores: T[], todayKey: string, keyOf: (d: Date) => string): T[] {
+  return chores.filter((c) => {
+    if (!c.enabled || c.pendingApproval || !c.lastCompleted) return false;
+    if (!c.nextDue || c.nextDue.slice(0, 10) <= todayKey) return false;
+    const at = new Date(c.lastCompleted);
+    return !Number.isNaN(at.getTime()) && keyOf(at) === todayKey;
+  });
 }
 
 export interface TaskLike {

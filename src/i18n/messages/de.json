@@ -301,6 +301,7 @@
     "laterToday": "Später heute",
     "earlierToday": "Früher heute",
     "choresLeft": "{count, plural, one {# Aufgabe übrig} other {# Aufgaben übrig}}",
+    "choresAllDone": "Heute alles erledigt",
     "tasksDue": "{count, plural, one {# To-do fällig} other {# To-dos fällig}}",
     "tick": "{title} erledigt",
     "listCount": "{name} {count}",
