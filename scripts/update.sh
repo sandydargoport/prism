@@ -1,19 +1,34 @@
 #!/bin/bash
-# update.sh — Update Prism to the latest version
+# update.sh: update Prism to the latest version.
 #
-# Run this from the prism directory to pull the latest code and restart.
-# Database migrations run automatically when the container restarts.
+# Run it from the prism folder. It pulls the latest code, pulls any prebuilt
+# images, then rebuilds and restarts the containers. Database migrations run
+# on their own when the app container starts.
 #
 # Usage: ./scripts/update.sh
 
-set -e
+# Everything sits in main(), which bash reads whole before running it, so a
+# `git pull` that changes this file cannot change the steps mid-run.
+main() {
+  set -e
+  if docker compose version >/dev/null 2>&1; then
+    compose() { docker compose "$@"; }
+  else
+    compose() { docker-compose "$@"; }
+  fi
 
-echo "Pulling latest code..."
-git pull
+  echo "Pulling latest code..."
+  git pull --ff-only
 
-echo "Rebuilding and restarting containers..."
-docker-compose up -d --build
+  echo "Pulling prebuilt images..."
+  compose pull --ignore-buildable --quiet || compose pull --quiet || true
 
-echo ""
-echo "Prism updated. Migrations run automatically on startup."
-echo "Check logs with: docker-compose logs -f app"
+  echo "Rebuilding and restarting containers..."
+  compose up -d --build
+
+  echo ""
+  echo "Prism updated. Migrations run automatically on startup."
+  echo "Check logs with: docker compose logs -f app"
+}
+main "$@"
+exit

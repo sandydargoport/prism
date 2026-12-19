@@ -828,6 +828,8 @@ function SettingsHelp() {
       <P>Create, download, and restore database backups.</P>
       <H3>Activity Log</H3>
       <P>Review a log of significant actions taken in Prism. Each wrong PIN is listed as <strong>pin_failed</strong>, with the member and the device it came from. When a member has had more than 10 wrong PINs in a day, <Go>Settings &gt; Security</Go> says so under their PIN.</P>
+      <H3>About</H3>
+      <P><Go>Settings &gt; About</Go> shows the version and has <strong>Update Prism</strong>. On a Docker install where <span className="font-mono">sudo ./scripts/install-updater.sh</span> was run once on the computer Prism runs on, <strong>Update now</strong> updates Prism from here; Prism goes offline for a few minutes and the page offers <strong>Reload</strong> when it is back. Without that, the card shows the command to run there. On Home Assistant, update from the Prism add-on&apos;s page in Home Assistant, where <strong>Auto update</strong> keeps it current.</P>
     </>
   );
 }

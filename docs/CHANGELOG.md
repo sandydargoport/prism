@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Added
+- **Update from Settings.** On a Docker install, **Settings > About > Update now** updates Prism in one click after `sudo ./scripts/install-updater.sh` is run once on the computer Prism runs on. Prism only asks for the update; a watcher on that computer runs it, so the app gets no Docker access. Without the watcher the card shows the command, and a Home Assistant add-on points to Home Assistant's own Update and Auto update. ([#1584](https://github.com/sandydargoport/prism/issues/1584))
 - **Countdown widget.** A new dashboard widget shows the days until a date, or the days since it, counted in the household time zone. The date is typed in or taken from a calendar event, and an option counts the last day in hours. ([#1231](https://github.com/sandydargoport/prism/issues/1231))
 - **Copy an event.** The event sheet has a Copy button that opens a new event filled in from the one you tapped, so you only change the date or time. ([#1491](https://github.com/sandydargoport/prism/issues/1491))
 - **Maintenance reminders in the app.** More > Maintenance lists reminders by next due date with add, edit, delete and Mark done, and a Maintenance widget shows what is due in the next two weeks. ([#1444](https://github.com/sandydargoport/prism/issues/1444))
