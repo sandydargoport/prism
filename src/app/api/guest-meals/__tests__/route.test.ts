@@ -9,6 +9,10 @@ const mockWhere = jest.fn();
 const mockSelect = jest.fn();
 const mockGetCached = jest.fn();
 
+// Repeating meals (#1572) are made before the read; nothing repeats here.
+jest.mock('@/lib/services/mealSeries', () => ({
+  makeSeriesMealsThrough: jest.fn(async () => 0),
+}));
 jest.mock('@/lib/services/babysitterMode', () => ({
   getBabysitterModeState: () => mockModeState(),
 }));

@@ -104,6 +104,66 @@ test.describe('Meals and Messages pages', () => {
     }
   });
 
+  // #1572: a meal repeats with the event form's Repeat choices. Its meals are
+  // made ahead as dates are read, a meal deleted alone stays deleted, and
+  // "This and later ones" ends the repeat.
+  test('Meals: a weekly meal shows on later weeks, and deleting can end the repeat', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const name = `Pizza night ${Date.now()}`;
+    type Row = { id: string; name: string; date: string; seriesId: string | null };
+    const day = (n: number) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+    const mine = async (to: number): Promise<Row[]> => {
+      const data = await (await page.request.get(`/api/meals?from=${day(-8)}&to=${day(to)}`)).json();
+      return ((data.meals ?? data) as Row[]).filter((m) => m.name === name).sort((a, b) => a.date.localeCompare(b.date));
+    };
+    try {
+      await page.goto('/meals');
+      await page.getByRole('button', { name: 'Add', exact: true }).first().click({ timeout: 30_000 });
+      await page.getByRole('menuitem', { name: 'Add meal' }).click();
+      const dialog = page.getByRole('dialog', { name: 'Add Meal' });
+      await expect(dialog).toBeVisible({ timeout: 10_000 });
+      await dialog.getByPlaceholder('Meal name...').fill(name);
+      await expect(dialog.locator('[data-meal-day][aria-pressed="true"]')).toHaveCount(1);
+      await dialog.getByRole('combobox', { name: 'Repeat' }).click();
+      await page.getByRole('option', { name: 'Weekly' }).click();
+      const saved = page.waitForResponse((r) => new URL(r.url()).pathname === '/api/meals' && r.request().method() === 'POST');
+      await dialog.getByRole('button', { name: 'Add Meal' }).click({ timeout: 10_000 });
+      expect((await saved).status()).toBe(201);
+      await expect(dialog).toHaveCount(0);
+
+      // Read 20 weeks ahead, past the 8 weeks a new series makes at once:
+      // one meal a week, 7 days apart, all of one series.
+      const first = await mine(140);
+      expect(first.length).toBeGreaterThanOrEqual(20);
+      expect(new Set(first.map((m) => m.seriesId)).size).toBe(1);
+      expect(first[0]!.seriesId).toBeTruthy();
+      for (let i = 1; i < first.length; i++) {
+        expect((Date.parse(first[i]!.date) - Date.parse(first[i - 1]!.date)) / 86_400_000).toBe(7);
+      }
+
+      // Next week's planner shows it.
+      await page.getByRole('button', { name: 'Next week' }).click();
+      await expect(page.locator('[data-meal-row]').filter({ hasText: name })).toHaveCount(1, { timeout: 15_000 });
+
+      // A meal deleted alone does not come back when later dates are read.
+      const third = first[2]!;
+      expect((await page.request.delete(`/api/meals/${third.id}`)).ok()).toBe(true);
+      const afterOne = await mine(180);
+      expect(afterOne.map((m) => m.date)).not.toContain(third.date);
+      expect(afterOne.length).toBeGreaterThan(first.length - 1);
+
+      // "This and later ones" on next week's meal ends the repeat: only the
+      // first meal is left, and reading further makes no more.
+      await page.locator('[data-meal-row]').filter({ hasText: name }).getByRole('button', { name: 'Delete meal' }).click({ force: true });
+      const confirm = page.getByRole('alertdialog');
+      await expect(confirm).toContainText('Delete this repeating meal?');
+      await confirm.getByRole('button', { name: 'This and later ones' }).click();
+      await expect.poll(async () => (await mine(200)).map((m) => m.date)).toEqual([first[0]!.date]);
+    } finally {
+      for (const m of await mine(400)) await page.request.delete(`/api/meals/${m.id}?scope=later`);
+    }
+  });
+
   test('Meals on a phone: a long description is one line, not the whole recipe (#1020)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const tag = Date.now();

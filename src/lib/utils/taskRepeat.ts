@@ -6,7 +6,7 @@
 
 import ICAL from 'ical.js';
 
-function parseRule(rule: string): ICAL.Recur | null {
+export function parseRule(rule: string): ICAL.Recur | null {
   try {
     const recur = ICAL.Recur.fromString(rule.trim().replace(/^RRULE:/i, ''));
     return recur.freq ? recur : null;
@@ -15,11 +15,11 @@ function parseRule(rule: string): ICAL.Recur | null {
   }
 }
 
-function toKey(time: ICAL.Time): string {
+export function toKey(time: ICAL.Time): string {
   return `${String(time.year).padStart(4, '0')}-${String(time.month).padStart(2, '0')}-${String(time.day).padStart(2, '0')}`;
 }
 
-function toDate(key: string): ICAL.Time {
+export function toDate(key: string): ICAL.Time {
   const [year, month, day] = key.split('-').map(Number) as [number, number, number];
   return ICAL.Time.fromData({ year, month, day, isDate: true });
 }

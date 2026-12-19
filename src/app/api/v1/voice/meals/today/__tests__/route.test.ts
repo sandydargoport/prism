@@ -5,6 +5,10 @@
 const mockWhere = jest.fn();
 const mockGetHouseholdTimezone = jest.fn();
 
+// Repeating meals (#1572) are made before the read; nothing repeats here.
+jest.mock('@/lib/services/mealSeries', () => ({
+  makeSeriesMealsThrough: jest.fn(async () => 0),
+}));
 jest.mock('@/lib/db/client', () => ({
   db: { select: () => ({ from: () => ({ where: (...a: unknown[]) => mockWhere(...a) }) }) },
 }));

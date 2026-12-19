@@ -181,5 +181,7 @@ export interface Meal {
   cookedAt?: Date | string | null;
   cookedBy?: { id: string; name: string; color: string } | null;
   createdBy?: { id: string; name: string; color: string } | null;
+  /** The repeating series this meal was made by (#1572), or null. */
+  seriesId?: string | null;
   createdAt: Date | string;
 }

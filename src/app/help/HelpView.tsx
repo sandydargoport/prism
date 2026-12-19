@@ -629,6 +629,7 @@ function MealsHelp() {
       <Ul>
         <Li><strong>Plan meals</strong> per day: a name is all you need; optionally link a recipe from your library</Li>
         <Li><strong>One meal on several days</strong>: when adding a meal, tap more than one day under <strong>Days</strong> (leftovers on Tuesday, Wednesday and Thursday), and it goes on each</Li>
+        <Li><strong>Repeating meals</strong>: when adding a meal, choose <strong>Repeat</strong> (Daily, Weekly, Every weekday, Monthly, Yearly or Custom), such as pizza every Friday. Each meal it makes can be cooked, edited or moved on its own. Deleting one asks whether to delete <strong>This meal</strong> or <strong>This and later ones</strong>, which stops the repeat</Li>
         <Li><strong>Multiple meal types</strong>: Breakfast, Lunch, Dinner, Snack, with an optional time of day</Li>
         <Li><strong>Drag meals between days</strong> to reschedule (touch supported)</Li>
         <Li><strong>Mark as cooked</strong> to track what&apos;s been prepared</Li>

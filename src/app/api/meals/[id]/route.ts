@@ -17,6 +17,7 @@ import { formatMealRow } from '@/lib/utils/formatters';
 import { mealDate } from '@/lib/utils/mealDate';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
+import { endMealSeriesFrom } from '@/lib/services/mealSeries';
 import { logError } from '@/lib/utils/logError';
 
 const cookedByUser = aliasedTable(users, 'cookedByUser');
@@ -263,7 +264,7 @@ export async function DELETE(
 
     // Check if meal exists
     const [existingMeal] = await db
-      .select({ id: meals.id, name: meals.name })
+      .select({ id: meals.id, name: meals.name, seriesId: meals.seriesId, date: meals.date })
       .from(meals)
       .where(eq(meals.id, id));
 
@@ -274,10 +275,16 @@ export async function DELETE(
       );
     }
 
-    // Delete the meal
-    await db
-      .delete(meals)
-      .where(eq(meals.id, id));
+    // ?scope=later on a repeating meal (#1572) ends its series here: this
+    // meal and the later ones go, and no more are made.
+    const later = new URL(request.url).searchParams.get('scope') === 'later';
+    if (later && existingMeal.seriesId) {
+      await endMealSeriesFrom(existingMeal.seriesId, existingMeal.date);
+    } else {
+      await db
+        .delete(meals)
+        .where(eq(meals.id, id));
+    }
 
     await invalidateEntity('meals');
 
