@@ -312,7 +312,6 @@ export async function GET(request: NextRequest) {
  *   recurrenceRule?: string (iCal RRULE format)
  *   color?: string (hex color, overrides calendar color)
  *   reminderMinutes?: number
- *   createdBy?: string (user ID)
  * }
  *
  * RECURRENCE RULES (iCal RRULE format):
@@ -369,7 +368,6 @@ export async function POST(request: NextRequest) {
       recurrenceRule,
       color,
       reminderMinutes,
-      createdBy,
     } = validation.data;
 
     // Convert ISO strings to Date objects. An all-day range is stored in the
@@ -520,7 +518,8 @@ export async function POST(request: NextRequest) {
         recurrenceRule: rule,
         color: color || null,
         reminderMinutes: reminderMinutes ?? null,
-        createdBy: createdBy || null,
+        // The author is the signed-in caller, never a body field (#1535).
+        createdBy: auth.userId,
       })
       .returning();
 

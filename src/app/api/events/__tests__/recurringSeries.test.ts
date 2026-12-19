@@ -222,6 +222,8 @@ describe('POST /api/events, a repeating event on a Google calendar', () => {
         calendarSourceId: '6f1c2a3e-0b4d-4e8f-9a7b-1c2d3e4f5a6b',
         recurring: true,
         recurrenceRule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU',
+        // Someone else named as the author is ignored (#1535).
+        createdBy: '00000000-0000-4000-8000-0000000000bb',
       }),
     }));
 
@@ -236,6 +238,7 @@ describe('POST /api/events, a repeating event on a Google calendar', () => {
     expect(mockInsertValues).toHaveBeenCalledWith(expect.objectContaining({
       externalEventId: 'series-g1',
       recurrenceRule: 'FREQ=WEEKLY;INTERVAL=2;BYDAY=TU',
+      createdBy: 'p1',
     }));
   });
 });
