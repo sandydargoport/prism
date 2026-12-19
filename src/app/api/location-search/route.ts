@@ -12,6 +12,8 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { optionalAuth } from '@/lib/auth';
+import { rateLimitGuard } from '@/lib/cache/rateLimit';
 
 export interface LocationCandidate {
   displayName: string;
@@ -63,6 +65,11 @@ function postalDisplayName(result: NominatimResult, zip: string): string {
 }
 
 export async function GET(request: NextRequest) {
+  // The standard limit (#1535): every search is a call to a geocoder.
+  const auth = await optionalAuth();
+  const limited = await rateLimitGuard(auth?.userId ?? 'anonymous', 'location-search');
+  if (limited) return limited;
+
   const q = new URL(request.url).searchParams.get('q')?.trim();
   if (!q || q.length < 2) {
     return NextResponse.json({ results: [] });

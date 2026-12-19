@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, idFilter } from '@/lib/cache/listFilters';
 import { db } from '@/lib/db/client';
 import { shoppingListSources, shoppingLists, users } from '@/lib/db/schema';
 import { eq, and } from 'drizzle-orm';
@@ -7,6 +8,7 @@ import { getCached } from '@/lib/cache/redis';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
 import { logError } from '@/lib/utils/logError';
+import { encryptTokenInput } from '@/lib/utils/crypto';
 
 export async function GET(request: NextRequest) {
   const auth = await requireAuth();
@@ -14,7 +16,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
+    // Checked before it reaches the cache key (#1535).
+    const userId = idFilter(searchParams.get('userId'));
+    if (userId === INVALID) return badFilter('userId');
 
     const cacheKey = userId ? `shopping-list-sources:user:${userId}` : 'shopping-list-sources:all';
 
@@ -117,8 +121,8 @@ export async function POST(request: NextRequest) {
         externalListName: body.externalListName || null,
         shoppingListId: body.shoppingListId,
         syncEnabled: body.syncEnabled !== false,
-        accessToken: body.accessToken || null,
-        refreshToken: body.refreshToken || null,
+        accessToken: encryptTokenInput(body.accessToken),
+        refreshToken: encryptTokenInput(body.refreshToken),
         tokenExpiresAt: body.tokenExpiresAt ? new Date(body.tokenExpiresAt) : null,
       })
       .returning();

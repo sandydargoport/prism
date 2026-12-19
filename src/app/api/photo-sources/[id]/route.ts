@@ -7,6 +7,7 @@ import { deletePhoto } from '@/lib/services/photo-storage';
 import { clearSourceCache } from '@/lib/services/photo-cache';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logError } from '@/lib/utils/logError';
+import { photoSourceColumns } from '../columns';
 
 export async function PATCH(
   request: NextRequest,
@@ -36,7 +37,7 @@ export async function PATCH(
       .update(photoSources)
       .set(updates)
       .where(eq(photoSources.id, id))
-      .returning();
+      .returning(photoSourceColumns());
 
     if (!updated) {
       return NextResponse.json({ error: 'Source not found' }, { status: 404 });

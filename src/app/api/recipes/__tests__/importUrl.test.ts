@@ -24,12 +24,13 @@ jest.mock('@/lib/auth', () => ({
 
 // --- DB mock ---
 const mockInsertReturning = jest.fn();
+const mockInsertValues = jest.fn();
 
 jest.mock('@/lib/db/client', () => ({
   db: {
     insert: () => ({
-      values: () => ({
-        returning: () => mockInsertReturning(),
+      values: (v: unknown) => ({
+        returning: () => { mockInsertValues(v); return mockInsertReturning(); },
       }),
     }),
   },
@@ -56,7 +57,13 @@ jest.mock('@/lib/utils/recipeParser', () => ({
   parseRecipeFromUrl: (...args: unknown[]) => mockParseRecipeFromUrl(...args),
 }));
 
+const mockParsePaprika = jest.fn();
+jest.mock('@/lib/utils/paprikaParser', () => ({
+  parsePaprikaHtml: (...args: unknown[]) => mockParsePaprika(...args),
+}));
+
 import { POST } from '../../recipes/import-url/route';
+import { POST as POST_PAPRIKA } from '../../recipes/import-paprika/route';
 
 const parentAuth = { userId: 'parent-1', role: 'parent' };
 
@@ -203,5 +210,51 @@ describe('POST /api/recipes/import-url', () => {
 
     const res = await POST(makeRequest({ url: 'https://example.com/recipe' }));
     expect(res.status).toBe(403);
+  });
+});
+
+describe('imported recipe images are http or https (#1535)', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockRequireAuth.mockResolvedValue(parentAuth);
+    mockRequireRole.mockReturnValue(null);
+    mockInsertReturning.mockResolvedValue([{ id: 'recipe-1' }]);
+  });
+
+  const page = (imageUrl: string) => ({
+    name: 'Soup', url: 'https://example.com/soup', ingredients: [], imageUrl,
+  });
+
+  it.each(['javascript:alert(1)', 'file:///etc/passwd', 'data:image/png;base64,AAAA'])(
+    'drops %p from a URL import, saved or previewed', async (imageUrl) => {
+      mockParseRecipeFromUrl.mockResolvedValue(page(imageUrl));
+      await POST(makeRequest({ url: 'https://example.com/soup' }));
+      expect(mockInsertValues.mock.calls[0][0].imageUrl).toBeNull();
+
+      mockParseRecipeFromUrl.mockResolvedValue(page(imageUrl));
+      const res = await POST(makeRequest({ url: 'https://example.com/soup', preview: true }));
+      expect((await res.json()).recipe.imageUrl).toBeUndefined();
+    },
+  );
+
+  it('keeps an https image and resolves a relative one against the page', async () => {
+    mockParseRecipeFromUrl.mockResolvedValue(page('/img/soup.jpg'));
+    await POST(makeRequest({ url: 'https://example.com/soup' }));
+    expect(mockInsertValues.mock.calls[0][0].imageUrl).toBe('https://example.com/img/soup.jpg');
+  });
+
+  it('drops a javascript: image from a Paprika import, and keeps an inlined photo', async () => {
+    mockParsePaprika.mockReturnValue([
+      { name: 'A', ingredients: [], imageUrl: 'javascript:alert(1)' },
+      { name: 'B', ingredients: [], imageUrl: 'data:image/jpeg;base64,AAAA' },
+      { name: 'C', ingredients: [], imageUrl: 'https://example.com/c.jpg' },
+    ]);
+    const res = await POST_PAPRIKA(new NextRequest('http://localhost:3000/api/recipes/import-paprika', {
+      method: 'POST',
+      body: JSON.stringify({ html: '<html></html>' }),
+    }));
+    expect(res.status).toBe(201);
+    const rows = mockInsertValues.mock.calls[0][0] as Array<{ imageUrl: string | null }>;
+    expect(rows.map((r) => r.imageUrl)).toEqual([null, 'data:image/jpeg;base64,AAAA', 'https://example.com/c.jpg']);
   });
 });

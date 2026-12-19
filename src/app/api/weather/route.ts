@@ -12,6 +12,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { optionalAuth } from '@/lib/auth';
+import { rateLimitGuard } from '@/lib/cache/rateLimit';
 import { fetchWeatherData, type LocationParam } from '@/lib/integrations/weather';
 import { getCached } from '@/lib/cache/redis';
 import { db } from '@/lib/db/client';
@@ -82,7 +83,10 @@ async function resolveUnits(): Promise<WeatherUnits> {
  */
 export async function GET(request: NextRequest) {
   // Weather is available to everyone - no auth required for read-only
-  const _auth = await optionalAuth();
+  const auth = await optionalAuth();
+  // The standard limit (#1535): a location not cached yet costs a call out.
+  const limited = await rateLimitGuard(auth?.userId ?? 'anonymous', 'weather');
+  if (limited) return limited;
 
   try {
     const { searchParams } = new URL(request.url);

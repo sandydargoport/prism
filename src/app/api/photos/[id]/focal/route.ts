@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { and, eq, isNull } from 'drizzle-orm';
-import { getDisplayAuth } from '@/lib/auth';
-import { screenKey } from '@/lib/auth/everydayAuth';
+import { requireEverydayAuth, screenKey } from '@/lib/auth/everydayAuth';
 import { rateLimitGuard } from '@/lib/cache/rateLimit';
 import { db } from '@/lib/db/client';
 import { photos } from '@/lib/db/schema';
@@ -15,13 +14,14 @@ const FOCAL_WRITES_PER_MINUTE = 20;
 /**
  * Store a photo's focal point (#956), found in the browser.
  *
- * Narrow on purpose, so a signed-out wall may call it: two numbers from 0 to
+ * An everyday change (#1535): a signed-in person, or, with the PIN setting
+ * off, one of this install's screens. Narrow on purpose: two numbers from 0 to
  * 1, written only while the photo has none (a found point is never replaced
  * from here), and a few a minute per screen.
  */
 export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  const auth = await getDisplayAuth();
-  if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  const auth = await requireEverydayAuth('photo_focal');
+  if (auth instanceof NextResponse) return auth;
 
   const limited = await rateLimitGuard(`focal:${await screenKey()}`, 'photo-focal', FOCAL_WRITES_PER_MINUTE, 60);
   if (limited) return limited;

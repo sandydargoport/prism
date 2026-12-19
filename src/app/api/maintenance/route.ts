@@ -121,7 +121,6 @@ export async function GET(request: NextRequest) {
  *   nextDue: string (required, YYYY-MM-DD format)
  *   assignedTo?: string (user UUID)
  *   notes?: string
- *   createdBy?: string (user UUID)
  * }
  */
 export async function POST(request: NextRequest) {
@@ -149,7 +148,6 @@ export async function POST(request: NextRequest) {
       nextDue,
       assignedTo,
       notes,
-      createdBy,
     } = validation.data;
 
     // Insert the reminder
@@ -164,7 +162,8 @@ export async function POST(request: NextRequest) {
         nextDue,
         assignedTo: assignedTo || null,
         notes: notes || null,
-        createdBy: createdBy || null,
+        // The owner is the signed-in caller, never a body field (#1535).
+        createdBy: auth.userId,
       })
       .returning();
 

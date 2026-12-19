@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, boolFilter, idFilter, intParam, oneOfFilter } from '@/lib/cache/listFilters';
 import { getDisplayAuth } from '@/lib/auth';
 import { withAuth } from '@/lib/api/withAuth';
 import { db } from '@/lib/db/client';
@@ -34,15 +35,21 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get('userId');
-    const completed = searchParams.get('completed');
-    const priority = searchParams.get('priority');
+    // Each filter is checked before it reaches the cache key (#1535).
+    const userId = idFilter(searchParams.get('userId'));
+    if (userId === INVALID) return badFilter('userId');
+    const completed = boolFilter(searchParams.get('completed'));
+    if (completed === INVALID) return badFilter('completed');
+    const priority = oneOfFilter(searchParams.get('priority'), ['high', 'medium', 'low'] as const);
+    if (priority === INVALID) return badFilter('priority');
     const dueBefore = searchParams.get('dueBefore');
     const dueAfter = searchParams.get('dueAfter');
-    const limit = Math.min(parseInt(searchParams.get('limit') || '50'), 100);
-    const offset = parseInt(searchParams.get('offset') || '0');
-    const sort = searchParams.get('sort') || 'dueDate';
-    const order = searchParams.get('order') || 'asc';
+    const limit = intParam(searchParams.get('limit'), 50, 1, 100);
+    const offset = intParam(searchParams.get('offset'), 0, 0, 100000);
+    const sort = oneOfFilter(searchParams.get('sort'), ['dueDate', 'priority', 'createdAt', 'title'] as const);
+    if (sort === INVALID) return badFilter('sort');
+    const order = oneOfFilter(searchParams.get('order'), ['asc', 'desc'] as const);
+    if (order === INVALID) return badFilter('order');
 
     const timeZone = dueBefore || dueAfter ? await getHouseholdTimezone() : null;
     const dueBeforeKey = dueBefore && timeZone ? dueBoundKey(dueBefore, timeZone) : null;
@@ -54,7 +61,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const cacheKey = `tasks:${userId ?? 'all'}:${completed ?? 'any'}:${priority ?? 'any'}:${dueBeforeKey ?? ''}:${dueAfterKey ?? ''}:${sort}:${order}:${limit}:${offset}`;
+    const cacheKey = `tasks:${userId ?? 'all'}:${completed ?? 'any'}:${priority ?? 'any'}:${dueBeforeKey ?? ''}:${dueAfterKey ?? ''}:${sort ?? 'dueDate'}:${order ?? 'asc'}:${limit}:${offset}`;
 
     const result = await getCached(cacheKey, async () => {
       const conditions = [];
@@ -64,11 +71,11 @@ export async function GET(request: NextRequest) {
       }
 
       if (completed !== null) {
-        conditions.push(eq(tasks.completed, completed === 'true'));
+        conditions.push(eq(tasks.completed, completed));
       }
 
       if (priority) {
-        conditions.push(eq(tasks.priority, priority as 'high' | 'medium' | 'low'));
+        conditions.push(eq(tasks.priority, priority));
       }
 
       if (dueBeforeKey) {

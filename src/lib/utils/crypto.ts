@@ -113,3 +113,12 @@ export function isEncrypted(value: string): boolean {
     return false;
   }
 }
+
+/**
+ * Store a token sent in a request body the way the OAuth callbacks do:
+ * encrypted with encrypt(). Empty or non-string values become null (#1535).
+ */
+export function encryptTokenInput(value: unknown): string | null {
+  if (typeof value !== 'string' || value === '') return null;
+  return encrypt(value);
+}

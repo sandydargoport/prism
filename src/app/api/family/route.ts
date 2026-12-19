@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, oneOfFilter } from '@/lib/cache/listFilters';
 import { requireSettingsPin } from '@/lib/auth/settingsAuth';
 import { isEmail } from '@/lib/utils/isEmail';
 import { requireAuth, requireRole, optionalAuth } from '@/lib/auth';
@@ -15,6 +16,7 @@ import { DEFAULT_PIN_LENGTH } from '@/lib/constants';
 import { PASSCODE_LENGTH_OPTIONS, describePin, isPinKind, lengthAllowed, lengthBounds, pinMatches, pinNoun, type PinKind } from '@/lib/auth/pinKind';
 import { setupWindowOpen } from '@/lib/setup';
 import { isHexColor } from '@/lib/constants/memberColors';
+import { AVATAR_URL_ERROR, isMemberAvatarUrl } from '@/lib/constants/memberAvatar';
 import type { PublicMemberField } from './publicShape';
 
 interface FamilyMemberResponse {
@@ -161,7 +163,9 @@ export async function GET(request: NextRequest) {
     // Authenticated: return full data including UUIDs (existing behaviour).
     // -----------------------------------------------------------------------
     const { searchParams } = new URL(request.url);
-    const role = searchParams.get('role');
+    // Checked before it reaches the cache key (#1535).
+    const role = oneOfFilter(searchParams.get('role'), ['parent', 'child', 'guest'] as const);
+    if (role === INVALID) return badFilter('role');
     const cacheKey = role ? `family:role:${role}` : 'family:all';
 
     const data = await getCached(cacheKey, async () => {
@@ -182,7 +186,7 @@ export async function GET(request: NextRequest) {
         .orderBy(...memberOrder);
 
       let filteredResults = results;
-      if (role && ['parent', 'child', 'guest'].includes(role)) {
+      if (role) {
         filteredResults = results.filter((u) => u.role === role);
       }
 
@@ -273,6 +277,10 @@ export async function POST(request: NextRequest) {
         { error: 'Color must be a valid hex color (e.g., #3B82F6)' },
         { status: 400 }
       );
+    }
+
+    if (body.avatarUrl !== undefined && !isMemberAvatarUrl(body.avatarUrl)) {
+      return NextResponse.json({ error: AVATAR_URL_ERROR }, { status: 400 });
     }
 
     // Per-member PIN length: an explicit, valid `pinLength` on the request

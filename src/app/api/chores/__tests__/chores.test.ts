@@ -105,12 +105,18 @@ describe('GET /api/chores', () => {
     expect(body.chores[0].id).toBe('chore-1');
   });
 
+  it('refuses an assignedTo that is not an id, before it reaches the cache key (#1535)', async () => {
+    const res = await GET(new NextRequest('http://localhost:3000/api/chores?assignedTo=x%3Aflood-1'));
+    expect(res.status).toBe(400);
+    expect(mockGetCached).not.toHaveBeenCalled();
+  });
+
   it('uses cache with correct key', async () => {
     mockGetCached.mockResolvedValue({ chores: [] });
-    const req = new NextRequest('http://localhost:3000/api/chores?assignedTo=child-1&enabled=true');
+    const req = new NextRequest('http://localhost:3000/api/chores?assignedTo=00000000-0000-4000-8000-0000000000c1&enabled=true');
     await GET(req);
     expect(mockGetCached).toHaveBeenCalledWith(
-      expect.stringContaining('child-1'),
+      expect.stringContaining('00000000-0000-4000-8000-0000000000c1'),
       expect.any(Function),
       expect.any(Number)
     );

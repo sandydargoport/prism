@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { intParam } from '@/lib/cache/listFilters';
 import { db } from '@/lib/db/client';
 import { recipes, users } from '@/lib/db/schema';
 import { eq, desc, ilike, or, sql } from 'drizzle-orm';
@@ -107,8 +108,9 @@ export async function GET(request: NextRequest) {
     const category = searchParams.get('category');
     const cuisine = searchParams.get('cuisine');
     const favorite = searchParams.get('favorite');
-    const limit = parseInt(searchParams.get('limit') || '50', 10);
-    const offset = parseInt(searchParams.get('offset') || '0', 10);
+    // Checked numbers only reach the cache key (#1535).
+    const limit = intParam(searchParams.get('limit'), 50, 1, 500);
+    const offset = intParam(searchParams.get('offset'), 0, 0, 100000);
 
     // Only cache if no search/filters
     if (!search && !category && !cuisine && !favorite) {

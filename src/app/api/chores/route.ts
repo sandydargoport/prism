@@ -14,6 +14,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, idFilter } from '@/lib/cache/listFilters';
 import { requireAuth, requireRole, getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { chores, users, choreCompletions, pets } from '@/lib/db/schema';
@@ -40,7 +41,9 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const assignedTo = searchParams.get('assignedTo');
+    // Checked before it reaches the cache key (#1535).
+    const assignedTo = idFilter(searchParams.get('assignedTo'));
+    if (assignedTo === INVALID) return badFilter('assignedTo');
     const enabledOnly = searchParams.get('enabled') !== 'false';
     // When true, return future-dated chores too (calendar overlay needs them
     // so a chore dragged onto a date later this month doesn't disappear).

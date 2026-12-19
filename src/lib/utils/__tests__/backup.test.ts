@@ -12,7 +12,22 @@ jest.mock('fs/promises', () => ({
   unlink: jest.fn().mockResolvedValue(undefined),
 }));
 
+jest.mock('fs', () => {
+  const { Readable } = jest.requireActual('stream');
+  return { createReadStream: jest.fn(() => Readable.from([Buffer.from('SELECT 1;')])) };
+});
+
 jest.mock('child_process', () => ({
+  spawn: jest.fn(() => {
+    const { EventEmitter } = jest.requireActual('events');
+    const { Writable } = jest.requireActual('stream');
+    const proc = new EventEmitter();
+    proc.stderr = new EventEmitter();
+    proc.kill = jest.fn();
+    proc.stdin = new Writable({ write: (_c: unknown, _e: unknown, cb: () => void) => cb() });
+    proc.stdin.on('finish', () => proc.emit('close', 0));
+    return proc;
+  }),
   exec: jest.fn((_cmd: string, _opts: unknown, cb: (err: Error | null, result: { stdout: string; stderr: string }) => void) => {
     cb(null, { stdout: '', stderr: '' });
   }),
@@ -58,6 +73,31 @@ describe('restoreBackup — path traversal defense', () => {
   it('accepts valid .sql filename', async () => {
     const result = await restoreBackup('prism_2026-03-15.sql');
     expect(result.error).not.toBe('Invalid filename');
+  });
+
+  it.each(['prism_$(touch x).sql', 'a"b.sql.gz', 'prism`id`.sql', 'notes.txt', 'prism backup.sql', '-c.sql'])(
+    'refuses %p, a name outside the backup pattern, before running anything (#1535)',
+    async (name) => {
+      const { spawn, exec } = await import('child_process');
+      const result = await restoreBackup(name);
+      expect(result).toEqual({ success: false, error: 'Invalid filename' });
+      expect(spawn).not.toHaveBeenCalled();
+      expect(exec).not.toHaveBeenCalled();
+    },
+  );
+
+  it('runs psql without a shell and keeps the file path off the command line (#1535)', async () => {
+    const { spawn, exec } = await import('child_process');
+    const { createReadStream } = await import('fs');
+    const result = await restoreBackup('prism_2026-03-15.sql');
+    expect(result).toEqual({ success: true });
+    expect(exec).not.toHaveBeenCalled();
+    expect(spawn).toHaveBeenCalledTimes(1);
+    const [cmd, args, opts] = (spawn as unknown as jest.Mock).mock.calls[0];
+    expect(cmd).toBe('psql');
+    expect(args.join(' ')).not.toContain('prism_2026-03-15');
+    expect(opts.shell).toBeUndefined();
+    expect(createReadStream).toHaveBeenCalledWith('/app/backups/prism_2026-03-15.sql');
   });
 
   it('fails when DB_PASSWORD is not set', async () => {

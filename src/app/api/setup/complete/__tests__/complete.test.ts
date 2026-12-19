@@ -17,6 +17,18 @@ let inserted: Array<{ table: string; values: Record<string, unknown> }> = [];
 let updated: string[] = [];
 let updatedValues: Record<string, unknown> = {};
 
+const mockSetup = { open: true as boolean };
+const mockAuth: { current: unknown } = { current: null };
+jest.mock('@/lib/setup', () => ({ setupWindowOpen: () => Promise.resolve(mockSetup.open) }));
+jest.mock('@/lib/auth', () => {
+  const { NextResponse } = jest.requireActual('next/server');
+  return {
+    requireAuth: () =>
+      Promise.resolve(mockAuth.current ?? NextResponse.json({ error: 'Unauthorized' }, { status: 401 })),
+    requireRole: jest.requireActual('@/lib/auth/requireAuth').requireRole,
+  };
+});
+
 jest.mock('@/lib/db/schema', () => ({
   settings: { __table: 'settings', key: 'key' },
   users: { __table: 'users', id: 'id', role: 'role', sortOrder: 'sortOrder', createdAt: 'createdAt' },
@@ -69,6 +81,36 @@ beforeEach(() => {
   inserted = [];
   updated = [];
   updatedValues = {};
+  mockSetup.open = true;
+  mockAuth.current = null;
+});
+
+describe('POST /api/setup/complete once setup is finished (#1535)', () => {
+  beforeEach(() => {
+    mockSetup.open = false;
+    state.settings.setupComplete = { completedAt: '2026-01-01T00:00:00Z' };
+  });
+
+  it('refuses a caller with no session', async () => {
+    const res = await POST();
+    expect(res.status).toBe(401);
+    expect(updated).toEqual([]);
+    expect(inserted).toEqual([]);
+  });
+
+  it('refuses a child', async () => {
+    mockAuth.current = { userId: 'child-1', role: 'child' };
+    const res = await POST();
+    expect(res.status).toBe(403);
+    expect(updated).toEqual([]);
+  });
+
+  it('lets a parent run it', async () => {
+    mockAuth.current = { userId: 'parent-1', role: 'parent' };
+    const res = await POST();
+    expect(res.status).toBe(200);
+    expect(updated).toEqual(['setupComplete']);
+  });
 });
 
 describe('POST /api/setup/complete', () => {
@@ -137,6 +179,8 @@ describe('POST /api/setup/complete', () => {
     });
 
     it('leaves an install that already finished setup exactly as it is', async () => {
+      mockSetup.open = false;
+      mockAuth.current = { userId: 'parent-1', role: 'parent' };
       state.settings.setupComplete = { completedAt: '2026-01-01T00:00:00Z' };
       await POST();
       expect(insertedLayouts()).toEqual([]);

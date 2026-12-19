@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { photoSources } from '@/lib/db/schema';
-import { sql } from 'drizzle-orm';
+import { photoSourceColumns } from './columns';
 import { logError } from '@/lib/utils/logError';
 import { encrypt } from '@/lib/utils/crypto';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
@@ -22,18 +22,7 @@ export async function GET() {
 
   try {
     const sources = await db
-      .select({
-        id: photoSources.id,
-        type: photoSources.type,
-        name: photoSources.name,
-        priority: photoSources.priority,
-        onedriveFolderId: photoSources.onedriveFolderId,
-        enabled: photoSources.enabled,
-        lastSynced: photoSources.lastSynced,
-        syncErrors: photoSources.syncErrors,
-        createdAt: photoSources.createdAt,
-        photoCount: sql<number>`(SELECT count(*)::int FROM photos WHERE photos.source_id = photo_sources.id)`,
-      })
+      .select(photoSourceColumns())
       .from(photoSources)
       // Order by dedup priority (lower = preferred) so the settings list
       // reads top-to-bottom as the preference order, then createdAt as a

@@ -13,6 +13,7 @@
  */
 
 import { NextRequest, NextResponse } from 'next/server';
+import { INVALID, badFilter, dateFilter } from '@/lib/cache/listFilters';
 import { requireAuth, getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { meals, users } from '@/lib/db/schema';
@@ -42,12 +43,16 @@ export async function GET(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const weekOf = searchParams.get('weekOf');
+    // Each date is checked before it reaches the cache key (#1535).
+    const weekOf = dateFilter(searchParams.get('weekOf'));
+    if (weekOf === INVALID) return badFilter('weekOf');
     // Preferred: an absolute date range [from, to] for the visible week. This
     // is stable across "week starts on" changes, unlike weekOf. weekOf is still
     // accepted for older callers.
-    const from = searchParams.get('from');
-    const to = searchParams.get('to');
+    const from = dateFilter(searchParams.get('from'));
+    const to = dateFilter(searchParams.get('to'));
+    if (from === INVALID) return badFilter('from');
+    if (to === INVALID) return badFilter('to');
 
     // Repeating meals (#1572) are made ahead of the dates being read.
     const through = from && to ? to : weekOf ? format(addDays(parseISO(weekOf), 6), 'yyyy-MM-dd') : null;
