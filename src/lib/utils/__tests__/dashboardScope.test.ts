@@ -62,7 +62,7 @@ describe('scopedHref', () => {
   it('covers every destination the navigation offers except settings', () => {
     for (const href of ['/calendar', '/tasks', '/chores', '/goals', '/shopping',
       '/meals', '/recipes', '/messages', '/photos', '/wishes', '/babysitter',
-      '/travel', '/weekend']) {
+      '/travel', '/weekend', '/maintenance']) {
       expect(scopedHref(href, '/d/kitchen')).toBe(`/d/kitchen${href}`);
     }
   });

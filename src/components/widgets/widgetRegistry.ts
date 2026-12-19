@@ -17,6 +17,7 @@ const BusTrackingWidget = lazy(() => import('./BusTrackingWidget').then(m => ({ 
 const NowNextWidget = lazy(() => import('./NowNextWidget').then(m => ({ default: m.NowNextWidget })));
 const CountdownWidget = lazy(() => import('./CountdownWidget').then(m => ({ default: m.CountdownWidget })));
 const TravelWidget = lazy(() => import('./TravelWidget').then(m => ({ default: m.TravelWidget })));
+const MaintenanceWidget = lazy(() => import('./MaintenanceWidget').then(m => ({ default: m.MaintenanceWidget })));
 
 export interface WidgetProps {
   className?: string;
@@ -199,6 +200,16 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     minH: 8,
     defaultW: 12,
     defaultH: 12,
+  },
+  maintenance: {
+    component: MaintenanceWidget,
+    label: 'Maintenance',
+    icon: 'Wrench',
+    minW: 8,
+    minH: 5,
+    defaultW: 12,
+    defaultH: 10,
+    canBeEmpty: true,
   },
 };
 
