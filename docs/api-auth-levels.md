@@ -18,7 +18,7 @@ The guard each API handler calls, read from the code.
 
 A handler that lists more than one level calls each guard on a different branch.
 
-212 routes, 324 handlers.
+214 routes, 328 handlers.
 
 | Route | Method | Level |
 |---|---|---|
@@ -132,6 +132,10 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/chores/[id]/complete` | DELETE | Parent (canApproveChores), Everyday |
 | `/api/chores/[id]/postpone` | POST | Everyday |
 | `/api/chores/[id]/skip` | POST | Parent (canApproveChores) |
+| `/api/chores/categories` | GET | Display |
+| `/api/chores/categories` | POST | Parent (canAssignChores) |
+| `/api/chores/categories/[key]` | PATCH | Parent (canAssignChores) |
+| `/api/chores/categories/[key]` | DELETE | Parent (canAssignChores) |
 | `/api/chores/completions` | GET | Display |
 | `/api/displays` | GET | Display, Screen |
 | `/api/displays` | POST | Parent (canManageUsers), Screen |
@@ -194,7 +198,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/layouts/[id]` | DELETE | Parent (canModifySettings) |
 | `/api/layouts/[id]/default` | POST | Parent (canModifySettings) |
 | `/api/location-search` | GET | Optional |
-| `/api/maintenance` | GET | Auth |
+| `/api/maintenance` | GET | Display |
 | `/api/maintenance` | POST | Auth |
 | `/api/maintenance/[id]` | GET | Auth |
 | `/api/maintenance/[id]` | PATCH | Auth |
