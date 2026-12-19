@@ -223,13 +223,16 @@ jobs:
 
       # include-hidden-files: `.next` starts with a dot, and upload-artifact
       # leaves hidden paths out by default. The webpack cache is not needed
-      # to serve the build.
+      # to serve the build. public/twemoji/ is copied in by the build and is
+      # not in git, so it travels too; with two roots the artifact is rooted
+      # at the repo, so the browser jobs download it to `.`.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: next-build
           path: |
             .next/
             !.next/cache/
+            public/twemoji/
           include-hidden-files: true
           retention-days: 1
           if-no-files-found: error
@@ -324,7 +327,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: next-build
-          path: .next
+          path: .
 
       - name: Run e2e modality suite
         run: npx playwright test e2e/reverse-proxy.spec.ts e2e/mobile-pwa-settings.spec.ts e2e/display-registry.spec.ts --reporter=list
@@ -448,7 +451,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: next-build
-          path: .next
+          path: .
 
       - name: Run browser specs (shard ${{ matrix.shard }} of 2)
         run: |
@@ -551,7 +554,7 @@ jobs:
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
         with:
           name: next-build
-          path: .next
+          path: .
 
       # Detect whether Linux baselines have been captured yet. Until they
       # are, the compare run would fail every push because Playwright reports

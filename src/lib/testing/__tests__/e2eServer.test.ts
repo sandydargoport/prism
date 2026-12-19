@@ -36,11 +36,14 @@ describe('the browser-test server', () => {
     const job = (name: string) => ci.split(new RegExp(`^  ${name}:`, 'm'))[1]?.split(/^  [a-z0-9-]+:$/m)[0] ?? '';
     expect(job('build')).toMatch(/run: npm run build\b/);
     expect(job('build')).toMatch(/upload-artifact@[\s\S]*name: next-build[\s\S]*include-hidden-files: true/);
+    // The emoji images are copied into public/ by the build and are not in git,
+    // so they travel with the build or every emoji is missing in the browser jobs.
+    expect(job('build')).toMatch(/name: next-build\n\s+path: \|\n[\s\S]*?public\/twemoji\//);
     for (const name of ['e2e-modality', 'e2e-pages', 'visual-regression']) {
       const body = job(name);
       expect({ name, builds: /npm run build/.test(body) }).toEqual({ name, builds: false });
       expect({ name, needsBuild: /needs: \[[^\]]*\bbuild\b/.test(body) }).toEqual({ name, needsBuild: true });
-      const download = body.search(/download-artifact@[0-9a-f]{40}  # v\d+\.\d+\.\d+\n\s+with:\n\s+name: next-build\n\s+path: \.next/);
+      const download = body.search(/download-artifact@[0-9a-f]{40}  # v\d+\.\d+\.\d+\n\s+with:\n\s+name: next-build\n\s+path: \.\n/);
       expect({ name, downloads: download >= 0 }).toEqual({ name, downloads: true });
       expect(download).toBeLessThan(body.indexOf('npx playwright test'));
     }
