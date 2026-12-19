@@ -4,6 +4,8 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.34.0] – 2026-12-19
+
 ### Added
 - **Update from Settings.** On a Docker install, **Settings > About > Update now** updates Prism in one click after `sudo ./scripts/install-updater.sh` is run once on the computer Prism runs on. Prism only asks for the update; a watcher on that computer runs it, so the app gets no Docker access. Without the watcher the card shows the command, and a Home Assistant add-on points to Home Assistant's own Update and Auto update. ([#1584](https://github.com/sandydargoport/prism/issues/1584))
 - **Countdown widget.** A new dashboard widget shows the days until a date, or the days since it, counted in the household time zone. The date is typed in or taken from a calendar event, and an option counts the last day in hours. ([#1231](https://github.com/sandydargoport/prism/issues/1231))
@@ -18,13 +20,14 @@ All notable changes to Prism are documented in this file.
 - **Clearer glass on the Photo look.** Cards over a photo in light mode are lighter and clearer, so more of the photo shows through while text stays readable. ([#1179](https://github.com/sandydargoport/prism/issues/1179))
 - **Hardening batch.** Photo source updates return only the listed columns, source tokens from a request are stored encrypted, backup restore no longer uses a shell, and several routes check their inputs, sessions and rate limits more strictly. ([#1535](https://github.com/sandydargoport/prism/issues/1535))
 
-### Internal
-- **API auth levels from the code.** docs/api-auth-levels.md is now generated from the guard each route handler calls, and Repo hygiene fails when it is stale or a handler is unguarded and not allowlisted. ([#1532](https://github.com/sandydargoport/prism/issues/1532))
-- **Voice typing on a wall display.** The https guide and Help now explain what the keyboard's mic key needs on a kiosk opened by an http:// address: Google Chrome, the secure-origin flag, a reboot and a microphone. ([#1508](https://github.com/sandydargoport/prism/issues/1508))
-
 ### Fixed
 - **Adding a shopping item on a tablet works.** Shopping's "Add an item" box has a **+** button to tap, and Enter on Prism's own on-screen keyboard now submits the field it is in, as a hardware Enter does, so other fields that add on Enter work from that keyboard too. ([#1585](https://github.com/sandydargoport/prism/issues/1585))
 - **A screen setting changed during a sync is kept.** On a named screen, a setting changed while the screen was sending its settings to the server could be put back to the old value and never sent. It is now kept and sent on the next round.
+
+### Internal
+- **API auth levels from the code.** docs/api-auth-levels.md is now generated from the guard each route handler calls, and Repo hygiene fails when it is stale or a handler is unguarded and not allowlisted. ([#1532](https://github.com/sandydargoport/prism/issues/1532))
+- **Voice typing on a wall display.** The https guide and Help now explain what the keyboard's mic key needs on a kiosk opened by an http:// address: Google Chrome, the secure-origin flag, a reboot and a microphone. ([#1508](https://github.com/sandydargoport/prism/issues/1508))
+- **CI builds the app once.** Each pull request's run builds the app in one job and the browser test jobs share it, and browser tests answer weather from a stand-in instead of the live service, so an outage there no longer fails CI. ([#1534](https://github.com/sandydargoport/prism/issues/1534))
 
 ## [1.33.1] – 2026-12-19
 
