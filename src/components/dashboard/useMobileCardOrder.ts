@@ -15,6 +15,7 @@ const DEFAULT_ORDER = [
   'recipes',
   'messages',
   'birthdays',
+  'countdown',
   'points',
   'wishes',
   'photos',

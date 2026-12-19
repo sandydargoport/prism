@@ -425,7 +425,7 @@ function ScreensaverGrid() {
     const reg = WIDGET_REGISTRY[w.i];
     if (!reg) return null;
     const Component = reg.component;
-    const rawProps = { ...widgetProps[w.i] || {}, gridW: w.w, gridH: w.h };
+    const rawProps = { ...widgetProps[w.i] || {}, gridW: w.w, gridH: w.h, ...(w.settings ? { settings: w.settings } : {}) };
     // Strip interactive callbacks — screensaver widgets are display-only
     const {
       onAddClick, onAddMeal, onListChange, onItemToggle, onTaskToggle,

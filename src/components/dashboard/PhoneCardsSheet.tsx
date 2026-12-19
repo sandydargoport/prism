@@ -22,6 +22,7 @@ export const PHONE_CARDS: { id: string; label: string }[] = [
   { id: 'recipes', label: 'Recipes' },
   { id: 'messages', label: 'Messages' },
   { id: 'birthdays', label: 'Birthdays' },
+  { id: 'countdown', label: 'Countdown' },
   { id: 'points', label: 'Goals' },
   { id: 'wishes', label: 'Wishes' },
   { id: 'photos', label: 'Photos' },
