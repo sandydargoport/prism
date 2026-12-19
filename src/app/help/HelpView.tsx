@@ -577,6 +577,8 @@ function ChoresHelp() {
         <Li>A parent approves. Points are awarded and the next due date advances</Li>
         <Li>If a parent completes it, it&apos;s auto-approved</Li>
       </Ul>
+      <H2>Categories</H2>
+      <P>A chore&apos;s category sets the emoji on its row and in the Category filter. Parents can change them under <Go>Chores &gt; &hellip; &gt; Manage categories</Go>: tap an emoji to pick another, for the built-in categories too, add a category with a name and an emoji, rename one you added, or delete it. Deleting a category moves its chores to Other.</P>
       <H2>Chores for Pets</H2>
       <P>Add pets in <Go>Settings &gt; Family Members</Go>, under Pets. A chore or reminder can then be <strong>For</strong> a pet: a person does it, and the pet is who it is for. A daily chore can be done up to four times a day (<strong>Times a day</strong>), for feeding morning and evening. <strong>Pets, done today</strong> on the Chores page shows who did each one and when.</P>
       <H2>Reset Day</H2>

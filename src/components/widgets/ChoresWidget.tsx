@@ -44,6 +44,7 @@ import { isLate, formatReminderTime, petTickLine, householdClock } from '@/lib/u
 import { addDaysToKey } from '@/lib/utils/zonedDate';
 import { useDisplayToday } from '@/components/providers';
 import { useNow } from '@/lib/hooks/useNow';
+import { useChoreCategories } from '@/lib/hooks/useChoreCategories';
 export type { Chore };
 
 /**
@@ -245,7 +246,8 @@ function ChoreItem({
   const isPendingApproval = !!chore.pendingApproval;
 
   // Get category emoji
-  const categoryEmoji = getCategoryEmoji(chore.category);
+  const { emojiFor } = useChoreCategories();
+  const categoryEmoji = emojiFor(chore.category);
 
   // The whole row is the tap target, as the Tasks page and recipe
   // ingredients are: a tap completes the chore (approves it when it is
@@ -424,26 +426,4 @@ function formatFrequency(frequency: string, customIntervalDays?: number): string
   }
 }
 
-/**
- * GET CATEGORY EMOJI
- * Returns an emoji for the chore category.
- */
-function getCategoryEmoji(category: string): string {
-  switch (category) {
-    case 'cleaning':
-      return '🧹';
-    case 'laundry':
-      return '🧺';
-    case 'dishes':
-      return '🍽️';
-    case 'yard':
-      return '🌿';
-    case 'pets':
-      return '🐾';
-    case 'trash':
-      return '🗑️';
-    default:
-      return '✨';
-  }
-}
 
