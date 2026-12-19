@@ -117,7 +117,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@discordapp/twemoji": "^16.0.1",
+    "@discordapp/twemoji": "^17.0.3",
     "@eslint/eslintrc": "^3.3.7",
     "@next/bundle-analyzer": "^16.4.6",
     "@playwright/test": "^1.65.1",
