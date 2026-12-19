@@ -53,4 +53,21 @@ describe('Settings → Features and the dock', () => {
     expect(box('/meals').checked).toBe(true);
     expect(box('/recipes').disabled).toBe(true);
   });
+
+  it('moves a page along the dock with the arrows, keeping a switched-off page (#1174)', async () => {
+    saved.dockPages = ['/', '/calendar', '/goals', '/tasks', '/chores'];
+    saved.hiddenPages = ['/goals'];
+    const dock = renderHook(() => useHiddenPages());
+    render(<FeaturesSection />);
+    await waitFor(() => expect(screen.getByTestId('dock-order')).toBeTruthy());
+    const order = () => Array.from(document.querySelectorAll('[data-dock-order]')).map((e) => e.getAttribute('data-dock-order'));
+    expect(order()).toEqual(['/calendar', '/tasks', '/chores']);
+    expect((screen.getByLabelText('Move Calendar earlier') as HTMLButtonElement).disabled).toBe(true);
+
+    act(() => { fireEvent.click(screen.getByLabelText('Move Chores earlier')); });
+    expect(order()).toEqual(['/calendar', '/chores', '/tasks']);
+    act(() => { fireEvent.click(screen.getByLabelText('Move Calendar later')); });
+    expect(order()).toEqual(['/chores', '/calendar', '/tasks']);
+    expect(dock.result.current.dockPages).toEqual(['/', '/chores', '/goals', '/calendar', '/tasks']);
+  });
 });
