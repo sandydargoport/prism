@@ -49,6 +49,9 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { PageLoader } from '@/components/ui/spinner';
 import { useMealsViewData } from './useMealsViewData';
 import { useMealTouchDrag } from './useMealTouchDrag';
+import { DayForecast } from './DayForecast';
+import { useWeather } from '@/lib/hooks/useWeather';
+import type { ForecastDay } from '@/components/widgets/WeatherWidget';
 import { useRecipes, type Recipe } from '@/lib/hooks/useRecipes';
 import { useAuth } from '@/components/providers';
 import type { Meal } from '@/types';
@@ -71,6 +74,7 @@ function getMealTypeEmoji(mealType: string): string {
 export function MealsView() {
   const isMobile = useIsMobile();
   const { requireAuth } = useAuth();
+  const { data: weather } = useWeather();
   const {
     weekStartsOn, today, currentWeek, weekOfString, loading,
     showAddModal, setShowAddModal,
@@ -200,7 +204,7 @@ export function MealsView() {
                 const isDayToday = format(dayDate, 'yyyy-MM-dd') === format(today, 'yyyy-MM-dd');
                 const isPast = isBefore(dayDate, today) && !isDayToday;
                 return (
-                  <DayRow key={day} day={day} date={dayDate} meals={dayMeals} isToday={isDayToday} isPast={isPast}
+                  <DayRow key={day} day={day} date={dayDate} meals={dayMeals} isToday={isDayToday} isPast={isPast} forecast={weather?.forecast}
                     isTomorrow={format(dayDate, 'yyyy-MM-dd') === format(addDays(today, 1), 'yyyy-MM-dd')}
                     recipeImage={(id) => recipes.find((r) => r.id === id)?.imageUrl ?? null}
                     onAddMeal={() => handleAddWithAuth(day)}
@@ -242,8 +246,8 @@ export function MealsView() {
 }
 
 
-function DayRow({ day, date, meals, isToday, isTomorrow, isPast, recipeImage, onAddMeal, onMarkCooked, onUnmarkCooked, onEdit, onDelete, onDropMeal }: {
-  day: Meal['dayOfWeek']; date: Date; meals: Meal[]; isToday: boolean; isTomorrow?: boolean; isPast: boolean;
+function DayRow({ day, date, meals, isToday, isTomorrow, isPast, forecast, recipeImage, onAddMeal, onMarkCooked, onUnmarkCooked, onEdit, onDelete, onDropMeal }: {
+  day: Meal['dayOfWeek']; date: Date; meals: Meal[]; isToday: boolean; isTomorrow?: boolean; isPast: boolean; forecast?: ForecastDay[];
   recipeImage?: (recipeId: string) => string | null;
   onAddMeal: () => void; onMarkCooked: (id: string) => void; onUnmarkCooked: (id: string) => void;
   onEdit: (meal: Meal) => void; onDelete: (id: string) => void; onDropMeal: (id: string, day: Meal['dayOfWeek']) => void;
@@ -268,6 +272,7 @@ function DayRow({ day, date, meals, isToday, isTomorrow, isPast, recipeImage, on
             {isToday ? 'Today' : isTomorrow ? 'Tomorrow' : day}
           </h3>
           <span className="text-caption text-muted-foreground">{format(date, 'MMM d')}</span>
+          <DayForecast date={date} isPast={isPast} forecast={forecast} />
         </div>
         <Button variant="ghost" size="sm" onClick={onAddMeal} className="h-7 text-xs"><Plus className="h-3 w-3 mr-1" /> Add</Button>
       </div>

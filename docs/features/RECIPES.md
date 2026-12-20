@@ -185,6 +185,7 @@ Recipes connect to meals on the weekly Meals planner:
 
 - In the Add/Edit Meal window, the **Recipe** picker is a dropdown you can search.
 - Choosing a recipe fills in the meal name, description, prep time, cook time and recipe URL.
+- With weather set up, each day from today on shows its forecast (weather icon and high/low) beside the date, so the week can be planned around the weather. Past days and days beyond the forecast show none.
 - Marking a meal **cooked** adds one to the linked recipe's `timesMade` count and updates `lastMadeAt`.
 
 You can also plan a meal from the recipe itself. The detail window has a small **Add to Meal Plan** calendar covering two weeks. Pick a day, choose a meal type (Breakfast, Lunch, Dinner or Snack, with Dinner chosen to start with) and tap **Add to Plan** to put the recipe on the meal planner.
