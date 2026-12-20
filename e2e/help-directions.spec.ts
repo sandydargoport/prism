@@ -3,7 +3,7 @@
  *
  * Help writes the way to a control as the steps a person takes, such as
  * More > Edit layout > Screen > When idle, and marks each one with <Go>. This
- * reads every <Go> in HelpView.tsx and follows it in the app: the first step
+ * reads every <Go> in the Help section files and follows it in the app: the first step
  * opens a place (Settings, More, Calendar), each later step must be on the
  * screen as a control, heading or label, and the steps before the last are
  * pressed. A step that is renamed, moved or removed fails here, naming the
@@ -18,7 +18,7 @@ import { waitForQuiet } from './helpers/network';
 
 type Direction = { steps: string[]; text: string; phone: boolean };
 
-const HELP = path.join(__dirname, '..', 'src', 'app', 'help', 'HelpView.tsx');
+const HELP_DIR = path.join(__dirname, '..', 'src', 'app', 'help', 'sections');
 
 const decode = (s: string) => s
   // The only markup inside a <Go> is <strong>.
@@ -46,7 +46,10 @@ export function readDirections(source: string): Direction[] {
   return [...out.values()];
 }
 
-const directions = readDirections(fs.readFileSync(HELP, 'utf8'));
+const directions = readDirections(
+  fs.readdirSync(HELP_DIR).filter(f => f.endsWith('.tsx')).sort()
+    .map(f => fs.readFileSync(path.join(HELP_DIR, f), 'utf8')).join('\n'),
+);
 
 /** Steps Help names by what they are rather than by their words. */
 const ALIASES: Record<string, string> = {
