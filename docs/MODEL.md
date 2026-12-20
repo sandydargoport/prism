@@ -58,6 +58,7 @@ Editor directions start at the editor of a screen, for example Editor > Screen >
 |---|---|---|---|
 | Name | `displays.name` | unchanged | Editor > Screen > This screen (saves on Done) |
 | Normally (what it shows) | `displays.dashboard_id`, null for the household's dashboard | unchanged | Editor > Screen > Shows > Normally |
+| When upright (shown while taller than wide) | `displays.portrait_dashboard_id`, null for the same as Normally | new (#1569) | Editor > Screen > Shows > When upright |
 | Switches (set times, bus time) | `displays.switches` | unchanged | Editor > Screen > Shows |
 | Stays awake, per switch | `staysAwake` on each entry of `displays.switches`; absent is on for bus time, off for set times | unchanged | Editor > Screen > Shows, in the switch's row |
 | Idle after | screen key `prism-screensaver-timeout` | unchanged | Editor > Screen > When idle |

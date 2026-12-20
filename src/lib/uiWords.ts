@@ -15,6 +15,7 @@ export const UI_WORDS = [
   'When idle',
   'Idle after 2 min',
   'Normally',
+  'When upright',
   'Editing',
   'The dashboard, quieter',
   'A photo frame',

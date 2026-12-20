@@ -174,7 +174,7 @@ describe('the Screen tab (#1326, #1349)', () => {
     expect(sheet.querySelector('[data-screen-scope]')!.textContent).toBe('Kitchen · This screen');
     expect(sentence()).toBe('Kitchen shows Bus. Mon to Fri, 16:00 to 18:00 it shows Home. Idle for 2 minutes, it becomes a photo frame. At night nothing changes.');
     // Normally first, then the switch, each with its swatch, name, words and Edit.
-    expect(Array.from(sheet.querySelectorAll('[data-row-name]')).map((n) => n.textContent)).toEqual(['Normally', 'Set times']);
+    expect(Array.from(sheet.querySelectorAll('[data-row-name]')).map((n) => n.textContent)).toEqual(['Normally', 'When upright', 'Set times']);
     expect(summary(normally())).toBe('Bus');
     expect(summary(rows()[0]!)).toBe('Home · Mon to Fri, 16:00 to 18:00');
     expect(screen.getByText('Higher rows win where times overlap. Times are in the household time zone.')).toBeTruthy();
@@ -428,6 +428,30 @@ describe('Shows: Normally and the switches (#1282, #1326, #1349)', () => {
     expect(summary(normally())).toBe('Same as new screens (Home)');
     pick('Normally', HOME);
     expect(seen.plan!.dashboardId).toBe(HOME);
+  });
+
+  it('When upright offers Same as Normally, which stores null, and each dashboard, and the sentence says it (#1569)', async () => {
+    await show({ plan: { dashboardId: HOME, switches: [] } });
+    const upright = document.querySelector<HTMLElement>('[data-upright-row]')!;
+    expect(summary(upright)).toBe('Same as Normally');
+    unfold(upright);
+    const select = screen.getByLabelText('When upright') as HTMLSelectElement;
+    expect(Array.from(select.options).map((o) => o.textContent)).toEqual(['Same as Normally', 'Home', 'Bus']);
+    pick('When upright', BUS);
+    expect(seen.plan!.portraitDashboardId).toBe(BUS);
+    expect(summary(document.querySelector<HTMLElement>('[data-upright-row]')!)).toBe('Bus');
+    expect(document.querySelector('[data-screen-sentence]')!.textContent).toMatch(/^Kitchen shows Home, and Bus when turned upright\./);
+    pick('When upright', '');
+    expect(seen.plan!.portraitDashboardId).toBeNull();
+  });
+
+  it('a device nobody named still shows When upright, and opening it asks for a name first (#1569)', async () => {
+    await show({ screenId: null, plan: null, deviceNamed: false });
+    const upright = document.querySelector<HTMLElement>('[data-upright-row]')!;
+    expect(upright).toBeTruthy();
+    expect(summary(upright)).toBe('Same as Normally');
+    unfold(upright);
+    expect(screen.queryByLabelText('When upright')).toBeNull();
   });
 
   it('+ Add a time adds a row on every day from this quarter hour, and its days and hours change in it', async () => {

@@ -47,6 +47,8 @@ type DisplayEntry = {
   online: boolean;
   /** The dashboard it shows, null is the default, and its switches (#1282). */
   dashboardId: string | null;
+  /** Shown instead while turned upright (#1569); null is the same as dashboardId. */
+  portraitDashboardId?: string | null;
   switches: ScreenSwitch[];
   settings: ScreenSettings;
   /** Its reported width, null before it reports one. */

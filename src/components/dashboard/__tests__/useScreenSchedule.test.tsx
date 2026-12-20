@@ -80,7 +80,7 @@ beforeEach(() => {
 });
 
 /** This browser is a named screen with this dashboard and these switches. */
-function plan(p: { dashboardId: string | null; switches: unknown[] }) {
+function plan(p: { dashboardId: string | null; portraitDashboardId?: string | null; switches: unknown[] }) {
   localStorage.setItem('prism:display-sync-base', JSON.stringify({ displayId: 'screen', ...p, settings: {}, settingsUpdatedAt: null }));
 }
 afterEach(() => jest.useRealTimers());
@@ -344,6 +344,54 @@ describe('useScreenSchedule', () => {
       tick('06:50');
       expect(second.result.current.slug).toBe('morning');
       expect(isStayingAwake()).toBe(false);
+    });
+  });
+
+  describe('turned upright (#1569)', () => {
+    /** A matchMedia whose portrait answer the test turns. */
+    let portrait = false;
+    const listeners = new Set<() => void>();
+    beforeEach(() => {
+      portrait = false;
+      listeners.clear();
+      window.matchMedia = jest.fn((query: string) => ({
+        get matches() { return query === '(orientation: portrait)' && portrait; },
+        media: query,
+        addEventListener: (_: string, l: () => void) => listeners.add(l),
+        removeEventListener: (_: string, l: () => void) => listeners.delete(l),
+      })) as never;
+    });
+    const turn = (to: 'portrait' | 'landscape') => act(() => {
+      portrait = to === 'portrait';
+      for (const l of listeners) l();
+    });
+
+    it('changes to the upright dashboard when turned, even in use, and back when turned back', () => {
+      plan({ dashboardId: null, portraitDashboardId: EVENING, switches: [] });
+      const { result } = open(undefined, '09:00');
+      expect(result.current.slug).toBeUndefined();
+      // Someone is holding it: turning still changes over at once.
+      act(() => { window.dispatchEvent(new Event('pointerdown')); });
+      turn('portrait');
+      expect(result.current.slug).toBe('evening');
+      turn('landscape');
+      expect(result.current.slug).toBeUndefined();
+    });
+
+    it('a switch still wins while upright, and a screen with none stays on Normally', () => {
+      plan({ dashboardId: null, portraitDashboardId: EVENING, switches: [{ when: 'times', days: [1], from: '07:00', to: '08:00', dashboardId: MORNING }] });
+      const { result } = open(undefined, '07:10');
+      turn('portrait');
+      expect(result.current.slug).toBe('morning');
+      tick('08:00');
+      expect(result.current.slug).toBe('evening');
+    });
+
+    it('with no upright dashboard, turning changes nothing', () => {
+      plan({ dashboardId: null, switches: [] });
+      const { result } = open(undefined, '09:00');
+      turn('portrait');
+      expect(result.current.slug).toBeUndefined();
     });
   });
 });

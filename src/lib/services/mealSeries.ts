@@ -40,6 +40,12 @@ function mealRow(seriesId: string, template: MealSeriesTemplate, dateKey: string
   };
 }
 
+/** A foreign-key violation (Postgres 23503), as raised or as a query error's cause. */
+function isMissingSeries(error: unknown): boolean {
+  const code = (e: unknown) => (e && typeof e === 'object' && 'code' in e ? (e as { code: unknown }).code : undefined);
+  return code(error) === '23503' || code((error as { cause?: unknown } | null)?.cause) === '23503';
+}
+
 /**
  * Makes each series' meals through `throughKey`. A series is claimed by
  * moving its made_through forward only if nobody else has, so two readers at
@@ -57,7 +63,14 @@ export async function makeSeriesMealsThrough(throughKey: string, today: Date = n
       .where(and(eq(mealSeries.id, series.id), eq(mealSeries.madeThrough, series.madeThrough)))
       .returning({ id: mealSeries.id });
     if (claimed.length === 0 || dates.length === 0) continue;
-    await db.insert(meals).values(dates.map((d) => mealRow(series.id, series.template, d, series.createdBy)));
+    try {
+      await db.insert(meals).values(dates.map((d) => mealRow(series.id, series.template, d, series.createdBy)));
+    } catch (error) {
+      // The series was deleted between the claim and the insert: nothing to
+      // make, and the meals being read must still come back.
+      if (isMissingSeries(error)) continue;
+      throw error;
+    }
     made += dates.length;
   }
   if (made > 0) await invalidateEntity('meals');

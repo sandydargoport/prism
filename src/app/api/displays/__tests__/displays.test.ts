@@ -278,6 +278,26 @@ describe('PATCH and DELETE /api/displays/:id', () => {
     expect(mockUpdateSet).not.toHaveBeenCalled();
   });
 
+  it('sets, checks and clears the dashboard for when the screen is turned upright (#1569)', async () => {
+    const TALL = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+    mockSelectWhere.mockReturnValue([{ id: TALL }]);
+    mockUpdateReturning.mockReturnValue([{ id: HALL, name: 'Hall', dashboardId: null, portraitDashboardId: TALL, switches: [], settings: {} }]);
+    const res = await PATCH(json(`/api/displays/${HALL}`, 'PATCH', { portraitDashboardId: TALL }), params(HALL));
+    expect(res.status).toBe(200);
+    expect((await res.json()).display).toMatchObject({ portraitDashboardId: TALL });
+    expect(mockUpdateSet).toHaveBeenCalledWith(expect.objectContaining({ portraitDashboardId: TALL, settingsUpdatedAt: expect.any(Date) }));
+
+    mockUpdateSet.mockClear();
+    expect((await PATCH(json(`/api/displays/${HALL}`, 'PATCH', { portraitDashboardId: 'x' }), params(HALL))).status).toBe(400);
+    mockSelectWhere.mockReturnValue([]);
+    expect((await PATCH(json(`/api/displays/${HALL}`, 'PATCH', { portraitDashboardId: TALL }), params(HALL))).status).toBe(400);
+    expect(mockUpdateSet).not.toHaveBeenCalled();
+
+    // Back to the same as Normally.
+    expect((await PATCH(json(`/api/displays/${HALL}`, 'PATCH', { portraitDashboardId: null }), params(HALL))).status).toBe(200);
+    expect(mockUpdateSet).toHaveBeenCalledWith(expect.objectContaining({ portraitDashboardId: null }));
+  });
+
   it('back to the default dashboard is null, and needs no lookup', async () => {
     mockUpdateReturning.mockReturnValue([{ id: HALL, name: 'Hall', dashboardId: null, switches: [], settings: {} }]);
     const res = await PATCH(json(`/api/displays/${HALL}`, 'PATCH', { dashboardId: null }), params(HALL));

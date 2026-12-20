@@ -77,6 +77,7 @@ describe('POST /api/displays/current/settings', () => {
     expect(body).toEqual({
       displayId: KITCHEN,
       dashboardId: null,
+      portraitDashboardId: null,
       switches: [],
       settings: { 'prism-screensaver-drift': 'off' },
       settingsUpdatedAt: UPDATED.toISOString(),

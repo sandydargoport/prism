@@ -4,6 +4,12 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **A dashboard for when a screen is turned upright.** A named screen can show a second dashboard while it is taller than wide, set in More > Edit layout > Screen > Shows > When upright, and goes back to its Normally dashboard when turned back. Its times still win over both. ([#1569](https://github.com/sandydargoport/prism/issues/1569))
+
+### Fixed
+- **The meals list loads while a repeating meal is being deleted.** Deleting a repeating meal at the moment its later dates were being made could make the Meals page fail to load once.
+
 ## [1.34.0] – 2026-12-19
 
 ### Added

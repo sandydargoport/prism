@@ -36,11 +36,12 @@ function requestIsSecure(request: NextRequest): boolean {
   );
 }
 
-function shape(row: { id: string; dashboardId: string | null; switches: unknown }, settings: unknown, updatedAt: Date | null) {
+function shape(row: { id: string; dashboardId: string | null; portraitDashboardId?: string | null; switches: unknown }, settings: unknown, updatedAt: Date | null) {
   return {
     displayId: row.id,
     // What it shows (#1282), so a change made from another device is noticed.
     dashboardId: row.dashboardId,
+    portraitDashboardId: row.portraitDashboardId ?? null,
     switches: parseSwitches(row.switches),
     settings: settings ?? {},
     settingsUpdatedAt: updatedAt?.toISOString() ?? null,

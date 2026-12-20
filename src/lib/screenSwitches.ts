@@ -75,8 +75,15 @@ export type BusSwitch = {
 
 export type ScreenSwitch = TimesSwitch | BusSwitch;
 
-/** What a screen shows: its dashboard (null is the default) and its switches. */
-export type ScreenPlan = { dashboardId: string | null; switches: ScreenSwitch[] };
+/**
+ * What a screen shows: its dashboard (null is the default), the dashboard it
+ * shows instead while turned upright (#1569; null or absent is the same as
+ * its own), and its switches. Switches win over both.
+ */
+export type ScreenPlan = { dashboardId: string | null; portraitDashboardId?: string | null; switches: ScreenSwitch[] };
+
+/** Which way the screen is turned: portrait is taller than wide (#1569). */
+export type Orientation = 'portrait' | 'landscape';
 
 /** A bus route's time at the home stop and its days, all a bus switch needs, and its id to pick it by. */
 export type BusTime = { id?: string; scheduledTime: string; activeDays: number[] };
@@ -225,9 +232,25 @@ export function switchAt(
 }
 
 /**
+ * A screen's own dashboard outside every switch, turned the way it is: while
+ * upright, its portrait dashboard when it has one that still exists (#1569),
+ * otherwise its Normally one. Null is the household default.
+ */
+export function ownDashboard(
+  plan: Pick<ScreenPlan, 'dashboardId' | 'portraitDashboardId'>,
+  orientation: Orientation = 'landscape',
+  exists: (dashboardId: string) => boolean = () => true,
+): string | null {
+  if (orientation === 'portrait' && plan.portraitDashboardId && exists(plan.portraitDashboardId)) return plan.portraitDashboardId;
+  return plan.dashboardId && exists(plan.dashboardId) ? plan.dashboardId : null;
+}
+
+/**
  * The dashboard a screen shows at `now`: a switch's while one is in force,
- * otherwise its own (null is the household default, as is one that no
- * longer exists).
+ * otherwise its own for the way it is turned (null is the household
+ * default, as is one that no longer exists). The server does not know which
+ * way a screen is turned, so it picks for landscape and the screen puts it
+ * right (useScreenSchedule).
  */
 export function screenDashboardAt(
   plan: ScreenPlan,
@@ -235,21 +258,25 @@ export function screenDashboardAt(
   timeZone: string,
   routes: readonly BusTime[] = [],
   exists: (dashboardId: string) => boolean = () => true,
+  orientation: Orientation = 'landscape',
 ): string | null {
   const switched = switchAt(plan.switches, now, timeZone, routes, exists).dashboardId;
   if (switched) return switched;
-  return plan.dashboardId && exists(plan.dashboardId) ? plan.dashboardId : null;
+  return ownDashboard(plan, orientation, exists);
 }
 
-/** Whether a screen ever shows `dashboard`: as its own, or in a switch. */
+/** Whether a screen ever shows `dashboard`: as its own, upright, or in a switch. */
 export function screenShows(plan: ScreenPlan, dashboard: { id: string; isDefault: boolean }): boolean {
   if (plan.dashboardId === dashboard.id || (plan.dashboardId === null && dashboard.isDefault)) return true;
+  if (plan.portraitDashboardId === dashboard.id) return true;
   return plan.switches.some((s) => s.dashboardId === dashboard.id);
 }
 
 /** Whether two plans say the same, so an unchanged one is not sent. */
 export function samePlan(a: ScreenPlan, b: ScreenPlan): boolean {
-  return (a.dashboardId ?? null) === (b.dashboardId ?? null) && JSON.stringify(a.switches) === JSON.stringify(b.switches);
+  return (a.dashboardId ?? null) === (b.dashboardId ?? null)
+    && (a.portraitDashboardId ?? null) === (b.portraitDashboardId ?? null)
+    && JSON.stringify(a.switches) === JSON.stringify(b.switches);
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -285,7 +312,7 @@ export function switchInWords(s: ScreenSwitch, name: string, clock: (hhmm: strin
 }
 
 /** A named screen as the editor knows it: its name and what it shows. */
-export type ShownOn = { id: string; name: string; dashboardId: string | null; switches: ScreenSwitch[] };
+export type ShownOn = { id: string; name: string; dashboardId: string | null; portraitDashboardId?: string | null; switches: ScreenSwitch[] };
 
 /**
  * The named screens that show a dashboard at some time (#1527), in their
@@ -298,7 +325,7 @@ export function screensShowing(
   editing?: { id: string; plan: ScreenPlan } | null,
 ): ShownOn[] {
   return screens.filter((s) => screenShows(
-    editing && s.id === editing.id ? editing.plan : { dashboardId: s.dashboardId, switches: s.switches ?? [] },
+    editing && s.id === editing.id ? editing.plan : { dashboardId: s.dashboardId, portraitDashboardId: s.portraitDashboardId ?? null, switches: s.switches ?? [] },
     dashboard,
   ));
 }
@@ -327,7 +354,7 @@ export function shownOnLine(dashboardName: string, showing: Array<{ id: string; 
 
 /**
  * The Editing picker's list on a named screen (#1527): what the screen shows,
- * Normally first and then its switches in order, each once; then the other
+ * Normally first, then its upright one (#1569), then its switches in order, each once; then the other
  * dashboards, which open with no screen.
  */
 export function editingChoices<D extends { id: string; isDefault: boolean }>(
@@ -337,7 +364,7 @@ export function editingChoices<D extends { id: string; isDefault: boolean }>(
   const byId = new Map(dashboards.map((d) => [d.id, d]));
   const normally = (plan.dashboardId && byId.get(plan.dashboardId)) || dashboards.find((d) => d.isDefault);
   const ids: string[] = [];
-  for (const id of [normally?.id, ...plan.switches.map((s) => s.dashboardId)]) {
+  for (const id of [normally?.id, plan.portraitDashboardId, ...plan.switches.map((s) => s.dashboardId)]) {
     if (id && byId.has(id) && !ids.includes(id)) ids.push(id);
   }
   return { shown: ids.map((id) => byId.get(id)!), other: dashboards.filter((d) => !ids.includes(d.id)) };

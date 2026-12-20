@@ -55,6 +55,8 @@ export async function GET() {
         lastSeenAt: d.lastSeenAt?.toISOString() ?? null,
         online: isOnline(d.lastSeenAt, now),
         dashboardId: d.dashboardId,
+        // Shown instead while turned upright (#1569).
+        portraitDashboardId: d.portraitDashboardId ?? null,
         switches: parseSwitches(d.switches),
         settings: d.settings,
         // Its size, for showing it at its own shape on a phone (#1153).

@@ -56,6 +56,8 @@ describe('screenSentence', () => {
       'Hallway shows Main. Idle for 2 minutes, it becomes a photo frame. At night the photo frame is 50% darker.'],
     ['never idles', { switches: [BUS], idleAfter: 0 },
       'Hallway shows Main. On school days it shows Bus board around bus time and stays awake for it. It never idles, so it has no night look.'],
+    ['a dashboard for when turned upright (#1569)', { upright: 'Tall', canIdle: false },
+      'Hallway shows Main, and Tall when turned upright. Will not idle: too narrow.'],
     ['too narrow to idle', { canIdle: false },
       'Hallway shows Main. Will not idle: too narrow.'],
     ['nothing changes at night', { nightLevel: 0 },

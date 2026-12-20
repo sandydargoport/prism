@@ -1116,6 +1116,9 @@ export const displays = pgTable('displays', {
   // The dashboard it shows (#1282); null is the household default. Every
   // screen showing a dashboard rests and sleeps the way it says (#1281).
   dashboardId: uuid('dashboard_id').references(() => layouts.id, { onDelete: 'set null' }),
+  // The dashboard it shows instead while turned upright (#1569); null shows
+  // the one above either way. Switches win over both.
+  portraitDashboardId: uuid('portrait_dashboard_id').references(() => layouts.id, { onDelete: 'set null' }),
   // Dashboards it switches to for a while: at bus time, or at set times. See
   // src/lib/screenSwitches.ts. The first that matches wins. The database
   // still holds `timeline_id` (#1266), unread, so a rollback finds it.

@@ -9,7 +9,7 @@ import { useResetOn } from '@/lib/hooks/useResetOn';
 import { useHydrated } from '@/lib/hooks/useStoredValue';
 import { useTimeFormat } from '@/components/providers/TimeFormatProvider';
 import { loadBase, planOf } from '@/lib/displays/displaySettingsSync';
-import { SCHEDULE_TRANSITION, staysAwake, switchAt, type BusTime, type ScreenPlan } from '@/lib/screenSwitches';
+import { ownDashboard, SCHEDULE_TRANSITION, staysAwake, switchAt, type BusTime, type Orientation, type ScreenPlan } from '@/lib/screenSwitches';
 import { setStayAwake } from '@/lib/hooks/stayAwake';
 import { pageZoomVars } from '@/lib/utils/zoomVars';
 import { useScreenIdle } from '@/components/screensaver/useScreenIdle';
@@ -36,6 +36,9 @@ import { useScreenIdle } from '@/components/screensaver/useScreenIdle';
  *    not, #1347), the screen does not go idle, and one that starts while it
  *    is idle wakes it, as a touch would, after the change over (stayAwake.ts).
  *    Waking is not a pick: the screen still follows its plan.
+ *  - A screen with a dashboard for when it is turned upright (#1569) changes
+ *    over as soon as it is turned, either way, in use or not: turning it is
+ *    asking for the dashboard that fits. Switches still win over both.
  *
  * A named screen follows its plan at any address. A device nobody named shows
  * the dashboard at its address, the default on the home page, and switches
@@ -102,6 +105,22 @@ function useBusTimes(wanted: boolean): BusTimes {
   return bus;
 }
 
+const PORTRAIT_QUERY = '(orientation: portrait)';
+
+/** Which way the screen is turned, kept up to date as it turns; landscape where it cannot be told. */
+export function useOrientation(): Orientation {
+  const [orientation, setOrientation] = useState<Orientation>('landscape');
+  useEffect(() => {
+    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia(PORTRAIT_QUERY);
+    const read = () => setOrientation(query.matches ? 'portrait' : 'landscape');
+    read();
+    query.addEventListener?.('change', read);
+    return () => query.removeEventListener?.('change', read);
+  }, []);
+  return orientation;
+}
+
 /** When someone last touched the screen. Module-wide, so a remount does not forget it. */
 let lastInputAt = 0;
 let listening = false;
@@ -161,6 +180,7 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // its plan without them, and puts it right once they arrive.
   const planReady = !busSwitch || bus.state !== 'unread';
   const { householdTimezone } = useTimeFormat();
+  const orientation = useOrientation();
   const perfLevel = usePerformanceLevel();
 
   const defaultLayout = layouts.find((l) => l.isDefault) ?? null;
@@ -171,10 +191,10 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   const wanted = useCallback((now: number): { rule: number; id: string | null } => {
     if (!plan || !routeLayout) return { rule: -1, id: routeLayout?.id ?? null };
     const exists = (id: string) => layouts.some((l) => l.id === id);
-    const homeId = plan.dashboardId && exists(plan.dashboardId) ? plan.dashboardId : defaultLayout?.id ?? null;
+    const homeId = ownDashboard(plan, orientation, exists) ?? defaultLayout?.id ?? null;
     const { index, dashboardId } = switchAt(plan.switches, now, householdTimezone, busTimes, exists);
     return { rule: index, id: dashboardId ?? homeId };
-  }, [plan, routeLayout, layouts, defaultLayout, householdTimezone, busTimes]);
+  }, [plan, routeLayout, layouts, defaultLayout, householdTimezone, busTimes, orientation]);
 
   // While someone's own choice stands: the switch in force when they made
   // it (-1 for none). It holds until that changes, or the screen goes idle.
@@ -201,8 +221,12 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // failed: it is put right as soon as they arrive, touched or not, since it
   // was the screen's own guess, not a change of plan.
   const provisional = useRef(false);
+  // Turned the other way with a dashboard for upright (#1569): the next
+  // check changes over at once, in use or not, and a pick by hand gives way.
+  const turned = useRef(false);
   const decideFirst = () => {
     firstPending.current = false;
+    turned.current = false;
     holdRule.current = null;
     provisional.current = busSwitch && bus.state !== 'read';
     setShownId(wanted(Date.now()).id);
@@ -247,10 +271,12 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   // Which dashboard to show now.
   const follow = useCallback((idleNow: boolean, now: number, { rule, id }: { rule: number; id: string | null }) => {
     if (loading || editing.current) return;
-    const correcting = provisional.current && bus.state === 'read';
-    if (correcting) provisional.current = false;
+    const correcting = (provisional.current && bus.state === 'read') || turned.current;
+    if (provisional.current && bus.state === 'read') provisional.current = false;
+    const rotated = turned.current;
+    turned.current = false;
     if (holdRule.current !== null) {
-      if (!idleNow && rule === holdRule.current) return;
+      if (!idleNow && !rotated && rule === holdRule.current) return;
       holdRule.current = null;
     }
     if (id === shownId) return;
@@ -290,6 +316,16 @@ export function useScreenSchedule({ routeSlug, layouts, loading, editing }: Inpu
   useEffect(() => {
     if (bus.state === 'read' && provisional.current) check(idle);
   }, [bus.state, check, idle]);
+
+  // Turned the other way: put right at once when the screen has an upright dashboard.
+  const lastOrientation = useRef(orientation);
+  useEffect(() => {
+    if (lastOrientation.current === orientation) return;
+    lastOrientation.current = orientation;
+    if (!plan?.portraitDashboardId) return;
+    turned.current = true;
+    check(idle);
+  }, [orientation, plan, check, idle]);
 
   // Nothing keeps the screen awake once this page is gone.
   useEffect(() => () => setStayAwake(false), []);

@@ -24,6 +24,7 @@ export function ScreensHelp() {
       <P><Go>More &gt; Edit layout &gt; Screen &gt; Shows</Go> lists what the screen shows, a row each. <strong>Edit</strong> on a row opens its choices.</P>
       <Ul>
         <Li><strong>Normally</strong>: the dashboard it shows outside its times. <strong>Same as new screens</strong> follows whatever <Go>Settings &gt; Screens</Go> sets for new and unnamed screens</Li>
+        <Li><strong>When upright</strong>: on a tablet you turn, the dashboard it shows while it is taller than wide, as set in <Go>More &gt; Edit layout &gt; Screen &gt; Shows &gt; When upright</Go>. Turned back, it shows <strong>Normally</strong> again. <strong>Same as Normally</strong> keeps one dashboard either way. Times still win over both</Li>
         <Li><strong>Add a time</strong>: shows another dashboard from one time to another, on the days you pick</Li>
         <Li><strong>Add bus time</strong>, if bus tracking is set up (<Go>Settings &gt; Bus Tracking</Go>): shows another dashboard around a bus route&apos;s time, from some minutes before to some minutes after. Its row lists the routes and their days; with several routes, pick the ones it follows</Li>
         <Li>A row&apos;s dashboard list ends with <strong>New dashboard...</strong>, which makes one there and then</Li>
