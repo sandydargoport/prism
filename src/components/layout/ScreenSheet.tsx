@@ -223,7 +223,7 @@ export function ScreenSheet({
   const [openRow, setOpenRow] = useState<number | 'normally' | 'upright' | null>(null);
   const toggle = (row: number | 'normally' | 'upright') => setOpenRow((o) => (o === row ? null : row));
   /** On a device with no name: where a name was asked for, before what needs one, or at the top (#1448). */
-  const [askName, setAskName] = useState<'top' | 'normally' | 'add' | null>(null);
+  const [askName, setAskName] = useState<'top' | 'normally' | 'upright' | 'add' | null>(null);
   /** A switch row making a new dashboard to switch to, and its name so far. */
   const [making, setMaking] = useState<{ row: number; name: string; busy: boolean } | null>(null);
 
@@ -535,11 +535,13 @@ export function ScreenSheet({
             ) : unnamed && askName === 'normally' ? nameFirst : null}
             {plan && <p className={note}>Same as new screens follows what Settings &gt; Screens sets for new and unnamed screens.</p>}
           </ShowsRow>
-          {plan && (
+          {(plan || unnamed) && (
             // A second dashboard for when the screen is turned upright (#1569).
+            // A device nobody named asks for a name first, as Normally does.
             <ShowsRow swatch={-1} name="When upright"
-              summary={plan.portraitDashboardId && exists(plan.portraitDashboardId) ? dashboardName(plan.portraitDashboardId) : 'Same as Normally'}
-              open={openRow === 'upright'} onToggle={() => toggle('upright')} data-upright-row>
+              summary={plan?.portraitDashboardId && exists(plan.portraitDashboardId) ? dashboardName(plan.portraitDashboardId) : 'Same as Normally'}
+              open={openRow === 'upright'} onToggle={() => { toggle('upright'); if (unnamed) setAskName('upright'); }} data-upright-row>
+              {plan ? (<>
               <div className="flex min-w-0 flex-wrap items-center gap-2">
                 <Select id={fieldId('upright')} aria-label="When upright" value={plan.portraitDashboardId && exists(plan.portraitDashboardId) ? plan.portraitDashboardId : ''} data-screen-upright
                   onChange={(e) => onScreenPlanChange?.({ ...plan, portraitDashboardId: e.target.value || null })}>
@@ -549,6 +551,7 @@ export function ScreenSheet({
                 {plan.portraitDashboardId && exists(plan.portraitDashboardId) && openButton(plan.portraitDashboardId)}
               </div>
               <p className={note}>Turned so it is taller than wide, the screen shows this instead. Times above still win.</p>
+              </>) : askName === 'upright' ? nameFirst : null}
             </ShowsRow>
           )}
           {switches.map(switchRow)}

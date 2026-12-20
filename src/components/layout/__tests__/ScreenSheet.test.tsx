@@ -445,6 +445,15 @@ describe('Shows: Normally and the switches (#1282, #1326, #1349)', () => {
     expect(seen.plan!.portraitDashboardId).toBeNull();
   });
 
+  it('a device nobody named still shows When upright, and opening it asks for a name first (#1569)', async () => {
+    await show({ screenId: null, plan: null, deviceNamed: false });
+    const upright = document.querySelector<HTMLElement>('[data-upright-row]')!;
+    expect(upright).toBeTruthy();
+    expect(summary(upright)).toBe('Same as Normally');
+    unfold(upright);
+    expect(screen.queryByLabelText('When upright')).toBeNull();
+  });
+
   it('+ Add a time adds a row on every day from this quarter hour, and its days and hours change in it', async () => {
     await show();
     press('Add a time');
