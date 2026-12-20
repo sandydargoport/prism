@@ -28,7 +28,12 @@ export function toEditableEvent(e: CalendarEvent) {
   };
 }
 
-export function useEventSheet(onChanged: () => void): {
+export function useEventSheet(onChanged: () => void, countdown?: {
+  /** The dashboard this screen shows; its Countdown gets Count down to this (#1593). */
+  dashboardId?: string | null;
+  /** Called after Count down to this has changed that dashboard. */
+  onSet?: () => void;
+}): {
   open: (event: CalendarEvent) => void;
   add: (day: Date) => void;
   element: ReactNode;
@@ -51,6 +56,8 @@ export function useEventSheet(onChanged: () => void): {
           onDeleted={() => { setSelected(null); onChanged(); }}
           canHide={!activeUser || activeUser.role === 'parent'}
           onHiddenChange={() => { setSelected(null); onChanged(); }}
+          dashboardId={countdown?.dashboardId}
+          onCountdownSet={countdown?.onSet}
         />
       )}
       {(editing || addingOn || copying) && (

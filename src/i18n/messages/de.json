@@ -146,7 +146,12 @@
       "hiddenSeriesToast": "Alle „{title}“ ausgeblendet",
       "allDay": "ganztägig",
       "to": "bis",
-      "at": "in"
+      "at": "in",
+      "countDownToThis": "Countdown hierzu",
+      "countDownSignInTitle": "Countdown hierzu",
+      "countDownSignInBody": "Zum Ändern eines Dashboards braucht es die PIN eines Elternteils.",
+      "countDownParentsOnly": "Nur Eltern können ein Dashboard ändern.",
+      "countingDownToast": "Countdown bis {title}"
     },
     "eventForm": {
       "titleNew": "Neuer Termin",
@@ -222,7 +227,8 @@
       "tryAgain": "Erneut versuchen",
       "backToDashboard": "Zurück zur Übersicht",
       "hideFailed": "Termin konnte nicht ausgeblendet werden",
-      "unhideFailed": "Termin konnte nicht wieder eingeblendet werden"
+      "unhideFailed": "Termin konnte nicht wieder eingeblendet werden",
+      "countDownFailed": "Der Countdown konnte nicht gesetzt werden."
     },
     "connectInvite": {
       "title": "Holen Sie Ihre Kalender herein",

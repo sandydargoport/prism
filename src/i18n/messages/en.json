@@ -146,7 +146,12 @@
       "hiddenSeriesToast": "Hid every \"{title}\"",
       "allDay": "all day",
       "to": "to",
-      "at": "at"
+      "at": "at",
+      "countDownToThis": "Count down to this",
+      "countDownSignInTitle": "Count down to this",
+      "countDownSignInBody": "Changing a dashboard takes a parent's PIN.",
+      "countDownParentsOnly": "Only a parent can change a dashboard.",
+      "countingDownToast": "Counting down to {title}"
     },
     "eventForm": {
       "titleNew": "New Event",
@@ -222,7 +227,8 @@
       "tryAgain": "Try again",
       "backToDashboard": "Back to Dashboard",
       "hideFailed": "Failed to hide event",
-      "unhideFailed": "Failed to unhide event"
+      "unhideFailed": "Failed to unhide event",
+      "countDownFailed": "Couldn't set the countdown."
     },
     "connectInvite": {
       "title": "Bring your calendars in",
