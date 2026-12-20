@@ -40,6 +40,8 @@ export type SyncBase = {
   displayId: string;
   /** The dashboard it shows (#1282); null or missing is the household default. */
   dashboardId?: string | null;
+  /** The dashboard it shows while turned upright (#1569); missing is the same as dashboardId. */
+  portraitDashboardId?: string | null;
   /** Dashboards it switches to for a while; missing is none. */
   switches?: ScreenSwitch[];
   settings: ScreenSettings;
@@ -116,8 +118,8 @@ function saveBase(base: SyncBase | null): void {
 }
 
 /** The dashboard and switches in a base, as a plan; missing parts are the defaults. */
-export function planOf(base: Pick<SyncBase, 'dashboardId' | 'switches'> | null): ScreenPlan {
-  return { dashboardId: base?.dashboardId ?? null, switches: base?.switches ?? [] };
+export function planOf(base: Pick<SyncBase, 'dashboardId' | 'portraitDashboardId' | 'switches'> | null): ScreenPlan {
+  return { dashboardId: base?.dashboardId ?? null, portraitDashboardId: base?.portraitDashboardId ?? null, switches: base?.switches ?? [] };
 }
 
 /** Forget the base, e.g. when this browser is named, renamed into another screen, or forgotten. */
@@ -135,6 +137,7 @@ export function hasLocalChanges(): boolean {
 type SyncResponse = {
   displayId: string;
   dashboardId?: string | null;
+  portraitDashboardId?: string | null;
   switches?: ScreenSwitch[];
   settings: ScreenSettings;
   settingsUpdatedAt: string | null;

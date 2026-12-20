@@ -194,6 +194,37 @@ describe('which dashboard a screen shows', () => {
   });
 });
 
+describe('turned upright (#1569)', () => {
+  const TALL = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
+  const kitchen = { dashboardId: KITCHEN, portraitDashboardId: TALL, switches: [bus] };
+  const evening = chicago('2026-11-02', '19:00');
+
+  it('upright shows the portrait dashboard, turned back shows Normally', () => {
+    expect(screenDashboardAt(kitchen, evening, CHICAGO, ROUTES, undefined, 'portrait')).toBe(TALL);
+    expect(screenDashboardAt(kitchen, evening, CHICAGO, ROUTES, undefined, 'landscape')).toBe(KITCHEN);
+    // The server knows no orientation: landscape.
+    expect(screenDashboardAt(kitchen, evening, CHICAGO, ROUTES)).toBe(KITCHEN);
+  });
+
+  it('with none set, or one since deleted, upright shows Normally', () => {
+    expect(screenDashboardAt({ dashboardId: KITCHEN, switches: [] }, evening, CHICAGO, [], undefined, 'portrait')).toBe(KITCHEN);
+    expect(screenDashboardAt({ ...kitchen, portraitDashboardId: null }, evening, CHICAGO, ROUTES, undefined, 'portrait')).toBe(KITCHEN);
+    expect(screenDashboardAt(kitchen, evening, CHICAGO, ROUTES, (id) => id !== TALL, 'portrait')).toBe(KITCHEN);
+  });
+
+  it('a switch still wins while upright', () => {
+    expect(screenDashboardAt(kitchen, chicago('2026-11-02', '07:30'), CHICAGO, ROUTES, undefined, 'portrait')).toBe(SCHOOL);
+  });
+
+  it('counts for screenShows, samePlan and the Editing list', () => {
+    expect(screenShows(kitchen, { id: TALL, isDefault: false })).toBe(true);
+    expect(samePlan(kitchen, { ...kitchen, portraitDashboardId: null })).toBe(false);
+    expect(samePlan({ dashboardId: KITCHEN, switches: [] }, { dashboardId: KITCHEN, portraitDashboardId: null, switches: [] })).toBe(true);
+    const d = (id: string) => ({ id, isDefault: false });
+    expect(editingChoices(kitchen, [d(KITCHEN), d(SCHOOL), d(TALL), d(NIGHT)]).shown.map((x) => x.id)).toEqual([KITCHEN, TALL, SCHOOL]);
+  });
+});
+
 describe('stored and sent', () => {
   it('reads what it can, drops the rest, and keeps at most twelve', () => {
     expect(parseSwitches([

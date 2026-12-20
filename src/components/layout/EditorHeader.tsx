@@ -32,7 +32,7 @@ import { editingChoices, screensShowing, shownOnLine, type ScreenPlan, type Scre
 const NAME_MAX = 60;
 
 /** A named screen, and what it shows (#1527), for the line under Editing. */
-export type Named = { id: string; name: string; dashboardId: string | null; switches: ScreenSwitch[] };
+export type Named = { id: string; name: string; dashboardId: string | null; portraitDashboardId?: string | null; switches: ScreenSwitch[] };
 
 /** The named screens, once read; null before. */
 export function useScreens(): [Named[] | null, React.Dispatch<React.SetStateAction<Named[] | null>>] {
@@ -48,7 +48,7 @@ export function useScreens(): [Named[] | null, React.Dispatch<React.SetStateActi
       if (!live) return;
       setScreens(((data?.displays ?? []) as Array<Partial<Named>>)
         .flatMap((d) => (typeof d.id === 'string' && typeof d.name === 'string'
-          ? [{ id: d.id, name: d.name, dashboardId: d.dashboardId ?? null, switches: Array.isArray(d.switches) ? d.switches : [] }]
+          ? [{ id: d.id, name: d.name, dashboardId: d.dashboardId ?? null, portraitDashboardId: d.portraitDashboardId ?? null, switches: Array.isArray(d.switches) ? d.switches : [] }]
           : [])));
     })();
     return () => { live = false; };

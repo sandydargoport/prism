@@ -48,6 +48,8 @@ export type RemoteEditHost = {
    * as the editor changes them, and sent to the screen on Done.
    */
   dashboardId: string | null;
+  /** Shown instead while turned upright (#1569); null is the same as dashboardId. */
+  portraitDashboardId?: string | null;
   switches: ScreenSwitch[];
   /** The screen's settings, changed in place as the frame writes them. */
   settings: ScreenSettings;
@@ -97,10 +99,11 @@ export function remoteEditHost(): RemoteEditHost | null {
 }
 
 /** In the frame: the screen now shows this and switches so (#1282); the editor page sends it on Done. */
-export function setHostPlan(plan: { dashboardId: string | null; switches: ScreenSwitch[] }): void {
+export function setHostPlan(plan: { dashboardId: string | null; portraitDashboardId?: string | null; switches: ScreenSwitch[] }): void {
   const host = remoteEditHost();
   if (!host) return;
   host.dashboardId = plan.dashboardId;
+  host.portraitDashboardId = plan.portraitDashboardId ?? null;
   host.switches = plan.switches;
 }
 
@@ -127,6 +130,7 @@ export function remoteStorage(real: Storage, host: RemoteEditHost): Storage {
   const base = () => JSON.stringify({
     displayId: host.displayId,
     dashboardId: host.dashboardId,
+    portraitDashboardId: host.portraitDashboardId ?? null,
     switches: host.switches,
     settings: host.settings,
     settingsUpdatedAt: host.settingsUpdatedAt,

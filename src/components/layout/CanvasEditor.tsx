@@ -50,6 +50,8 @@ type Entry = {
   online: boolean;
   /** The dashboard it shows (null is the default) and its switches (#1282). */
   dashboardId: string | null;
+  /** Shown instead while turned upright (#1569). */
+  portraitDashboardId?: string | null;
   switches: ScreenSwitch[];
   settings: ScreenSettings;
   width: number | null;
@@ -104,7 +106,7 @@ export type SizeChoice = { key: string; label: string; size: Size; group: 'shows
  * of cards, not the dashboard's grid, so it is not offered (#1280).
  */
 export function sizeChoices(dashboard: Pick<Layout, 'id' | 'isDefault'>, displays: Pick<Entry, 'id' | 'name' | 'dashboardId' | 'switches' | 'width' | 'height'>[]): SizeChoice[] {
-  const shows = (d: Pick<Entry, 'dashboardId' | 'switches'>) => screenShows({ dashboardId: d.dashboardId, switches: d.switches ?? [] }, dashboard);
+  const shows = (d: Pick<Entry, 'dashboardId' | 'portraitDashboardId' | 'switches'>) => screenShows({ dashboardId: d.dashboardId, portraitDashboardId: d.portraitDashboardId ?? null, switches: d.switches ?? [] }, dashboard);
   const sized = displays.filter((d) => d.width && d.height && d.width >= MOBILE_BREAKPOINT);
   const screen = (d: Pick<Entry, 'id' | 'name' | 'width' | 'height'>, group: 'shows' | 'other'): SizeChoice => {
     const size = { width: d.width!, height: d.height! };
@@ -260,7 +262,7 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
         // Done sends the screen's own settings, and the dashboard it shows
         // and its switches (#1282) when they changed; Cancel sends nothing.
         const changes = changedSettings(original.current, host.settings);
-        const plan: ScreenPlan = { dashboardId: host.dashboardId, switches: host.switches };
+        const plan: ScreenPlan = { dashboardId: host.dashboardId, portraitDashboardId: host.portraitDashboardId ?? null, switches: host.switches };
         const planChanged = !samePlan(originalPlan.current, plan);
         if (Object.keys(changes).length > 0 || planChanged) {
           const res = await fetch(`/api/displays/${screen.id}`, {
@@ -278,7 +280,7 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
       }
       if (saved) {
         const at = layouts.find((l) => l.id === chosen.current?.id) ?? startedOn.current;
-        const showing = showingOf(at, { id: screen.id, plan: { dashboardId: host.dashboardId, switches: host.switches } });
+        const showing = showingOf(at, { id: screen.id, plan: { dashboardId: host.dashboardId, portraitDashboardId: host.portraitDashboardId ?? null, switches: host.switches } });
         if (showing.length > 1) toastAcrossLoad(savedMessage(showing));
       }
       if (ownScreenId() === screen.id) {
@@ -314,7 +316,7 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
       settings[SCREEN_DAY_KEY] = serializeScreenDay(household);
     }
     original.current = { ...settings };
-    const plan: ScreenPlan = { dashboardId: screen?.dashboardId ?? null, switches: [...(screen?.switches ?? [])] };
+    const plan: ScreenPlan = { dashboardId: screen?.dashboardId ?? null, portraitDashboardId: screen?.portraitDashboardId ?? null, switches: [...(screen?.switches ?? [])] };
     originalPlan.current = { ...plan, switches: [...plan.switches] };
     const next: RemoteEditHost = {
       displayId: screen?.id ?? null,
@@ -328,10 +330,10 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
       onDashboard: (layoutId, isDefault) => { chosen.current = { id: layoutId, isDefault }; },
       onFinish: (saved) => { void finishRef.current(saved); },
       unsaved: () => Object.keys(changedSettings(original.current, next.settings)).length > 0
-        || !samePlan(originalPlan.current, { dashboardId: next.dashboardId, switches: next.switches }),
+        || !samePlan(originalPlan.current, { dashboardId: next.dashboardId, portraitDashboardId: next.portraitDashboardId ?? null, switches: next.switches }),
       pending: () => ({
         keys: Object.keys(changedSettings(original.current, next.settings)),
-        plan: !samePlan(originalPlan.current, { dashboardId: next.dashboardId, switches: next.switches }),
+        plan: !samePlan(originalPlan.current, { dashboardId: next.dashboardId, portraitDashboardId: next.portraitDashboardId ?? null, switches: next.switches }),
       }),
       // The heading says the new name at once.
       onRenamed: (name) => setDisplays((list) => list?.map((d) => (d.id === next.displayId ? { ...d, name } : d)) ?? list),

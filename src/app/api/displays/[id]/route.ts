@@ -4,6 +4,8 @@
  * PATCH  — change it. Body, any of:
  *            { name: string (1 to 60 characters),
  *              dashboardId: string | null (null: the household default, #1282),
+ *              portraitDashboardId: string | null (shown while upright, #1569;
+ *                null: the same as dashboardId),
  *              switches: ScreenSwitch[] (at most 12; see screenSwitches.ts),
  *              settings: { [storageKey]: string | null } (see screenSettings.ts) }
  * DELETE — forget it. The screen goes back to being an unnamed browser; if it
@@ -50,7 +52,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
   if (!isDisplayId(id)) return NextResponse.json({ error: 'Display not found' }, { status: 404 });
 
   const body = await request.json().catch(() => null);
-  const update: { name?: string; dashboardId?: string | null; switches?: ScreenSwitch[] } = {};
+  const update: { name?: string; dashboardId?: string | null; portraitDashboardId?: string | null; switches?: ScreenSwitch[] } = {};
 
   if (body?.name !== undefined) {
     const name = cleanDisplayName(body.name);
@@ -70,6 +72,13 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     update.dashboardId = body.dashboardId;
   }
 
+  if (body?.portraitDashboardId !== undefined) {
+    if (body.portraitDashboardId !== null && (typeof body.portraitDashboardId !== 'string' || !isDisplayId(body.portraitDashboardId))) {
+      return NextResponse.json({ error: 'Not a dashboard' }, { status: 400 });
+    }
+    update.portraitDashboardId = body.portraitDashboardId;
+  }
+
   if (body?.switches !== undefined) {
     const parsed = switchesSchema.safeParse(body.switches);
     if (!parsed.success) {
@@ -84,7 +93,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (!changes) return NextResponse.json({ error: 'Not a valid set of screen settings' }, { status: 400 });
   }
 
-  const planChanged = update.dashboardId !== undefined || update.switches !== undefined;
+  const planChanged = update.dashboardId !== undefined || update.portraitDashboardId !== undefined || update.switches !== undefined;
   if (update.name === undefined && !planChanged && !changes) {
     return NextResponse.json({ error: 'Nothing to change' }, { status: 400 });
   }
@@ -93,6 +102,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     // Every dashboard it names must exist.
     const named = [...new Set([
       ...(update.dashboardId ? [update.dashboardId] : []),
+      ...(update.portraitDashboardId ? [update.portraitDashboardId] : []),
       ...(update.switches ?? []).map((s) => s.dashboardId),
     ])];
     if (named.length > 0) {
@@ -122,6 +132,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     const what = [
       update.name !== undefined && `renamed it to "${update.name}"`,
       update.dashboardId !== undefined && 'changed its dashboard',
+      update.portraitDashboardId !== undefined && 'changed its upright dashboard',
       update.switches !== undefined && 'changed its switches',
       changes && 'changed its settings',
     ].filter(Boolean).join(', ');
@@ -133,7 +144,7 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
       summary: `Display "${row.name}": ${what}`,
     });
     return NextResponse.json({
-      display: { id: row.id, name: row.name, dashboardId: row.dashboardId, switches: parseSwitches(row.switches), settings },
+      display: { id: row.id, name: row.name, dashboardId: row.dashboardId, portraitDashboardId: row.portraitDashboardId ?? null, switches: parseSwitches(row.switches), settings },
     });
   } catch (error) {
     logError('Failed to update display:', error);

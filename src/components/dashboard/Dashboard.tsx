@@ -157,7 +157,7 @@ export function Dashboard({
   const editHost = remoteEditHost();
   const screenId = editHost?.displayId ?? null;
   const [screenPlan, setScreenPlan] = useState<ScreenPlan | null>(
-    () => (editHost?.displayId ? { dashboardId: editHost.dashboardId, switches: editHost.switches } : null),
+    () => (editHost?.displayId ? { dashboardId: editHost.dashboardId, portraitDashboardId: editHost.portraitDashboardId ?? null, switches: editHost.switches } : null),
   );
   const changeScreenPlan = useCallback((plan: ScreenPlan) => {
     setScreenPlan(plan);

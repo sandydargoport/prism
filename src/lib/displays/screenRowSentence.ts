@@ -24,6 +24,8 @@ export type ScreenRow = {
   name: string;
   /** The dashboard it normally shows; null is the one new and unnamed screens show. */
   dashboardId: string | null;
+  /** The dashboard it shows while turned upright (#1569); null or absent is none. */
+  portraitDashboardId?: string | null;
   switches: readonly ScreenSwitch[];
   settings: ScreenSettings | null | undefined;
   /** Its reported width; null when it has not reported one. */
@@ -54,6 +56,7 @@ export function screenRowSentence(row: ScreenRow, ctx: ScreenRowContext): string
   return screenSentence({
     name: row.name,
     normally: (row.dashboardId && named(row.dashboardId)) || fallback,
+    upright: row.portraitDashboardId ? named(row.portraitDashboardId) : null,
     switches: row.switches,
     dashboardName: named,
     routes: ctx.routes,
