@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Added
 - **Each day's forecast on the Meals page.** With weather set up, each day from today on shows its weather icon and high/low beside the date, the same forecast as the Calendar's week view. Past days and days beyond the forecast show nothing. ([#1251](https://github.com/sandydargoport/prism/issues/1251))
+- **A Sun arc widget.** A dashboard of your own can add the sun arc from Glance in More > Edit layout > Widgets: today's path of the sun, the sun at now, and today's timed events as beads, drawn to fit the widget. ([#995](https://github.com/sandydargoport/prism/issues/995))
 
 ## [1.34.1] – 2026-12-20
 

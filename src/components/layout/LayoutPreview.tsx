@@ -50,6 +50,7 @@ const WIDGET_COLORS: Record<string, string> = {
   points: '#EAB308',    // yellow
   nowNext: '#0EA5E9',   // sky
   countdown: '#F43F5E', // rose
+  sunArc: '#F59E0B', // amber
 };
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -66,6 +67,7 @@ const WIDGET_LABELS: Record<string, string> = {
   points: 'PTS',
   nowNext: 'NOW',
   countdown: 'CNT',
+  sunArc: 'SUN',
 };
 
 /**
