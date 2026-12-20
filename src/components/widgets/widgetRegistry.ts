@@ -16,6 +16,7 @@ const WishesWidget = lazy(() => import('./WishesWidget').then(m => ({ default: m
 const BusTrackingWidget = lazy(() => import('./BusTrackingWidget').then(m => ({ default: m.BusTrackingWidget })));
 const NowNextWidget = lazy(() => import('./NowNextWidget').then(m => ({ default: m.NowNextWidget })));
 const CountdownWidget = lazy(() => import('./CountdownWidget').then(m => ({ default: m.CountdownWidget })));
+const SunArcWidget = lazy(() => import('./SunArcWidget').then(m => ({ default: m.SunArcWidget })));
 const TravelWidget = lazy(() => import('./TravelWidget').then(m => ({ default: m.TravelWidget })));
 const MaintenanceWidget = lazy(() => import('./MaintenanceWidget').then(m => ({ default: m.MaintenanceWidget })));
 
@@ -191,6 +192,15 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     defaultW: 10,
     defaultH: 8,
     canBeEmpty: true,
+  },
+  sunArc: {
+    component: SunArcWidget,
+    label: 'Sun arc',
+    icon: 'Sunrise',
+    minW: 12,
+    minH: 6,
+    defaultW: 24,
+    defaultH: 10,
   },
   travel: {
     component: TravelWidget,

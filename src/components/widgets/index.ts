@@ -63,6 +63,10 @@ export type { BirthdaysWidgetProps } from './BirthdaysWidget';
 export { CountdownWidget } from './CountdownWidget';
 export type { CountdownWidgetProps } from './CountdownWidget';
 
+// Sun arc Widget
+export { SunArcWidget } from './SunArcWidget';
+export type { SunArcWidgetProps } from './SunArcWidget';
+
 // Photos Widget
 export { PhotoWidget } from './PhotoWidget';
 export type { PhotoWidgetProps } from './PhotoWidget';

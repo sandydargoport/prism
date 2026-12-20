@@ -199,6 +199,10 @@ Pick a widget on the screen or in the list in the **Widgets** panel (**More > Ed
 - **Hide when empty**: Prism doesn't draw the widget while it has nothing to show (no open tasks, no messages, an empty shopping list, no birthdays coming up, no meals planned) and brings it back when something arrives. Its space stays blank, so nothing else moves. It is on by default on the photo frame and on the dashboard, quieter, when idle, and off by default on a dashboard in use. Clock, Weather, Calendar, Photos and Travel always have something to show, so they don't have this option. In the editor the widget always shows, marked **Empty: hidden** when the live screen leaves it out.
 - **Hide first on a small screen**: leaves the widget out on a screen below about three quarters of the design size, so the others have room.
 
+### Sun arc
+
+The Sun arc widget draws today as the sun's path, the same arc Glance can show: the sun where it is now, and each of today's timed events as a bead on the path, with the ones still ahead labelled. Sunrise and sunset come from the weather. Add it in **More > Edit layout > Widgets**; the arc fills whatever size you give the widget.
+
 ### Countdown
 
 The Countdown widget shows one big number: the days until a date, such as *12 days until Vacation*, or, once the date has passed, the days since it, such as *3 days since the last haircut*. On the day it says **Today!**. Days are counted in the household time zone and turn over at local midnight. Set it up in **More > Edit layout > Widgets** under **Counts to** (see [Widget properties](#widget-properties)). With no date set it shows an empty state, so **Hide when empty** applies. On a phone it is a card or tile like the others, and **More > This phone > Cards** shows or hides it.
