@@ -207,6 +207,8 @@ The Sun arc widget draws today as the sun's path, the same arc Glance can show: 
 
 The Countdown widget shows one big number: the days until a date, such as *12 days until Vacation*, or, once the date has passed, the days since it, such as *3 days since the last haircut*. On the day it says **Today!**. Days are counted in the household time zone and turn over at local midnight. Set it up in **More > Edit layout > Widgets** under **Counts to** (see [Widget properties](#widget-properties)). With no date set it shows an empty state, so **Hide when empty** applies. On a phone it is a card or tile like the others, and **More > This phone > Cards** shows or hides it.
 
+To count down to an event, open the event's sheet and choose **Count down to this**. The Countdown on the dashboard this screen shows then counts to the event (its label becomes the event's title, and it follows the event if it moves). A dashboard with no Countdown gets one in a free place. Where no dashboard is in use, such as on the Calendar page or a phone, the household's default dashboard is changed. Changing a dashboard takes a parent's PIN.
+
 ### Preview mode
 
 Press **Ctrl+Shift+M** to hide the editor's controls for a moment and see the board as it will really look. Click **Exit Preview** to go back. **Show Nav** and **Hide Nav** let you check it with and without the dock, which helps when tuning a layout for a wall display.

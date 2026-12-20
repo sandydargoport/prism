@@ -353,7 +353,11 @@ export function Dashboard({
   // the top and leaves the bar its room at the bottom.
   const editorBarRoom = layout.isEditing ? 104 : 0;
   // One event sheet for the calendar widget and Today's arc (#836).
-  const eventSheet = useEventSheet(() => { void data.calendar.refresh(); });
+  // Count down to this points this dashboard's Countdown at the event (#1593).
+  const eventSheet = useEventSheet(() => { void data.calendar.refresh(); }, {
+    dashboardId: layout.activeLayout?.id,
+    onSet: () => { void data.layouts.refresh(); },
+  });
   // Everyday jobs without a PIN (#835).
   const pinFree = usePinFreeEveryday();
   const whoDidIt = useWhoDidIt();

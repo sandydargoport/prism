@@ -27,6 +27,7 @@ import { Button } from '@/components/ui/button';
 import { eventStartDisplayDate, formatBareTime, toDisplayDate } from '@/lib/utils/timeFormat';
 import { readResponseError } from '@/lib/utils/responseError';
 import { parseEventId } from '@/lib/utils/occurrenceId';
+import { countDownToEvent } from '@/lib/countdownToEvent';
 
 /** "Thursday, 4 to 5:30, at Community Park"; "Saturday, all day". */
 export function eventSentence(p: {
@@ -37,7 +38,7 @@ export function eventSentence(p: {
   return [p.day, when, p.location ? `${p.at} ${p.location}` : ''].filter(Boolean).join(', ');
 }
 
-export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide, onHiddenChange }: {
+export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide, onHiddenChange, dashboardId, onCountdownSet }: {
   event: { id: string; title: string; startTime: Date; endTime: Date; allDay: boolean; color: string; location?: string; description?: string; calendarName: string; inSeries?: boolean; alsoIds?: string[]; alsoCalendarNames?: string[]; alsoColors?: string[] };
   onClose: () => void;
   onEdit: () => void;
@@ -51,8 +52,15 @@ export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide,
   canHide: boolean;
   /** Called after a hide, and again after its Undo. */
   onHiddenChange: () => void;
+  /**
+   * The dashboard this screen shows, for Count down to this (#1593). Unset,
+   * the household's default dashboard gets the Countdown.
+   */
+  dashboardId?: string | null;
+  /** Called once a dashboard's Countdown points at this event. */
+  onCountdownSet?: () => void;
 }) {
-  const { timeFormat, displayTimezone } = useTimeFormat();
+  const { timeFormat, displayTimezone, householdTimezone } = useTimeFormat();
   const t = useTranslations('calendar');
   const tActions = useTranslations('common.actions');
   const d = useDateLabels();
@@ -115,6 +123,25 @@ export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide,
       toast({ title: t('errors.hideFailed'), variant: 'destructive' });
       setHiding(false);
     }
+  };
+
+  // Count down to this (#1593): the dashboard's Countdown counts to this
+  // event, as picking it in the widget's settings does. Changing a dashboard
+  // is for parents, so it asks for a parent's PIN like Hide in Prism.
+  const handleCountDown = async () => {
+    const who = activeUser ?? await requireAuth(t('event.countDownSignInTitle'), t('event.countDownSignInBody'), { parentsOnly: true });
+    if (!who) return;
+    if (who.role !== 'parent') {
+      toast({ title: t('event.countDownParentsOnly'), variant: 'destructive' });
+      return;
+    }
+    try {
+      const ok = await countDownToEvent(event, householdTimezone, dashboardId);
+      if (!ok) throw new Error('not saved');
+      toast({ title: t('event.countingDownToast', { title: event.title }) });
+      onCountdownSet?.();
+      onClose();
+    } catch { toast({ title: t('errors.countDownFailed'), variant: 'destructive' }); }
   };
 
   const handleDelete = async () => {
@@ -212,6 +239,9 @@ export function EventSheet({ event, onClose, onEdit, onCopy, onDeleted, canHide,
             <Button onClick={onEdit}>{tActions('edit')}</Button>
             {onCopy && <Button variant="outline" onClick={onCopy}>{tActions('copy')}</Button>}
           </div>
+        </div>
+        <div className="flex justify-end mt-3">
+          <Button variant="ghost" size="sm" onClick={handleCountDown} data-count-down-to-this>{t('event.countDownToThis')}</Button>
         </div>
       </DialogContent>
       <ConfirmDialog {...dialogProps} />
