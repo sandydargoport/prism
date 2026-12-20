@@ -4,6 +4,13 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.35.0] – 2026-12-20
+
+### Added
+- **Each day's forecast on the Meals page.** With weather set up, each day from today on shows its weather icon and high/low beside the date, the same forecast as the Calendar's week view. Past days and days beyond the forecast show nothing. ([#1251](https://github.com/sandydargoport/prism/issues/1251))
+- **A Sun arc widget.** A dashboard of your own can add the sun arc from Glance in More > Edit layout > Widgets: today's path of the sun, the sun at now, and today's timed events as beads, drawn to fit the widget. ([#995](https://github.com/sandydargoport/prism/issues/995))
+- **Count down to this.** An event's sheet has Count down to this, which points the dashboard's Countdown widget at the event, and adds a Countdown when the dashboard has none. A toast confirms it. ([#1593](https://github.com/sandydargoport/prism/issues/1593))
+
 ## [1.34.1] – 2026-12-20
 
 ### Added
