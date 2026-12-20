@@ -31,7 +31,7 @@ test.describe('the sun arc widget', () => {
   test('draws the arc and the sun inside the widget box', async ({ page }) => {
     const cleanup = await sunArcLayout(page);
     try {
-      const widget = page.locator('[data-widget="sunArc"]');
+      const widget = page.locator('.widget-cell[data-widget="sunArc"]');
       await expect(widget).toBeVisible({ timeout: 60_000 });
       await expect(widget.locator('[data-arc-sun]').first()).toBeAttached({ timeout: 30_000 });
 
