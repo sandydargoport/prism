@@ -61,3 +61,22 @@ it('fills a goal only from the points of the children it is for', async () => {
   expect(byId.bike).toMatchObject({ childIds: ['ava'], fullyAchieved: true });
   expect(byId.movie).toMatchObject({ childIds: null, fullyAchieved: false });
 });
+
+it('spends one child\'s redeemed points only, and reports how often each reached each goal (#1611, #1612)', async () => {
+  mockSelects.push(
+    [],
+    [goal('movie', 1, null)],
+    [{ id: 'ava', name: 'Ava', color: '#f00' }, { id: 'ben', name: 'Ben', color: '#00f' }],
+    [
+      { completedBy: 'ava', pointsAwarded: 10, completedAt: now },
+      { completedBy: 'ben', pointsAwarded: 10, completedAt: now },
+    ],
+    [], // achievements
+    [{ goalId: 'movie', userId: 'ava', points: 10 }], // Ava redeemed it once
+  );
+  const res = await GET(new Request('http://x/api/goals') as never);
+  const body = await res.json();
+  expect(body.progress.ava.movie).toEqual({ allocated: 0, achieved: false });
+  expect(body.progress.ben.movie).toEqual({ allocated: 10, achieved: true });
+  expect(body.history).toEqual({ ava: { movie: 1 }, ben: { movie: 0 } });
+});

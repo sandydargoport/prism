@@ -31,7 +31,7 @@ A goal is something a kid works toward by collecting points. The sample data com
 
 #### One-time vs. Recurring
 
-- **One-time**: points keep adding up until the goal is reached. When a parent resets a reached goal, its progress starts again at 0. A parent can also delete it.
+- **One-time**: points keep adding up until the goal is reached. When a parent redeems it for a child, that child's points for it are spent and it starts again for them. A parent can also delete it.
 - **Recurring**: only points from the current period count. When the period ends (Sunday midnight for a weekly goal), any unspent points expire and the kid earns them again next period. This suits a steady reward like an allowance.
 
 ### Permissions
@@ -41,7 +41,7 @@ A goal is something a kid works toward by collecting points. The sample data com
 | View goals + progress | Yes | Yes |
 | Create / edit / delete goals | Yes | No |
 | Reorder priority | Yes | No |
-| Reset an achieved goal | Yes | No |
+| Redeem a reached goal | Yes | No |
 | See pending-approval queue | Yes | Own only |
 
 ## Use it
@@ -102,9 +102,10 @@ Parents get extra controls on each goal:
 - **Edit**: change any field.
 - **Delete**: remove the goal.
 - **Reorder priority**: the ▲▼ buttons, or drag.
-- **Reset**: a button on reached one-time goals. It clears the goal's reached state and progress and starts it again from 0.
+- **Redeem**: a button next to each child who has reached a one-time goal. It spends that child's points for the goal and starts it again for them.
+- **History**: a count such as **×3** next to a child shows how many times they have reached the goal.
 
-Children can see goals and progress, but cannot create, edit or reset them.
+Children can see goals and progress, but cannot create, edit or redeem them.
 
 ### Celebrations
 
@@ -138,16 +139,14 @@ It is sized for a corner of a 4-column grid, 3×5 cells to start with.
 
 This is a chores widget, but it is also where parents see points waiting for approval. Chores waiting for approval sit at the top of the widget for parents, and tapping one approves it and gives the points straight away.
 
-### Resetting an achieved goal
+### Redeeming a reached goal
 
-When a one-time goal is reached, a parent can reset it to start again:
+When a child reaches a one-time goal and gets the reward, a parent taps **Redeem** next to that child on the goal. Prism records a row in `goal_redemptions` with the goal's cost, so those points are spent for that child only. The goal starts again for them, and other children keep their progress. It does not ask for a PIN and is not written to the activity log.
 
-1. Tap the **Reset** button on the reached goal.
-2. Prism deletes the goal's `goal_achievements` rows and updates its `lastResetAt`, so progress starts again at 0.
+### How points fill goals
 
-Reset clears the reached state and progress for the whole goal, for every child it is for. A goal counts as reached when every child it is for has reached it. It does not ask for a PIN and is not written to the activity log.
-
-Reset is for the moment you hand over the reward and start fresh. Prism keeps the score and leaves the handing over to you.
+1. Recurring goals, in order, take points earned in their own period. A past period they reached spent the goal's cost. A past period they missed spends nothing, so those points stay the child's.
+2. Every point not spent that way, less the points spent redeeming goals, fills the one-time goals in order.
 
 Recurring goals such as an allowance have no reset. Their points roll over when the period ends.
 
@@ -174,17 +173,12 @@ Recurring goals such as an allowance have no reset. Their points roll over when 
 
 ### The waterfall
 
-When a child earns points, they fill goals one at a time in priority order, and are not shared out evenly. The steps are:
+A child's points fill goals one at a time in priority order, and are not shared out evenly:
 
-1. Sort the child's active goals by priority, 1 first.
-2. For each goal:
-   - Work out `available_for_this_goal = min(points_remaining, goal.pointCost - current_progress)`.
-   - Add that to the goal's progress.
-   - Take it off `points_remaining`.
-   - For a recurring goal, count only points from the current period toward its target.
-3. Stop when `points_remaining = 0`.
+1. Recurring goals, in priority order, take points earned in their own period (week, month or year). In the current period the goal shows that progress. A past period the goal reached spent its cost; a past period it missed spends nothing, so those points stay the child's.
+2. Every point not spent that way, less what the child has spent redeeming goals, fills the one-time goals in priority order: the top one fills, then the rest flows down.
 
-So if Emma has 50 points and her Weekly Allowance (50 pts, priority 1) is not full, every point goes there first. Once the allowance is full, the rest carries on down the list to Ice Cream Trip, Movie Night and so on.
+So if Emma earns 60 points in a week and her Weekly Allowance costs 100, the allowance is not reached that week and her 60 points flow on to Movie Night and the goals below it. In a week she earns 110, the allowance takes 100 and 10 flow on.
 
 To change which goal fills first, change the priority order with the ▲▼ arrows next to each goal on the Goals page (*Goals page > priority arrows ▲▼*).
 
@@ -195,7 +189,7 @@ Prism caches results to answer faster, and has to clear (invalidate) the cache w
 - Creating, editing or deleting a chore clears `chores:*`, which in turn clears `points:*` and `goals:*`.
 - Approving a chore clears the same chain.
 - Creating, editing or deleting a goal clears `goals:*` and `points:*`.
-- Resetting a goal clears `goals:*` and `points:*`.
+- Redeeming a goal clears `goals:*` and `points:*`.
 
 If point totals look out of date after you approve a chore, tap Sync on the dashboard or check the Redis cache. This part was rewritten three times before it settled on the shared `invalidateEntity()` helper, which now handles it correctly.
 
@@ -211,7 +205,7 @@ The reset happens at midnight local time at the start of the week you have set. 
 
 #### Two kids have the same goal: point totals are wrong
 
-There is one row per goal for the whole family, but each child's progress is tracked separately in the `goal_achievements` table, so two children on the same goal never share progress. If the totals look wrong, check `completedBy` on the chore completion. That field decides which child gets the points.
+There is one row per goal for the whole family, but each child's progress and redemptions (`goal_redemptions`) are tracked separately, so two children on the same goal never share progress. If the totals look wrong, check `completedBy` on the chore completion. That field decides which child gets the points.
 
 #### Celebration animation didn't fire
 

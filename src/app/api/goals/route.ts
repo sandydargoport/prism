@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole, getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
-import { goals, users, choreCompletions, goalAchievements, settings } from '@/lib/db/schema';
+import { goals, users, choreCompletions, goalAchievements, goalRedemptions, settings } from '@/lib/db/schema';
 import { eq, and, isNotNull, desc, asc, max } from 'drizzle-orm';
 import { createGoalSchema, validateRequest } from '@/lib/validations';
 import { getCached } from '@/lib/cache/redis';
@@ -52,6 +52,11 @@ export async function GET(request: NextRequest) {
         .select()
         .from(goalAchievements);
 
+      // Points each child spent redeeming goals (#1611)
+      const redemptions = await db
+        .select({ goalId: goalRedemptions.goalId, userId: goalRedemptions.userId, points: goalRedemptions.points })
+        .from(goalRedemptions);
+
       const now = new Date();
       const goalDefs = goalRows.map((g) => ({
         id: g.id,
@@ -65,10 +70,10 @@ export async function GET(request: NextRequest) {
 
       // Compute waterfall per child
       const progress: Record<string, Record<string, { allocated: number; achieved: boolean }>> = {};
+      const history: Record<string, Record<string, number>> = {};
       const childCounters: Record<string, { weekly: number; monthly: number; yearly: number }> = {};
 
       for (const child of children) {
-        // Filter completions after each goal's lastResetAt (for non-recurring)
         const childCompletions = allCompletions
           .filter((c) => c.completedBy === child.id)
           .map((c) => ({
@@ -77,7 +82,11 @@ export async function GET(request: NextRequest) {
           }));
 
         // A child's points fill only the goals that are theirs (#1288).
-        const result = computeWaterfall(goalsForChild(goalDefs, child.id), childCompletions, now, weekStartsOn, timeZone);
+        const result = computeWaterfall(
+          goalsForChild(goalDefs, child.id), childCompletions, now, weekStartsOn, timeZone,
+          redemptions.filter((r) => r.userId === child.id),
+        );
+        history[child.id] = result.history;
 
         const childProgress: Record<string, { allocated: number; achieved: boolean }> = {};
         for (const gp of result.goals) {
@@ -122,6 +131,7 @@ export async function GET(request: NextRequest) {
       return {
         goals: goalRows.map((g) => formatGoalRow(g, fullyAchieved[g.id] || false)),
         progress,
+        history,
         children: children.map((c) => ({
           userId: c.id,
           name: c.name,

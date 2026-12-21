@@ -56,8 +56,8 @@ export function GoalsView() {
   const isParent = activeUser?.role === 'parent';
 
   const {
-    goals, progress, goalChildren, loading: goalsLoading, error: goalsError,
-    createGoal, updateGoal, deleteGoal, reorderGoals, resetGoal, refresh: refreshGoals,
+    goals, progress, history, goalChildren, loading: goalsLoading, error: goalsError,
+    createGoal, updateGoal, deleteGoal, reorderGoals, redeemGoal, refresh: refreshGoals,
   } = useGoals();
   const { points, loading: pointsLoading, error: pointsError } = usePoints();
 
@@ -162,8 +162,8 @@ export function GoalsView() {
     try { await reorderGoals(ids); } catch (err) { console.error('Failed to reorder:', err); }
   };
 
-  const handleReset = async (goalId: string) => {
-    try { await resetGoal(goalId); } catch (err) { console.error('Failed to reset:', err); }
+  const handleRedeem = async (goalId: string, userId: string) => {
+    try { await redeemGoal(goalId, userId); } catch (err) { console.error('Failed to redeem:', err); }
   };
 
   return (
@@ -335,6 +335,27 @@ export function GoalsView() {
                             <span className="text-sm tabular-nums text-muted-foreground w-16 text-right shrink-0">
                               {allocated}/{goal.pointCost}
                             </span>
+                            {(history[child.userId]?.[goal.id] ?? 0) > 0 && (
+                              <span
+                                className="text-xs tabular-nums text-muted-foreground shrink-0"
+                                data-goal-history
+                                title={`${child.name} has reached this ${history[child.userId]![goal.id] === 1 ? 'once' : `${history[child.userId]![goal.id]} times`}`}
+                              >
+                                ×{history[child.userId]![goal.id]}
+                              </span>
+                            )}
+                            {isParent && achieved && !goal.recurring && (
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                className="h-7 px-2 text-success hover:text-success shrink-0"
+                                onClick={() => handleRedeem(goal.id, child.userId)}
+                                aria-label={`Redeem for ${child.name}`}
+                              >
+                                <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                                Redeem
+                              </Button>
+                            )}
                           </div>
                         );
                       })}
@@ -343,17 +364,6 @@ export function GoalsView() {
                     {/* Actions */}
                     {isParent && (
                       <div className="flex justify-end gap-1 pt-2 mt-2 border-t border-border/50">
-                        {goal.fullyAchieved && !goal.recurring && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleReset(goal.id)}
-                            className="text-success hover:text-success"
-                          >
-                            <RotateCcw className="h-3.5 w-3.5 mr-1" />
-                            Reset
-                          </Button>
-                        )}
                         <Button variant="ghost" size="sm" onClick={() => openEditModal(goal)} aria-label="Edit goal">
                           <Pencil className="h-3.5 w-3.5" />
                         </Button>
