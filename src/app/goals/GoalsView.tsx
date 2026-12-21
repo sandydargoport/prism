@@ -45,6 +45,7 @@ import { useAuth } from '@/components/providers';
 import { GoalCelebration } from '@/components/ui/GoalCelebration';
 import { useGoalCelebration } from './useGoalCelebration';
 import { EmptyState } from '@/components/ui/empty-state';
+import { isGoalForChild } from '@/lib/utils/pointWaterfall';
 import { cn } from '@/lib/utils';
 
 const EMOJI_OPTIONS = ['🎯', '🍦', '🎬', '🎮', '📱', '🎁', '🏖️', '🎪', '⭐', '💰', '🍕', '🎵'];
@@ -71,6 +72,8 @@ export function GoalsView() {
   const [formEmoji, setFormEmoji] = useState('🎯');
   const [formRecurring, setFormRecurring] = useState(false);
   const [formRecurrencePeriod, setFormRecurrencePeriod] = useState<'weekly' | 'monthly' | 'yearly'>('weekly');
+  // The children the goal is for (#1288); empty means every child.
+  const [formChildIds, setFormChildIds] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
 
   const loading = goalsLoading || pointsLoading;
@@ -84,6 +87,7 @@ export function GoalsView() {
     setFormEmoji('🎯');
     setFormRecurring(false);
     setFormRecurrencePeriod('weekly');
+    setFormChildIds([]);
     setShowGoalModal(true);
   };
   usePageAdd('Add goal', () => openAddModal());
@@ -96,6 +100,7 @@ export function GoalsView() {
     setFormEmoji(goal.emoji || '🎯');
     setFormRecurring(goal.recurring);
     setFormRecurrencePeriod(goal.recurrencePeriod || 'weekly');
+    setFormChildIds(goal.childIds ?? []);
     setShowGoalModal(true);
   };
 
@@ -112,6 +117,7 @@ export function GoalsView() {
         emoji: formEmoji,
         recurring: formRecurring,
         recurrencePeriod: formRecurring ? formRecurrencePeriod : undefined,
+        childIds: formChildIds.length ? formChildIds : null,
       };
 
       if (editingGoal) {
@@ -301,7 +307,7 @@ export function GoalsView() {
 
                     {/* Per-child progress */}
                     <div className="space-y-2">
-                      {goalChildren.map((child) => {
+                      {goalChildren.filter((child) => isGoalForChild(goal, child.userId)).map((child) => {
                         const cp = progress[child.userId]?.[goal.id];
                         const allocated = cp?.allocated || 0;
                         const pct = Math.min(100, (allocated / goal.pointCost) * 100);
@@ -431,6 +437,31 @@ export function GoalsView() {
                     placeholder="e.g. 50"
                   />
                 </div>
+                {goalChildren.length > 1 && (
+                  <div className="space-y-2" data-goal-children>
+                    <Label>For</Label>
+                    <div className="flex flex-wrap gap-2" role="group" aria-label="Who the goal is for">
+                      <Button type="button" size="sm" variant={formChildIds.length === 0 ? 'default' : 'outline'}
+                        aria-pressed={formChildIds.length === 0} onClick={() => setFormChildIds([])}>
+                        Everyone
+                      </Button>
+                      {goalChildren.map((child) => {
+                        const on = formChildIds.includes(child.userId);
+                        return (
+                          <Button key={child.userId} type="button" size="sm" variant={on ? 'default' : 'outline'} aria-pressed={on}
+                            onClick={() => {
+                              const next = on ? formChildIds.filter((id) => id !== child.userId) : [...formChildIds, child.userId];
+                              // Every child picked is the same as Everyone.
+                              setFormChildIds(next.length === goalChildren.length ? [] : next);
+                            }}>
+                            {child.name}
+                          </Button>
+                        );
+                      })}
+                    </div>
+                    <p className="text-xs text-muted-foreground">Only these children&apos;s points fill it.</p>
+                  </div>
+                )}
                 <div className="flex items-center gap-3">
                   <Switch
                     checked={formRecurring}

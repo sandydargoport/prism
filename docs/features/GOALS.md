@@ -25,6 +25,7 @@ A goal is something a kid works toward by collecting points. The sample data com
 - **Emoji**: picked from a fixed set of icons (🎯 🍦 🎬 🎮 📱 🎁 🏖️ 🎪 ⭐ 💰 🍕 🎵).
 - **Point cost**
 - **Priority**: a whole number, where 1 is the highest. It decides the fill order (see [The waterfall](#the-waterfall)).
+- **For**: **Everyone**, or one or more children. Only those children's points fill the goal, and only their progress bars show on it. A child's points pass over goals that are not theirs and fill the next one that is, in the same priority order. Existing goals are for everyone. The choice shows when there is more than one child.
 - **Recurring**: yes or no.
 - **Recurrence period**: `weekly`, `monthly` or `yearly`, for a recurring goal.
 
@@ -144,7 +145,7 @@ When a one-time goal is reached, a parent can reset it to start again:
 1. Tap the **Reset** button on the reached goal.
 2. Prism deletes the goal's `goal_achievements` rows and updates its `lastResetAt`, so progress starts again at 0.
 
-Reset clears the reached state and progress for the whole goal, for every child who was working toward it. It does not ask for a PIN and is not written to the activity log.
+Reset clears the reached state and progress for the whole goal, for every child it is for. A goal counts as reached when every child it is for has reached it. It does not ask for a PIN and is not written to the activity log.
 
 Reset is for the moment you hand over the reward and start fresh. Prism keeps the score and leaves the handing over to you.
 

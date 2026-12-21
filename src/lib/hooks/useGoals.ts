@@ -19,6 +19,8 @@ export interface Goal {
   lastResetAt: string;
   createdAt: string;
   fullyAchieved: boolean;
+  /** The children whose points fill it (#1288); null means every child. */
+  childIds?: string[] | null;
 }
 
 export interface ChildProgress {
@@ -53,6 +55,7 @@ interface UseGoalsResult {
     emoji?: string;
     recurring?: boolean;
     recurrencePeriod?: 'weekly' | 'monthly' | 'yearly';
+    childIds?: string[] | null;
   }) => Promise<void>;
   updateGoal: (id: string, data: Partial<{
     name: string;
@@ -62,6 +65,7 @@ interface UseGoalsResult {
     recurring: boolean;
     recurrencePeriod: 'weekly' | 'monthly' | 'yearly';
     active: boolean;
+    childIds: string[] | null;
   }>) => Promise<void>;
   deleteGoal: (id: string) => Promise<void>;
   reorderGoals: (goalIds: string[]) => Promise<void>;
@@ -107,6 +111,7 @@ export function useGoals(options: { refreshInterval?: number; enabled?: boolean 
     emoji?: string;
     recurring?: boolean;
     recurrencePeriod?: 'weekly' | 'monthly' | 'yearly';
+    childIds?: string[] | null;
   }) => {
     const response = await fetch('/api/goals', {
       method: 'POST',

@@ -238,6 +238,7 @@ export function formatGoalRow(row: {
   active: boolean;
   lastResetAt: Date;
   createdAt: Date;
+  childIds?: string[] | null;
 }, fullyAchieved: boolean) {
   return {
     id: row.id,
@@ -249,6 +250,7 @@ export function formatGoalRow(row: {
     recurring: row.recurring,
     recurrencePeriod: row.recurrencePeriod,
     active: row.active,
+    childIds: row.childIds?.length ? row.childIds : null,
     lastResetAt: row.lastResetAt.toISOString(),
     createdAt: row.createdAt.toISOString(),
     fullyAchieved,

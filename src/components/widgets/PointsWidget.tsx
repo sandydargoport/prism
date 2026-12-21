@@ -1,5 +1,6 @@
 'use client';
 
+import { isGoalForChild } from '@/lib/utils/pointWaterfall';
 import * as React from 'react';
 import { Emoji } from '@/components/ui/Emoji';
 import { cn } from '@/lib/utils';
@@ -68,7 +69,7 @@ export const PointsWidget = React.memo(function PointsWidget({
                 </span>
               </div>
 
-              {goalChildren.map((child) => {
+              {goalChildren.filter((child) => isGoalForChild(goal, child.userId)).map((child) => {
                 const cp = progress[child.userId]?.[goal.id];
                 const allocated = cp?.allocated || 0;
                 const pct = Math.min(100, (allocated / goal.pointCost) * 100);
