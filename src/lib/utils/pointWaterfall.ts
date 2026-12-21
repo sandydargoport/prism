@@ -40,6 +40,8 @@ export interface GoalProgress {
 
 export interface WaterfallResult {
   goals: GoalProgress[];
+  /** Times the child reached each goal (#1612). */
+  history: Record<string, number>;
   weeklyEarned: number;
   monthlyEarned: number;
   yearlyEarned: number;
@@ -78,12 +80,27 @@ export function currentPeriodStarts(now: Date, weekStartsOn: 0 | 1, timeZone: st
   };
 }
 
+/** Points a child spent redeeming a one-time goal (#1611). */
+export interface Redemption {
+  goalId: string;
+  points: number;
+  redeemedAt: Date;
+}
+
 /**
- * Compute the point waterfall for a single child.
+ * Compute the point waterfall for a single child (#1611).
  *
- * Goals are processed in ascending priority order. Each week's earned points
- * fill recurring goals first (they reset each period), then overflow into
- * non-recurring goals (which accumulate across weeks).
+ * 1. Repeating goals, in order, take points earned in their own period. The
+ *    current period shows its progress. A past period the goal reached spent
+ *    its cost; a past period it did not reach spent nothing, so those points
+ *    stay the child's.
+ * 2. Redeeming spends the goal's cost from points earned before then.
+ * 3. What is left fills the one-time goals in order, oldest points first. A
+ *    goal the child redeemed fills only from points earned after its last
+ *    redemption, so it starts again at 0 and older points move on down.
+ *
+ * `history` counts, per goal, the times the child reached it: periods reached
+ * for a repeating goal, redemptions for a one-time goal.
  *
  * Weeks, months and years are the household's, in `timeZone`.
  */
@@ -93,17 +110,16 @@ export function computeWaterfall(
   now: Date,
   weekStartsOn: 0 | 1,
   timeZone: string,
+  redemptions: Redemption[] = [],
 ): WaterfallResult {
   const sorted = [...goals].sort((a, b) => a.priority - b.priority);
 
-  // Compute counters
-  const { weekKey, week: weekStart, month: monthStart, year: yearStart } =
+  const { week: weekStart, month: monthStart, year: yearStart } =
     currentPeriodStarts(now, weekStartsOn, timeZone);
 
   let weeklyEarned = 0;
   let monthlyEarned = 0;
   let yearlyEarned = 0;
-
   for (const c of completions) {
     const pts = c.pointsAwarded ?? 0;
     if (c.completedAt >= weekStart) weeklyEarned += pts;
@@ -111,76 +127,80 @@ export function computeWaterfall(
     if (c.completedAt >= yearStart) yearlyEarned += pts;
   }
 
-  // Group completions by the household week they fell in
-  const weekBuckets = new Map<string, number>();
-  for (const c of completions) {
-    const pts = c.pointsAwarded ?? 0;
-    if (pts <= 0) continue;
-    const wk = startOfWeekKey(todayKey(timeZone, c.completedAt), weekStartsOn);
-    weekBuckets.set(wk, (weekBuckets.get(wk) || 0) + pts);
-  }
+  // Each earning, oldest first, with what is still unspent of it.
+  const earned = completions
+    .filter((c) => (c.pointsAwarded ?? 0) > 0)
+    .map((c) => ({ day: todayKey(timeZone, c.completedAt), left: c.pointsAwarded ?? 0, at: c.completedAt.getTime() }))
+    .sort((a, b) => a.at - b.at);
+  const today = todayKey(timeZone, now);
 
-  // Sort weeks chronologically
-  const weeks = [...weekBuckets.entries()]
-    .sort((a, b) => a[0].localeCompare(b[0]));
-
-  // Track non-recurring goal accumulation
-  const nonRecurringAccum: Record<string, number> = {};
-  for (const g of sorted) {
-    if (!g.recurring) nonRecurringAccum[g.id] = 0;
-  }
-
-  // Process each week through the waterfall
-  for (const [, weekPts] of weeks) {
-    let remaining = weekPts;
-
-    for (const goal of sorted) {
-      if (remaining <= 0) break;
-
-      if (goal.recurring) {
-        // Recurring goals take from this week, reset each period
-        const take = Math.min(remaining, goal.pointCost);
-        remaining -= take;
-      } else {
-        // Non-recurring: accumulate across weeks, capped at pointCost
-        const accum = nonRecurringAccum[goal.id] ?? 0;
-        const needed = Math.max(0, goal.pointCost - accum);
-        const take = Math.min(remaining, needed);
-        remaining -= take;
-        nonRecurringAccum[goal.id] = accum + take;
-      }
-    }
-  }
-
-  // Build result: current period progress for recurring, cumulative for non-recurring
-  const currentWeekPts = weekBuckets.get(weekKey) || 0;
-
-  // Re-run waterfall just for current week to get recurring goal progress
-  let currentRemaining = currentWeekPts;
-  const goalProgress: GoalProgress[] = [];
+  const progress = new Map<string, GoalProgress>();
+  const history: Record<string, number> = {};
 
   for (const goal of sorted) {
-    if (goal.recurring) {
-      const take = Math.min(currentRemaining, goal.pointCost);
-      currentRemaining -= take;
-      goalProgress.push({
-        goalId: goal.id,
-        allocated: take,
-        achieved: take >= goal.pointCost,
-      });
-    } else {
-      const accum = nonRecurringAccum[goal.id] ?? 0;
-      // Non-recurring also gets overflow from current week recurring goals
-      // But this was already computed in the full loop above.
-      goalProgress.push({
-        goalId: goal.id,
-        allocated: accum,
-        achieved: accum >= goal.pointCost,
-      });
+    if (!goal.recurring) continue;
+    const period = goal.recurrencePeriod ?? 'weekly';
+    const current = periodStartKey(today, period, weekStartsOn);
+    const byPeriod = new Map<string, typeof earned>();
+    for (const e of earned) {
+      const key = periodStartKey(e.day, period, weekStartsOn);
+      if (!byPeriod.has(key)) byPeriod.set(key, []);
+      byPeriod.get(key)!.push(e);
+    }
+    let reached = 0;
+    let allocated = 0;
+    for (const [key, items] of byPeriod) {
+      const available = items.reduce((n, e) => n + e.left, 0);
+      const isCurrent = key === current;
+      if (!isCurrent && available < goal.pointCost) continue; // missed: spends nothing
+      let take = Math.min(available, goal.pointCost);
+      if (isCurrent) allocated = take;
+      if (take >= goal.pointCost) reached++;
+      for (const e of items) {
+        const t = Math.min(e.left, take);
+        e.left -= t;
+        take -= t;
+        if (take <= 0) break;
+      }
+    }
+    history[goal.id] = reached;
+    progress.set(goal.id, { goalId: goal.id, allocated, achieved: allocated >= goal.pointCost });
+  }
+
+  // Each redemption spends its cost from the oldest points earned before it.
+  for (const r of [...redemptions].sort((x, y) => x.redeemedAt.getTime() - y.redeemedAt.getTime())) {
+    let due = Math.max(0, r.points);
+    for (const e of earned) {
+      if (due <= 0 || e.at > r.redeemedAt.getTime()) break;
+      const t = Math.min(e.left, due);
+      e.left -= t;
+      due -= t;
     }
   }
 
-  return { goals: goalProgress, weeklyEarned, monthlyEarned, yearlyEarned };
+  for (const goal of sorted) {
+    if (goal.recurring) continue;
+    const mine = redemptions.filter((r) => r.goalId === goal.id);
+    const since = Math.max(-Infinity, ...mine.map((r) => r.redeemedAt.getTime()));
+    let take = 0;
+    for (const e of earned) {
+      if (take >= goal.pointCost) break;
+      if (e.at <= since) continue;
+      const t = Math.min(e.left, goal.pointCost - take);
+      e.left -= t;
+      take += t;
+    }
+    history[goal.id] = mine.length;
+    progress.set(goal.id, { goalId: goal.id, allocated: take, achieved: take >= goal.pointCost });
+  }
+
+  return {
+    goals: sorted.map((g) => progress.get(g.id)!),
+    history,
+    weeklyEarned,
+    monthlyEarned,
+    yearlyEarned,
+  };
 }
 
 /**
