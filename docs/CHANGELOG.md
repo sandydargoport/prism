@@ -6,8 +6,6 @@ All notable changes to Prism are documented in this file.
 
 ### Added
 - **More idle backgrounds, and Shuffle** (#1113): a screen can idle over **The weather sky** (clouds, rain or snow for the weather now, coloured by the time of day), **Slow colours** (soft colours drifting through the day) or **The season** (snow, blossom, fireflies or falling leaves). **Shuffle** picks one of the backgrounds you tick each time the screen goes idle, never the same twice running. Set them in **More > Edit layout > Screen > When idle**.
-
-### Added
 - **More than one countdown** (#1594): a Countdown widget can count to several dates. The nearest is the big number and the others are rows under it, with dates already passed last. Add them under **More dates** in its settings. **Count down to this** on an event now adds the event as one more date, and keeps the date the widget already counted to.
 - **Goals for one child** (#1288): a goal can be for everyone or for some children, picked under **For** when adding or editing it. Only their points fill it, and other children's points go on to the next goal that is theirs. Existing goals stay for everyone.
 
