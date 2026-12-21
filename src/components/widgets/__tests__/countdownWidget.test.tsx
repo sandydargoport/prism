@@ -41,6 +41,17 @@ describe('CountdownWidget (#1231)', () => {
     expect(container.querySelector('[data-countdown-number]')?.textContent).toBe('8 h 30 min');
   });
 
+  it('shows the nearest of several dates big and the others as rows, passed dates last (#1594)', () => {
+    const { container } = render(<CountdownWidget now={NOW} settings={{
+      label: 'Vacation', date: '2026-12-13',
+      more: [{ label: 'the last haircut', date: '2026-11-30' }, { label: 'Birthday', date: '2026-12-05' }, {}],
+    }} />);
+    expect(container.querySelector('[data-countdown-number]')?.textContent).toBe('4');
+    expect(container.querySelector('[data-countdown-label]')?.textContent).toBe('Birthday');
+    expect([...container.querySelectorAll('[data-countdown-row]')].map((r) => r.textContent))
+      .toEqual(['Vacation in 12 days', '1 day since the last haircut']);
+  });
+
   it('has an empty state with no date', () => {
     render(<CountdownWidget now={NOW} />);
     expect(screen.getByText('Pick a date in Edit layout')).toBeTruthy();

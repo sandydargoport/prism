@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **More than one countdown** (#1594): a Countdown widget can count to several dates. The nearest is the big number and the others are rows under it, with dates already passed last. Add them under **More dates** in its settings. **Count down to this** on an event now adds the event as one more date, and keeps the date the widget already counted to.
+
 ## [1.35.0] – 2026-12-20
 
 ### Added

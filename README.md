@@ -1,7 +1,7 @@
 <h1 align="center">Prism</h1>
 
 <p align="center"><b>Your family's day, on the wall.</b><br>
-A self-hosted family display for calendars, chores, meals and shopping. No subscription, no account. Your data stays in your house.</p>
+A family wall calendar and dashboard you host yourself, for calendars, chores, meals and shopping. No subscription, no account. Your data stays in your house.</p>
 
 <p align="center">
   <a href="https://sandydargoport.github.io/prism/">Website</a> ·

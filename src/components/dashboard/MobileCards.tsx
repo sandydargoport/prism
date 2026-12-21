@@ -247,11 +247,11 @@ export function MessagesCard({ data }: { data: DashData['messages'] }) {
 }
 
 export function CountdownCard({ settings, events }: { settings?: Record<string, unknown>; events?: CalendarEvent[] }) {
-  const r = useCountdown(settings, events);
-  if (r.kind === 'none') return null;
+  const all = useCountdown(settings, events);
+  if (all.length === 0) return null;
   return (
     <CardShell icon={<Hourglass className="h-4 w-4 text-rose-500" />} title="Countdown">
-      <p className="text-sm" data-countdown-card>{countdownSentence(r)}</p>
+      {all.map((r, n) => <p key={n} className="text-sm" data-countdown-card>{countdownSentence(r)}</p>)}
     </CardShell>
   );
 }

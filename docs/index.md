@@ -1,5 +1,5 @@
 ---
-title: Prism, the self-hosted family display
+title: Prism, a family wall calendar and dashboard you host yourself
 template: home.html
 hide:
   - navigation

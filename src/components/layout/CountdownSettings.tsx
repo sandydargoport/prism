@@ -3,13 +3,15 @@
 /**
  * The Countdown widget's own settings (#1231), in More > Edit layout >
  * Widgets: what it counts to, typed in or taken from a calendar event, and
- * whether the last day counts in hours and minutes.
+ * whether the last day counts in hours and minutes, and More dates (#1594)
+ * shown as rows under the nearest.
  */
 import * as React from 'react';
 import { useState } from 'react';
+import { X } from 'lucide-react';
 import { useTimeFormat } from '@/components/providers';
 import { useCalendarEvents } from '@/lib/hooks/useCalendarEvents';
-import { eventTarget, readCountdownSettings, type CountdownSettings } from '@/lib/countdown';
+import { eventTarget, readCountdownSettings, type CountdownDate, type CountdownSettings } from '@/lib/countdown';
 import { todayKey } from '@/lib/utils/zonedDate';
 import { cn } from '@/lib/utils';
 
@@ -90,6 +92,7 @@ export function CountdownSettingsSection({ settings, onChange }: {
           }} />
         )}
         {s.eventId && <p className={note} data-countdown-linked>Follows the calendar event if it moves.</p>}
+        <MoreDates more={s.more ?? []} onChange={(more) => put({ more: more.length ? more : undefined })} />
         <div className="flex flex-col gap-1">
           <button type="button" role="switch" aria-checked={s.showTime === true} className={cn(chip(s.showTime === true), 'self-start')}
             onClick={() => put({ showTime: !s.showTime })} data-countdown-show-time>
@@ -101,5 +104,36 @@ export function CountdownSettingsSection({ settings, onChange }: {
         </div>
       </div>
     </section>
+  );
+}
+
+/** More dates the widget counts to (#1594), each a label and a date. */
+function MoreDates({ more, onChange }: { more: CountdownDate[]; onChange: (more: CountdownDate[]) => void }) {
+  const set = (n: number, patch: CountdownDate) => onChange(more.map((d, i) => {
+    if (i !== n) return d;
+    const next: CountdownDate = { ...d, ...patch };
+    for (const k of Object.keys(next) as (keyof CountdownDate)[]) if (next[k] === undefined) delete next[k];
+    return next;
+  }));
+  return (
+    <div className="flex flex-col gap-2" data-countdown-more>
+      <span className="text-body text-muted-foreground">More dates</span>
+      {more.map((d, n) => (
+        <div key={n} className="grid grid-cols-[1fr_1fr_auto] items-center gap-2" data-countdown-more-row>
+          <input className={field} value={d.label ?? ''} placeholder="Birthday" aria-label={`Label ${n + 2}`}
+            onChange={(e) => set(n, { label: e.target.value })} />
+          <input type="date" className={field} value={d.date ?? ''} aria-label={`Date ${n + 2}`}
+            onChange={(e) => set(n, { date: e.target.value || undefined, time: undefined, eventId: undefined })} />
+          <button type="button" className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-md hover:bg-muted pointer-fine:min-h-8 pointer-fine:min-w-8"
+            aria-label={`Remove ${d.label?.trim() || `date ${n + 2}`}`} onClick={() => onChange(more.filter((_, i) => i !== n))}>
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      ))}
+      <button type="button" className={cn(chip(false), 'self-start')} onClick={() => onChange([...more, {}])} data-countdown-add>
+        Add another date
+      </button>
+      <p className={note}>The nearest date is the big number; the others are rows under it.</p>
+    </div>
   );
 }

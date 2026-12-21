@@ -211,7 +211,7 @@ export function MessagesTile({ data }: { data: DashData['messages'] }) {
 }
 
 export function CountdownTile({ settings, events }: { settings?: Record<string, unknown>; events?: CalendarEvent[] }) {
-  const r = useCountdown(settings, events);
+  const r = useCountdown(settings, events)[0] ?? { kind: 'none' as const };
   return (
     <TileShell icon={<Hourglass className="h-4 w-4 text-rose-500" />} title="Countdown">
       <TileLine>{r.kind === 'none' ? 'No date set' : r.kind === 'today' ? 'Today!' : countdownAmount(r)}</TileLine>
