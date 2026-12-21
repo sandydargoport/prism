@@ -4,6 +4,8 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.36.1] – 2026-12-21
+
 ### Fixed
 - **Goals no longer lose points** (#1611): a recurring goal no longer swallows a week it didn't reach; those points flow on to the goals below. **Redeem** (was Reset) now spends the points, so a redeemed goal starts again at 0 and any extra points move on to the goals below, and it works per child, so one child can redeem a shared goal while the others keep their progress (#1602).
 
