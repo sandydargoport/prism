@@ -14,9 +14,12 @@ import { z } from 'zod';
  *  - photos: the screensaver layout over the photo slideshow.
  *  - sky: the screensaver layout over the night sky.
  *  - off: nothing, a black screen (#1152), for a room that wants no light.
+ *  - weather, gradient, seasons (#1113): drawn backgrounds, see lib/ambient.
+ *  - shuffle (#1113): one of the screen's Shuffle list, picked each time it
+ *    goes idle (ScreenDay.shuffle).
  */
 
-export const IDLE_SOURCES = ['dashboard', 'photos', 'sky', 'off'] as const;
+export const IDLE_SOURCES = ['dashboard', 'photos', 'sky', 'off', 'weather', 'gradient', 'seasons', 'shuffle'] as const;
 export type IdleSource = (typeof IDLE_SOURCES)[number];
 
 /** An offset can move an edge by up to half a day either way. */
@@ -73,7 +76,7 @@ export function usesSource(bg: IdleBackground, s: IdleSource): boolean {
  * times without the sky can do without.
  */
 export function needsLocation(bg: IdleBackground): boolean {
-  return usesSource(bg, 'sky') || !('switch' in bg) || bg.switch.by === 'sun';
+  return usesSource(bg, 'sky') || usesSource(bg, 'seasons') || usesSource(bg, 'shuffle') || !('switch' in bg) || bg.switch.by === 'sun';
 }
 
 /**

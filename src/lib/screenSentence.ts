@@ -50,6 +50,10 @@ const BECOMES: Record<IdleSource, string> = {
   photos: 'a photo frame',
   sky: 'the night sky',
   off: 'screen off',
+  weather: 'the weather sky',
+  gradient: 'slow colours',
+  seasons: 'the season',
+  shuffle: 'a shuffle of backgrounds',
 };
 /** The same look named as the thing that goes darker. */
 const SUBJECT: Record<IdleSource, string> = {
@@ -57,6 +61,10 @@ const SUBJECT: Record<IdleSource, string> = {
   photos: 'the photo frame',
   sky: 'the night sky',
   off: 'the screen',
+  weather: 'the weather sky',
+  gradient: 'the slow colours',
+  seasons: 'the season',
+  shuffle: 'the shuffle',
 };
 
 const WEEKDAYS = [1, 2, 3, 4, 5];

@@ -36,7 +36,7 @@ import { WIDGET_REGISTRY } from '@/components/widgets/widgetRegistry';
 import { renderScreensaverPreview } from '@/components/screensaver/ScreensaverWidgetPreview';
 import { SCREENSAVER_WIDGET_CLASS, screensaverOutlineClass } from '@/components/screensaver/Screensaver';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
-import { backgroundOf } from '@/lib/screenDay';
+import { backgroundOf, shufflePool } from '@/lib/screenDay';
 import type { ScreenPlan } from '@/lib/screenSwitches';
 import { loadBase } from '@/lib/displays/displaySettingsSync';
 import { screenEditLink } from '@/lib/displays/editPlace';
@@ -61,6 +61,7 @@ import { useConfirmDialog } from '@/lib/hooks/useConfirmDialog';
 import { useResetOn } from '@/lib/hooks/useResetOn';
 import { setDashboardShown, shownWhenIdle, useCalmIdle } from '@/components/screensaver/calmMode';
 import { useScreenDay } from '@/components/screensaver/useScreenDay';
+import { canvasLook } from '@/lib/ambient';
 import { usePreviewScene } from '@/components/screensaver/useScene';
 import { CanvasBackdrop, idleInk } from '@/components/screensaver/IdleBackdrop';
 import { canvasCaption, canvasDarkness, type CanvasToggles } from '@/lib/canvasScene';
@@ -639,7 +640,7 @@ export function Dashboard({
             // The photo frame over the photo the wall shows, or the night sky
             // (#1348), in the wall's ink.
             <div className="contents" style={{ '--ss-ink': idleInk(sceneNight) } as React.CSSProperties} data-canvas-photo-frame>
-            <CanvasBackdrop look={scene.look === 'sky' ? 'sky' : 'photos'} lat={scene.lat} lon={scene.lon} eclipse={scene.eclipse} />
+            <CanvasBackdrop look={canvasLook(scene.look, shufflePool(screenDay, sceneNight))} night={sceneNight} lat={scene.lat} lon={scene.lon} eclipse={scene.eclipse} />
             <LayoutGridEditor
               layout={layout.ssLayout}
               onLayoutChange={layout.handleSsLayoutChange}

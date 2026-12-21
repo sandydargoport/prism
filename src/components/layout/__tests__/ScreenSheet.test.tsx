@@ -196,10 +196,10 @@ describe('the Screen tab (#1326, #1349)', () => {
     expect(Array.from(after.options).map((o) => o.textContent)).toEqual(['30 sec', '1 min', '2 min', '10 min', '1 hour', 'Never']);
     expect(document.querySelector('[data-idle-head="night"]')!.textContent).toBe('At night (dusk to dawn)');
     const day = screen.getByLabelText('By day it shows') as HTMLSelectElement;
-    expect(Array.from(day.options).map((o) => o.textContent)).toEqual(['The dashboard, quieter', 'A photo frame', 'The night sky']);
+    expect(Array.from(day.options).map((o) => o.textContent)).toEqual(['The dashboard, quieter', 'A photo frame', 'The night sky', 'The weather sky', 'Slow colours', 'The season', 'Shuffle']);
     const night = screen.getByLabelText('At night it shows') as HTMLSelectElement;
     expect(night.value).toBe('same');
-    expect(Array.from(night.options).map((o) => o.textContent)).toEqual(['Same as by day', 'The dashboard, quieter', 'The night sky', 'Screen off']);
+    expect(Array.from(night.options).map((o) => o.textContent)).toEqual(['Same as by day', 'The dashboard, quieter', 'The night sky', 'The weather sky', 'Slow colours', 'The season', 'Shuffle', 'Screen off']);
     // Same as by day follows the day's look.
     pick('By day it shows', 'sky');
     expect(seen.idle).toEqual({ source: 'sky' });
@@ -213,6 +213,22 @@ describe('the Screen tab (#1326, #1349)', () => {
     expect(seen.idle).toEqual({ source: 'sky' });
     expect(Array.from((screen.getByLabelText('Darker at night') as HTMLSelectElement).options).map((o) => o.textContent))
       .toEqual(['Not darker', '25%', '50%', '75%']);
+  });
+
+  it('Shuffle by day shows which backgrounds it picks from, and keeps at least one (#1113)', async () => {
+    await show({ idle: { day: 'shuffle', night: 'sky', switch: DEFAULT_NIGHT } });
+    const picker = document.querySelector('[data-shuffle-picker="day"]')!;
+    expect(picker).toBeTruthy();
+    expect(document.querySelector('[data-shuffle-picker="night"]')).toBeNull();
+    const on = () => Array.from(picker.querySelectorAll('[aria-pressed="true"]')).map((b) => b.textContent);
+    // A new Shuffle picks from the drawn backgrounds.
+    expect(on()).toEqual(['Weather sky', 'Slow colours', 'The season']);
+    fireEvent.click(within(picker as HTMLElement).getByText('Night sky'));
+    expect(on()).toEqual(['Night sky', 'Weather sky', 'Slow colours', 'The season']);
+    expect(JSON.parse(localStorage.getItem('prism-screen-day')!).shuffle).toEqual({ day: ['sky', 'weather', 'gradient', 'seasons'] });
+    for (const name of ['Night sky', 'Weather sky', 'Slow colours', 'The season']) fireEvent.click(within(picker as HTMLElement).getByText(name));
+    // The last one stays on.
+    expect(on()).toEqual(['The season']);
   });
 
   it('a screen that never idles greys the night column and says why', async () => {

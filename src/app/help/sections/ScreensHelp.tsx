@@ -37,7 +37,7 @@ export function ScreensHelp() {
       <P><Go>More &gt; Edit layout &gt; Screen &gt; When idle</Go> sets how the screen idles, by day and at night.</P>
       <Ul>
         <Li><strong>Idle after</strong>: how long nobody touches the screen first: 30 sec, 1 min, 2 min (the default), 10 min, 1 hour, or Never</Li>
-        <Li><strong>It shows</strong>, <strong>By day</strong>: <strong>The dashboard, quieter</strong>, <strong>A photo frame</strong> or <strong>The night sky</strong></Li>
+        <Li><strong>It shows</strong>, <strong>By day</strong>: <strong>The dashboard, quieter</strong>, <strong>A photo frame</strong>, <strong>The night sky</strong>, <strong>The weather sky</strong>, <strong>Slow colours</strong>, <strong>The season</strong> or <strong>Shuffle</strong>, which picks one of the backgrounds ticked under it each time the screen goes idle</Li>
         <Li><strong>It shows</strong>, <strong>At night</strong>: <strong>Same as by day</strong>, one of the others, or <strong>Screen off</strong></Li>
         <Li><strong>Darker</strong> at night: Not darker, 25%, 50% or 75%</Li>
         <Li><strong>Arrange the photo frame</strong>, once a photo frame is chosen, opens its arrangement on the canvas</Li>

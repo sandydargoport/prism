@@ -7,6 +7,7 @@ import { usePhotos } from '@/lib/hooks/usePhotos';
 import { useScreenOrientation } from '@/lib/hooks/useScreenOrientation';
 import { waterVars } from '@/lib/design/water';
 import type { SkyEclipse } from './nightSky/NightSky';
+import { AmbientBackdrop, isAmbientLook, type AmbientLook } from './AmbientBackdrop';
 
 // Only a canvas that shows the sky loads its star catalogue.
 const NightSky = React.lazy(() => import('./nightSky/NightSky').then((m) => ({ default: m.NightSky })));
@@ -41,15 +42,18 @@ export const idleInk = (night: boolean) => (night ? 'rgb(255 226 190)' : 'white'
  * photo the wall would show, or the night sky, at the screen's size, under
  * the widgets being arranged.
  */
-export function CanvasBackdrop({ look, lat, lon, eclipse }: {
-  look: 'photos' | 'sky';
+export function CanvasBackdrop({ look, lat, lon, eclipse, night = false }: {
+  look: 'photos' | 'sky' | AmbientLook;
+  night?: boolean;
   lat: number;
   lon: number;
   eclipse?: SkyEclipse;
 }) {
   return (
     <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-black" data-canvas-backdrop={look}>
-      {look === 'sky' ? (
+      {isAmbientLook(look) ? (
+        <AmbientBackdrop look={look} night={night} lat={lat} />
+      ) : look === 'sky' ? (
         <React.Suspense fallback={null}>
           <NightSky lat={lat} lon={lon} eclipse={eclipse} />
         </React.Suspense>
