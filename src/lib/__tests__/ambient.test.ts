@@ -43,6 +43,8 @@ describe('the weather sky', () => {
     expect(partOfDay(new Date('2027-06-02T01:00:00Z'), rise, set)).toBe('dusk');
     expect(partOfDay(new Date('2027-06-02T05:00:00Z'), rise, set)).toBe('night');
     expect(weatherSky('sunny', 'night').top).not.toBe(weatherSky('sunny', 'day').top);
+    // Sunrise and sunset from another day still give the time of day.
+    expect(partOfDay(new Date('2027-06-05T18:00:00Z'), rise, set)).toBe('day');
   });
 });
 

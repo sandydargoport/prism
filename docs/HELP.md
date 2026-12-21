@@ -115,7 +115,7 @@ Bus Tracking predicts when the school bus will arrive by reading FirstView email
 
 ### [Idle, Away and Sitter](features/DISPLAY-MODES.md)
 
-A screen is **In use** while someone is using it, **Idle** once nobody has touched it for a while, and idle at **Night** after dark. Idle, it shows the dashboard, quieter, a photo frame or the night sky, and at night it can look different and go darker. All of this is the screen's own, set in **More > Edit layout > Screen > When idle**. Two modes cover the screen: Away mode hides the family's information for privacy, and Babysitter mode shows what a sitter needs. While Babysitter mode is on, the sitter can leave a note for the family on the Messages board.
+A screen is **In use** while someone is using it, **Idle** once nobody has touched it for a while, and idle at **Night** after dark. Idle, it shows the dashboard, quieter, a photo frame, the night sky, the weather sky, slow colours, the season, or a shuffle of these, and at night it can look different and go darker. All of this is the screen's own, set in **More > Edit layout > Screen > When idle**. Two modes cover the screen: Away mode hides the family's information for privacy, and Babysitter mode shows what a sitter needs. While Babysitter mode is on, the sitter can leave a note for the family on the Messages board.
 
 ### [Themes](features/THEMES.md)
 

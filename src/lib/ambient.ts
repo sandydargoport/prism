@@ -53,12 +53,18 @@ export function partOfDay(now: Date, sunrise?: Date, sunset?: Date): 'night' | '
     const h = now.getHours();
     return h < 6 || h >= 21 ? 'night' : h < 8 ? 'dawn' : h >= 18 ? 'dusk' : 'day';
   }
-  const t = now.getTime();
-  const rise = sunrise.getTime();
-  const set = sunset.getTime();
-  if (Math.abs(t - rise) < HOUR) return 'dawn';
-  if (Math.abs(t - set) < HOUR) return 'dusk';
-  return t > rise && t < set ? 'day' : 'night';
+  // By time of day only: the weather's sunrise and sunset may be another
+  // day's, as they are until it refreshes after midnight.
+  const ofDay = (d: Date) => (d.getHours() * 60 + d.getMinutes()) * 60_000;
+  const t = ofDay(now);
+  const rise = ofDay(sunrise);
+  const set = ofDay(sunset);
+  const near = (a: number, b: number) => Math.min(Math.abs(a - b), 86_400_000 - Math.abs(a - b)) < HOUR;
+  if (near(t, rise)) return 'dawn';
+  if (near(t, set)) return 'dusk';
+  // In a zone far from the sun's, the day can run over midnight.
+  const day = rise < set ? t > rise && t < set : t > rise || t < set;
+  return day ? 'day' : 'night';
 }
 
 const SKY: Record<'night' | 'dawn' | 'day' | 'dusk', [string, string]> = {

@@ -228,7 +228,11 @@ export function Screensaver() {
           />
         )}
         {ambient ? (
-          <AmbientBackdrop look={ambient} night={night} lat={lat} />
+          <>
+            <AmbientBackdrop look={ambient} night={night} lat={lat} />
+            {/* The photo frame's shades where text sits, so the ink reads on a light sky. */}
+            <PhotoShade />
+          </>
         ) : showSky ? (
           <React.Suspense fallback={null}>
             <NightSky lat={lat} lon={lon} eclipse={eclipse} />
