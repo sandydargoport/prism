@@ -25,7 +25,12 @@ export interface CountdownSettings {
   showTime?: boolean;
   /** A calendar event the date came from; followed if it moves. */
   eventId?: string;
+  /** More dates the same widget counts to (#1594), shown as rows, nearest first. */
+  more?: CountdownDate[];
 }
+
+/** One more date in a Countdown: the date fields of its settings. */
+export type CountdownDate = Pick<CountdownSettings, 'label' | 'date' | 'time' | 'eventId'>;
 
 export type CountdownResult =
   | { kind: 'none' }
@@ -35,18 +40,29 @@ export type CountdownResult =
 
 const TIME_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
 
-/** Reads stored settings, dropping anything malformed. */
-export function readCountdownSettings(raw: unknown): CountdownSettings {
-  if (!raw || typeof raw !== 'object') return {};
-  const r = raw as Record<string, unknown>;
+function readDate(r: Record<string, unknown>): CountdownDate {
   const date = typeof r.date === 'string' ? parseDateOnly(r.date) : null;
   return {
     label: typeof r.label === 'string' ? r.label : undefined,
     date: date ?? undefined,
     time: typeof r.time === 'string' && TIME_RE.test(r.time) ? r.time : undefined,
-    showTime: r.showTime === true,
     eventId: typeof r.eventId === 'string' ? r.eventId : undefined,
   };
+}
+
+/** Reads stored settings, dropping anything malformed. */
+export function readCountdownSettings(raw: unknown): CountdownSettings {
+  if (!raw || typeof raw !== 'object') return {};
+  const r = raw as Record<string, unknown>;
+  const more = Array.isArray(r.more)
+    ? r.more.filter((m): m is Record<string, unknown> => !!m && typeof m === 'object').map(readDate)
+    : [];
+  return { ...readDate(r), showTime: r.showTime === true, ...(more.length ? { more } : {}) };
+}
+
+/** Whether a Countdown already counts to something. */
+export function hasCountdownDate(s: CountdownDate): boolean {
+  return !!(s.date || s.eventId);
 }
 
 /** The date (and time, for a timed event) an event starts, in `timeZone`. */
@@ -106,4 +122,31 @@ export function countdownSentence(r: CountdownResult): string {
   const amount = countdownAmount(r);
   if (r.direction === 'until') return r.label ? `${r.label} in ${amount}` : `In ${amount}`;
   return r.label ? `${amount} since ${r.label}` : `${amount} ago`;
+}
+
+/** How far away a result is, for ordering: upcoming before past, nearest first. */
+function nearness(r: CountdownResult): number {
+  if (r.kind === 'today') return 0;
+  if (r.kind === 'time') return (r.direction === 'until' ? 0 : 1e6) + r.hours * 60 + r.minutes;
+  if (r.kind === 'days') return (r.direction === 'until' ? 0 : 1e6) + r.days * 1440;
+  return Infinity;
+}
+
+/**
+ * Every date a Countdown counts to (#1594), dates set to none dropped,
+ * ordered nearest first with the dates already passed last.
+ */
+export function computeCountdowns(
+  settings: CountdownSettings,
+  now: Date,
+  timeZone: string,
+  events?: Pick<CalendarEvent, 'id' | 'startTime' | 'allDay' | 'title'>[],
+): CountdownResult[] {
+  const dates: CountdownDate[] = [settings, ...(settings.more ?? [])];
+  return dates
+    .map((d) => computeCountdown({ ...d, showTime: settings.showTime }, now, timeZone, events))
+    .filter((r) => r.kind !== 'none')
+    .map((r, n) => ({ r, n }))
+    .sort((a, b) => nearness(a.r) - nearness(b.r) || a.n - b.n)
+    .map(({ r }) => r);
 }

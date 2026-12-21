@@ -198,7 +198,7 @@ Tapping an event opens its event sheet, the same one wherever you tap it: on the
 - the event's notes, and the calendars it is on
 - **Hide in Prism** (see [Hiding an event](#hiding-an-event))
 - **Delete**, **Close**, **Edit** and **Copy**
-- **Count down to this**, which points the dashboard's Countdown widget at the event (see [Countdown](DASHBOARD.md#countdown)).
+- **Count down to this**, which adds the event to the dashboard's Countdown widget (see [Countdown](DASHBOARD.md#countdown)).
 
 **Edit** opens the full event form. **Copy** opens the form for a new event filled in from this one: title, location, notes, calendar, all-day, times, reminder and repeat. Change the date or time and save; the original stays as it was. A copy of a repeating event starts a new series of its own. On the calendar widget, the **+** in its header adds an event on the day the widget shows.
 

@@ -10,13 +10,24 @@ const event = { id: 'ev-1', title: 'Science fair', startTime: new Date('2027-03-
 const clock: WidgetConfig = { i: 'clock', x: 0, y: 0, w: 16, h: 16, visible: true, settings: { seconds: true } };
 
 describe('pointCountdownAt', () => {
-  it('points an existing Countdown at the event and keeps its other settings', () => {
-    const countdown: WidgetConfig = { i: 'countdown', x: 20, y: 0, w: 10, h: 8, settings: { label: 'Vacation', date: '2027-01-01', showTime: true } };
+  it('points a Countdown with no date at the event and keeps its other settings', () => {
+    const countdown: WidgetConfig = { i: 'countdown', x: 20, y: 0, w: 10, h: 8, settings: { showTime: true } };
     const out = pointCountdownAt([clock, countdown], event, TZ);
     expect(out).toHaveLength(2);
     expect(out[0]).toBe(clock);
     expect(out[1]).toMatchObject({ i: 'countdown', x: 20, y: 0 });
     expect(out[1]!.settings).toEqual({ label: 'Science fair', date: '2027-03-05', time: '15:00', showTime: true, eventId: 'ev-1' });
+  });
+
+  it('keeps the date a Countdown already counts to and adds the event as one more (#1594)', () => {
+    const countdown: WidgetConfig = { i: 'countdown', x: 20, y: 0, w: 10, h: 8, settings: { label: 'Vacation', date: '2027-01-01', showTime: true } };
+    const out = pointCountdownAt([clock, countdown], event, TZ);
+    expect(out[1]!.settings).toEqual({
+      label: 'Vacation', date: '2027-01-01', showTime: true,
+      more: [{ label: 'Science fair', date: '2027-03-05', time: '15:00', eventId: 'ev-1' }],
+    });
+    // Counting down to the same event again adds nothing.
+    expect(pointCountdownAt(out, event, TZ)[1]!.settings).toEqual(out[1]!.settings);
   });
 
   it('adds a Countdown in a free place when the dashboard has none', () => {
