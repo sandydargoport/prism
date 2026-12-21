@@ -6,7 +6,7 @@ export function DashboardHelp() {
       <P>A dashboard of your own places widgets on a 48-column grid. Glance, the built-in front page, places its parts itself (see the Glance help section).</P>
 
       <H2>Available Widgets</H2>
-      <P>Clock, Weather, Calendar, Tasks, Chores, Shopping, Meals, Messages, Photos, Points/Goals, Birthdays, Countdown, Sun arc, Wishes, and Bus Tracker.</P>
+      <P>Clock, Weather, Calendar, Tasks, Chores, Shopping, Meals, Messages, Photos, Points/Goals, Birthdays, Countdown, Sun arc, WiFi, Wishes, and Bus Tracker.</P>
       <H2>Countdown</H2>
       <P>The Countdown widget shows one big number: the days until a date (&quot;12 days until Vacation&quot;) or, once the date has passed, the days since it (&quot;3 days since the last haircut&quot;). On the day it says <strong>Today!</strong>. Days are counted in the household time zone and turn over at midnight.</P>
       <P>One Countdown can count to several dates. Add them in <Go>More &gt; Edit layout &gt; Widgets</Go>, on the Countdown, under <strong>More dates</strong>. The nearest date is the big number and the others are rows under it, with dates already passed last.</P>
@@ -15,6 +15,9 @@ export function DashboardHelp() {
 
       <H2>Sun arc</H2>
       <P>The Sun arc widget draws today as the sun&apos;s path, the same arc Glance can show: the sun where it is now, and each of today&apos;s timed events as a bead on the path, with the ones still ahead labelled. Sunrise and sunset come from the weather. Add it in <Go>More &gt; Edit layout &gt; Widgets</Go>; the arc fills whatever size you give the widget.</P>
+
+      <H2>WiFi</H2>
+      <P>The WiFi widget shows a QR code that joins your WiFi network when a phone&apos;s camera scans it, with the network&apos;s name under it. It uses the network saved in <Go>Settings &gt; Babysitter Info</Go>, so there is nothing to enter again, and it never shows the password in words. Add it in <Go>More &gt; Edit layout &gt; Widgets</Go>. Anyone who can see the screen can join the network, so use a guest network.</P>
 
       <H2>Opening the Editor</H2>
       <P>Open <Go>More &gt; Edit layout</Go> (parents only). The editor shows the dashboard on a canvas, with a header above it and a panel beside it.</P>
