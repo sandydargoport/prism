@@ -95,6 +95,8 @@ export function BabysitterView() {
   const getItemsBySection = (section: BabysitterSection) =>
     items.filter((item) => item.section === section);
 
+  const wifiQr = hasWifiConfig ? qrString : null;
+
   const sections: BabysitterSection[] = ['emergency_contact', 'house_info', 'child_info', 'house_rule'];
 
   return (
@@ -119,7 +121,7 @@ export function BabysitterView() {
       </header>
 
       {/* Content */}
-      {items.length === 0 ? (
+      {items.length === 0 && !wifiQr ? (
         <Card>
           <CardContent className="flex flex-col items-center justify-center py-12 text-muted-foreground">
             <ScrollText className="h-12 w-12 mb-4 opacity-50" />
@@ -132,7 +134,7 @@ export function BabysitterView() {
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 print:gap-4">
           {/* WiFi QR Code */}
-          {hasWifiConfig && qrString && (
+          {wifiQr && (
             <Card className="print:break-inside-avoid">
               <CardHeader className="pb-3">
                 <CardTitle className="flex items-center gap-2 text-lg">
@@ -143,7 +145,7 @@ export function BabysitterView() {
               <CardContent>
                 <WifiQRCode
                   ssid={wifiConfig.ssid}
-                  qrString={qrString}
+                  qrString={wifiQr}
                   size={120}
                   showLabel={true}
                 />

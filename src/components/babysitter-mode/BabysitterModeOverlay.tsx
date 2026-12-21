@@ -76,6 +76,8 @@ export function BabysitterModeOverlay() {
 
   if (!isActive) return null;
 
+  const wifiQr = hasWifiConfig ? qrString : null;
+
   const getItemsBySection = (section: BabysitterSection) =>
     items.filter((item) => item.section === section);
 
@@ -102,7 +104,7 @@ export function BabysitterModeOverlay() {
           Babysitter Information
         </h1>
 
-        {items.length === 0 ? (
+        {items.length === 0 && !wifiQr ? (
           <div className="text-center text-white/60 py-12">
             <ScrollText className="h-12 w-12 mx-auto mb-4 opacity-50" />
             <p className="text-lg">No information configured</p>
@@ -111,7 +113,7 @@ export function BabysitterModeOverlay() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-6xl mx-auto">
             {/* WiFi QR Code */}
-            {hasWifiConfig && qrString && (
+            {wifiQr && (
               <div className="bg-white/10 backdrop-blur-xs rounded-xl p-4 border border-white/20">
                 <h2 className="flex items-center gap-2 text-lg font-semibold text-white mb-3">
                   <Wifi className="h-5 w-5" />
@@ -120,7 +122,7 @@ export function BabysitterModeOverlay() {
                 <div onClick={(e) => e.stopPropagation()}>
                   <WifiQRCode
                     ssid={wifiConfig.ssid}
-                    qrString={qrString}
+                    qrString={wifiQr}
                     size={120}
                     showLabel={true}
                   />
