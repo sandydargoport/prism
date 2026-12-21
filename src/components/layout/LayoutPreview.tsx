@@ -51,6 +51,7 @@ const WIDGET_COLORS: Record<string, string> = {
   nowNext: '#0EA5E9',   // sky
   countdown: '#F43F5E', // rose
   sunArc: '#F59E0B', // amber
+  wifi: '#6366F1', // indigo
 };
 
 const WIDGET_LABELS: Record<string, string> = {
@@ -68,6 +69,7 @@ const WIDGET_LABELS: Record<string, string> = {
   nowNext: 'NOW',
   countdown: 'CNT',
   sunArc: 'SUN',
+  wifi: 'WIF',
 };
 
 /**

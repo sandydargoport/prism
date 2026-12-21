@@ -2,6 +2,7 @@
 
 import { useState, useCallback } from 'react';
 import { useFetchOnMount } from '@/lib/hooks/useFetchOnMount';
+import { wifiQrString } from '@/lib/wifiQr';
 
 export interface WifiConfig {
   ssid: string;
@@ -73,10 +74,7 @@ export function useWifiConfig(options: { enabled?: boolean } = {}) {
     }
   }, []);
 
-  // Generate WiFi QR code string
-  const qrString = config.ssid
-    ? `WIFI:T:${config.securityType};S:${escapeWifiString(config.ssid)};P:${escapeWifiString(config.password)};H:${config.hidden ? 'true' : 'false'};;`
-    : null;
+  const qrString = wifiQrString(config);
 
   return {
     config,
@@ -88,9 +86,4 @@ export function useWifiConfig(options: { enabled?: boolean } = {}) {
     qrString,
     hasConfig: !!config.ssid,
   };
-}
-
-// Escape special characters in WiFi QR strings
-function escapeWifiString(str: string): string {
-  return str.replace(/([\\;,:"'])/g, '\\$1');
 }

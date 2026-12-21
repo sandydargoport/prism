@@ -203,6 +203,12 @@ Pick a widget on the screen or in the list in the **Widgets** panel (**More > Ed
 
 The Sun arc widget draws today as the sun's path, the same arc Glance can show: the sun where it is now, and each of today's timed events as a bead on the path, with the ones still ahead labelled. Sunrise and sunset come from the weather. Add it in **More > Edit layout > Widgets**; the arc fills whatever size you give the widget.
 
+### WiFi
+
+The WiFi widget shows a QR code that joins the household's WiFi network when a phone's camera scans it, with the network's name under it, for a guest network on a wall display. It uses the network saved in **Settings > Babysitter Info**, so there is nothing to enter again, and it shows the name but never the password in words. Add it in **More > Edit layout > Widgets**. With no network set up it shows a note saying where to add one, and **Hide when empty** hides it.
+
+Anyone who can see the screen can scan the code and join the network, so put a guest network on it, and keep your main one off the wall.
+
 ### Countdown
 
 The Countdown widget shows one big number for its nearest date, and any other dates as rows under it, dates already passed last. The number is the days until a date, such as *12 days until Vacation*, or, once the date has passed, the days since it, such as *3 days since the last haircut*. On the day it says **Today!**. Days are counted in the household time zone and turn over at local midnight. Set it up in **More > Edit layout > Widgets** under **Counts to** (see [Widget properties](#widget-properties)). With no date set it shows an empty state, so **Hide when empty** applies. On a phone it is a card or tile like the others, and **More > This phone > Cards** shows or hides it.

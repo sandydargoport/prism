@@ -18,7 +18,7 @@ The guard each API handler calls, read from the code.
 
 A handler that lists more than one level calls each guard on a different branch.
 
-215 routes, 330 handlers.
+216 routes, 331 handlers.
 
 | Route | Method | Level |
 |---|---|---|
@@ -261,6 +261,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/settings/mapboxToken` | POST | Parent (canModifySettings) |
 | `/api/settings/wifi` | GET | Auth |
 | `/api/settings/wifi` | POST | Parent (canModifySettings) |
+| `/api/settings/wifi/qr` | GET | Display |
 | `/api/setup/complete` | POST | Parent (canModifySettings) |
 | `/api/setup/credentials/google` | POST | Parent (canModifySettings) |
 | `/api/setup/credentials/kroger` | POST | Parent (canModifySettings) |

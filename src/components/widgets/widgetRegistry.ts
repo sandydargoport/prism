@@ -18,6 +18,7 @@ const NowNextWidget = lazy(() => import('./NowNextWidget').then(m => ({ default:
 const CountdownWidget = lazy(() => import('./CountdownWidget').then(m => ({ default: m.CountdownWidget })));
 const SunArcWidget = lazy(() => import('./SunArcWidget').then(m => ({ default: m.SunArcWidget })));
 const TravelWidget = lazy(() => import('./TravelWidget').then(m => ({ default: m.TravelWidget })));
+const WifiWidget = lazy(() => import('./WifiWidget').then(m => ({ default: m.WifiWidget })));
 const MaintenanceWidget = lazy(() => import('./MaintenanceWidget').then(m => ({ default: m.MaintenanceWidget })));
 
 export interface WidgetProps {
@@ -219,6 +220,16 @@ export const WIDGET_REGISTRY: Record<string, WidgetRegistryEntry> = {
     minH: 5,
     defaultW: 12,
     defaultH: 10,
+    canBeEmpty: true,
+  },
+  wifi: {
+    component: WifiWidget,
+    label: 'WiFi',
+    icon: 'Wifi',
+    minW: 6,
+    minH: 8,
+    defaultW: 10,
+    defaultH: 14,
     canBeEmpty: true,
   },
 };
