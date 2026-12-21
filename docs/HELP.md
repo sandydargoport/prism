@@ -83,7 +83,7 @@ Chores are household jobs that come round again, each with a person, a frequency
 
 ### [Goals & Points](features/GOALS.md)
 
-Kids earn points from approved chores. Parents set goals that repeat, such as an allowance, or happen once, such as a LEGO set. Points fill the goals one after another in priority order, and a seasonal animation plays when a goal is reached.
+Kids earn points from approved chores. Parents set goals that repeat, such as an allowance, or happen once, such as a LEGO set. Points fill the goals one after another in priority order, a goal can be for one child or several so only their points fill it, and a seasonal animation plays when a goal is reached.
 
 ### [Messages](features/MESSAGES.md)
 

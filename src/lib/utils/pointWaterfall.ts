@@ -13,6 +13,18 @@ interface GoalDef {
   recurring: boolean;
   recurrencePeriod?: 'weekly' | 'monthly' | 'yearly' | null;
   lastResetAt: Date;
+  /** The children whose points fill it (#1288); null or empty means every child. */
+  childIds?: string[] | null;
+}
+
+/** Whether a goal is filled by this child's points (#1288). */
+export function isGoalForChild(goal: { childIds?: string[] | null }, childId: string): boolean {
+  return !goal.childIds?.length || goal.childIds.includes(childId);
+}
+
+/** The goals this child's points fill, in their order. */
+export function goalsForChild<G extends { childIds?: string[] | null }>(goals: G[], childId: string): G[] {
+  return goals.filter((g) => isGoalForChild(g, childId));
 }
 
 interface Completion {

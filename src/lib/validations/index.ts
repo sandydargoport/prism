@@ -339,6 +339,8 @@ export const createGoalSchema = z.object({
   recurring: z.boolean().optional().default(false),
   recurrencePeriod: z.enum(['weekly', 'monthly', 'yearly']).optional(),
   active: z.boolean().optional().default(true),
+  /** The children whose points fill it (#1288); null or absent means every child. */
+  childIds: z.array(uuidSchema).max(50).nullable().optional(),
 });
 
 export const updateGoalSchema = updateOf(createGoalSchema);

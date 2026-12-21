@@ -1397,6 +1397,9 @@ export const goals = pgTable('goals', {
 
   active: boolean('active').default(true).notNull(),
 
+  // The children whose points fill this goal (#1288). Null means every child.
+  childIds: uuid('child_ids').array(),
+
   // For non-recurring goals: when the parent last reset the goal after full achievement.
   // Progress is only counted from completions after this timestamp.
   lastResetAt: timestamp('last_reset_at').defaultNow().notNull(),

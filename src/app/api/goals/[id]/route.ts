@@ -40,6 +40,10 @@ export async function PATCH(request: NextRequest, { params }: RouteParams) {
     if (validation.data.recurring === false) {
       updateData.recurrencePeriod = null;
     }
+    // No children picked means every child.
+    if (Array.isArray(validation.data.childIds) && validation.data.childIds.length === 0) {
+      updateData.childIds = null;
+    }
 
     const [updated] = await db
       .update(goals)
