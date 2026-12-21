@@ -44,6 +44,7 @@ A chore that is waiting for a parent to approve shows as one line, for example *
 **Manage** (top right) shows the full list, where parents set chores up:
 
 - **Add Chore**, and edit or delete a chore with the pencil and trash icons at the end of its row. A tap anywhere else on the row ticks it, as on the do list.
+- **Copy** a chore from its edit form (the pencil): the form keeps every field, such as who it is for, points and how often, and **Add Chore** saves it as a new chore. The original stays as it was.
 - Group by **Person** or **None**, and sort by **Next Due**, **Frequency** or **Category**.
 - Use **Hide Completed** and **Show Disabled** to choose which chores the list shows.
 - Each chore has an on and off switch. A chore that is off keeps its history but stops coming back until it is on again.

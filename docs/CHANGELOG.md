@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Added
 - **A WiFi widget.** A dashboard of your own can add a QR code that joins the household's WiFi, with the network's name under it, from More > Edit layout > Widgets. It uses the network saved in Settings > Babysitter Info.
+- **Copy a chore** (#1610): a chore's edit form has **Copy**, which keeps every field and saves it as a new chore.
 
 ## [1.36.1] – 2026-12-21
 
