@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **Copy a chore** (#1610): a chore's edit form has **Copy**, which keeps every field and saves it as a new chore.
+
 ## [1.36.1] – 2026-12-21
 
 ### Fixed

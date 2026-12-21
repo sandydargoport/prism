@@ -322,6 +322,7 @@ export function ChoresView() {
           <ChoreModal chore={editingChore} onClose={() => setEditingChore(null)}
             onDelete={() => handleDeleteFromModal(editingChore.id)}
             onSave={(chore) => saveEditedChore(editingChore.id, chore)}
+            onSaveCopy={async (chore) => { await saveNewChore(chore); setEditingChore(null); }}
             familyMembers={familyMembers} />
         )}
 

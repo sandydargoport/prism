@@ -137,7 +137,7 @@ export function Dashboard({
   const { lists: taskLists } = useTaskLists();
   const { recipes } = useRecipes();
 
-  const { saveEditedChore } = useChoreModals({
+  const { saveEditedChore, saveNewChore } = useChoreModals({
     refreshChores: data.chores.refresh,
     setShowAddModal: () => {},
     setEditingChore,
@@ -761,6 +761,7 @@ export function Dashboard({
                 onSave={async (updated) => {
                   await saveEditedChore(editingChore.id, updated);
                 }}
+                onSaveCopy={async (copy) => { await saveNewChore(copy); setEditingChore(null); }}
               />
             </Suspense>
           )}

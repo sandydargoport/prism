@@ -281,7 +281,7 @@ function CalendarViewHydrated() {
   const { recipes } = useRecipes();
   const { lists: taskLists } = useTaskLists();
 
-  const { saveEditedChore } = useChoreModals({
+  const { saveEditedChore, saveNewChore } = useChoreModals({
     refreshChores: refreshAllChores,
     setShowAddModal: () => {},
     setEditingChore,
@@ -717,6 +717,11 @@ function CalendarViewHydrated() {
             onClose={() => setEditingChore(null)}
             onSave={async (updated) => {
               await saveEditedChore(editingChore.id, updated);
+              await refreshBuckets();
+            }}
+            onSaveCopy={async (copy) => {
+              await saveNewChore(copy);
+              setEditingChore(null);
               await refreshBuckets();
             }}
           />
