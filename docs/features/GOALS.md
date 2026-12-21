@@ -141,12 +141,13 @@ This is a chores widget, but it is also where parents see points waiting for app
 
 ### Redeeming a reached goal
 
-When a child reaches a one-time goal and gets the reward, a parent taps **Redeem** next to that child on the goal. Prism records a row in `goal_redemptions` with the goal's cost, so those points are spent for that child only. The goal starts again for them, and other children keep their progress. It does not ask for a PIN and is not written to the activity log.
+When a child reaches a one-time goal and gets the reward, a parent taps **Redeem** next to that child on the goal. Prism records a row in `goal_redemptions` with the goal's cost, so those points are spent for that child only. The goal starts again at 0 for them and fills only from points earned after that; any extra points they had move on to the goals below. Other children keep their progress. It does not ask for a PIN and is not written to the activity log.
 
 ### How points fill goals
 
 1. Recurring goals, in order, take points earned in their own period. A past period they reached spent the goal's cost. A past period they missed spends nothing, so those points stay the child's.
-2. Every point not spent that way, less the points spent redeeming goals, fills the one-time goals in order.
+2. Redeeming spends the goal's cost from points earned before then.
+3. What is left fills the one-time goals in order. A goal the child redeemed fills only from points earned after its last redemption.
 
 Recurring goals such as an allowance have no reset. Their points roll over when the period ends.
 
@@ -176,7 +177,7 @@ Recurring goals such as an allowance have no reset. Their points roll over when 
 A child's points fill goals one at a time in priority order, and are not shared out evenly:
 
 1. Recurring goals, in priority order, take points earned in their own period (week, month or year). In the current period the goal shows that progress. A past period the goal reached spent its cost; a past period it missed spends nothing, so those points stay the child's.
-2. Every point not spent that way, less what the child has spent redeeming goals, fills the one-time goals in priority order: the top one fills, then the rest flows down.
+2. Every point not spent that way, less what the child has spent redeeming goals, fills the one-time goals in priority order: the top one fills, then the rest flows down. A goal the child redeemed fills only from points earned after its last redemption.
 
 So if Emma earns 60 points in a week and her Weekly Allowance costs 100, the allowance is not reached that week and her 60 points flow on to Movie Night and the goals below it. In a week she earns 110, the allowance takes 100 and 10 flow on.
 

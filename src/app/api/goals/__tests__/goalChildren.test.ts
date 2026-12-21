@@ -72,7 +72,7 @@ it('spends one child\'s redeemed points only, and reports how often each reached
       { completedBy: 'ben', pointsAwarded: 10, completedAt: now },
     ],
     [], // achievements
-    [{ goalId: 'movie', userId: 'ava', points: 10 }], // Ava redeemed it once
+    [{ goalId: 'movie', userId: 'ava', points: 10, redeemedAt: new Date(now.getTime() + 1000) }], // Ava redeemed it once
   );
   const res = await GET(new Request('http://x/api/goals') as never);
   const body = await res.json();

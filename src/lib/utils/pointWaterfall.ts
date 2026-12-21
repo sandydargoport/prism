@@ -84,6 +84,7 @@ export function currentPeriodStarts(now: Date, weekStartsOn: 0 | 1, timeZone: st
 export interface Redemption {
   goalId: string;
   points: number;
+  redeemedAt: Date;
 }
 
 /**
@@ -93,8 +94,10 @@ export interface Redemption {
  *    current period shows its progress. A past period the goal reached spent
  *    its cost; a past period it did not reach spent nothing, so those points
  *    stay the child's.
- * 2. Every point not spent that way, less what the child spent redeeming
- *    goals, fills the one-time goals in order.
+ * 2. Redeeming spends the goal's cost from points earned before then.
+ * 3. What is left fills the one-time goals in order, oldest points first. A
+ *    goal the child redeemed fills only from points earned after its last
+ *    redemption, so it starts again at 0 and older points move on down.
  *
  * `history` counts, per goal, the times the child reached it: periods reached
  * for a repeating goal, redemptions for a one-time goal.
@@ -164,13 +167,30 @@ export function computeWaterfall(
     progress.set(goal.id, { goalId: goal.id, allocated, achieved: allocated >= goal.pointCost });
   }
 
-  const spent = redemptions.reduce((n, r) => n + Math.max(0, r.points), 0);
-  let pool = Math.max(0, earned.reduce((n, e) => n + e.left, 0) - spent);
+  // Each redemption spends its cost from the oldest points earned before it.
+  for (const r of [...redemptions].sort((x, y) => x.redeemedAt.getTime() - y.redeemedAt.getTime())) {
+    let due = Math.max(0, r.points);
+    for (const e of earned) {
+      if (due <= 0 || e.at > r.redeemedAt.getTime()) break;
+      const t = Math.min(e.left, due);
+      e.left -= t;
+      due -= t;
+    }
+  }
+
   for (const goal of sorted) {
     if (goal.recurring) continue;
-    const take = Math.min(pool, goal.pointCost);
-    pool -= take;
-    history[goal.id] = redemptions.filter((r) => r.goalId === goal.id).length;
+    const mine = redemptions.filter((r) => r.goalId === goal.id);
+    const since = Math.max(-Infinity, ...mine.map((r) => r.redeemedAt.getTime()));
+    let take = 0;
+    for (const e of earned) {
+      if (take >= goal.pointCost) break;
+      if (e.at <= since) continue;
+      const t = Math.min(e.left, goal.pointCost - take);
+      e.left -= t;
+      take += t;
+    }
+    history[goal.id] = mine.length;
     progress.set(goal.id, { goalId: goal.id, allocated: take, achieved: take >= goal.pointCost });
   }
 

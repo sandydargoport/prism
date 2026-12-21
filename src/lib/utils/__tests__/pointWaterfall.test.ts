@@ -400,12 +400,22 @@ describe('spent and unspent points (#1611)', () => {
     expect(result.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(0);
   });
 
-  it('redeeming spends the points, so the goal starts again', () => {
-    const done = computeWaterfall([movie], [makeCompletion(30, LAST_WEEK_MON)], NOW, 0, TZ,
-      [{ goalId: 'movie', points: 25 }]);
-    expect(done.goals[0]!.allocated).toBe(5);
-    expect(done.goals[0]!.achieved).toBe(false);
+  it('redeeming spends the points; the goal restarts at 0 and the extra moves down', () => {
+    const pizza = makeGoal({ id: 'pizza', pointCost: 50, priority: 3 });
+    const done = computeWaterfall([movie, pizza], [makeCompletion(60, LAST_WEEK_MON)], NOW, 0, TZ,
+      [{ goalId: 'movie', points: 25, redeemedAt: THIS_WEEK_MON }]);
+    expect(done.goals.find((g) => g.goalId === 'movie')).toMatchObject({ allocated: 0, achieved: false });
+    expect(done.goals.find((g) => g.goalId === 'pizza')!.allocated).toBe(35);
     expect(done.history.movie).toBe(1);
+  });
+
+  it('a redeemed goal fills again from points earned after it was redeemed', () => {
+    const pizza = makeGoal({ id: 'pizza', pointCost: 50, priority: 3 });
+    const done = computeWaterfall([movie, pizza],
+      [makeCompletion(60, LAST_WEEK_MON), makeCompletion(10, at('2026-02-16T17:00'))], NOW, 0, TZ,
+      [{ goalId: 'movie', points: 25, redeemedAt: THIS_WEEK_MON }]);
+    expect(done.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(10);
+    expect(done.goals.find((g) => g.goalId === 'pizza')!.allocated).toBe(35);
   });
 });
 

@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
 
       // Points each child spent redeeming goals (#1611)
       const redemptions = await db
-        .select({ goalId: goalRedemptions.goalId, userId: goalRedemptions.userId, points: goalRedemptions.points })
+        .select({ goalId: goalRedemptions.goalId, userId: goalRedemptions.userId, points: goalRedemptions.points, redeemedAt: goalRedemptions.redeemedAt })
         .from(goalRedemptions);
 
       const now = new Date();

@@ -15,7 +15,7 @@ export function GoalsHelp() {
       <H2>Recurring vs One-Time</H2>
       <Ul>
         <Li><strong>Recurring</strong> goals reset each period (weekly, monthly, yearly)</Li>
-        <Li><strong>One-time</strong> goals accumulate until achieved. When you give the reward, tap <strong>Redeem</strong> next to that child on the goal: their points for it are spent and it starts again for them. Other children keep their progress.</Li>
+        <Li><strong>One-time</strong> goals accumulate until achieved. When you give the reward, tap <strong>Redeem</strong> next to that child on the goal: its points are spent and it starts again at 0 for them, filling from points they earn after that. Any extra points they had move on to the goals below. Other children keep their progress.</Li>
       </Ul>
       <H2>History</H2>
       <P>A small count such as <strong>×3</strong> next to a child shows how many times they have reached that goal: redemptions for a one-time goal, periods reached for a recurring one.</P>
