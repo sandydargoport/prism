@@ -1400,8 +1400,7 @@ export const goals = pgTable('goals', {
   // The children whose points fill this goal (#1288). Null means every child.
   childIds: uuid('child_ids').array(),
 
-  // For non-recurring goals: when the parent last reset the goal after full achievement.
-  // Progress is only counted from completions after this timestamp.
+  // Kept for old rows; spending is recorded in goal_redemptions (#1611).
   lastResetAt: timestamp('last_reset_at').defaultNow().notNull(),
 
   createdAt: timestamp('created_at').defaultNow().notNull(),
@@ -1434,6 +1433,26 @@ export const goalAchievements = pgTable('goal_achievements', {
   goalIdIdx: index('goal_achievements_goal_id_idx').on(table.goalId),
 }));
 
+
+/**
+ * One child redeeming a one-time goal (#1611): those points are spent for
+ * that child only, and the goal starts again for them. Also the goal's history
+ * (#1612).
+ */
+export const goalRedemptions = pgTable('goal_redemptions', {
+  id: uuid('id').defaultRandom().primaryKey(),
+  goalId: uuid('goal_id')
+    .references(() => goals.id, { onDelete: 'cascade' })
+    .notNull(),
+  userId: uuid('user_id')
+    .references(() => users.id, { onDelete: 'cascade' })
+    .notNull(),
+  points: integer('points').notNull(),
+  redeemedAt: timestamp('redeemed_at').defaultNow().notNull(),
+}, (table) => ({
+  userIdIdx: index('goal_redemptions_user_id_idx').on(table.userId),
+  goalIdIdx: index('goal_redemptions_goal_id_idx').on(table.goalId),
+}));
 
 export const photoSources = pgTable('photo_sources', {
   id: uuid('id').defaultRandom().primaryKey(),

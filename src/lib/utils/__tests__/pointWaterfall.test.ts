@@ -378,6 +378,47 @@ describe('computeWaterfall', () => {
   });
 });
 
+describe('spent and unspent points (#1611)', () => {
+  const allowance = makeGoal({ id: 'allowance', pointCost: 100, priority: 1, recurring: true, recurrencePeriod: 'weekly' });
+  const movie = makeGoal({ id: 'movie', pointCost: 25, priority: 2 });
+
+  it('a weekly goal missed in a past week spends nothing, so the points reach the goals below', () => {
+    const result = computeWaterfall([allowance, movie], [makeCompletion(60, LAST_WEEK_MON)], NOW, 0, TZ);
+    expect(result.goals.find((g) => g.goalId === 'allowance')!.allocated).toBe(0);
+    expect(result.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(25);
+  });
+
+  it('a weekly goal reached in a past week keeps its cost', () => {
+    const result = computeWaterfall([allowance, movie], [makeCompletion(110, LAST_WEEK_MON)], NOW, 0, TZ);
+    expect(result.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(10);
+    expect(result.history.allowance).toBe(1);
+  });
+
+  it('this week the weekly goal has first claim on this week\'s points', () => {
+    const result = computeWaterfall([allowance, movie], [makeCompletion(60, THIS_WEEK_MON)], NOW, 0, TZ);
+    expect(result.goals.find((g) => g.goalId === 'allowance')!.allocated).toBe(60);
+    expect(result.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(0);
+  });
+
+  it('redeeming spends the points; the goal restarts at 0 and the extra moves down', () => {
+    const pizza = makeGoal({ id: 'pizza', pointCost: 50, priority: 3 });
+    const done = computeWaterfall([movie, pizza], [makeCompletion(60, LAST_WEEK_MON)], NOW, 0, TZ,
+      [{ goalId: 'movie', points: 25, redeemedAt: THIS_WEEK_MON }]);
+    expect(done.goals.find((g) => g.goalId === 'movie')).toMatchObject({ allocated: 0, achieved: false });
+    expect(done.goals.find((g) => g.goalId === 'pizza')!.allocated).toBe(35);
+    expect(done.history.movie).toBe(1);
+  });
+
+  it('a redeemed goal fills again from points earned after it was redeemed', () => {
+    const pizza = makeGoal({ id: 'pizza', pointCost: 50, priority: 3 });
+    const done = computeWaterfall([movie, pizza],
+      [makeCompletion(60, LAST_WEEK_MON), makeCompletion(10, at('2026-02-16T17:00'))], NOW, 0, TZ,
+      [{ goalId: 'movie', points: 25, redeemedAt: THIS_WEEK_MON }]);
+    expect(done.goals.find((g) => g.goalId === 'movie')!.allocated).toBe(10);
+    expect(done.goals.find((g) => g.goalId === 'pizza')!.allocated).toBe(35);
+  });
+});
+
 describe('getGoalPeriodKey', () => {
   it('returns weekly period start for recurring weekly goal', () => {
     const goal = makeGoal({ recurring: true, recurrencePeriod: 'weekly' });
