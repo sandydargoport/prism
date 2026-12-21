@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { IDLE_SOURCES, MAX_OFFSET_MINUTES, sameIdleBackground, type IdleBackground } from './idleBackground';
 import { asDayAndNight, DEFAULT_NIGHT } from './throughTheDay';
+import { DEFAULT_SHUFFLE, SHUFFLE_POOL, type ShuffleSource } from './ambient';
 
 /**
  * The screen owns its day (#1345): what it shows idle by day and at night,
@@ -52,6 +53,11 @@ export const screenDaySchema = z.object({
   // Missing is not darker: the code default stays 0, so a screen that never
   // set a level keeps what it had.
   nightLevel: z.union([z.literal(0), z.literal(25), z.literal(50), z.literal(75)]).optional(),
+  // What Shuffle picks from by day and at night (#1113). Missing is the default list.
+  shuffle: z.object({
+    day: z.array(z.enum(SHUFFLE_POOL)).max(SHUFFLE_POOL.length).optional(),
+    night: z.array(z.enum(SHUFFLE_POOL)).max(SHUFFLE_POOL.length).optional(),
+  }).strict().optional(),
 }).strict();
 
 export type ScreenDay = {
@@ -59,6 +65,8 @@ export type ScreenDay = {
   night: z.infer<typeof source>;
   switch: z.infer<typeof rule>;
   nightLevel: NightLevel;
+  /** What Shuffle picks from by day and at night (#1113); missing is DEFAULT_SHUFFLE. */
+  shuffle?: { day?: ShuffleSource[]; night?: ShuffleSource[] };
 };
 
 /**
@@ -98,7 +106,10 @@ export function parseHouseholdDay(value: unknown): ScreenDay {
 
 /** The day as the key stores it, keys always in the same order. */
 export function serializeScreenDay(day: ScreenDay): string {
-  return JSON.stringify({ day: day.day, night: day.night, switch: day.switch, nightLevel: day.nightLevel });
+  return JSON.stringify({
+    day: day.day, night: day.night, switch: day.switch, nightLevel: day.nightLevel,
+    ...(day.shuffle ? { shuffle: day.shuffle } : {}),
+  });
 }
 
 /** The level an old `prism-screensaver-dim` value means, or null for none. */
@@ -137,13 +148,22 @@ export function backgroundOf(day: ScreenDay): IdleBackground {
   return pair;
 }
 
-/** The day with its looks and rule set from `bg`, its level kept. */
+/** The day with its looks and rule set from `bg`, its level and Shuffle lists kept. */
 export function withBackground(day: ScreenDay, bg: IdleBackground): ScreenDay {
   const pair = asDayAndNight(bg);
-  return { day: pair.day, night: pair.night, switch: pair.switch, nightLevel: day.nightLevel };
+  return {
+    day: pair.day, night: pair.night, switch: pair.switch, nightLevel: day.nightLevel,
+    ...(day.shuffle ? { shuffle: day.shuffle } : {}),
+  };
 }
 
 /** How much darker as the opacity of the black drawn over the screen. */
 export function nightOpacity(day: ScreenDay): number {
   return day.nightLevel / 100;
+}
+
+/** What Shuffle picks from at this time of day (#1113). */
+export function shufflePool(day: Pick<ScreenDay, 'shuffle'>, night: boolean): ShuffleSource[] {
+  const list = day.shuffle?.[night ? 'night' : 'day'];
+  return list?.length ? list : DEFAULT_SHUFFLE;
 }

@@ -36,6 +36,8 @@ import { useSkyLocation } from '@/components/screensaver/useIdleBackground';
 import { SCREENSAVER_TIMEOUT_OPTIONS, useScreensaverTimeout } from '@/lib/hooks/useScreensaverTimeout';
 import { useStoredString, writeStored } from '@/lib/hooks/useStoredValue';
 import { DARK_AT_NIGHT } from '@/lib/themes/themeMode';
+import { SHUFFLE_POOL, type ShuffleSource } from '@/lib/ambient';
+import { useShuffleSetting } from '@/components/screensaver/idleDim';
 import { sameIdleBackground, tonight, type IdleBackground, type IdleSource, type IdleSwitch } from '@/lib/idleBackground';
 import { backgroundOf, DEFAULT_SCREEN_DAY, NIGHT_LEVELS } from '@/lib/screenDay';
 import { asDayAndNight, DEFAULT_NIGHT } from '@/lib/throughTheDay';
@@ -86,6 +88,10 @@ const LOOKS: { value: IdleSource; label: string }[] = [
   { value: 'dashboard', label: 'The dashboard, quieter' },
   { value: 'photos', label: 'A photo frame' },
   { value: 'sky', label: 'The night sky' },
+  { value: 'weather', label: 'The weather sky' },
+  { value: 'gradient', label: 'Slow colours' },
+  { value: 'seasons', label: 'The season' },
+  { value: 'shuffle', label: 'Shuffle' },
 ];
 const NIGHT_ONLY: { value: IdleSource; label: string }[] = [{ value: 'off', label: 'Screen off' }];
 const SAME = 'same';
@@ -623,6 +629,9 @@ export function ScreenSheet({
               {canIdle ? 'This screen never idles, so it has no night look.' : 'This screen is too narrow to idle, so it has no idle or night look.'}
             </p>
           )}
+          {/* The same Shuffle by day and at night is one list (#1113). */}
+          {!neverIdles && pair.day === 'shuffle' && <ShufflePicker which={pair.night === 'shuffle' ? 'both' : 'day'} label={pair.night === 'shuffle' ? 'Shuffle' : 'Shuffle by day'} />}
+          {!neverIdles && pair.night === 'shuffle' && pair.day !== 'shuffle' && <ShufflePicker which="night" label="Shuffle at night" />}
           {!neverIdles && (pair.day === 'photos' || pair.night === 'photos') && onArrangePhotoFrame && (
             <button type="button" className={cn(chip(false), 'self-start')} data-arrange-photo-frame
               onClick={() => onArrangePhotoFrame(pair.day !== 'photos')}>
@@ -716,6 +725,38 @@ export function ScreenSheet({
           <ScreenOptions />
         </Disclosure>
       )}
+    </div>
+  );
+}
+
+const SHUFFLE_LABELS: Record<ShuffleSource, string> = {
+  photos: 'Photos', sky: 'Night sky', weather: 'Weather sky', gradient: 'Slow colours', seasons: 'The season',
+};
+
+/**
+ * Which backgrounds Shuffle picks from (#1113): one at random each time the
+ * screen goes idle, never the same twice running. At least one stays on.
+ */
+function ShufflePicker({ which, label }: { which: 'day' | 'night' | 'both'; label: string }) {
+  const { pool, setPool } = useShuffleSetting(which);
+  return (
+    <div className="flex flex-col gap-1.5" data-shuffle-picker={which}>
+      <span className="text-body font-medium">{label}</span>
+      <div className="flex flex-wrap gap-1.5" role="group" aria-label={label}>
+        {SHUFFLE_POOL.map((s) => {
+          const on = pool.includes(s);
+          return (
+            <button key={s} type="button" className={chip(on)} aria-pressed={on} data-shuffle-source={s}
+              onClick={() => {
+                const next = on ? pool.filter((p) => p !== s) : SHUFFLE_POOL.filter((p) => p === s || pool.includes(p));
+                if (next.length) setPool(next);
+              }}>
+              {SHUFFLE_LABELS[s]}
+            </button>
+          );
+        })}
+      </div>
+      <p className="m-0 text-caption text-muted-foreground">Picks one of these each time the screen goes idle, never the same twice running.</p>
     </div>
   );
 }

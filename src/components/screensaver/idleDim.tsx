@@ -1,6 +1,7 @@
 'use client';
 
-import { levelFromDim, type NightLevel } from '@/lib/screenDay';
+import { levelFromDim, shufflePool, type NightLevel } from '@/lib/screenDay';
+import type { ShuffleSource } from '@/lib/ambient';
 import { useScreenDay } from './useScreenDay';
 
 /**
@@ -57,6 +58,21 @@ export function useIdleDimSetting() {
       const level = levelFromDim(raw);
       if (level !== null) setDay({ ...day, nightLevel: level });
     },
+  };
+}
+
+/**
+ * What Shuffle picks from on this screen (#1113), and the setter: by day, at
+ * night, or both when Shuffle shows at both.
+ */
+export function useShuffleSetting(which: 'day' | 'night' | 'both') {
+  const { day, setDay } = useScreenDay();
+  return {
+    pool: shufflePool(day, which === 'night'),
+    setPool: (pool: ShuffleSource[]) => setDay({
+      ...day,
+      shuffle: which === 'both' ? { day: pool, night: pool } : { ...day.shuffle, [which]: pool },
+    }),
   };
 }
 

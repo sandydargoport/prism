@@ -63,6 +63,10 @@ const LOOKS: { value: IdleSource; label: string }[] = [
   { value: 'dashboard', label: 'The dashboard, quieter' },
   { value: 'photos', label: 'A photo frame' },
   { value: 'sky', label: 'The night sky' },
+  { value: 'weather', label: 'The weather sky' },
+  { value: 'gradient', label: 'Slow colours' },
+  { value: 'seasons', label: 'The season' },
+  { value: 'shuffle', label: 'Shuffle' },
 ];
 const SAME = 'same';
 const SELECT = 'min-h-9 rounded-md border border-input bg-background px-2 py-1.5 text-sm';

@@ -26,6 +26,10 @@ const LOOK_WORDS: Record<IdleSource, string> = {
   photos: 'a photo frame',
   sky: 'the night sky',
   off: 'screen off',
+  weather: 'the weather sky',
+  gradient: 'slow colours',
+  seasons: 'the season',
+  shuffle: 'a shuffle',
 };
 
 /**

@@ -1,9 +1,11 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { pickShuffle } from '@/lib/ambient';
 import { useResetOn } from '@/lib/hooks/useResetOn';
 import { needsLocation, withoutDashboard, type IdleBackground } from '@/lib/idleBackground';
-import { backgroundOf, nightOpacity } from '@/lib/screenDay';
+import { backgroundOf, nightOpacity, shufflePool, type ScreenDay } from '@/lib/screenDay';
+import type { IdleSource } from '@/lib/idleBackground';
 import { nightRule, screenStateAt, type Scene } from '@/lib/throughTheDay';
 import type { CanvasToggles } from '@/lib/canvasScene';
 import { useSkyLocation } from './useIdleBackground';
@@ -55,7 +57,28 @@ export function useWallScene({ idle, away, sitter, editing = false }: {
   const scene = screenStateAt({
     idle, away, sitter, editing, background, at: { now, lat, lon }, dimLevel,
   });
-  return { ...scene, lat, lon, eclipse };
+  const look = useShuffled(scene.look, scene.state, useScreenDay().day);
+  return { ...scene, look, lat, lon, eclipse };
+}
+
+/**
+ * Shuffle (#1113) made concrete: one of the screen's list for the time of
+ * day, picked afresh each time the screen goes idle or day turns to night,
+ * never the one it showed last. Any other look passes through.
+ */
+export function useShuffled(look: IdleSource, state: Scene['state'], day: Pick<ScreenDay, 'shuffle'>): IdleSource {
+  const last = useRef<IdleSource | null>(null);
+  const [picked, setPicked] = useState<IdleSource | null>(null);
+  const key = look === 'shuffle' ? `${state}:${shufflePool(day, state === 'night').join(',')}` : null;
+  useResetOn(key, () => {
+    if (!key) return setPicked(null);
+    const next = pickShuffle(shufflePool(day, state === 'night'), last.current);
+    last.current = next;
+    setPicked(next);
+  });
+  if (look !== 'shuffle') return look;
+  // Until the effect has picked, the first render shows the first in the list.
+  return picked ?? shufflePool(day, state === 'night')[0]!;
 }
 
 /**
