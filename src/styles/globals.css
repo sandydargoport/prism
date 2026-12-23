@@ -547,6 +547,23 @@ html[data-wallpaper] [data-sun-arc] { filter: drop-shadow(0 1px 2px rgb(0 0 0 / 
   backdrop-filter: blur(12px) saturate(1.2) !important;
 }
 
+/* On a card drawn fully clear over the photo there is no glass to take: the
+   card colour is still the theme's, so in light mode it was a white block
+   behind white text. The pinned day stays clear, and the rows are cut off
+   where it ends. Only the top edge is cut. */
+.widget-cell.idle-clear [data-agenda-day-pin][data-stuck],
+html[data-wallpaper] .widget-cell[data-corner][data-fill="glass"] [data-agenda-day-pin][data-stuck],
+html[data-wallpaper] .widget-cell[data-fill="none"] [data-agenda-day-pin][data-stuck] {
+  background-color: transparent !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+.widget-cell.idle-clear [data-agenda-rail],
+html[data-wallpaper] .widget-cell[data-corner][data-fill="glass"] [data-agenda-rail],
+html[data-wallpaper] .widget-cell[data-fill="none"] [data-agenda-rail] {
+  clip-path: inset(var(--pin-over, 0px) -100vw -100vh);
+}
+
 /* Water (#799, docs/DESIGN.md "Water"). While a wallpaper shows, the clock and
    weather corner tiles sit straight on the photo, awake as on the idle screen,
    over the shade WallpaperBackground draws under them. */

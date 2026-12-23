@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
+- The calendar list no longer shows a light block behind today's heading and all-day events on the idle screen, or on a widget with no fill over a photo.
 - With the sign-in wall on, signing in on the sign-in page now carries over to the page it opens, which still asked for a PIN until it was reloaded.
 
 ### Changed
