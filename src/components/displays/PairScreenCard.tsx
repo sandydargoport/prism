@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 import { useAuth } from '@/components/providers';
+import { useCalmIdle } from '@/components/screensaver/calmMode';
 import { Button } from '@/components/ui/button';
 import { isNamedScreen } from '@/lib/displays/namedScreen';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
@@ -32,12 +33,15 @@ export function PairScreenCard() {
 
 function Card() {
   const { pairing, renew } = usePairing();
-  if (pairing.status === 'none') return null;
+  const idle = useCalmIdle();
+  // Idle, a live code stays up for the phone; an expired one leaves the screen.
+  if (pairing.status === 'none' || (idle && pairing.status === 'expired')) return null;
   return (
     <section
       aria-label="Set up this screen"
       className="fixed bottom-24 right-4 z-30 flex w-60 flex-col items-center gap-3 rounded-2xl border border-border bg-card p-4 text-card-foreground shadow-lg"
       data-pair-screen-card
+      data-takes-taps
     >
       <h2 className="m-0 text-body font-semibold">Is this a wall screen?</h2>
       <PairingCode pairing={pairing} renew={renew} size={128} />

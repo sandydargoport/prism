@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import { useIdleLogout } from '@/lib/hooks/useIdleLogout';
+import { DeviceChecklist } from '@/components/displays/DeviceChecklist';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
 
 const Screensaver = dynamic(
@@ -30,6 +31,7 @@ export function LazyOverlays() {
 
   return (
     <>
+      <DeviceChecklist />
       <BabysitterModeOverlay />
       <AwayModeOverlay />
       {!phone && <Screensaver />}

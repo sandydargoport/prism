@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input';
 import { PageWrapper } from '@/components/layout';
 import { SubpageHeader } from '@/components/layout';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
+import { useUrlParam } from '@/lib/hooks/useUrlParam';
 import { WhatsNewHelp } from './sections/WhatsNewHelp';
 import { GettingStarted } from './sections/GettingStarted';
 import { GlanceHelp } from './sections/GlanceHelp';
@@ -96,7 +97,10 @@ export function HelpView() {
   const isMobile = useIsMobile();
   const sections = useSections(isMobile);
   const [search, setSearch] = useState('');
-  const [activeSection, setActiveSection] = useState<string | null>(null);
+  // A link can name a section (/help?section=screens); after that, what was pressed here.
+  const linked = useUrlParam('section');
+  const [chosen, setActiveSection] = useState<string | null | undefined>(undefined);
+  const activeSection = chosen === undefined && sections.some((s) => s.id === linked) ? linked : chosen;
 
   const filtered = useMemo(() => {
     if (!search.trim()) return sections;

@@ -3,6 +3,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { useFetchOnMount } from '@/lib/hooks/useFetchOnMount';
 import { useVisibilityPolling } from '@/lib/hooks/useVisibilityPolling';
+import { openDeviceChecklist } from './DeviceChecklist';
 import { resetSyncBase, syncScreenSettings } from '@/lib/displays/displaySettingsSync';
 
 /** How often a screen showing a code asks whether it was claimed. */
@@ -43,6 +44,8 @@ export function usePairing(): { pairing: Pairing; renew: () => void } {
         // It starts with what this browser has, as when named on itself.
         resetSyncBase();
         await syncScreenSettings().catch(() => null);
+        // What is left is on the device itself; its dashboard opens with the list.
+        openDeviceChecklist();
         // The home page sends a named screen to its own dashboard. A full load,
         // so the new cookies and settings are read afresh.
         // eslint-disable-next-line @next/next/no-location-assign-relative-destination

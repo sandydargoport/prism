@@ -67,6 +67,18 @@ describe('Help after the new look (#1308)', () => {
     expect(container.querySelector('[data-feedback-card]')).not.toBeNull();
   });
 
+  it('a link opens the topic it names, and Back to Help still leaves it (#1003)', () => {
+    window.history.replaceState(null, '', '/help?section=screens');
+    try {
+      render(<HelpView />);
+      expect(screen.getByRole('heading', { name: 'Getting the device ready' })).toBeTruthy();
+      fireEvent.click(screen.getByRole('button', { name: 'Back to Help' }));
+      expect(topics()).toContain('Screens');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('gives directions the way the app has them, and none to controls that are gone', () => {
     render(<HelpView />);
     const text = allTopicText();
