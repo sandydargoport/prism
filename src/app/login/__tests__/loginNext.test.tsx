@@ -24,6 +24,11 @@ jest.mock('@/components/auth', () => ({
   },
 }));
 
+const mockSetActiveUser = jest.fn();
+jest.mock('@/components/providers', () => ({ useAuth: () => ({ setActiveUser: mockSetActiveUser }) }));
+// The set-up code beside the box asks the server for one (#1003).
+jest.mock('@/components/displays/PairAtSignIn', () => ({ PairAtSignIn: () => null }));
+
 import LoginPage from '../page';
 
 const ORIGIN = 'https://prism.example';
@@ -60,6 +65,13 @@ describe('/login after sign in', () => {
     render(<LoginPage />);
     act(() => signIn!());
     expect(mockReplace).toHaveBeenCalledWith('/');
+  });
+
+  it('tells the app who signed in, so the next page does not ask again (#1003)', () => {
+    mockNext = '/pair/ABCDEF';
+    render(<LoginPage />);
+    act(() => signIn!());
+    expect(mockSetActiveUser).toHaveBeenCalledWith({ id: 'member-a' });
   });
 
   it('returns to the page that sent it here', () => {

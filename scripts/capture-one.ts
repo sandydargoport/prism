@@ -45,6 +45,10 @@ async function loginAsAlex(page: any) {
     reducedMotion: 'reduce',
     colorScheme: theme === 'dark' ? 'dark' : 'light',
   });
+  // The set-up card of a browser nobody named (#1003) is not part of the shot.
+  await context.addInitScript(() => {
+    try { localStorage.setItem('prism:not-a-screen', '1'); } catch {}
+  });
   const page = await context.newPage();
 
   // Pre-seed theme localStorage BEFORE first paint so the dashboard renders

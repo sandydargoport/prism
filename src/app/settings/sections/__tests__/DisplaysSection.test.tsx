@@ -11,7 +11,7 @@
 import React from 'react';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 
-jest.mock('next/navigation', () => ({ usePathname: () => '/settings' }));
+jest.mock('next/navigation', () => ({ usePathname: () => '/settings', useRouter: () => ({ push: jest.fn() }) }));
 jest.mock('next/link', () => ({ __esModule: true, default: ({ href, children }: { href: string; children: React.ReactNode }) => <a href={href}>{children}</a> }));
 jest.mock('@/components/providers/TimeFormatProvider', () => ({ useTimeFormat: () => ({ timeFormat: '12h' }) }));
 
@@ -100,7 +100,13 @@ describe('Settings > Screens rows', () => {
     await shown();
     const list = screen.getAllByTestId('display-row')[0]!.closest('ul')!;
     const line = list.nextElementSibling!;
-    expect(line.textContent).toBe('To add a screen, open Prism on that device and choose More > Edit layout > Screen > Name this screen.');
+    expect(line.textContent).toContain('scan the code it shows with your phone, or enter the code here');
+    expect(line.textContent).toContain('More > Edit layout > Screen > Name this screen');
+    // The code typed as the screen shows it is enough to go on (#1003).
+    const go = screen.getByRole('button', { name: 'Set up' });
+    expect(go).toHaveProperty('disabled', true);
+    fireEvent.change(screen.getByLabelText('Code on the new screen'), { target: { value: 'abc def' } });
+    expect(go).toHaveProperty('disabled', false);
   });
 });
 

@@ -45,6 +45,8 @@ interface AuthContextType {
   requireAuth: (title?: string, description?: string, options?: RequireAuthOptions) => Promise<QuickPinMember | null>;
   /** Clear the active user (logout) */
   clearActiveUser: () => void;
+  /** Whether the first check for a session has finished, so `activeUser` null means signed out. */
+  sessionChecked: boolean;
   /** Whether auth modal is currently showing */
   isAuthenticating: boolean;
 }
@@ -273,6 +275,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setActiveUser,
     requireAuth,
     clearActiveUser,
+    sessionChecked,
     isAuthenticating: showModal,
   };
 

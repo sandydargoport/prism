@@ -26,7 +26,7 @@ export interface LoginCaller {
 }
 
 /** The first address in X-Forwarded-For, else X-Real-IP, else "unknown". */
-function callerAddress(request: Pick<NextRequest, 'headers'>): string {
+export function callerAddress(request: Pick<NextRequest, 'headers'>): string {
   const forwarded = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim();
   return forwarded || request.headers.get('x-real-ip')?.trim() || 'unknown';
 }

@@ -87,6 +87,69 @@ test.describe('Display registry', () => {
   });
 });
 
+test.describe('Setting up a screen from a phone', () => {
+  test.use({ setUpCard: true });
+
+  test('a new screen shows its code, and a phone gives it its name and dashboard', async ({ browser, baseURL }) => {
+    test.skip(!HAS_TEST_DB, 'Set E2E_HAS_TEST_DB=1 against a fresh-seeded DB');
+    test.setTimeout(180_000);
+    const tag = Date.now().toString(36);
+    const NAME = `Porch ${tag}`;
+    const wallContext = await browser.newContext();
+    const phoneContext = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    let layoutId: string | null = null;
+    const phone = await phoneContext.newPage();
+    try {
+      const parent = await getFirstParent(phone);
+      await verifySettingsPinViaAPI(phone, parent.name);
+      const made = await phone.request.post('/api/layouts', {
+        data: { name: `Porch board ${tag}`, widgets: [{ i: 'clock', x: 0, y: 0, w: 16, h: 12 }] },
+      });
+      expect(made.ok()).toBe(true);
+      const layout: { id: string; slug: string } = await made.json();
+      layoutId = layout.id;
+
+      // Not at plain localhost, where a QR code would send the phone to itself.
+      const wall = await wallContext.newPage();
+      await wall.goto(baseURL!.replace('localhost', 'wall.localhost'));
+      const card = wall.locator('[data-pair-screen-card]');
+      await expect(card.locator('[data-pairing-qr] svg')).toBeVisible({ timeout: 60_000 });
+      const code = await card.locator('[data-pairing-code]').getAttribute('data-pairing-code');
+      await expect(card).toContainText(`${code!.slice(0, 3)} ${code!.slice(3)}`);
+      // The whole card is on the screen, clear of its edges.
+      const box = (await card.boundingBox())!;
+      const size = wall.viewportSize()!;
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(size.width);
+      expect(box.y + box.height).toBeLessThanOrEqual(size.height);
+
+      await phone.goto(`/pair/${code}`);
+      await phone.getByLabel('Name').fill(NAME);
+      await phone.getByLabel('Dashboard').selectOption(layout.id);
+      await phone.getByRole('button', { name: 'Set up this screen' }).click();
+      await expect(phone.locator('[data-screen-claimed]')).toContainText(NAME);
+
+      // Nobody touches the wall: it goes to its dashboard by itself.
+      await wall.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
+      await expect(card).toHaveCount(0);
+      const { displays } = await (await phone.request.get('/api/displays')).json();
+      expect(displays.find((d: { name: string }) => d.name === NAME)).toMatchObject({ dashboardId: layout.id });
+
+      // Used once: the same code sets up nothing else.
+      const again = await phone.request.post('/api/displays/pair/claim', { data: { code, name: 'Second' } });
+      expect(again.status()).toBe(410);
+    } finally {
+      const { displays } = await (await phone.request.get('/api/displays')).json();
+      const row = displays.find((d: { name: string }) => d.name === NAME);
+      if (row) await phone.request.delete(`/api/displays/${row.id}`);
+      if (layoutId) await deleteLayout(phone, layoutId);
+      await wallContext.close();
+      await phoneContext.close();
+    }
+  });
+});
+
 /**
  * Store a value, trying again while the page reloads itself. A named screen
  * reloads once after it applies a change from another device, so a write
