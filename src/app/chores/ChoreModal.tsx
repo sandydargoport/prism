@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { useState } from 'react';
 import { DAYS_SHORT_ARRAY, DAYS_LONG_ARRAY } from '@/lib/constants/days';
-import { Trash2 } from 'lucide-react';
+import { Copy, Trash2 } from 'lucide-react';
 import { format } from 'date-fns';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -24,6 +24,7 @@ export function ChoreModal({
   onSave,
   onDelete,
   onToggleEnabled,
+  onSaveCopy,
   familyMembers,
   defaultAssignedTo,
   kind: newKind = 'chore',
@@ -33,6 +34,8 @@ export function ChoreModal({
   onSave: (chore: Omit<Chore, 'id' | 'createdAt'>) => void;
   onDelete?: () => void;
   onToggleEnabled?: () => void;
+  /** Saves a copy as a new chore (#1610); with it, editing shows Copy. */
+  onSaveCopy?: (chore: Omit<Chore, 'id' | 'createdAt'>) => void;
   familyMembers: FamilyMember[];
   /** Assignee to preselect for a brand-new chore (e.g. whoever is adding it),
    *  so it lands in their group instead of "Unassigned" by default. Ignored
@@ -42,6 +45,8 @@ export function ChoreModal({
   kind?: 'chore' | 'reminder';
 }) {
   const kind = chore?.kind ?? newKind;
+  // Copy (#1610): the form keeps every field and saves as a new chore.
+  const [copying, setCopying] = useState(false);
   const isReminder = kind === 'reminder';
   const [title, setTitle] = useState(chore?.title || '');
   const [description, setDescription] = useState(chore?.description || '');
@@ -73,7 +78,7 @@ export function ChoreModal({
 
     const selectedMember = familyMembers.find((m) => m.id === assignedTo);
 
-    onSave({
+    (copying && onSaveCopy ? onSaveCopy : onSave)({
       title: title.trim(),
       description: description.trim() || undefined,
       category,
@@ -87,7 +92,7 @@ export function ChoreModal({
       pet: petId ? { id: petId, name: '', color: '' } : null,
       assignedTo: selectedMember || undefined,
       enabled,
-      lastCompleted: chore?.lastCompleted,
+      lastCompleted: copying ? undefined : chore?.lastCompleted,
       // Allow explicit clearing: empty input → null/undefined, not fallback to old value.
       nextDue: nextDue || undefined,
       nextDueTime: nextDueTime || null,
@@ -99,7 +104,9 @@ export function ChoreModal({
     <Dialog open onOpenChange={onClose}>
       <DialogContent className="max-w-md max-h-[90vh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>{isReminder ? (chore ? 'Edit Reminder' : 'Add Reminder') : (chore ? 'Edit Chore' : 'Add Chore')}</DialogTitle>
+          <DialogTitle>{copying
+            ? (isReminder ? 'Copy Reminder' : 'Copy Chore')
+            : isReminder ? (chore ? 'Edit Reminder' : 'Add Reminder') : (chore ? 'Edit Chore' : 'Add Chore')}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
@@ -346,7 +353,13 @@ export function ChoreModal({
           )}
 
           <div className="flex items-center gap-2 pt-4">
-            {chore && onDelete && (
+            {chore && onSaveCopy && !copying && (
+              <Button type="button" variant="ghost" className="gap-1" onClick={() => setCopying(true)}>
+                <Copy className="h-4 w-4" />
+                Copy
+              </Button>
+            )}
+            {chore && onDelete && !copying && (
               <Button
                 type="button"
                 variant="ghost"
@@ -362,7 +375,7 @@ export function ChoreModal({
               Cancel
             </Button>
             <Button type="submit" disabled={!title.trim() || (isReminder && !nextDueTime)}>
-              {chore ? 'Save Changes' : isReminder ? 'Add Reminder' : 'Add Chore'}
+              {chore && !copying ? 'Save Changes' : isReminder ? 'Add Reminder' : 'Add Chore'}
             </Button>
           </div>
         </form>
