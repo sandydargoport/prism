@@ -18,6 +18,15 @@ export function ScreensHelp() {
         <Li>A screen that opens Prism at localhost shows only the code, because a phone cannot open that address</Li>
       </Ul>
 
+      <H2>Getting the device ready</H2>
+      <P>Some things are set on the device, not in Prism. After a screen is set up from a phone, it shows them as a short list. <strong>Done</strong> puts the list away, and <Go>More &gt; Device setup</Go> on the screen brings it back.</P>
+      <Ul>
+        <Li><strong>Keep the screen awake.</strong> Set the display sleep to Never. On an iPad it is Auto-Lock, in the display settings. On Android it is the screen timeout, or Stay awake in the developer options, which works while charging. On a computer it is in the power settings. Prism darkens the screen itself when idle, as set in <Go>More &gt; Edit layout &gt; Screen &gt; When idle</Go></Li>
+        <Li><strong>Pin Prism.</strong> On an iPad, turn on Guided Access in the accessibility settings. On Android, turn on app pinning in the security settings. On a computer, start the browser in kiosk mode. A stray tap or swipe then cannot leave Prism</Li>
+        <Li><strong>Use a charger that keeps up.</strong> A screen that is always on can use more than a small charger gives. Look at the battery after a few hours: if it went down while plugged in, use a stronger charger and a short cable</Li>
+        <Li><strong>Set brightness to about half.</strong> It is easier on the eyes in the evening, uses less power and is kinder to the panel. Turn off automatic brightness if the screen keeps changing</Li>
+      </Ul>
+
       <H2>Naming a screen on the device</H2>
       <P>On the device itself, open <Go>More &gt; Edit layout &gt; Screen &gt; <strong>Name this screen</strong></Go>, at the top of the tab on a device with no name, and type a name such as Hallway. <strong>Edit</strong> on <strong>Normally</strong> and <strong>Add a time</strong> ask for the name the same way. If it had a name before (after a browser reset, say), pick it under <strong>Or it is</strong> to take back its name and settings. Once it is named, the button is gone. A device nobody named shows the dashboard set in <Go>Settings &gt; Screens &gt; <strong>New and unnamed screens show</strong></Go>.</P>
 

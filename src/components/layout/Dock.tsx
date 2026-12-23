@@ -13,12 +13,13 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowUpDown, HelpCircle, LayoutGrid, LogIn, LogOut, MonitorCog, MoreHorizontal, RefreshCw, Vote } from 'lucide-react';
+import { ArrowUpDown, HelpCircle, LayoutGrid, ListChecks, LogIn, LogOut, MonitorCog, MoreHorizontal, RefreshCw, Vote } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS, type NavItem } from '@/lib/constants/navItems';
 import { dockLayout, DOCK_SIZE_NARROW, MORE_TILE, PHONE_CARDS_EVENT, PHONE_REORDER_EVENT } from '@/lib/constants/dock';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { useCalmIdle, isScreenResting } from '@/components/screensaver/calmMode';
+import { openDeviceChecklist } from '@/components/displays/DeviceChecklist';
 import { swallowRestOfTap } from '@/lib/hooks/useIdleDetection';
 import { useHiddenPages } from '@/lib/hooks/useHiddenPages';
 import { scopedHref, isNavActive, RETURN_PARAM } from '@/lib/utils/dashboardScope';
@@ -232,6 +233,8 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
     const onDown = (e: PointerEvent) => {
       // A tap that wakes a resting screen (idle, Away, Babysitter) only wakes it.
       if (isScreenResting()) return;
+      // A card over the dashboard with buttons of its own (#1003) takes its taps.
+      if (e.target instanceof Element && e.target.closest('[data-takes-taps]')) return;
       if (stage.current === 'dock') { openDock(); return; }
       if (stage.current === 'tab') { showTab(); return; }
       // At rest the tap brings the tab and nothing else, unless a window is
@@ -480,6 +483,13 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
                         >
                           <Vote className="h-5 w-5" />
                           <span className="whitespace-nowrap">{t('nav.feedback', { defaultValue: 'Feedback' })}</span>
+                        </button>
+                      )}
+                      {/* On a wall only (#1003): This screen's jobs already fill their row of five. */}
+                      {!narrow && (
+                        <button type="button" onClick={() => { setMoreOpen(false); openDeviceChecklist(); }} className={MORE_TILE} data-dock-device-setup>
+                          <ListChecks className="h-5 w-5" />
+                          <span className="whitespace-nowrap">{t('nav.deviceChecklist', { defaultValue: 'Device setup' })}</span>
                         </button>
                       )}
                       <button

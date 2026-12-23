@@ -13,6 +13,7 @@ jest.mock('@/components/providers', () => ({ useAuth: () => mockAuth }));
 let mockPhone = false;
 jest.mock('@/lib/hooks/useIsMobile', () => ({ useIsMobile: () => mockPhone }));
 
+import { setCalmIdle } from '@/components/screensaver/calmMode';
 import { writeStored } from '@/lib/hooks/useStoredValue';
 import { NOT_A_SCREEN_KEY, PairScreenCard } from '../PairScreenCard';
 
@@ -72,4 +73,18 @@ it('an expired code stops asking until a new one is wanted', async () => {
   expect(calls('GET')).toBe(asked);
   await act(async () => { fireEvent.click(screen.getByRole('button', { name: 'Show a new code' })); });
   expect(card()?.textContent).toContain('ABC DEF');
+});
+
+it('on the idle screen a live code stays up and an expired one leaves', async () => {
+  await show();
+  try {
+    await act(async () => { setCalmIdle(true); });
+    expect(card()?.textContent).toContain('ABC DEF');
+    status = 'expired';
+    await act(async () => { await jest.advanceTimersByTimeAsync(6000); });
+    expect(card()).toBeNull();
+  } finally {
+    await act(async () => { setCalmIdle(false); });
+  }
+  expect(card()).not.toBeNull();
 });

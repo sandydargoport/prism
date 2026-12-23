@@ -11,7 +11,7 @@ All notable changes to Prism are documented in this file.
 - **Photos in pages** (#1613): the Photos page has numbered pages in place of Load more, and filters cover the whole library. In Select, **Select page** and **Select all** (every photo matching the filters), **Shift-click** selects a range and dragging across photos selects them.
 
 ### Added
-- **Set up a wall screen from a phone** (#1003): a device not set up as a screen shows a QR code and a short code. Scan it, sign in as a parent, and pick the screen's name and dashboard on the phone; the screen switches in a few seconds. A code works once and lasts 10 minutes. On a laptop, **Not a wall screen** puts the card away.
+- **Set up a wall screen from a phone** (#1003): a device not set up as a screen shows a QR code and a short code. Scan it, sign in as a parent, and pick the screen's name and dashboard on the phone; the screen switches in a few seconds, then shows a short checklist for the device itself (awake, pinned, charger, brightness). **More > Device setup** brings the checklist back. A code works once and lasts 10 minutes. On a laptop, **Not a wall screen** puts the card away.
 - **A WiFi widget.** A dashboard of your own can add a QR code that joins the household's WiFi, with the network's name under it, from More > Edit layout > Widgets. It uses the network saved in Settings > Babysitter Info.
 - **Copy a chore** (#1610): a chore's edit form has **Copy**, which keeps every field and saves it as a new chore.
 
