@@ -11,12 +11,16 @@ interface PhotoGalleryProps {
   photos: Photo[];
   loading: boolean;
   onPhotoClick: (index: number) => void;
-  onLoadMore?: () => void;
-  hasMore?: boolean;
   /** When true, tiles toggle selection instead of opening the lightbox. */
   selectMode?: boolean;
   selectedIds?: Set<string>;
   onToggleSelect?: (id: string) => void;
+  /**
+   * Select or unselect several at once (#1613): Shift-click selects the range
+   * from the last photo picked, and dragging across photos selects them (or
+   * unselects them, when the drag starts on a selected one).
+   */
+  onSetSelected?: (ids: string[], selected: boolean) => void;
 }
 
 function usageBadge(usage: Photo['usage']): string {
@@ -46,12 +50,43 @@ export function PhotoGallery({
   photos,
   loading,
   onPhotoClick,
-  onLoadMore,
-  hasMore,
   selectMode = false,
   selectedIds,
   onToggleSelect,
+  onSetSelected,
 }: PhotoGalleryProps) {
+  const lastPicked = React.useRef<number | null>(null);
+  const drag = React.useRef<{ select: boolean; moved: boolean } | null>(null);
+  React.useEffect(() => {
+    const end = () => { drag.current = null; };
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+    return () => { window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); };
+  }, []);
+
+  const pointerDown = (e: React.PointerEvent, index: number, selected: boolean) => {
+    if (!selectMode || e.button !== 0) return;
+    const id = photos[index]!.id;
+    if (e.shiftKey && lastPicked.current !== null && onSetSelected) {
+      const from = Math.min(lastPicked.current, index);
+      const to = Math.max(lastPicked.current, index);
+      onSetSelected(photos.slice(from, to + 1).map((p) => p.id), true);
+    } else if (onSetSelected) {
+      onSetSelected([id], !selected);
+      drag.current = { select: !selected, moved: false };
+    } else {
+      onToggleSelect?.(id);
+    }
+    lastPicked.current = index;
+    if (e.pointerType === 'mouse') e.preventDefault(); // no text or image drag while selecting
+  };
+  const pointerEnter = (index: number) => {
+    if (!selectMode || !drag.current || !onSetSelected) return;
+    drag.current.moved = true;
+    onSetSelected([photos[index]!.id], drag.current.select);
+    lastPicked.current = index;
+  };
+
   return (
     <div>
       <div className="grid grid-cols-[repeat(auto-fill,minmax(200px,1fr))] gap-2">
@@ -64,9 +99,10 @@ export function PhotoGallery({
               'group relative aspect-square cursor-pointer overflow-hidden rounded-lg bg-muted',
               selectMode && selected && 'ring-2 ring-primary ring-offset-2 ring-offset-background',
             )}
-            onClick={() =>
-              selectMode ? onToggleSelect?.(photo.id) : onPhotoClick(index)
-            }
+            data-photo-tile
+            onPointerDown={(e) => pointerDown(e, index, selected)}
+            onPointerEnter={() => pointerEnter(index)}
+            onClick={() => { if (!selectMode) onPhotoClick(index); }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -77,6 +113,7 @@ export function PhotoGallery({
                 selectMode && selected && 'opacity-80',
               )}
               loading="lazy"
+              draggable={false}
             />
             {/* Selection checkbox (select mode only) */}
             {selectMode && (
@@ -108,16 +145,6 @@ export function PhotoGallery({
 
       {loading && <PageLoader className="py-8" />}
 
-      {hasMore && !loading && onLoadMore && (
-        <div className="flex justify-center py-6">
-          <button
-            onClick={onLoadMore}
-            className="px-6 py-2 rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-          >
-            Load More
-          </button>
-        </div>
-      )}
     </div>
   );
 }

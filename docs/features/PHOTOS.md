@@ -98,7 +98,12 @@ The Photos page is a grid split into pages, and thumbnails load as you scroll. C
 - **Delete**, which removes the photo from Prism
 - a resolution dot, with the photo's dimensions and orientation.
 
+#### Pages
+
+Photos come 50 to a page, with numbered pages, **Previous** and **Next** under them. Filters apply to the whole library, and picking one goes back to page 1.
+
 #### Filtering
+
 
 - **Orientation**: show only landscape, portrait or square photos.
 - **Usage**: show photos tagged for Wallpaper, Gallery or Photo frame.
@@ -109,7 +114,9 @@ The Photos page is a grid split into pages, and thumbnails load as you scroll. C
 
 On a computer, tap **Select** to pick several photos at once. The button is hidden on phones.
 
-- Tap photos to select them, or use **Select all** to select every photo that matches the filter, including those on other pages.
+- Tap photos to select them. **Shift-click** another photo to select every photo between them, or press on a photo and **drag** across others to select them all; a drag that starts on a selected photo unselects instead.
+- **Select page** selects every photo on this page (tap it again to unselect them). **Select all** selects every photo that matches the filters, on every page. **Clear** unselects everything.
+- The selection stays as you move between pages.
 - **Show in:** adds or removes the Wallpaper, Gallery and Photo frame tags on all the selected photos in one go.
 - **Remove from Prism**: deletes the selected photos from Prism. The source files, OneDrive included, are left alone. A photo you remove from a synced source stays removed and isn't downloaded again on the next sync.
 

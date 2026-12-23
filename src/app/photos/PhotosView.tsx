@@ -21,6 +21,8 @@ import { useResetOn } from '@/lib/hooks/useResetOn';
 import { ConfirmDialog } from '@/components/ui/confirm-dialog';
 import { toast } from '@/components/ui/use-toast';
 
+const PAGE_SIZE = 50;
+
 const ORIENTATION_OPTIONS = [
   { value: 'landscape', label: 'Landscape' },
   { value: 'portrait', label: 'Portrait' },
@@ -61,30 +63,31 @@ export function PhotosView() {
   const [favoriteFilter, setFavoriteFilter] = useState<boolean | undefined>(undefined);
   const [belowHdFilter, setBelowHdFilter] = useState(false);
 
-  const { photos: rawPhotos, loading, error, total, refresh, loadMore, updateUsage } =
+  // Every filter is applied on the server (#1613), so pages and "Select all"
+  // cover the whole filtered library.
+  const orientationParam = [...orientationFilters].sort().join(',') || undefined;
+  const usageParam = [...usageFilters].sort().join(',') || undefined;
+  const [page, setPageState] = useState(0);
+  // A new page starts at its top, not where the page numbers were (#1613).
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const setPage = useCallback((p: number) => {
+    setPageState(p);
+    scrollRef.current?.scrollTo?.({ top: 0 });
+  }, []);
+  const filterKey = `${orientationParam}|${usageParam}|${favoriteFilter}|${belowHdFilter}`;
+  useResetOn(filterKey, () => setPage(0));
+
+  const { photos, loading, error, total, refresh, updateUsage } =
     usePhotos({
       sort: 'chronological',
-      limit: 50,
+      limit: PAGE_SIZE,
+      page,
       favorite: favoriteFilter,
       belowHd: belowHdFilter,
+      orientation: orientationParam as PhotoOrientation | undefined,
+      usage: usageParam,
     });
-
-  // Client-side multi-select filtering
-  const photos = React.useMemo(() => {
-    let filtered = rawPhotos;
-    if (orientationFilters.size > 0) {
-      filtered = filtered.filter((p) => p.orientation && orientationFilters.has(p.orientation));
-    }
-    if (usageFilters.size > 0) {
-      filtered = filtered.filter((p) => {
-        const tags = p.usage.split(',');
-        return tags.some((t) => usageFilters.has(t));
-      });
-    }
-    // belowHd is applied server-side (usePhotos) so it filters the whole
-    // library, not just the loaded page — nothing to do here.
-    return filtered;
-  }, [rawPhotos, orientationFilters, usageFilters]);
+  const pageCount = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   const hasActiveFilters =
     orientationFilters.size > 0 || usageFilters.size > 0 || !!favoriteFilter || belowHdFilter;
@@ -169,36 +172,44 @@ export function PhotosView() {
     }
   }, [selectedIds, confirm, exitSelectMode, refresh]);
 
-  // Select all — covers the WHOLE filtered library (not just the loaded page)
-  // by asking the server for every matching id. Orientation/usage are filtered
-  // client-side and can't be expressed in that query, so when either is active
-  // we fall back to selecting the currently-loaded photos.
+  const setSelected = useCallback((ids: string[], on: boolean) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      for (const id of ids) {
+        if (on) next.add(id);
+        else next.delete(id);
+      }
+      return next;
+    });
+  }, []);
+
+  // Select page: this page's photos; tapped again, unselects them.
+  const pageAllSelected = photos.length > 0 && photos.every((p) => selectedIds.has(p.id));
+  const handleSelectPage = useCallback(() => {
+    setSelected(photos.map((p) => p.id), !pageAllSelected);
+  }, [photos, pageAllSelected, setSelected]);
+
+  // Select all: every photo matching the filters, on every page.
   const [selectingAll, setSelectingAll] = useState(false);
   const handleSelectAll = useCallback(async () => {
-    if (selectedIds.size > 0) {
-      setSelectedIds(new Set());
-      return;
-    }
-    if (orientationFilters.size > 0 || usageFilters.size > 0) {
-      setSelectedIds(new Set(photos.map((p) => p.id)));
-      return;
-    }
     setSelectingAll(true);
     try {
       const params = new URLSearchParams();
       if (favoriteFilter !== undefined) params.set('favorite', String(favoriteFilter));
       if (belowHdFilter) params.set('belowHd', 'true');
+      if (orientationParam) params.set('orientation', orientationParam);
+      if (usageParam) params.set('usage', usageParam);
       params.set('idsOnly', 'true');
       const res = await fetch(`/api/photos?${params}`);
       if (!res.ok) throw new Error('Request failed');
       const data = await res.json();
       setSelectedIds(new Set<string>(data.ids ?? []));
     } catch {
-      setSelectedIds(new Set(photos.map((p) => p.id)));
+      toast({ title: 'Could not select every photo', variant: 'destructive' });
     } finally {
       setSelectingAll(false);
     }
-  }, [selectedIds, orientationFilters, usageFilters, favoriteFilter, belowHdFilter, photos]);
+  }, [favoriteFilter, belowHdFilter, orientationParam, usageParam]);
 
   const handleBulkUsage = useCallback(
     async (tag: string, action: 'add' | 'remove') => {
@@ -299,19 +310,19 @@ export function PhotosView() {
             <span className="text-sm font-medium">
               {selectedIds.size} selected
             </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="h-8"
-              onClick={handleSelectAll}
-              disabled={photos.length === 0 || selectingAll}
-            >
-              {selectingAll
-                ? 'Selecting…'
-                : selectedIds.size > 0
-                  ? 'Clear all'
-                  : `Select all${total > photos.length ? ` (${total})` : ''}`}
+            <Button variant="ghost" size="sm" className="h-8" onClick={handleSelectPage}
+              disabled={photos.length === 0} data-photos-select-page>
+              {pageAllSelected ? 'Unselect page' : 'Select page'}
             </Button>
+            <Button variant="ghost" size="sm" className="h-8" onClick={handleSelectAll}
+              disabled={total === 0 || selectingAll || selectedIds.size === total} data-photos-select-all>
+              {selectingAll ? 'Selecting…' : `Select all ${total}`}
+            </Button>
+            {selectedIds.size > 0 && (
+              <Button variant="ghost" size="sm" className="h-8" onClick={() => setSelectedIds(new Set())}>
+                Clear
+              </Button>
+            )}
 
             {/* Bulk-toggle W/G/S across the selection */}
             <div className="flex items-center gap-1 border-l pl-2 ml-1">
@@ -349,7 +360,7 @@ export function PhotosView() {
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 space-y-4">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-4 space-y-4" data-photos-scroll>
           {showUpload && (
             <PhotoUpload onUploadComplete={() => { refresh(); setShowUpload(false); }} />
           )}
@@ -371,13 +382,13 @@ export function PhotosView() {
               photos={photos}
               loading={loading}
               onPhotoClick={(i) => setLightboxIndex(i)}
-              onLoadMore={loadMore}
-              hasMore={photos.length < total}
               selectMode={selectMode}
               selectedIds={selectedIds}
               onToggleSelect={toggleSelect}
+              onSetSelected={setSelected}
             />
           )}
+          {pageCount > 1 && <Pages page={page} count={pageCount} onPage={setPage} />}
         </div>
       </div>
 
@@ -404,5 +415,37 @@ export function PhotosView() {
 
       <ConfirmDialog {...dialogProps} />
     </PageWrapper>
+  );
+}
+
+/** The page numbers to show: first, last, and two either side of the current one. */
+export function pageNumbers(page: number, count: number): (number | null)[] {
+  const keep = new Set([0, count - 1, page - 2, page - 1, page, page + 1, page + 2]);
+  const out: (number | null)[] = [];
+  for (let i = 0; i < count; i++) {
+    if (keep.has(i)) out.push(i);
+    else if (out[out.length - 1] !== null) out.push(null);
+  }
+  return out;
+}
+
+function Pages({ page, count, onPage }: { page: number; count: number; onPage: (p: number) => void }) {
+  return (
+    <nav className="flex flex-wrap items-center justify-center gap-1 py-4" aria-label="Photo pages" data-photos-pages>
+      <Button variant="outline" size="sm" className="h-8" disabled={page === 0} onClick={() => onPage(page - 1)}>
+        Previous
+      </Button>
+      {pageNumbers(page, count).map((n, i) => n === null ? (
+        <span key={`gap-${i}`} className="px-1 text-muted-foreground">…</span>
+      ) : (
+        <Button key={n} variant={n === page ? 'default' : 'ghost'} size="sm" className="h-8 min-w-8"
+          aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}>
+          {n + 1}
+        </Button>
+      ))}
+      <Button variant="outline" size="sm" className="h-8" disabled={page >= count - 1} onClick={() => onPage(page + 1)}>
+        Next
+      </Button>
+    </nav>
   );
 }

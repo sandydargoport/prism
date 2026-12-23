@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, getDisplayAuth } from '@/lib/auth';
 import { db } from '@/lib/db/client';
 import { photos, photoSources } from '@/lib/db/schema';
-import { eq, desc, sql, and, like } from 'drizzle-orm';
+import { eq, desc, sql, and, like, or, inArray } from 'drizzle-orm';
 import { savePhoto } from '@/lib/services/photo-storage';
 import { PHOTO_MAX_SIZE_MB, PHOTO_ALLOWED_TYPES } from '@/lib/constants';
 import { validateMagicBytes } from '@/lib/utils/validateFileType';
@@ -63,11 +63,12 @@ export async function GET(request: NextRequest) {
         conditions.push(sql`EXTRACT(DAY FROM ${photos.takenAt}) = ${otdDay}`);
         conditions.push(sql`EXTRACT(YEAR FROM ${photos.takenAt}) < ${otdYear}`);
       }
-      if (orientation) conditions.push(eq(photos.orientation, orientation as 'landscape' | 'portrait' | 'square'));
-      if (usage) {
-        const tag = usage.replace(/_or_all$/, '').replace(/_or_both$/, '');
-        conditions.push(like(photos.usage, `%${tag}%`));
-      }
+      // Each may be a comma list (#1613): a photo matches any of them.
+      const shapes = (orientation ?? '').split(',')
+        .filter((o): o is 'landscape' | 'portrait' | 'square' => o === 'landscape' || o === 'portrait' || o === 'square');
+      if (shapes.length) conditions.push(inArray(photos.orientation, shapes));
+      const tags = (usage ?? '').split(',').map((u) => u.replace(/_or_all$/, '').replace(/_or_both$/, '')).filter(Boolean);
+      if (tags.length) conditions.push(or(...tags.map((tag) => like(photos.usage, `%${tag}%`)))!);
       // Below-HD: under 1920×1080 (the sub-green resolution dots), plus photos
       // missing dimensions (treated as low-res). Mirrors getResolutionQuality.
       if (belowHd) {
