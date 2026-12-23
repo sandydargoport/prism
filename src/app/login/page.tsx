@@ -15,19 +15,25 @@
 import { Suspense, useCallback, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { QuickPinModal, type QuickPinMember } from '@/components/auth';
+import { useAuth } from '@/components/providers';
+import { PairAtSignIn } from '@/components/displays/PairAtSignIn';
 import { safeNextPath } from '@/lib/auth/safeNextPath';
 
 function LoginPageInner() {
   const router = useRouter();
   const params = useSearchParams();
+  const { setActiveUser } = useAuth();
   const [open, setOpen] = useState(true);
 
-  const onAuthenticated = useCallback((_user: QuickPinMember) => {
+  const onAuthenticated = useCallback((user: QuickPinMember) => {
+    // The provider looked for a session before this one existed, and moving on
+    // does not reload the page: without this the next page is signed out.
+    setActiveUser(user);
     // Only ever return to a path on this instance, so a crafted link cannot
     // bounce someone off to another origin straight after they sign in.
     router.replace(safeNextPath(params.get('next'), window.location.origin));
     router.refresh();
-  }, [params, router]);
+  }, [params, router, setActiveUser]);
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background p-6">
@@ -43,6 +49,7 @@ function LoginPageInner() {
         description="This display requires a sign-in."
         onAuthenticated={onAuthenticated}
       />
+      <PairAtSignIn />
     </main>
   );
 }

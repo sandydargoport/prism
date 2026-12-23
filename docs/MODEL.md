@@ -92,6 +92,7 @@ Editor directions start at the editor of a screen, for example Editor > Screen >
 | Notices | screen key `prism-screen-attention` | unchanged | Editor > Screen > Advanced |
 | Safe zones | screen key `prism:screen-safe-zones` | unchanged; the photo frame fits itself to them | none |
 | Reported size | `displays.screen_width`, `displays.screen_height` | unchanged | none; the screen reports it |
+| Not a wall screen (the set-up card put away, #1003) | browser `prism:not-a-screen` | unchanged | Dashboard of an unnamed device > Not a wall screen |
 | Timeline (retired) | `displays.timeline_id`, table `timelines`, both unread | kept unread, dropped after the release | none |
 
 ### Dashboard

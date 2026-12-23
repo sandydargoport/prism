@@ -9,11 +9,20 @@ export function ScreensHelp() {
       <P>A screen is a device with a name, such as Kitchen. A dashboard is a page of widgets, such as Main. The screen owns time and the dashboard owns content: the screen decides which dashboard it shows when, how it idles by day and at night, how much darker it goes at night, light or dark, and whether photos sit behind the dashboard. The dashboard holds its widgets, their arrangement, its text size and its photo frame arrangement, and has no sense of time.</P>
       <P>A screen is always in one of three states: <strong>In use</strong> while someone is using it, <strong>Idle</strong> once nobody has touched it for a while, and idle at <strong>Night</strong>. Two screens can show the same dashboard and each idles in its own way. Everything about a screen is set in its editor.</P>
 
-      <H2>Naming a screen</H2>
+      <H2>Setting up a screen from a phone</H2>
+      <P>Open Prism on the new screen. While nobody is signed in on it, its dashboard shows a card with a QR code and a six-character code. Scan the QR code with a phone, sign in as a parent, type a name, pick a dashboard and press <strong>Set up this screen</strong>. The screen shows its dashboard in a few seconds, and nothing is typed on it. If the phone cannot scan, enter the code in <Go>Settings &gt; Screens</Go>, under the list.</P>
+      <Ul>
+        <Li>A code works once and lasts 10 minutes. <strong>Show a new code</strong> gets another. Only a parent can use one</Li>
+        <Li>With the sign-in wall on, the code is on the sign-in page. Leave <strong>Trust it</strong> ticked on the phone, or the screen still asks for a sign-in. It may ask for your PIN again</Li>
+        <Li>On a laptop, <strong>Not a wall screen</strong> puts the card away for good. To see the code again, open <Go>Settings &gt; Screens</Go> on that device and choose <strong>Set it up from a phone</strong></Li>
+        <Li>A screen that opens Prism at localhost shows only the code, because a phone cannot open that address</Li>
+      </Ul>
+
+      <H2>Naming a screen on the device</H2>
       <P>On the device itself, open <Go>More &gt; Edit layout &gt; Screen &gt; <strong>Name this screen</strong></Go>, at the top of the tab on a device with no name, and type a name such as Hallway. <strong>Edit</strong> on <strong>Normally</strong> and <strong>Add a time</strong> ask for the name the same way. If it had a name before (after a browser reset, say), pick it under <strong>Or it is</strong> to take back its name and settings. Once it is named, the button is gone. A device nobody named shows the dashboard set in <Go>Settings &gt; Screens &gt; <strong>New and unnamed screens show</strong></Go>.</P>
 
       <H2><Go>Settings &gt; Screens</Go></H2>
-      <P>Lists every named screen, whether it is online, and its sentence: the same one its Screen tab starts with, such as &quot;Hallway shows Main. Idle for 2 minutes, it becomes a photo frame. At night the photo frame is 50% darker.&quot; <strong>Rename</strong> and <strong>Remove</strong> are here. <strong>Edit</strong> opens that screen&apos;s editor, from the screen or from a phone, with a live picture of the screen. <strong>Done</strong> sends the changes, and a screen that is on shows them in a few seconds. To add a screen, open Prism on that device and choose <Go>More &gt; Edit layout &gt; Screen &gt; Name this screen</Go>.</P>
+      <P>Lists every named screen, whether it is online, and its sentence: the same one its Screen tab starts with, such as &quot;Hallway shows Main. Idle for 2 minutes, it becomes a photo frame. At night the photo frame is 50% darker.&quot; <strong>Rename</strong> and <strong>Remove</strong> are here. <strong>Edit</strong> opens that screen&apos;s editor, from the screen or from a phone, with a live picture of the screen. <strong>Done</strong> sends the changes, and a screen that is on shows them in a few seconds. To add a screen, open Prism on that device and scan the code it shows, or enter the code under the list.</P>
       <P>Below the list, <Go>Settings &gt; Screens &gt; <strong>New and unnamed screens show</strong></Go> picks the dashboard a device nobody named shows, with its idle look by day, at night, and how much darker at night. A screen named later starts with that idle and night look, then keeps its own. These save at once, like the rest of Settings.</P>
 
       <H2>Screen</H2>

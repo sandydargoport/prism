@@ -22,6 +22,9 @@ const WALL_ALLOWLIST = [
   // the same thing the sign-in page itself already admits by existing. If the
   // 404-for-strangers option on #339 is taken, this goes behind it too.
   '/api/family',
+  // A new screen shows its set-up code on the sign-in page (#1003). It learns
+  // nothing until a parent claims the code, and claiming needs a session.
+  '/api/displays/pair',
   '/manifest.json',
   '/manifest.webmanifest',
   '/sw.js',

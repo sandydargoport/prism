@@ -304,6 +304,11 @@ async function captureOnce(spec: CaptureSpec): Promise<void> {
   // in its place (#1142), so each shot gets the one that suits it.
   if (spec.photo) await context.route(`**${SCENERY[0]!.src}`, (route) => route.fulfill({ path: scenerySource(spec.photo!) }));
 
+  // The set-up card of a browser nobody named (#1003) is not part of any shot.
+  await context.addInitScript(() => {
+    try { localStorage.setItem('prism:not-a-screen', '1'); } catch { /* storage blocked */ }
+  });
+
   const page = await context.newPage();
   // This screen's own auto-hide choice, so the rail and bar hide whatever the
   // household default is (it is on only for the scenery look).

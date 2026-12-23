@@ -18,7 +18,7 @@ The guard each API handler calls, read from the code.
 
 A handler that lists more than one level calls each guard on a different branch.
 
-216 routes, 331 handlers.
+218 routes, 334 handlers.
 
 | Route | Method | Level |
 |---|---|---|
@@ -146,6 +146,9 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/displays/[id]/editing` | POST | Parent (canManageUsers) |
 | `/api/displays/current/settings` | POST | Screen |
 | `/api/displays/heartbeat` | POST | Screen |
+| `/api/displays/pair` | GET | Public |
+| `/api/displays/pair` | POST | Public |
+| `/api/displays/pair/claim` | POST | Parent (canManageUsers) |
 | `/api/events` | GET | Display |
 | `/api/events` | POST | Parent (canAddEvent) |
 | `/api/events/[id]` | GET | Auth |

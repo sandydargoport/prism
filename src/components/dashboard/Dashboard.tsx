@@ -51,6 +51,7 @@ import { WidgetErrorBoundary } from '@/components/dashboard/WidgetErrorBoundary'
 import { WidgetExpandProvider, useWidgetExpand } from '@/components/dashboard/WidgetExpandProvider';
 import { useDashboardData } from './useDashboardData';
 import { useDashboardLayout, editLink } from './useDashboardLayout';
+import { PairScreenCard } from '@/components/displays/PairScreenCard';
 import { remoteEditHost, setHostPlan } from '@/lib/displays/remoteEdit';
 import { useScreenSchedule, zoomFor } from './useScreenSchedule';
 import { useRemoveBirthday } from './useRemoveBirthday';
@@ -563,6 +564,7 @@ export function Dashboard({
           />
         }
       >
+        {!layout.isEditing && <PairScreenCard />}
         <DashboardLayout className={className}>
           {/* On the wall in landscape the dock's More has these (#922). */}
           {/* While editing, the editing bar at the foot is the only control (#1151). */}

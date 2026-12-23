@@ -27,6 +27,17 @@ export async function routeStandInWeather(context: BrowserContext) {
 }
 
 /**
+ * A browser nobody set up as a screen shows a card with a set-up code (#1003).
+ * Tests stand in for a browser that already put it away; a spec about the card
+ * opts in with `test.use({ setUpCard: true })`.
+ */
+export async function putAwaySetUpCard(context: BrowserContext) {
+  await context.addInitScript(() => {
+    try { localStorage.setItem('prism:not-a-screen', '1'); } catch { /* about:blank has no storage */ }
+  });
+}
+
+/**
  * `test` with the stand-in weather on by default. Specs import `test` and
  * `expect` from here, not from '@playwright/test'. The route sits on the
  * browser context, so a spec's own `page.route('**\/api/weather*')` still wins
@@ -35,21 +46,22 @@ export async function routeStandInWeather(context: BrowserContext) {
  * `browser.newContext()` get the stand-in too: `standInForNewContexts` wraps
  * `newContext` for the length of each test.
  */
-export const test = base.extend<{ liveWeather: boolean; standInForNewContexts: void }>({
+export const test = base.extend<{ liveWeather: boolean; setUpCard: boolean; standInForNewContexts: void }>({
   liveWeather: [false, { option: true }],
-  context: async ({ context, liveWeather }, provide) => {
+  setUpCard: [false, { option: true }],
+  context: async ({ context, liveWeather, setUpCard }, provide) => {
+    if (!setUpCard) await putAwaySetUpCard(context);
     if (!liveWeather) await routeStandInWeather(context);
     await provide(context);
   },
-  standInForNewContexts: [async ({ browser, liveWeather }, provide) => {
+  standInForNewContexts: [async ({ browser, liveWeather, setUpCard }, provide) => {
     const original = browser.newContext;
-    if (!liveWeather) {
-      browser.newContext = async (...args: Parameters<Browser['newContext']>) => {
-        const context = await original.apply(browser, args);
-        await routeStandInWeather(context);
-        return context;
-      };
-    }
+    browser.newContext = async (...args: Parameters<Browser['newContext']>) => {
+      const context = await original.apply(browser, args);
+      if (!liveWeather) await routeStandInWeather(context);
+      if (!setUpCard) await putAwaySetUpCard(context);
+      return context;
+    };
     try {
       await provide();
     } finally {

@@ -94,7 +94,7 @@ export function SettingsPinGate() {
   return <SettingsPinPrompt onVerified={handleVerified} onDismiss={handleDismiss} />;
 }
 
-function SettingsPinPrompt({
+export function SettingsPinPrompt({
   onVerified,
   onDismiss,
 }: {

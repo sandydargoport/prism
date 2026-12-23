@@ -50,6 +50,8 @@ export const PUBLIC_ALLOWLIST: readonly string[] = [
   'GET /api/health',
   'GET /api/health/ready',
   'GET /api/setup/status',
+  'GET /api/displays/pair', // answers only the browser holding the pairing cookie
+  'POST /api/displays/pair', // a code that gives nothing until a parent claims it; rate limited
 ];
 
 export type HandlerLevel = {

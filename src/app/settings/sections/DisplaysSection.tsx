@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { formatDistance } from 'date-fns';
+import { EnterPairingCode } from '@/components/displays/EnterPairingCode';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -197,7 +198,8 @@ export function DisplaysSection() {
         </p>
         {loaded && !current && (
           <p className="mt-2 text-sm text-muted-foreground" data-unnamed-here>
-            The device you are using has no name.
+            The device you are using has no name.{' '}
+            <Link href="/pair" className="underline" data-show-pairing-code>Set it up from a phone</Link>
           </p>
         )}
       </div>
@@ -284,9 +286,14 @@ export function DisplaysSection() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-sm text-muted-foreground" data-add-screen>
-            To add a screen, open Prism on that device and choose More &gt; Edit layout &gt; Screen &gt; Name this screen.
-          </p>
+          <div className="mt-3 space-y-2 text-sm text-muted-foreground" data-add-screen>
+            <p>
+              To add a screen, open Prism on that device and scan the code it shows with your phone, or
+              enter the code here. You can also name it on the device itself:
+              More &gt; Edit layout &gt; Screen &gt; Name this screen.
+            </p>
+            <EnterPairingCode />
+          </div>
         </CardContent>
       </Card>
 
