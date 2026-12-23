@@ -814,6 +814,69 @@ test.describe('calm mode idle screen', () => {
     }
   });
 
+  // The pinned day of a calendar list painted the light theme's card colour on
+  // the clear idle card: a white block behind white text.
+  test('the pinned day of a calendar list has no block behind it on the idle screen', async ({ page }) => {
+    const T = new Date('2028-03-15T18:00:00Z');
+    const event = (id: string, title: string, start: string, end: string, allDay: boolean) => ({
+      id, title, startTime: start, endTime: end, allDay, color: '#2563eb', recurring: false, calendarId: 'c-family', calendarName: 'Family',
+    });
+    const at = (min: number) => new Date(T.getTime() + min * 60_000).toISOString();
+    await page.route('**/api/events?**', (route) => route.fulfill({ json: { events: [
+      event('day', 'Winter fair', '2028-03-15T00:00:00.000Z', '2028-03-16T00:00:00.000Z', true),
+      ...[-240, -180, -120, -10, 60, 120, 180].map((m, i) => event(`t${i}`, `Errand ${i}`, at(m), at(m + 30), false)),
+    ] } }));
+    await page.addInitScript(() => {
+      localStorage.setItem('prism-theme', 'light');
+      localStorage.setItem('prism-calendar-view', 'agenda');
+      localStorage.setItem('prism-calendar-display-mode', 'inline');
+    });
+    await page.clock.setFixedTime(T);
+    const login = await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } });
+    expect(login.ok(), 'precondition: login must succeed').toBe(true);
+    const created = await page.request.post('/api/layouts', {
+      data: { name: `Pinned day e2e ${Date.now()}`, widgets: [
+        // Small, so the day is longer than the list; the clock holds the rest of the screen.
+        { i: 'calendar', x: 0, y: 0, w: 16, h: 14, backgroundColor: 'glass', showWhenIdle: true },
+        { i: 'clock', x: 16, y: 0, w: 32, h: 32 },
+      ] },
+    });
+    expect(created.status()).toBe(201);
+    const layout = await created.json();
+    try {
+      await page.goto(`/d/${layout.slug}`);
+      const list = page.locator('.widget-cell[data-widget="calendar"] [data-agenda-list]');
+      await expect(list.getByText('Errand 6')).toBeAttached({ timeout: 60_000 });
+      await page.evaluate(() => window.dispatchEvent(new Event('prism:screensaver')));
+      await expect.poll(() => list.evaluate((el) => el.closest('.widget-cell')!.classList.contains('idle-clear')), { message: 'the calendar goes clear' }).toBe(true);
+      // Two rows' worth under the pinned day.
+      await list.evaluate((el) => {
+        const row = el.querySelector('[data-agenda-rail] > *')!;
+        el.scrollTop = row.getBoundingClientRect().height * 2;
+      });
+      const pin = list.locator('[data-agenda-day-pin][data-stuck]');
+      await expect(pin).toContainText('Winter fair');
+      await expect.poll(() => pin.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const rows = [...el.nextElementSibling!.children].filter((r) => {
+          const b = r.getBoundingClientRect();
+          return b.bottom > box.top + 2 && b.top < box.bottom - 2;
+        });
+        // A row cut off there is not hit there either.
+        const shows = rows.filter((r) => {
+          const b = r.getBoundingClientRect();
+          const y = (Math.max(b.top, box.top) + Math.min(b.bottom, box.bottom)) / 2;
+          return document.elementsFromPoint(b.left + 20, y).some((e) => r.contains(e));
+        });
+        const cs = getComputedStyle(el);
+        return { under: rows.length > 0, shows: shows.length, background: cs.backgroundColor, blur: cs.backdropFilter };
+      }), 'rows are under the pinned day, none shows through it, and nothing is painted behind it')
+        .toEqual({ under: true, shows: 0, background: 'rgba(0, 0, 0, 0)', blur: 'none' });
+    } finally {
+      await page.request.delete(`/api/layouts/${layout.id}`);
+    }
+  });
+
   test('going idle fades the unticked widgets in place, and waking brings them back', async ({ page }) => {
     const login = await page.request.post('/api/auth/login', {
       data: { userId: getSeededParentId(), pin: PIN },

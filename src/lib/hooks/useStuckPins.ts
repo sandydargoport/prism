@@ -7,6 +7,10 @@ import { useCallback, useEffect, useRef, useState } from 'react';
  * `data-stuck` while it is held at the top with its own section scrolled
  * under it (#1550). Until then the pin has no background, so on a
  * see-through card it does not read as a band.
+ *
+ * Also says how far the rows are scrolled under it, as `--pin-over` on the
+ * section, for a card with nothing to paint behind the pin: there the rows are
+ * cut off at its lower edge instead (globals.css "Pinned agenda day").
  */
 export function useStuckPins(): (el: HTMLElement | null) => void {
   const [box, setBox] = useState<HTMLElement | null>(null);
@@ -21,6 +25,9 @@ export function useStuckPins(): (el: HTMLElement | null) => void {
       const stuck = !!r && r.top < top - 0.5 && r.bottom > top;
       if (stuck) pin.setAttribute('data-stuck', '');
       else pin.removeAttribute('data-stuck');
+      const rows = pin.nextElementSibling;
+      const over = stuck && rows ? Math.max(0, pin.getBoundingClientRect().bottom - rows.getBoundingClientRect().top) : 0;
+      scope?.style.setProperty('--pin-over', `${over}px`);
     });
   }, [box]);
 
