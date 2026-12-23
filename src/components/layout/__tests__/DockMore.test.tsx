@@ -105,16 +105,6 @@ describe('the More panel (#1257)', () => {
     expect(job(panel, 'reload')).not.toBeNull();
   });
 
-  it('Device setup puts the list back up on this screen, and only there (#1003)', () => {
-    localStorage.clear();
-    const panel = openMore();
-    fireEvent.click(panel.querySelector('[data-dock-prism] [data-dock-device-setup]')!);
-    expect(localStorage.getItem('prism:device-checklist')).toBe('1');
-    cleanup();
-    narrow = true;
-    expect(openMore().querySelector('[data-dock-device-setup]')).toBeNull();
-  });
-
   it('Idle now starts idle where you are', () => {
     const panel = openMore();
     const started = jest.fn();

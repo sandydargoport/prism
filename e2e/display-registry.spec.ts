@@ -135,19 +135,17 @@ test.describe('Setting up a screen from a phone', () => {
       // Nobody touches the wall: it goes to its dashboard by itself.
       await wall.waitForURL((u) => u.pathname === `/d/${layout.slug}`, { timeout: 60_000 });
       await expect(card).toHaveCount(0);
-      // What is left is on the device: a list, put away with Done, back from More.
+      // What is left is on the device: a list with a link to the notes, put away with Done.
       const list = wall.locator('[data-device-checklist]');
       await expect(list.getByRole('listitem')).toHaveCount(4);
+      await list.getByRole('link').click();
+      await expect(wall.getByRole('heading', { name: 'Getting the device ready' })).toBeVisible({ timeout: 30_000 });
+      await wall.goBack();
       await list.getByRole('button', { name: 'Done' }).click();
       await expect(list).toHaveCount(0);
       await wall.reload();
       await openDock(wall);
       await expect(list, 'Done holds after a reload').toHaveCount(0);
-      await wall.locator('[data-dock-more]').click();
-      await wall.locator('[data-dock-more-panel] [data-dock-device-setup]').click();
-      await expect(list).toBeVisible();
-      await list.getByRole('link').click();
-      await expect(wall.getByRole('heading', { name: 'Getting the device ready' })).toBeVisible({ timeout: 30_000 });
 
       const { displays } = await (await phone.request.get('/api/displays')).json();
       expect(displays.find((d: { name: string }) => d.name === NAME)).toMatchObject({ dashboardId: layout.id });

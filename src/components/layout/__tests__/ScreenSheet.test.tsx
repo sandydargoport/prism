@@ -181,6 +181,16 @@ describe('the Screen tab (#1326, #1349)', () => {
     expect(screen.getByText('Night changes how the screen idles. To show a different dashboard in the evening, add a time above.')).toBeTruthy();
   });
 
+  it.each([['a named screen', {}], ['an unnamed device', { screenId: null, deviceNamed: false }]])(
+    'Device checklist shows what to set on the device, and folds away again, on %s (#1003)', async (_what, props) => {
+      render(<Harness {...props} />);
+      expect(document.querySelector('[data-device-steps]')).toBeNull();
+      await act(async () => { press('Device checklist'); });
+      expect(document.querySelectorAll('[data-device-steps] li')).toHaveLength(4);
+      await act(async () => { press('Device checklist'); });
+      expect(document.querySelector('[data-device-steps]')).toBeNull();
+    });
+
   it('the sentence follows each control, before Done', async () => {
     await show({ idle: { day: 'photos', night: 'photos', switch: DEFAULT_NIGHT } });
     pick('Darker at night', '0.5');
@@ -685,8 +695,8 @@ describe('a device nobody named (#1267, #1349, #1527)', () => {
   it('starts with Name this screen, which asks for the name, with Or it is, and names it (#1448)', async () => {
     await show({ screenId: null, plan: null, deviceNamed: false });
     const button = screen.getByRole('button', { name: 'Name this screen' });
-    // At the top: straight after the scope line, before the sentence and Shows.
-    expect(document.querySelector('[data-screen-scope]')!.nextElementSibling).toBe(button);
+    // At the top: straight after the scope line's row, before the sentence and Shows.
+    expect(document.querySelector('[data-screen-scope]')!.parentElement!.nextElementSibling).toBe(button);
     await act(async () => { press('Name this screen'); });
     expect(screen.queryByRole('button', { name: 'Name this screen' })).toBeNull();
     const form = document.querySelector<HTMLElement>('[data-name-top] [data-name-device-form]')!;

@@ -19,7 +19,7 @@ export function ScreensHelp() {
       </Ul>
 
       <H2>Getting the device ready</H2>
-      <P>Some things are set on the device, not in Prism. After a screen is set up from a phone, it shows them as a short list. <strong>Done</strong> puts the list away, and <Go>More &gt; Device setup</Go> on the screen brings it back.</P>
+      <P>Some things are set on the device, not in Prism. After a screen is set up from a phone, it shows them as a short list. <strong>Done</strong> puts the list away. To see it again, open <Go>More &gt; Edit layout &gt; Screen &gt; Device checklist</Go>.</P>
       <Ul>
         <Li><strong>Keep the screen awake.</strong> Set the display sleep to Never. On an iPad it is Auto-Lock, in the display settings. On Android it is the screen timeout, or Stay awake in the developer options, which works while charging. On a computer it is in the power settings. Prism darkens the screen itself when idle, as set in <Go>More &gt; Edit layout &gt; Screen &gt; When idle</Go></Li>
         <Li><strong>Pin Prism.</strong> On an iPad, turn on Guided Access in the accessibility settings. On Android, turn on app pinning in the security settings. On a computer, start the browser in kiosk mode. A stray tap or swipe then cannot leave Prism</Li>
