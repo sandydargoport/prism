@@ -98,9 +98,11 @@ The Photos page is a grid split into pages, and thumbnails load as you scroll. C
 - **Delete**, which removes the photo from Prism
 - a resolution dot, with the photo's dimensions and orientation.
 
-#### Pages and filtering
+#### Pages
 
 Photos come 50 to a page, with numbered pages, **Previous** and **Next** under them. Filters apply to the whole library, and picking one goes back to page 1.
+
+#### Filtering
 
 
 - **Orientation**: show only landscape, portrait or square photos.
