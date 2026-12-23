@@ -28,7 +28,7 @@
  */
 import * as React from 'react';
 import { useMemo, useState } from 'react';
-import { ArrowUp, ChevronDown, ChevronRight, Plus, X } from 'lucide-react';
+import { ArrowUp, ChevronDown, ChevronRight, Info, Plus, X } from 'lucide-react';
 import { useTimeFormat } from '@/components/providers/TimeFormatProvider';
 import { formatTimeOfDay } from '@/components/calendar/cells/itemTime';
 import { useIdleDimSetting } from '@/components/screensaver/idleDim';
@@ -49,6 +49,7 @@ import {
   BUS_MINUTE_CHOICES, busWindowOf, EVERY_DAY, MAX_SWITCHES, routesOf, staysAwake,
   type BusSwitch, type ScreenPlan, type ScreenSwitch,
 } from '@/lib/screenSwitches';
+import { DeviceSteps } from '@/components/displays/DeviceChecklist';
 import { NameThisDevice } from './NameThisDevice';
 import { keepPanelFor } from './canvasPanel';
 import { busWindowsInWords, chip, dayChip, field, hhmm, iconButton, note, Swatch, useBusRoutes, type BusRoute } from './sheetRows';
@@ -230,6 +231,8 @@ export function ScreenSheet({
   const toggle = (row: number | 'normally' | 'upright') => setOpenRow((o) => (o === row ? null : row));
   /** On a device with no name: where a name was asked for, before what needs one, or at the top (#1448). */
   const [askName, setAskName] = useState<'top' | 'normally' | 'upright' | 'add' | null>(null);
+  // What to set on the device itself (#1003), from the button beside the scope line.
+  const [checklist, setChecklist] = useState(false);
   /** A switch row making a new dashboard to switch to, and its name so far. */
   const [making, setMaking] = useState<{ row: number; name: string; busy: boolean } | null>(null);
 
@@ -505,7 +508,20 @@ export function ScreenSheet({
 
   return (
     <div className="flex flex-col gap-5 pointer-fine:gap-4" data-screen-sheet>
-      <p className={HEADING} data-screen-scope>{scope}</p>
+      <div className="flex items-center justify-between gap-2">
+        <p className={HEADING} data-screen-scope>{scope}</p>
+        <button type="button" aria-expanded={checklist} onClick={() => setChecklist((o) => !o)} className={cn(chip(checklist), 'inline-flex shrink-0 items-center gap-1.5')} data-device-checklist-toggle>
+          <Info className="h-4 w-4" aria-hidden />
+          Device checklist
+        </button>
+      </div>
+      {checklist && (
+        <div className="flex flex-col gap-3 rounded-xl bg-muted/50 p-3">
+          <p className={note}>Set these on the device itself. Prism cannot do it for you.</p>
+          <DeviceSteps />
+          <p className={note}>Help &gt; Screens has the steps for each kind of device.</p>
+        </div>
+      )}
       {unnamed && onDeviceNamed && (askName === 'top' ? (
         <div className="rounded-xl bg-muted/50 p-3" data-name-top>
           <NameThisDevice shows={dashboardName(defaultId)} onNamed={onDeviceNamed} chip={chip} field={field} autoOpen

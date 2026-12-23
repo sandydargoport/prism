@@ -13,13 +13,12 @@ import * as React from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { ArrowUpDown, HelpCircle, LayoutGrid, ListChecks, LogIn, LogOut, MonitorCog, MoreHorizontal, RefreshCw, Vote } from 'lucide-react';
+import { ArrowUpDown, HelpCircle, LayoutGrid, LogIn, LogOut, MonitorCog, MoreHorizontal, RefreshCw, Vote } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { ALL_NAV_ITEMS, type NavItem } from '@/lib/constants/navItems';
 import { dockLayout, DOCK_SIZE_NARROW, MORE_TILE, PHONE_CARDS_EVENT, PHONE_REORDER_EVENT } from '@/lib/constants/dock';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
 import { useCalmIdle, isScreenResting } from '@/components/screensaver/calmMode';
-import { openDeviceChecklist } from '@/components/displays/DeviceChecklist';
 import { swallowRestOfTap } from '@/lib/hooks/useIdleDetection';
 import { useHiddenPages } from '@/lib/hooks/useHiddenPages';
 import { scopedHref, isNavActive, RETURN_PARAM } from '@/lib/utils/dashboardScope';
@@ -483,13 +482,6 @@ export function Dock({ mode, user, onLogin, onLogout, screenJobs, cardTools = fa
                         >
                           <Vote className="h-5 w-5" />
                           <span className="whitespace-nowrap">{t('nav.feedback', { defaultValue: 'Feedback' })}</span>
-                        </button>
-                      )}
-                      {/* On a wall only (#1003): This screen's jobs already fill their row of five. */}
-                      {!narrow && (
-                        <button type="button" onClick={() => { setMoreOpen(false); openDeviceChecklist(); }} className={MORE_TILE} data-dock-device-setup>
-                          <ListChecks className="h-5 w-5" />
-                          <span className="whitespace-nowrap">{t('nav.deviceChecklist', { defaultValue: 'Device setup' })}</span>
                         </button>
                       )}
                       <button
