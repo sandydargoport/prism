@@ -60,9 +60,6 @@ export function CalendarWidgetControls({
   goToNext,
 }: CalendarWidgetControlsProps) {
   const t = useTranslations('calendar');
-  // The widget views that benefit from "card vs inline" toggle: day, list,
-  // week, multiWeek, month. Agenda has no such concept.
-  const displayApplicable = resolvedView !== 'agenda';
   // Hide-weekends is currently only honored by MultiWeekView (see
   // CalendarView.tsx for matching scope). Other views ignore the flag.
   const weekendsApplicable = resolvedView === 'multiWeek';
@@ -139,7 +136,8 @@ export function CalendarWidgetControls({
         onShowNotesChange={setShowNotes}
         weekendsApplicable={weekendsApplicable}
         notesApplicable={notesSupported}
-        displayApplicable={displayApplicable}
+        // Every widget view draws Cards and Inline differently, Agenda too.
+        displayApplicable
         mergedView={mergedView}
         onMergedViewChange={setMergedView}
         mergeApplicable={showMerge}

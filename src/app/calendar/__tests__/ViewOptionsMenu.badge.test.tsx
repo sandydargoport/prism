@@ -1,5 +1,6 @@
 /** @jest-environment jsdom */
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { CalendarWidgetControls } from '@/components/widgets/CalendarWidgetControls';
 import { ViewOptionsMenu } from '../ViewOptionsMenu';
 
 /**
@@ -33,4 +34,24 @@ describe('View options badge and Grid lines', () => {
     render(<ViewOptionsMenu {...base} weeksBordered={false} />);
     expect(screen.getByRole('button').textContent).toMatch(/1$/);
   });
+});
+
+// Agenda draws Cards and Inline differently, so the widget's menu offers the
+// choice there; hidden, it was counted on the badge with nothing to change.
+it("offers Cards and Inline in the dashboard widget's Agenda", () => {
+  const setDisplayMode = jest.fn();
+  const none = jest.fn();
+  render(
+    <CalendarWidgetControls
+      viewType="agenda" setViewType={none} availableViews={['agenda']} resolvedView="agenda"
+      widgetBordered={false} setWidgetBordered={none} mergedView={false} setMergedView={none}
+      showNotes={false} setShowNotes={none} notesSupported={false} transparentMode={false} showMerge={false}
+      displayMode="cards" setDisplayMode={setDisplayMode} hideWeekends={false} setHideWeekends={none}
+      overlays={base.overlays} setOverlays={none} goToPrevious={none} goToToday={none} goToNext={none}
+    />,
+  );
+  fireEvent.click(screen.getByRole('button'));
+  expect(screen.getByRole('button', { name: /cards/i })).toBeTruthy();
+  fireEvent.click(screen.getByRole('button', { name: /inline/i }));
+  expect(setDisplayMode).toHaveBeenCalledWith('inline');
 });

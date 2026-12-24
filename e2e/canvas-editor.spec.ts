@@ -540,6 +540,15 @@ test.describe('canvas editor (#1265)', () => {
         await expect(page.locator('[data-nudge-pad]')).toHaveCount(1);
         await inView(id);
       }
+      // The coloured name is a thin pill, in a target still big enough to tap.
+      const names = await page.evaluate(() => [...document.querySelectorAll('[data-widget-pill]')].map((p) => [
+        p.getBoundingClientRect().height, p.closest('button')!.getBoundingClientRect().height,
+      ]));
+      expect(names).toHaveLength(5);
+      for (const [pill, target] of names) {
+        expect(pill!).toBeLessThanOrEqual(36);
+        expect(target!).toBeGreaterThanOrEqual(44);
+      }
 
       // One press is one cell of the grid, on the picture.
       const tasks = frame.locator('[data-editor-widget="tasks"]');

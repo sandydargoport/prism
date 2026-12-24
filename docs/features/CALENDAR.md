@@ -209,15 +209,15 @@ Tasks, chores and meals on the calendar widget open their own edit windows, the 
 The gear next to the view dropdown opens View Options. Which toggles you see depends on the view:
 
 - **Hide weekends**: multi-week views only, since those are the only views where hiding weekends makes sense.
-- **Grid lines**: on unless you turn it off. Draws the lines between days and hours in every view, and in Agenda the line beside each day's events and a line between days. Off draws none.
+- **Grid lines**: on unless you turn it off. Draws the lines between days and hours in every view, and in Agenda the line beside each day's events, a line between days and, in Cards, each event's outline. Off draws none; the colour bar stays.
 - **Merge calendars**: puts all events in one column in Day and List views instead of one column per person.
 - **Notes column**: Day and List views only. Shows the calendar notes panel beside the events.
 - **Overlay toggles**: show or hide events, meals, chores and tasks separately. A badge on the View Options button tells you when any of these is changed from its default.
-- **Display mode**: Inline or Cards. You can set it here too, on top of the per-view default.
+- **Display mode**: Inline or Cards, in every view, Agenda included. You can set it here too, on top of the per-view default.
 - **Reset to defaults**: puts every option back.
 - **Manage calendars**: at the foot of the menu, opens the calendar settings described under [Set it up](#set-it-up).
 
-These settings are saved in the browser's localStorage, separately for the subpage and the dashboard widget.
+These settings are saved in the browser's localStorage. The calendar page and the dashboard widget share them, so a change to one shows on the other the next time it loads. The photo frame's calendar keeps its own.
 
 ### Calendar Notes
 

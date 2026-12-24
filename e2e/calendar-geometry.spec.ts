@@ -987,15 +987,23 @@ test.describe('Grid lines turn on and off', () => {
       expect(new Set(widths)).toEqual(new Set([want]));
     });
 
-    test(`Agenda: ${on ? 'a' : 'no'} rail and line between days with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
+    test(`Agenda (Cards): ${on ? 'a' : 'no'} rail, line between days and card outline with Grid lines ${on ? 'on' : 'off'}`, async ({ page }) => {
       await openWithLines(page, 'agenda', 'cards', on);
       await expect(page.locator('[data-agenda-day]').nth(1)).toBeVisible({ timeout: 30000 });
       const lines = await page.evaluate(() => ({
         rails: [...document.querySelectorAll('[data-agenda-rail]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)),
         dividers: [...document.querySelectorAll('[data-agenda-day]')].slice(1).map((el) => parseFloat(getComputedStyle(el).borderTopWidth)),
+        outlines: [...document.querySelectorAll('[data-agenda-day] [data-scroll-anchor]')].flatMap((el) => {
+          const s = getComputedStyle(el);
+          return [s.borderTopWidth, s.borderRightWidth, s.borderBottomWidth].map(parseFloat);
+        }),
+        bars: [...document.querySelectorAll('[data-agenda-day] [data-scroll-anchor]')].map((el) => parseFloat(getComputedStyle(el).borderLeftWidth)),
       }));
       expect(new Set(lines.rails)).toEqual(new Set([on ? 2 : 0]));
       expect(new Set(lines.dividers)).toEqual(new Set([want]));
+      expect(new Set(lines.outlines)).toEqual(new Set([want]));
+      // The person's colour bar is not a grid line.
+      expect(new Set(lines.bars)).toEqual(new Set([3]));
     });
   }
 
