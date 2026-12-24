@@ -26,6 +26,7 @@ import { useEmptyWidgets } from './useEmptyWidgets';
 import { canHideWhenEmpty, hidesWhenEmpty } from './hideWhenEmpty';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
 import { overlappingIds } from '../arrangement';
+import { useEditingOnPhone } from '@/lib/hooks/useEditingOnPhone';
 
 type ResizeEdge = 'n' | 's' | 'e' | 'w' | 'ne' | 'se' | 'sw';
 
@@ -91,6 +92,9 @@ export function CssGridEditor({
   fadedIds,
 }: CssGridEditorProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  // On a phone the picture is a preview (#1536): a tap picks a widget, and
+  // the buttons in the list move and size it.
+  const previewOnly = useEditingOnPhone();
   const { emptyIds, reporterFor } = useEmptyWidgets();
   const [editMode, setEditMode] = useState<EditMode>('move');
   const [resizePreview, setResizePreview] = useState<{
@@ -162,13 +166,15 @@ export function CssGridEditor({
     if (selectedWidget !== id) {
       onSelectWidget(id);
       setEditMode('move');
+    } else if (previewOnly) {
+      return;
     } else if (editMode === 'move') {
       setEditMode('resize');
     } else {
       onSelectWidget(null);
       setEditMode('move');
     }
-  }, [selectedWidget, editMode, onSelectWidget]);
+  }, [selectedWidget, editMode, onSelectWidget, previewOnly]);
 
   // Reset mode when widget is deselected externally
   const handleDeselect = useCallback(() => {
@@ -331,13 +337,14 @@ export function CssGridEditor({
             pos={getWidgetPos(w)}
             isSelected={selectedWidget === w.i}
             isDragging={activeId === w.i}
-            editMode={selectedWidget === w.i ? editMode : 'move'}
+            editMode={selectedWidget === w.i && !previewOnly ? editMode : 'move'}
+            previewOnly={previewOnly}
             onSelect={handleWidgetClick}
             overlaps={overlapping.has(w.i)}
             onResizeStart={handleResizeStart}
             renderWidget={renderWidget}
             theme={theme}
-            onToggleIdle={idleToggles ? handleToggleIdle : undefined}
+            onToggleIdle={idleToggles && !previewOnly ? handleToggleIdle : undefined}
             faded={fadedIds?.has(w.i) ?? false}
             reportEmpty={reporterFor(w.i)}
             emptyHidden={!emptyIds.has(w.i) ? null
@@ -418,6 +425,8 @@ interface DraggableWidgetProps {
   emptyHidden: 'always' | 'idle' | null;
   /** Covers another widget, or is covered (#1520). */
   overlaps?: boolean;
+  /** Drawn on a phone, too small to drag or resize (#1536). */
+  previewOnly?: boolean;
 }
 
 function DraggableWidget({
@@ -435,15 +444,16 @@ function DraggableWidget({
   reportEmpty,
   emptyHidden,
   overlaps = false,
+  previewOnly = false,
 }: DraggableWidgetProps) {
   const inMoveMode = isSelected && editMode === 'move';
   const inResizeMode = isSelected && editMode === 'resize';
 
   // Drags in move mode, and unselected too, so the first drag moves it (#1520).
-  const draggable = !inResizeMode;
+  const draggable = !inResizeMode && !previewOnly;
   const { attributes, listeners, setNodeRef } = useDraggable({
     id: widget.i,
-    disabled: inResizeMode,
+    disabled: !draggable,
   });
 
   const widgetStyle = getWidgetStyle(widget);
@@ -463,14 +473,14 @@ function DraggableWidget({
     <div
       ref={setNodeRef}
       data-editor-widget={widget.i}
-      className={`group relative ${inResizeMode ? '' : 'cursor-grab active:cursor-grabbing'} ${ringClass} ${isDragging ? 'opacity-30' : ''}`}
+      className={`group relative ${!draggable ? '' : 'cursor-grab active:cursor-grabbing'} ${ringClass} ${isDragging ? 'opacity-30' : ''}`}
       style={{
         gridColumn: `${pos.x + 1} / span ${pos.w}`,
         gridRow: `${pos.y + 1} / span ${pos.h}`,
         // In move mode: disable browser scrolling so dnd-kit handles drag.
         // In resize mode: disable scrolling on handles (set per-handle below).
         // Unselected: keep touch-manipulation for normal scrolling.
-        ...(inMoveMode ? { touchAction: 'none' } : {}),
+        ...(inMoveMode && draggable ? { touchAction: 'none' } : {}),
         ...widgetStyle,
       }}
       onClick={(e) => { e.stopPropagation(); onSelect(widget.i); }}
@@ -519,7 +529,7 @@ function DraggableWidget({
       )}
 
       {/* Mode label — visible when selected */}
-      {isSelected && !isDragging && (
+      {isSelected && !isDragging && !previewOnly && (
         <div className={`absolute top-1 left-1/2 -translate-x-1/2 z-10 text-white rounded-full px-2 py-0.5 flex items-center gap-1 pointer-events-none text-3xs font-medium shadow-xs ${
           inResizeMode ? 'bg-warning/90' : 'bg-blue-500/90'
         }`}>
@@ -542,7 +552,7 @@ function DraggableWidget({
       )}
 
       {/* Hint: tap again to switch mode */}
-      {isSelected && !isDragging && (
+      {isSelected && !isDragging && !previewOnly && (
         <div className="absolute bottom-1 left-1/2 -translate-x-1/2 z-10 bg-black/60 text-white rounded-full px-2 py-0.5 pointer-events-none text-4xs shadow-xs whitespace-nowrap">
           Tap to {inResizeMode ? 'deselect' : 'resize'}
         </div>

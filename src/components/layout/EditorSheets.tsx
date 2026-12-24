@@ -7,7 +7,7 @@
  * it". The dashboard's jobs are in the header menu (EditorHeader).
  */
 import * as React from 'react';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { LAYOUT_TEMPLATES } from '@/lib/constants/layoutTemplates';
 import { SCREENSAVER_TEMPLATES } from '@/lib/constants/screensaverTemplates';
@@ -81,6 +81,7 @@ export function WidgetsSheet({
   onBackToDashboard?: () => void;
 }) {
   const [community, setCommunity] = useState(false);
+  const settingsRef = useRef<HTMLElement>(null);
   const { confirm, dialogProps } = useConfirmDialog();
   const templates = useMemo(() => {
     const all = editingScreensaver ? SCREENSAVER_TEMPLATES : LAYOUT_TEMPLATES;
@@ -128,10 +129,11 @@ export function WidgetsSheet({
       <section>
         <h3 className={section}>{editingScreensaver ? 'On the photo frame' : 'On this dashboard'}</h3>
         <CoordinateEditor widgets={widgets} onWidgetsChange={change} mode={mode} onFocusedWidgetChange={onFocusedWidgetChange} orientation={orientation}
-          selectedWidgetId={selected?.i ?? null} onSelectWidget={onSelectedWidgetChange} />
+          selectedWidgetId={selected?.i ?? null} onSelectWidget={onSelectedWidgetChange}
+          onShowSettings={() => settingsRef.current?.scrollIntoView({ block: 'start' })} />
       </section>
       {/* The selected widget's own settings, under the list, following the selection (#1323). */}
-      <section data-widget-settings-section>
+      <section ref={settingsRef} className="scroll-mt-[calc(var(--canvas-pin,0px)+1rem)]" data-widget-settings-section>
         {selected ? (
           <WidgetStylePanel
             widget={selected}
