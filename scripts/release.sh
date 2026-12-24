@@ -212,4 +212,7 @@ a merge commit so the tagged commit is part of master's history:
   gh release create v$NEW_VERSION --title "$NEW_VERSION" \\
        --notes-file <(awk '/^## \\[$NEW_VERSION\\]/{f=1;next} f&&/^## \\[/{exit} f' docs/CHANGELOG.md)
 
+Creating the release starts "Build & Publish Docker Image". Wait for it: the
+release is not out for Docker homes until that run is green.
+
 MSG

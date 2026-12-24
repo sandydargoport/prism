@@ -85,11 +85,12 @@ Find **Prism** in the store, click **Install**, then click **Start** on the Info
 <summary><b>Pre-built Docker image</b> (any Linux machine, NAS or Raspberry Pi)</summary>
 
 ```bash
-curl -O https://raw.githubusercontent.com/sandydargoport/prism/master/docker-compose.yml
-curl -O https://raw.githubusercontent.com/sandydargoport/prism/master/.env.example
-cp .env.example .env
-docker compose up -d
+git clone --depth 1 https://github.com/sandydargoport/prism.git
+cd prism
+bash scripts/install.sh --prebuilt
 ```
+
+This needs git and Docker Compose 2.24 or newer. It downloads the published image, so nothing is compiled on your machine.
 
 </details>
 
@@ -104,7 +105,7 @@ bash scripts/install.sh
 
 </details>
 
-Then open **<http://localhost:3000>** (on Home Assistant, use the port 3000 link in the add-on panel). The setup wizard walks you through adding your family, giving each person a PIN, adding a calendar and picking a look. If you would like to try it with a made-up family first, set `PRISM_DEMO_SEED=true` in `.env` before the first start. Every demo account uses the PIN `1234`.
+Then open **<http://localhost:3000>** (on Home Assistant, use the port 3000 link in the add-on panel). The setup wizard walks you through adding your family, giving each person a PIN, adding a calendar and picking a look. If you would like to try it with a made-up family first, put `PRISM_DEMO_SEED=true` in front of the install command, as in `PRISM_DEMO_SEED=true bash scripts/install.sh`. It only works on a new install. Every demo account uses the PIN `1234`.
 
 The [install guide](https://sandydargoport.github.io/prism/getting-started/install/) covers HTTPS, the Raspberry Pi and troubleshooting.
 

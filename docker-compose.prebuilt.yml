@@ -1,0 +1,11 @@
+# Runs the published Prism image, so nothing is compiled on this machine.
+# `bash scripts/install.sh --prebuilt` turns it on by adding this line to .env,
+# which every later `docker compose` command and scripts/update.sh then follow:
+#
+#   COMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml
+#
+# Needs Docker Compose 2.24 or newer, for !reset.
+services:
+  app:
+    build: !reset null
+    image: ghcr.io/sandydargoport/prism:${PRISM_VERSION:-latest}

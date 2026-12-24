@@ -7,6 +7,8 @@ on:
       - 'src/**'
       - 'Dockerfile'
       - 'docker-compose.yml'
+      - 'docker-compose.prebuilt.yml'
+      - 'src/lib/db/init/**'
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/migrate.js'
@@ -21,6 +23,8 @@ on:
       - 'src/**'
       - 'Dockerfile'
       - 'docker-compose.yml'
+      - 'docker-compose.prebuilt.yml'
+      - 'src/lib/db/init/**'
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/migrate.js'
@@ -128,6 +132,47 @@ jobs:
           echo ""
           echo "=== Redis Logs ==="
           docker logs prism-redis --tail 50
+
+  prebuilt-install:
+    # The README's pre-built steps, with the newest published image. The demo
+    # family is loaded too: it must open, not the setup wizard.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - demo: 'false'
+            complete: 'false'
+          - demo: 'true'
+            complete: 'true'
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+
+      - name: Install
+        env:
+          PRISM_DEMO_SEED: ${{ matrix.demo }}
+        run: bash scripts/install.sh --prebuilt
+
+      - name: It runs the published image and opens the wizard or the family
+        env:
+          COMPLETE: ${{ matrix.complete }}
+        run: |
+          image=$(docker inspect prism-app --format '{{.Config.Image}}')
+          echo "image: $image"
+          [ "$image" = "ghcr.io/sandydargoport/prism:latest" ]
+          # The page asks this to choose between the two.
+          status=$(curl -sf http://localhost:3000/api/setup/status)
+          echo "setup status: $status"
+          [ "$(jq -r .complete <<<"$status")" = "$COMPLETE" ]
+
+      - name: Show logs on failure
+        if: failure()
+        run: |
+          docker ps -a
+          docker logs prism-app --tail 100
+          docker logs prism-db --tail 50
 
   build-only:
     runs-on: ubuntu-latest
