@@ -11,6 +11,11 @@ function subscribe(changed: () => void): () => void {
   return () => page.removeEventListener('resize', changed);
 }
 
+/** See useEditingOnPhone; for code outside a component. */
+export function editingOnPhone(): boolean {
+  return !!remoteEditHost() && window.parent.innerWidth < MOBILE_BREAKPOINT;
+}
+
 /**
  * In the canvas's frame: whether the editor page around it is phone sized
  * (#1536). The frame itself is as large as the screen it draws, so its own
@@ -20,7 +25,7 @@ function subscribe(changed: () => void): () => void {
 export function useEditingOnPhone(): boolean {
   return useSyncExternalStore(
     subscribe,
-    () => !!remoteEditHost() && window.parent.innerWidth < MOBILE_BREAKPOINT,
+    editingOnPhone,
     () => false,
   );
 }
