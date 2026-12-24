@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
+- Editing a screen from a phone uses far less memory, which could crash the tab on an iPhone (#1557): the picture of the screen uses smaller photos, one at a time, with no blur or motion. The screen itself is unchanged.
 - The calendar's Agenda, in Cards, no longer outlines each event when **Grid lines** is off, and the dashboard calendar's **View** menu offers **Cards** and **Inline blocks** in Agenda too.
 - The calendar list no longer shows a light block behind today's heading and all-day events on the idle screen, or on a widget with no fill over a photo.
 - With the sign-in wall on, signing in on the sign-in page now carries over to the page it opens, which still asked for a PIN until it was reloaded.

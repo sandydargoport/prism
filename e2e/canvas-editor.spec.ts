@@ -594,6 +594,54 @@ test.describe('canvas editor (#1265)', () => {
     } finally { await cleanup(); }
   });
 
+  test("on a phone: a screen's picture is light, with small photos, one at a time, and no blur or zoom (#1557)", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Two wallpaper photos that change every 2 seconds, behind glass cards.
+    const asked: string[] = [];
+    const photo = (id: string) => ({ id, filename: `${id}.webp`, originalFilename: `${id}.webp`, mimeType: 'image/webp', width: 1920, height: 1280, orientation: 'landscape', usage: 'wallpaper,screensaver', favorite: false });
+    await page.route('**/api/photos?*', (route) => route.fulfill({ json: { photos: [photo('light-a'), photo('light-b')], total: 2 } }));
+    await page.route('**/api/photos/light-*/file*', (route) => {
+      const url = new URL(route.request().url());
+      asked.push(url.pathname + url.search);
+      return route.fulfill({ path: 'public/scenery/valley.webp', contentType: 'image/webp' });
+    });
+    const glass = [
+      { i: 'clock', x: 0, y: 0, w: 24, h: 27, backgroundColor: 'glass' },
+      { i: 'tasks', x: 24, y: 0, w: 24, h: 27, backgroundColor: 'glass' },
+    ];
+    const { layout, cleanup } = await dashboard(page, glass);
+    const named = await page.request.post('/api/displays', { data: { name: `Light ${Date.now()}` } });
+    const { display } = await named.json() as { display: { id: string } };
+    // The phone is not that screen: naming it here made it so.
+    await page.context().clearCookies({ name: /^prism_display/ });
+    try {
+      const set = await page.request.patch(`/api/displays/${display.id}`, { data: { dashboardId: layout.id, settings: { 'prism-wallpaper-interval': '2', 'prism-perf-mode': 'full' } } });
+      expect(set.ok()).toBe(true);
+      await page.goto(`/screens/${display.id}?dashboard=${layout.id}`);
+      const frame = page.frameLocator('[data-remote-frame]');
+      await expect(frame.locator('[data-editor-widget="tasks"]')).toBeVisible({ timeout: 60_000 });
+      await expect(frame.locator('[data-photo-layer="front"]')).toBeVisible({ timeout: 30_000 });
+      // Past two changes of photo, had they come.
+      await page.waitForTimeout(5_000);
+      const drawn = await frame.locator('html').evaluate((html) => ({
+        blurred: [...html.ownerDocument.querySelectorAll('.widget-cell, .widget-cell *, [data-editor-widget], [data-editor-widget] *')]
+          .filter((el) => (getComputedStyle(el).backdropFilter || 'none') !== 'none').length,
+        zooming: html.ownerDocument.querySelectorAll('[data-photo-layer][data-zoom="on"]').length,
+      }));
+      expect(drawn).toEqual({ blurred: 0, zooming: 0 });
+      expect([...new Set(asked)], 'one photo, in its small size').toHaveLength(1);
+      expect(asked[0]).toMatch(/\?preview=1$/);
+      // The screen's own performance setting is not what changed.
+      await page.locator('[data-editor-cancel]').click();
+      await page.waitForURL((u) => u.pathname === '/settings', { timeout: 60_000 });
+      const { displays } = await (await page.request.get('/api/displays')).json() as { displays: { id: string; settings: Record<string, string> }[] };
+      expect(displays.find((d) => d.id === display.id)?.settings['prism-perf-mode']).toBe('full');
+    } finally {
+      await page.request.delete(`/api/displays/${display.id}`);
+      await cleanup();
+    }
+  });
+
   test('on a full dashboard a new widget lands inside the screen, selected, and the list closes (#1520)', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     // The screen (48 by 27) is full but for a 24 by 9 gap at the bottom right.

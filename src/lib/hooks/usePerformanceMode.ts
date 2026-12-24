@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEditingOnPhone } from './useEditingOnPhone';
 import { readStored, useHydrated, useStoredString, writeStored } from './useStoredValue';
 import {
   PERF_AUTO_LEVEL_KEY, PERF_CLASS, PERF_MINIMAL_CLASS, PERF_MODE_KEY,
@@ -21,9 +22,16 @@ function setMode(mode: PerfMode): void {
 /**
  * The level this screen runs at (see lib/perfLevel.ts). Full during
  * hydration, as on the server, then the screen's own value.
+ *
+ * In a phone's editor the picture of a screen always runs at minimal (#1557):
+ * blurring behind every card and moving photos, for a whole wall screen, can
+ * use up the memory an iPhone gives a tab. The screen's own setting, on its
+ * Screen tab, is not changed.
  */
 export function usePerformanceLevel(): PerfLevel {
-  return levelFrom(useStoredString(PERF_MODE_KEY), useStoredString(PERF_AUTO_LEVEL_KEY), useSystemAsksLess());
+  const onPhone = useEditingOnPhone();
+  const own = levelFrom(useStoredString(PERF_MODE_KEY), useStoredString(PERF_AUTO_LEVEL_KEY), useSystemAsksLess());
+  return onPhone ? 'minimal' : own;
 }
 
 /** Whether the system asks for less transparency or motion (#1084); false on the server. */

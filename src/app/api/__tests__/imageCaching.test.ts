@@ -6,6 +6,7 @@
  * cache in front of the install (a tunnel, a CDN) does not keep them.
  */
 import { NextRequest } from 'next/server';
+import sharp from 'sharp';
 
 const mockPhoto = jest.fn();
 const mockSource = jest.fn();
@@ -111,6 +112,42 @@ describe('who may fetch an image', () => {
   it('an avatar answers anyone, as the sign-in page shows it before anyone signs in', async () => {
     const res = await getAvatar(req('/api/family/x1/avatar'), params);
     expect(res.status).toBe(200);
+  });
+});
+
+// #1557: a phone's editor asks for a smaller copy of a screen's photo.
+describe('a preview of a photo', () => {
+  const local = { id: 'x1', filename: 'a.jpg', mimeType: 'image/jpeg', isExternal: false };
+  const jpeg = (width: number, height: number, orientation = 1) =>
+    sharp({ create: { width, height, channels: 3, background: '#3b82f6' } }).withMetadata({ orientation }).jpeg().toBuffer();
+  const sizeOf = async (res: Response) => {
+    const { width, height } = await sharp(Buffer.from(await res.arrayBuffer())).metadata();
+    return [width, height];
+  };
+
+  it('is 1080 wide, and the photo itself is untouched without asking', async () => {
+    mockPhoto.mockResolvedValue(local);
+    mockReadFile.mockResolvedValue(await jpeg(4032, 3024));
+    const small = await getPhoto(req('/api/photos/x1/file?preview=1'), params);
+    expect(small.headers.get('Cache-Control')).toBe('private, max-age=86400, immutable');
+    expect(await sizeOf(small)).toEqual([1080, 810]);
+    expect(await sizeOf(await getPhoto(req('/api/photos/x1/file'), params))).toEqual([4032, 3024]);
+  });
+
+  it('is upright, as the phone that took it says', async () => {
+    mockPhoto.mockResolvedValue(local);
+    mockReadFile.mockResolvedValue(await jpeg(4032, 3024, 6));
+    expect(await sizeOf(await getPhoto(req('/api/photos/x1/file?preview=1'), params))).toEqual([1080, 1440]);
+  });
+
+  it('is the photo as it is when it cannot be read, and still never a web page', async () => {
+    mockPhoto.mockResolvedValue({ ...local, mimeType: 'image/heic' });
+    mockReadFile.mockResolvedValue(Buffer.from('not readable'));
+    const res = await getPhoto(req('/api/photos/x1/file?preview=1'), params);
+    expect(res.headers.get('Content-Type')).toBe('image/heic');
+    expect(await res.text()).toBe('not readable');
+    mockPhoto.mockResolvedValue({ ...local, mimeType: 'text/html' });
+    expect((await getPhoto(req('/api/photos/x1/file?preview=1'), params)).status).toBe(502);
   });
 });
 

@@ -6,6 +6,7 @@ import { useAutoOrientationSetting, usePhotoTone, usePinnedPhoto } from '@/compo
 import { usePhotos } from '@/lib/hooks/usePhotos';
 import { useScreenOrientation } from '@/lib/hooks/useScreenOrientation';
 import { waterVars } from '@/lib/design/water';
+import { screenPhotoSrc } from '@/lib/photos/screenPhoto';
 import type { SkyEclipse } from './nightSky/NightSky';
 import { AmbientBackdrop, isAmbientLook, type AmbientLook } from './AmbientBackdrop';
 
@@ -76,7 +77,7 @@ function CanvasPhoto() {
     usage: 'screensaver',
     orientation: autoOrientation ? override || screenOrientation : undefined,
   });
-  const src = pinnedId ? `/api/photos/${pinnedId}/file` : photos[0] ? `/api/photos/${photos[0].id}/file` : '';
+  const src = pinnedId ? screenPhotoSrc(pinnedId) : photos[0] ? screenPhotoSrc(photos[0].id) : '';
   const tone = usePhotoTone(src || null);
   return (
     <div className="absolute inset-0" style={waterVars(tone, 0.25) as React.CSSProperties} data-canvas-photo={src || undefined}>

@@ -4,6 +4,7 @@ import { db } from '@/lib/db/client';
 import { photos, photoSources } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
 import { getPhotoPath } from '@/lib/services/photo-storage';
+import { previewOf } from '@/lib/services/photo-preview';
 import { readPhotoCache, writePhotoCache } from '@/lib/services/photo-cache';
 import { promises as fs } from 'fs';
 import { decrypt, encrypt } from '@/lib/utils/crypto';
@@ -82,6 +83,15 @@ export async function GET(
     const { searchParams } = new URL(request.url);
     const thumb = searchParams.get('thumb') === '1' || searchParams.get('thumb') === 'true';
 
+    // A smaller copy, for the picture in a phone's editor (#1557).
+    const preview = !thumb && searchParams.get('preview') === '1';
+    const send = async (buffer: Uint8Array, contentType: string | null | undefined, cacheControl: string) => {
+      const type = servableType(contentType);
+      if (!preview || !type) return media(buffer, contentType, cacheControl);
+      const small = await previewOf({ buffer, contentType: type });
+      return media(small.buffer, small.contentType, cacheControl);
+    };
+
     const photo = await db.query.photos.findFirst({
       where: eq(photos.id, id),
     });
@@ -103,7 +113,7 @@ export async function GET(
         // Try the local cache first; on miss, fetch from Immich and populate.
         const cached = await readPhotoCache(photo.sourceId, photo.externalId, thumb);
         if (cached) {
-          return media(cached.buffer, cached.contentType, 'private, max-age=3600');
+          return await send(cached.buffer, cached.contentType, 'private, max-age=3600');
         }
 
         if (!source.immichServerUrl || !source.immichShareKey) {
@@ -134,7 +144,7 @@ export async function GET(
           await writePhotoCache(photo.sourceId, photo.externalId, thumb, buffer, contentType);
         }
 
-        return media(buffer, contentType, 'private, max-age=3600');
+        return await send(buffer, contentType, 'private, max-age=3600');
       }
 
       // OneDrive: proxy through Graph with token refresh.
@@ -160,7 +170,7 @@ export async function GET(
       const buffer = Buffer.from(await upstream.arrayBuffer());
       const contentType = upstream.headers.get('content-type') ?? photo.mimeType;
 
-      return media(buffer, contentType, 'private, max-age=3600');
+      return await send(buffer, contentType, 'private, max-age=3600');
     }
 
     // Local file
@@ -171,7 +181,7 @@ export async function GET(
 
     const fileBuffer = await fs.readFile(filePath);
 
-    return media(fileBuffer, photo.mimeType, 'private, max-age=86400, immutable');
+    return await send(fileBuffer, photo.mimeType, 'private, max-age=86400, immutable');
   } catch (error) {
     logError('Error serving photo:', error);
     return NextResponse.json({ error: 'Failed to serve photo' }, { status: 500 });

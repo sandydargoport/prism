@@ -9,6 +9,8 @@ import { CENTRED, photoFrame, type Frame } from '@/lib/photos/frame';
 import { coveredRects } from '@/lib/photos/frameDom';
 import { useFocalPointPass } from '@/lib/photos/focalPass';
 import { PhotoStage } from './PhotoStage';
+import { screenPhotoSrc } from '@/lib/photos/screenPhoto';
+import { useEditingOnPhone } from '@/lib/hooks/useEditingOnPhone';
 import { useState, useEffect, useCallback } from 'react';
 import { usePhotos } from '@/lib/hooks/usePhotos';
 import { useScreenOrientation } from '@/lib/hooks/useScreenOrientation';
@@ -220,7 +222,7 @@ export function wallpaperPool(
   sceneryOn: boolean,
 ): { items: Array<{ id: string; src: string; focal?: FocalPoint; aspect?: number; takenAt?: string | null }>; scenery: boolean } {
   if (photos.length > 0) return { items: photos.map((p) => ({
-    id: p.id, src: `/api/photos/${p.id}/file`, focal: focalOf(p),
+    id: p.id, src: screenPhotoSrc(p.id), focal: focalOf(p),
     aspect: p.width && p.height ? p.width / p.height : undefined,
     takenAt: p.takenAt ?? null,
   })), scenery: false };
@@ -287,20 +289,22 @@ export function WallpaperBackground() {
   // Find the focal points of photos that have none yet (#956).
   useFocalPointPass(enabled && !scenery && pool.length > 0);
 
-  // Rotate photos (only if no pinned photo and interval is not "never")
+  // Rotate photos (only if no pinned photo and interval is not "never"). In a
+  // phone's editor one stays: each new one is more memory (#1557).
+  const still = useEditingOnPhone();
   useEffect(() => {
-    if (!enabled || pool.length <= 1 || usePinned || interval === 0) return;
+    if (still || !enabled || pool.length <= 1 || usePinned || interval === 0) return;
     // The photo stage crossfades to the next one (#954).
     const timer = window.setInterval(() => setCurrentIndex((i) => i + 1), interval * 1000);
     return () => window.clearInterval(timer);
-  }, [enabled, pool.length, interval, usePinned]);
+  }, [still, enabled, pool.length, interval, usePinned]);
 
   if (!enabled) return null;
 
   // Pinned photo (if set and not broken), else the next non-broken rotation photo.
   const rotationPhoto = pool.length > 0 ? pool[currentIndex % pool.length] : undefined;
   const activeId = usePinned ? pinnedId : (rotationPhoto?.id ?? null);
-  const src = usePinned ? `/api/photos/${pinnedId}/file` : (rotationPhoto?.src ?? null);
+  const src = usePinned ? screenPhotoSrc(pinnedId) : (rotationPhoto?.src ?? null);
   // A pinned photo, or "never", stays put: no zoom (#955).
   const zoomMs = usePinned || interval === 0 ? 0 : interval * 1000;
   // Frame each photo's subject clear of the widgets (#957).
