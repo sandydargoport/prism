@@ -32,6 +32,7 @@ import { editLink } from '@/components/dashboard/useDashboardLayout';
 import { FeedbackCard } from '@/components/feedback/FeedbackCard';
 import { isReferendumOpen } from '@/lib/feedback/referendum';
 import { phoneEditPlace, SCREENS_LIST } from '@/lib/displays/editPlace';
+import { reloadFresh } from '@/lib/utils/reloadFresh';
 
 /** How long the wall's dock stays after the last touch. */
 export const DOCK_WALL_MS = 10_000;
@@ -167,7 +168,7 @@ function PhoneJobs({ cardTools, after }: { cardTools: boolean; after: (event: st
           </button>
         </>
       )}
-      <button type="button" onClick={() => window.location.reload()} className={MORE_TILE} aria-label="Refresh page" data-phone-job="reload">
+      <button type="button" onClick={() => void reloadFresh()} className={MORE_TILE} aria-label="Refresh page" data-phone-job="reload">
         <RefreshCw className="h-5 w-5" />
         <span>{t('nav.reload', { defaultValue: 'Reload' })}</span>
       </button>

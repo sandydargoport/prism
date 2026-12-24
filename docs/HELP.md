@@ -235,7 +235,7 @@ Since v1.8, these messages include the reason the server gave. If you see "rate 
 
 ### Widget not loading
 
-Refresh the page, using Ctrl+Shift+R for a hard reload. If Prism is installed as a PWA, uninstall it and install it again.
+Use **More > Reload**. It drops the browser's saved copy of Prism and loads the version the server has now; settings and sign-in are kept. While Prism is offline the saved copy stays.
 
 ---
 

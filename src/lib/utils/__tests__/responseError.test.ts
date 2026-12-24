@@ -52,7 +52,7 @@ describe('readResponseError', () => {
   it('explains a 404 as a stale page, which is the usual cause here', async () => {
     const { message } = await readResponseError(res(404, HTML, 'text/html'));
     expect(message).toContain('404');
-    expect(message).toMatch(/older version|Clear Cache/i);
+    expect(message).toMatch(/older version: use Reload, under More/);
   });
 
   it('survives a body that claims JSON and is not', async () => {

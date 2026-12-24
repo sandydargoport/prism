@@ -209,6 +209,31 @@ test.describe('the dock on the wall', () => {
     });
   }
 
+  test('Reload in More drops the saved copy of the app, but keeps it when the server does not answer', async ({ page }) => {
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    const layout = await openToday(page);
+    const saved = () => page.evaluate(() => caches.has('an-old-version'));
+    const reload = async () => {
+      await openDock(page);
+      await page.locator('[data-dock-more]').click();
+      await Promise.all([
+        page.waitForEvent('load'),
+        page.locator('[data-dock-more-panel] [data-screen-job="reload"]').click(),
+      ]);
+    };
+    try {
+      await page.evaluate(async () => { await caches.open('an-old-version'); });
+      await page.route('**/api/health', (route) => route.abort());
+      await reload();
+      expect(await saved(), 'kept with no answer').toBe(true);
+      await page.unroute('**/api/health');
+      await reload();
+      expect(await saved(), 'dropped').toBe(false);
+    } finally {
+      await deleteLayout(page, layout.id);
+    }
+  });
+
   test('More has every other page, Settings, Help and this screen\'s jobs', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const layout = await openToday(page);

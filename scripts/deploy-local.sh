@@ -108,4 +108,4 @@ fi
 echo "Deployed ${run_sha:-$SHA} (build ${run_build})."
 echo
 echo "The wall display caches a service worker. To pick this up there:"
-echo "  Settings -> Backup -> Clear Cache & Reload"
+echo "  More -> Reload"

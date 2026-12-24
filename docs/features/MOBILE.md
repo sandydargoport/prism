@@ -186,7 +186,7 @@ iOS Safari never shows an install prompt. You always install through Share > Add
 
 The service worker caches heavily. After a deploy, try one of these:
 
-- Force a refresh with a hard reload (Ctrl+Shift+R on a desktop, or pull down and hold in Chrome on mobile).
+- Use **More > Reload**, which drops the saved copy of the app and loads the current version. Pulling down to refresh is a plain reload and keeps the saved copy.
 - Uninstall the PWA and install it again.
 - In DevTools > Application > Service Workers, use Update or Unregister.
 

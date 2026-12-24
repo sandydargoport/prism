@@ -11,6 +11,7 @@ All notable changes to Prism are documented in this file.
 - With the sign-in wall on, signing in on the sign-in page now carries over to the page it opens, which still asked for a PIN until it was reloaded.
 
 ### Changed
+- **Reload**, under **More**, now brings the current version of Prism after an update, by dropping the browser's saved copy first. If Prism does not answer, it is a plain reload. It replaces **Clear Cache & Reload** in Settings > Backup.
 - **Photos in pages** (#1613): the Photos page has numbered pages in place of Load more, and filters cover the whole library. In Select, **Select page** and **Select all** (every photo matching the filters), **Shift-click** selects a range and dragging across photos selects them.
 
 ### Added

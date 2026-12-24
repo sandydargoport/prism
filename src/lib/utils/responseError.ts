@@ -108,7 +108,7 @@ function statusMessage(status: number, statusText: string, fallback: string): st
     case 404:
       // The overwhelmingly likely cause in this app, and the one with a fix
       // the person can actually carry out.
-      return 'The app could not reach that endpoint (404). This usually means the page is running an older version: reload, or use Settings, Backup, Clear Cache & Reload.';
+      return 'The app could not reach that endpoint (404). This usually means the page is running an older version: use Reload, under More.';
     case 405:
       return 'That action is not allowed here (405). Reload the page and try again.';
     case 413:

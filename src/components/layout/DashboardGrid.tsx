@@ -37,6 +37,7 @@ import { PerformanceModeBadge } from '@/components/layout/PerformanceModeBadge';
 import { useAutoHideUI } from '@/lib/hooks/useAutoHideUI';
 import { RefreshCw } from 'lucide-react';
 import { MORE_TILE } from '@/lib/constants/dock';
+import { reloadFresh } from '@/lib/utils/reloadFresh';
 
 
 /**
@@ -252,7 +253,7 @@ export function ScreenJobs({ onEditClick, onScreensaverClick, labelled = false }
         </button>
       )}
 
-      <button onClick={() => window.location.reload()} className={job} aria-label="Refresh page" title={labelled ? undefined : 'Reload'} data-screen-job="reload">
+      <button onClick={() => void reloadFresh()} className={job} aria-label="Refresh page" title={labelled ? undefined : 'Reload'} data-screen-job="reload">
         <RefreshCw className="h-5 w-5" />
         {labelled && <span>Reload</span>}
       </button>
