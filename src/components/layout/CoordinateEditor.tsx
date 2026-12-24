@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { WIDGET_COLORS } from './LayoutPreview';
 import { WIDGET_REGISTRY, ALL_WIDGET_TYPES, SCREENSAVER_WIDGETS } from '@/components/widgets/widgetRegistry';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
@@ -39,6 +39,16 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
   useEffect(() => {
     if (onPhone && selectedWidgetId) selectedRow.current?.scrollIntoView?.({ block: 'nearest' });
   }, [onPhone, selectedWidgetId]);
+  // A move that makes or clears an overlap changes the lines above the list.
+  // The page scrolls by as much, so the buttons stay under the finger.
+  const rowTop = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const was = rowTop.current;
+    rowTop.current = null;
+    const row = selectedRow.current;
+    if (was === null || !row) return;
+    row.ownerDocument.defaultView?.scrollBy(0, row.getBoundingClientRect().top - was);
+  }, [widgets]);
 
   const handleFocusChange = useCallback((widgetId: string | null) => {
     setFocusedWidget(widgetId);
@@ -127,7 +137,9 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
   };
   const handleNudge = (w: WidgetConfig, nudge: Nudge) => {
     const box = nudged(w, nudge);
-    if (box) onWidgetsChange(widgets.map((x) => (x.i === w.i ? { ...x, ...box } : x)));
+    if (!box) return;
+    rowTop.current = selectedRow.current?.getBoundingClientRect().top ?? null;
+    onWidgetsChange(widgets.map((x) => (x.i === w.i ? { ...x, ...box } : x)));
   };
 
   const shown = visibleIds
@@ -140,19 +152,21 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
       {onPhone && shown.length > 0 && (
         <p className="m-0 text-body text-muted-foreground" data-nudge-hint>Tap a widget to move or size it.</p>
       )}
-      <ul className="m-0 list-none space-y-1 p-0">
+      <ul className={`m-0 list-none p-0 ${onPhone ? '' : 'space-y-1'}`}>
         {shown.map(widget => {
           const widgetId = widget.i;
           const color = WIDGET_COLORS[widgetId] || '#6B7280';
           const isFocused = focusedWidget === widgetId;
           const isSelected = selectedWidgetId === widgetId;
           const label = labelOf(widgetId);
+          const pill = `${onPhone ? 'px-3 py-1 text-body' : 'text-xs px-1.5 py-0.5'} rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`;
+          const fill = { backgroundColor: color, border: `1px solid ${color}` };
           return (
             <li
               key={widgetId}
               ref={isSelected ? selectedRow : undefined}
               aria-selected={isSelected}
-              className={`scroll-mb-4 scroll-mt-[calc(var(--canvas-pin,0px)+0.5rem)] rounded-md px-1 py-0.5 transition-colors ${
+              className={`scroll-mb-4 scroll-mt-[calc(var(--canvas-pin,0px)+0.5rem)] rounded-md px-1 transition-colors ${onPhone ? '' : 'py-0.5'} ${
                 isSelected ? 'bg-primary/15' : isFocused ? 'bg-primary/5' : ''
               }`}
               data-widget-row={widgetId}
@@ -163,11 +177,12 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
                 type="button"
                 onClick={() => onSelectWidget ? onSelectWidget(widgetId) : handleRemoveWidget(widgetId)}
                 aria-pressed={onSelectWidget ? isSelected : undefined}
-                className={`min-w-0 flex-1 text-left ${onPhone ? 'min-h-[44px] px-3 text-body' : 'text-xs px-1.5 py-0.5'} rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`}
-                style={{ backgroundColor: color, border: `1px solid ${color}` }}
+                // On a phone the pill is thinner than the 44px it is tapped in.
+                className={`min-w-0 flex-1 text-left ${onPhone ? 'flex h-[44px] items-center' : pill}`}
+                style={onPhone ? undefined : fill}
                 title={onSelectWidget ? 'Tap to change its settings, below' : 'Click to hide'}
               >
-                {label}
+                {onPhone ? <span className={`block w-full ${pill}`} style={fill} data-widget-pill>{label}</span> : label}
               </button>
               {onSelectWidget && (
                 <button
