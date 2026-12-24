@@ -4,6 +4,25 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.37.0] – 2026-12-24
+
+### Fixed
+- Editing a screen from a phone uses far less memory, which could crash the tab on an iPhone (#1557): the picture of the screen uses smaller photos, one at a time, with no blur or motion. The screen itself is unchanged.
+- The calendar's Agenda, in Cards, no longer outlines each event when **Grid lines** is off, and the dashboard calendar's **View** menu offers **Cards** and **Inline blocks** in Agenda too.
+- The calendar list no longer shows a light block behind today's heading and all-day events on the idle screen, or on a widget with no fill over a photo.
+- With the sign-in wall on, signing in on the sign-in page now carries over to the page it opens, which still asked for a PIN until it was reloaded.
+- The WiFi QR code in Babysitter Info shows even when nothing else has been added there.
+
+### Changed
+- **Reload**, under **More**, now brings the current version of Prism after an update, by dropping the browser's saved copy first. If Prism does not answer, it is a plain reload. It replaces **Clear Cache & Reload** in Settings > Backup.
+- **Photos in pages** (#1613): the Photos page has numbered pages in place of Load more, and filters cover the whole library. In Select, **Select page** and **Select all** (every photo matching the filters), **Shift-click** selects a range and dragging across photos selects them.
+
+### Added
+- **Arrange a dashboard from a phone** (#1536): in **More > Edit a screen**, the picture of the screen stays at the top while you scroll. Tap a widget in the list, then move and size it with buttons (Left, Right, Up, Down, Narrower, Wider, Shorter, Taller); hold one to keep going. Dragging on the small picture is off on a phone.
+- **Set up a wall screen from a phone** (#1003): a device not set up as a screen shows a QR code and a short code. Scan it, sign in as a parent, and pick the screen's name and dashboard on the phone; the screen switches in a few seconds, then shows a short checklist for the device itself (awake, pinned, charger, brightness). **More > Edit layout > Screen > Device checklist** shows it again. A code works once and lasts 10 minutes. On a laptop, **Not a wall screen** puts the card away.
+- **A WiFi widget.** A dashboard of your own can add a QR code that joins the household's WiFi, with the network's name under it, from More > Edit layout > Widgets. It uses the network saved in Settings > Babysitter Info.
+- **Copy a chore** (#1610): a chore's edit form has **Copy**, which keeps every field and saves it as a new chore.
+
 ## [1.36.1] – 2026-12-21
 
 ### Fixed
