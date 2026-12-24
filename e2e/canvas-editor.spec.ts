@@ -554,12 +554,25 @@ test.describe('canvas editor (#1265)', () => {
       const tasks = frame.locator('[data-editor-widget="tasks"]');
       const cells = () => tasks.evaluate((el) => [getComputedStyle(el).gridColumn, getComputedStyle(el).gridRow].join(' | '));
       expect(await cells()).toBe('13 / span 12 | 10 / span 9');
-      const press = (id: string) => page.locator(`[data-nudge="${id}"]`).click();
+      // Not every phone browser makes up for lines that appear above what is
+      // on screen, so this one does not either.
+      await page.addStyleTag({ content: '* { overflow-anchor: none !important; }' });
+      // The buttons stay where they are, also when the move makes an overlap
+      // and the lines above the list that name it appear.
+      const press = async (id: string) => {
+        const top = async () => (await rect(page, `[data-nudge="${id}"]`)).top;
+        const was = await top();
+        const now = await cells();
+        await page.locator(`[data-nudge="${id}"]`).click();
+        await expect.poll(cells).not.toBe(now);
+        expect(Math.abs(await top() - was), `${id} stays under the finger`).toBeLessThanOrEqual(1);
+      };
       await press('down');
       await press('left');
       await press('taller');
       await press('narrower');
       await expect.poll(cells).toBe('12 / span 11 | 11 / span 10');
+      await expect(page.locator('[data-canvas-overlap]')).toBeVisible();
 
       // The picture is not dragged on: a swipe across a widget moves nothing.
       const at = await rect(page, '[data-remote-picture]');

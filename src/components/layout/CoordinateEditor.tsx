@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { useState, useMemo, useCallback, useRef, useEffect } from 'react';
+import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect } from 'react';
 import { WIDGET_COLORS } from './LayoutPreview';
 import { WIDGET_REGISTRY, ALL_WIDGET_TYPES, SCREENSAVER_WIDGETS } from '@/components/widgets/widgetRegistry';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
@@ -39,6 +39,16 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
   useEffect(() => {
     if (onPhone && selectedWidgetId) selectedRow.current?.scrollIntoView?.({ block: 'nearest' });
   }, [onPhone, selectedWidgetId]);
+  // A move that makes or clears an overlap changes the lines above the list.
+  // The page scrolls by as much, so the buttons stay under the finger.
+  const rowTop = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    const was = rowTop.current;
+    rowTop.current = null;
+    const row = selectedRow.current;
+    if (was === null || !row) return;
+    row.ownerDocument.defaultView?.scrollBy(0, row.getBoundingClientRect().top - was);
+  }, [widgets]);
 
   const handleFocusChange = useCallback((widgetId: string | null) => {
     setFocusedWidget(widgetId);
@@ -127,7 +137,9 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
   };
   const handleNudge = (w: WidgetConfig, nudge: Nudge) => {
     const box = nudged(w, nudge);
-    if (box) onWidgetsChange(widgets.map((x) => (x.i === w.i ? { ...x, ...box } : x)));
+    if (!box) return;
+    rowTop.current = selectedRow.current?.getBoundingClientRect().top ?? null;
+    onWidgetsChange(widgets.map((x) => (x.i === w.i ? { ...x, ...box } : x)));
   };
 
   const shown = visibleIds

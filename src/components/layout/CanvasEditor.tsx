@@ -444,7 +444,8 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
   const groups: Array<[SizeChoice['group'], string]> = [['shows', 'Screens that show it'], ['size', 'Sizes'], ['other', 'Other screens']];
   return (
     <main
-      className="min-h-dvh bg-background text-foreground lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_min(30rem,36vw)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
+      // The list keeps its own place on a phone (CoordinateEditor); the browser's would move it twice.
+      className="min-h-dvh bg-background text-foreground max-md:[overflow-anchor:none] lg:grid lg:h-dvh lg:grid-cols-[minmax(0,1fr)_min(30rem,36vw)] lg:grid-rows-[auto_minmax(0,1fr)] lg:overflow-hidden"
       style={{ '--canvas-pin': `${pinned}px` } as React.CSSProperties}
       data-canvas-editor
     >
