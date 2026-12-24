@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useFetchOnMount } from '@/lib/hooks/useFetchOnMount';
+import { reloadFresh } from '@/lib/utils/reloadFresh';
 
 type UpdateInfo = {
   version: string;
@@ -95,7 +96,7 @@ export function UpdateCard() {
             {updated ? (
               <div className="flex items-center justify-between gap-3">
                 <p>Updated to version {info.version}. Reload to use it.</p>
-                <Button size="sm" onClick={() => window.location.reload()}>Reload</Button>
+                <Button size="sm" onClick={() => void reloadFresh()}>Reload</Button>
               </div>
             ) : busy ? (
               <p data-update-busy>

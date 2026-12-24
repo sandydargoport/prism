@@ -243,7 +243,7 @@ This is the real error from the API. Older versions said only "Failed" and hid t
 
 #### Photo doesn't show on web (only on phone)
 
-The browser is showing an old cached copy. Hard-reload with Ctrl+Shift+R, or remove the PWA and install it again. Images come from `GET /api/recipes/<id>/image` with a query string that changes when the image does, but a service worker that caches hard can still serve the old one.
+The browser is showing an old cached copy. Hard-reload with Ctrl+Shift+R, or use **More > Reload**. Images come from `GET /api/recipes/<id>/image` with a query string that changes when the image does, but a service worker that caches hard can still serve the old one.
 
 #### "Add to Shopping List" returns "too many requests"
 
