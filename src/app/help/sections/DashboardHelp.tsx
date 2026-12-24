@@ -36,6 +36,7 @@ export function DashboardHelp() {
       <H2>Arranging Widgets</H2>
       <Ul>
         <Li><strong>Drag</strong> a widget to move it; the first drag moves it and selects it. Tap it again for resize mode, then drag its corner handles</Li>
+        <Li>On a phone, the picture of the screen stays at the top and is only a preview. Tap a widget in the list, or on the picture, then use the buttons under its name: <strong>Left</strong>, <strong>Right</strong>, <strong>Up</strong> and <strong>Down</strong> move it, and <strong>Narrower</strong>, <strong>Wider</strong>, <strong>Shorter</strong> and <strong>Taller</strong> size it. Hold a button to keep going</Li>
         <Li><Go>More &gt; Edit layout &gt; Widgets &gt; <strong>+ Add widget</strong></Go> puts the widget inside the screen, smaller when its own size has no room, and selects it with its settings open. <strong>Exact position</strong>, under the list, sets a widget&apos;s place and size by number</Li>
         <Li>A widget dropped on another is tinted red with the one under it, and a line under the canvas and beside <strong>Done</strong> names both, for example &quot;Clock overlaps Chores.&quot;</Li>
         <Li>A widget past the bottom of the screen makes the screen shrink the whole dashboard to fit. <strong>Done</strong> asks first and names it; <strong>Cancel</strong> goes back to arranging</Li>

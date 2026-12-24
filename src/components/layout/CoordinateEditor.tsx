@@ -6,7 +6,9 @@ import { WIDGET_COLORS } from './LayoutPreview';
 import { WIDGET_REGISTRY, ALL_WIDGET_TYPES, SCREENSAVER_WIDGETS } from '@/components/widgets/widgetRegistry';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
 import { useScreenRows } from '@/lib/hooks/useScreenSafeZones';
-import { placeNewWidget } from './arrangement';
+import { useEditingOnPhone } from '@/lib/hooks/useEditingOnPhone';
+import { NudgePad } from './NudgePad';
+import { nudgeBox, placeNewWidget, type Nudge } from './arrangement';
 import { withSharedLook } from './widgetLook';
 
 interface CoordinateEditorProps {
@@ -19,13 +21,24 @@ interface CoordinateEditorProps {
   onSelectWidget?: (widgetId: string | null) => void;
   /** The screen's orientation, whose rows a new widget is placed inside (#1520). */
   orientation?: 'landscape' | 'portrait';
+  /** On a phone, brings the selected widget's own settings, under the list, into view (#1536). */
+  onShowSettings?: () => void;
 }
 
-export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidgetChange, selectedWidgetId = null, onSelectWidget, orientation = 'landscape' }: CoordinateEditorProps) {
+export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidgetChange, selectedWidgetId = null, onSelectWidget, orientation = 'landscape', onShowSettings }: CoordinateEditorProps) {
   const rows = useScreenRows(orientation);
   const [focusedWidget, setFocusedWidget] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const addRef = useRef<HTMLDivElement>(null);
+  // On a phone the picture is too small to drag on, so the selected widget's
+  // row holds buttons that move and size it (#1536).
+  const onPhone = useEditingOnPhone();
+  const selectedRow = useRef<HTMLLIElement>(null);
+  // Picked here, on the picture or just added, its buttons come into view
+  // under the pinned picture.
+  useEffect(() => {
+    if (onPhone && selectedWidgetId) selectedRow.current?.scrollIntoView?.({ block: 'nearest' });
+  }, [onPhone, selectedWidgetId]);
 
   const handleFocusChange = useCallback((widgetId: string | null) => {
     setFocusedWidget(widgetId);
@@ -108,6 +121,15 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
     ));
   }, [widgets, onWidgetsChange]);
 
+  const nudged = (w: WidgetConfig, nudge: Nudge) => {
+    const reg = WIDGET_REGISTRY[w.i];
+    return nudgeBox(w, nudge, { rows, minW: reg?.minW, minH: reg?.minH });
+  };
+  const handleNudge = (w: WidgetConfig, nudge: Nudge) => {
+    const box = nudged(w, nudge);
+    if (box) onWidgetsChange(widgets.map((x) => (x.i === w.i ? { ...x, ...box } : x)));
+  };
+
   const shown = visibleIds
     .map((id) => widgets.find((w) => w.i === id))
     .filter((w): w is WidgetConfig => !!w && w.visible !== false);
@@ -115,6 +137,9 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
 
   return (
     <div className="space-y-2">
+      {onPhone && shown.length > 0 && (
+        <p className="m-0 text-body text-muted-foreground" data-nudge-hint>Tap a widget to move or size it.</p>
+      )}
       <ul className="m-0 list-none space-y-1 p-0">
         {shown.map(widget => {
           const widgetId = widget.i;
@@ -125,18 +150,20 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
           return (
             <li
               key={widgetId}
+              ref={isSelected ? selectedRow : undefined}
               aria-selected={isSelected}
-              className={`flex items-center gap-1 rounded-md px-1 py-0.5 transition-colors ${
+              className={`scroll-mb-4 scroll-mt-[calc(var(--canvas-pin,0px)+0.5rem)] rounded-md px-1 py-0.5 transition-colors ${
                 isSelected ? 'bg-primary/15' : isFocused ? 'bg-primary/5' : ''
               }`}
               data-widget-row={widgetId}
             >
+              <div className="flex items-center gap-1">
               {/* A tap on the name selects it, as on the canvas (#1323); its settings are below the list. */}
               <button
                 type="button"
                 onClick={() => onSelectWidget ? onSelectWidget(widgetId) : handleRemoveWidget(widgetId)}
                 aria-pressed={onSelectWidget ? isSelected : undefined}
-                className={`min-w-0 flex-1 text-left text-xs px-1.5 py-0.5 rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`}
+                className={`min-w-0 flex-1 text-left ${onPhone ? 'min-h-[44px] px-3 text-body' : 'text-xs px-1.5 py-0.5'} rounded transition-colors whitespace-nowrap text-white ${isSelected ? 'ring-2 ring-foreground ring-offset-1 ring-offset-card' : ''}`}
                 style={{ backgroundColor: color, border: `1px solid ${color}` }}
                 title={onSelectWidget ? 'Tap to change its settings, below' : 'Click to hide'}
               >
@@ -154,6 +181,17 @@ export function CoordinateEditor({ widgets, onWidgetsChange, mode, onFocusedWidg
                 >
                   ×
                 </button>
+              )}
+              </div>
+              {onPhone && isSelected && (
+                <div className="flex flex-col gap-1 pb-1 pt-3">
+                  <NudgePad name={label} can={(n) => nudged(widget, n) !== null} onNudge={(n) => handleNudge(widget, n)} />
+                  {onShowSettings && (
+                    <button type="button" onClick={onShowSettings} className="min-h-[44px] self-start px-1 text-body text-primary underline-offset-2 hover:underline" data-nudge-settings>
+                      Fill, outline and text
+                    </button>
+                  )}
+                </div>
               )}
             </li>
           );

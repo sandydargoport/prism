@@ -61,3 +61,28 @@ export function overlapLine(widgets: Arranged[], label: (id: string) => string):
 export function pastBottom(widgets: Arranged[], rows: number): string[] {
   return widgets.filter((w) => w.visible !== false && w.y + w.h > rows).map((w) => w.i);
 }
+
+export type Nudge = 'left' | 'right' | 'up' | 'down' | 'wider' | 'narrower' | 'taller' | 'shorter';
+
+/**
+ * The box one cell further on (#1536), or null when it can go no further: at
+ * an edge of the screen, or at the widget's smallest size. One already past
+ * the bottom can still come back up or get shorter, never go lower.
+ */
+export function nudgeBox(
+  box: Box,
+  nudge: Nudge,
+  { rows, cols = GRID_COLS, minW = 1, minH = 1 }: { rows: number; cols?: number; minW?: number; minH?: number },
+): Box | null {
+  const { x, y, w, h } = box;
+  switch (nudge) {
+    case 'left': return x > 0 ? { x: x - 1, y, w, h } : null;
+    case 'right': return x + w < cols ? { x: x + 1, y, w, h } : null;
+    case 'up': return y > 0 ? { x, y: y - 1, w, h } : null;
+    case 'down': return y + h < rows ? { x, y: y + 1, w, h } : null;
+    case 'wider': return x + w < cols ? { x, y, w: w + 1, h } : null;
+    case 'narrower': return w > minW ? { x, y, w: w - 1, h } : null;
+    case 'taller': return y + h < rows ? { x, y, w, h: h + 1 } : null;
+    case 'shorter': return h > minH ? { x, y, w, h: h - 1 } : null;
+  }
+}

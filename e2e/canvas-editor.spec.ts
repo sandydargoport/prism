@@ -137,8 +137,8 @@ test.describe('canvas editor (#1265)', () => {
     try {
       await openCanvas(page, layout.slug, layout.id);
       const picture = await rect(page, '[data-remote-picture]');
-      const room = await rect(page, '[data-canvas-room]');
-      expect(Math.abs(picture.width - room.width)).toBeLessThan(2);
+      // The page's width less its 16px at each side.
+      expect(Math.abs(picture.width - (390 - 32))).toBeLessThan(2);
       expect(picture.width / picture.height).toBeCloseTo(1920 / 1080, 2);
       const panels = await rect(page, '[data-editor-panels]');
       expect(panels.top).toBeGreaterThanOrEqual(picture.bottom);
@@ -246,9 +246,12 @@ test.describe('canvas editor (#1265)', () => {
       await page.locator('[data-editor-open="look"]').click();
       await frame.locator('[data-editor-widget="clock"]').click();
       await expect(page.locator('[data-editor-sheet="widgets"] [data-widget-settings="clock"]')).toBeVisible();
-      expect(await rect(page, '[data-remote-picture]'), 'the canvas stays put').toEqual(picture);
+      // The page may scroll to the widget's buttons; the picture stays in view (#1536).
+      const now = await rect(page, '[data-remote-picture]');
+      expect([now.width, now.height]).toEqual([picture.width, picture.height]);
+      expect(now.top).toBeGreaterThanOrEqual(0);
       const s = await rect(page, '[data-widget-settings="clock"]');
-      expect(s.top).toBeGreaterThanOrEqual(picture.bottom);
+      expect(s.top).toBeGreaterThanOrEqual(now.bottom);
       expect(s.right).toBeLessThanOrEqual(390);
       const sheet = page.locator('[data-editor-sheet="widgets"]');
       expect(await sheet.evaluate((el) => el.scrollWidth - el.clientWidth), 'nothing runs past the panel').toBeLessThanOrEqual(0);
@@ -491,6 +494,82 @@ test.describe('canvas editor (#1265)', () => {
       if (before !== null) await page.request.patch('/api/settings', { data: { key: 'screenStartingDay', value: before } });
       await cleanup();
     }
+  });
+
+  test('on a phone: the picture stays pinned, and buttons in the list move and size a widget (#1536)', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    // Enough widgets that the last row starts out of view.
+    const { layout, cleanup } = await dashboard(page, [
+      { i: 'clock', x: 0, y: 0, w: 12, h: 9 },
+      { i: 'weather', x: 12, y: 0, w: 12, h: 9 },
+      { i: 'calendar', x: 24, y: 0, w: 24, h: 18 },
+      { i: 'chores', x: 0, y: 9, w: 12, h: 9 },
+      { i: 'tasks', x: 12, y: 9, w: 12, h: 9 },
+    ]);
+    try {
+      await openCanvas(page, layout.slug, layout.id);
+      const frame = page.frameLocator('[data-remote-frame]');
+      /** The picture, the open buttons, and what is on top at each button's middle. */
+      const inView = async (what: string) => {
+        const seen = await page.evaluate(() => {
+          const box = (el: Element) => el.getBoundingClientRect().toJSON() as { left: number; top: number; right: number; bottom: number; width: number; height: number };
+          return {
+            picture: box(document.querySelector('[data-remote-picture]')!),
+            buttons: [...document.querySelectorAll('[data-nudge]')].map((b) => {
+              const r = box(b);
+              const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+              return { ...r, id: b.getAttribute('data-nudge'), clear: !!hit && b.contains(hit) };
+            }),
+          };
+        });
+        expect(seen.picture.top, `${what}: the picture is in view`).toBeGreaterThanOrEqual(0);
+        expect(seen.picture.height, `${what}: about 30% of the height at most`).toBeLessThanOrEqual(844 * 0.3 + 1);
+        expect(seen.buttons.map((b) => b.id).sort()).toEqual(['down', 'left', 'narrower', 'right', 'shorter', 'taller', 'up', 'wider']);
+        for (const b of seen.buttons) {
+          expect(b.top, `${what}: ${b.id} is under the picture`).toBeGreaterThanOrEqual(seen.picture.bottom);
+          expect(b.bottom, `${what}: ${b.id} is above the bottom`).toBeLessThanOrEqual(844);
+          expect(b.right).toBeLessThanOrEqual(390);
+          expect(Math.min(b.width, b.height), `${what}: ${b.id} is big enough to tap`).toBeGreaterThanOrEqual(44);
+        }
+      };
+
+      // Every row, the last one down the page too.
+      for (const id of ['clock', 'weather', 'calendar', 'chores', 'tasks']) {
+        await page.locator(`[data-widget-row="${id}"] button`).first().click();
+        await expect(page.locator(`[data-widget-row="${id}"] [data-nudge-pad]`)).toBeVisible();
+        await expect(page.locator('[data-nudge-pad]')).toHaveCount(1);
+        await inView(id);
+      }
+
+      // One press is one cell of the grid, on the picture.
+      const tasks = frame.locator('[data-editor-widget="tasks"]');
+      const cells = () => tasks.evaluate((el) => [getComputedStyle(el).gridColumn, getComputedStyle(el).gridRow].join(' | '));
+      expect(await cells()).toBe('13 / span 12 | 10 / span 9');
+      const press = (id: string) => page.locator(`[data-nudge="${id}"]`).click();
+      await press('down');
+      await press('left');
+      await press('taller');
+      await press('narrower');
+      await expect.poll(cells).toBe('12 / span 11 | 11 / span 10');
+
+      // The picture is not dragged on: a swipe across a widget moves nothing.
+      const at = await rect(page, '[data-remote-picture]');
+      const x = at.left + at.width * (18 / 48);
+      const y = at.top + at.height * (14 / 27);
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 60, y + 30, { steps: 6 });
+      await page.mouse.up();
+      expect(await cells()).toBe('12 / span 11 | 11 / span 10');
+
+      // The other settings are one tap away, still under the picture. (The
+      // mouse let go over empty canvas, which lets the widget go: pick it again.)
+      await page.locator('[data-widget-row="tasks"] button').first().click();
+      await page.locator('[data-nudge-settings]').click();
+      const settings = await rect(page, '[data-widget-settings="tasks"]');
+      expect(settings.top).toBeGreaterThanOrEqual((await rect(page, '[data-remote-picture]')).bottom);
+      expect(settings.top).toBeLessThan(844 / 2);
+    } finally { await cleanup(); }
   });
 
   test('on a full dashboard a new widget lands inside the screen, selected, and the list closes (#1520)', async ({ page }) => {
