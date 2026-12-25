@@ -450,7 +450,7 @@ test.describe('canvas editor (#1265)', () => {
       // Look > All widgets: a fill shows on every widget the moment it is
       // picked, with no other press.
       const frame = page.frameLocator('[data-remote-frame]');
-      const fills = () => frame.locator('[data-editor-widget] [data-editor-content] > div')
+      const fills = () => frame.locator('[data-editor-widget] [data-editor-content] > div > div')
         .evaluateAll((els) => els.map((el) => `${getComputedStyle(el).backgroundColor} ${el.className}`));
       const before = await fills();
       expect(before.length, 'premise: both widgets drawn').toBe(2);

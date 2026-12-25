@@ -384,6 +384,8 @@ export function LayoutGridEditor({
                 idleToggles={idleToggles}
                 hideEmptyByDefault={hideEmptyByDefault}
                 fadedIds={fadedIds}
+                idleClear={idleClear}
+                frameRows={previewFit === 'contain' ? SAFE_ZONES[screenGuideOrientation]?.[0]?.rows : undefined}
               />
             ) : (
               <div style={{ padding: 20, color: 'yellow' }}>
