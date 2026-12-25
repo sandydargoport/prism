@@ -3,6 +3,9 @@ function at(u){u=String(u);return u[0]==='/'&&u[1]!=='/'&&u!==B&&u.indexOf(B+'/'
 window.demoGo=function(u){this.location.assign(at(u))};
 Object.defineProperty(window,'demoHref',{set:function(u){location.href=at(u)}});
 window.Worker=function(u,o){return new W(at(u),o)};window.Worker.prototype=W.prototype;
+var P=HTMLIFrameElement.prototype,A=P.setAttribute,D=Object.getOwnPropertyDescriptor(P,'src');
+P.setAttribute=function(k,v){return A.call(this,k,String(k).toLowerCase()==='src'?at(v):v)};
+Object.defineProperty(P,'src',{configurable:true,enumerable:true,get:D.get,set:function(v){D.set.call(this,at(v))}});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(a)a.setAttribute('href',at(a.getAttribute('href')))},true);
 var s=navigator.serviceWorker;if(!s)return;
 try{var L=localStorage,d={'prism-calendar-view':'day','prism-calendar-view-type':'day','prism-new-look-offer-dismissed':'1','prism-screensaver-outlines':'off','prism-screensaver-motion':'fireworks','prism-screensaver-motion-v2':'1'};for(var k in d)if(L.getItem(k)===null)L.setItem(k,d[k])}catch{}

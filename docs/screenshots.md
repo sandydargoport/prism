@@ -12,7 +12,7 @@ These are the screens a family sees, captured on a freshly seeded install with a
 
 === "The wall"
 
-    A new install starts on the Simple wall, and you can lay out a dashboard of your own. Scroll sideways to see each one.
+    A new install starts on the Simple wall, and you can lay out a dashboard of your own.
 
     <div class="shot-strip" markdown>
     <figure markdown="span">

@@ -53,6 +53,7 @@ const schemaSql = [
 
 const generated = `
 export const BASE = ${lit(BASE)};
+export const counter = ${lit(counter)};
 export const routes = [${routes.map((r) => `[${pattern(r)}, ${lit(names(r))}, () => require(${lit(join(root, 'src/app', r, 'route.ts'))})]`).join(',\n')}];
 export const pages = [${pages.map((p) => `[${pattern(p)}, ${lit(fileOf(p))}, ${names(p).length ? lit(MARK) : 'null'}]`).join(',\n')}];
 export const schemaSql = ${lit(schemaSql)};`;
@@ -117,7 +118,7 @@ async function savePages() {
         const r = await fetch(kind === 'rsc' ? `${url}?_rsc=demo` : url, { headers: kind === 'rsc' ? { RSC: '1' } : {}, redirect: kind === 'rsc' ? 'follow' : 'manual' });
         if (r.status !== 200) throw new Error(`${p || '/'} (${kind}): ${r.status}`);
         let text = await r.text();
-        if (kind === 'html') text = text.replace(/<head>/, () => `<head><script>${bridge}</script>${counter}`).replace(/<link rel="manifest"[^>]*>/, '');
+        if (kind === 'html') text = text.replace(/<head>/, () => `<head><script>${bridge}</script>`).replace(/<link rel="manifest"[^>]*>/, '');
         writeFileSync(join(out, '_demo/pages', `${fileOf(p)}.${kind}`), text);
       }
     }));
