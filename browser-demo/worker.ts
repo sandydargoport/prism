@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { NextRequest } from 'next/server';
 import { setDatabase } from './shims/db-client';
 import { cookieHeader, onPageCookie, setRequestHeaders } from './shims/next-headers';
-import { BASE, routes, pages, schemaSql } from 'demo:generated';
+import { BASE, counter, routes, pages, schemaSql } from 'demo:generated';
 import { demoWeather } from './weather';
 import { arrange } from './household';
 
@@ -83,12 +83,14 @@ function savedText(name: string): Promise<string> {
 }
 
 /** A saved page, or its data for a move within the app. */
-async function page(path: string, kind: 'html' | 'rsc'): Promise<Response | null> {
+async function page(path: string, kind: 'html' | 'rsc', framed = false): Promise<Response | null> {
   const clean = path.replace(/\/$/, '') || '/';
   for (const [pattern, file, mark] of pages) {
     const m = pattern.exec(clean);
     if (!m) continue;
     let text = await savedText(`${file}.${kind}`);
+    // The visit counter; the editor's preview is not another visit.
+    if (kind === 'html' && !framed) text = text.replace('<head>', () => `<head>${counter}`);
     if (mark) text = text.replaceAll(mark, encodeURIComponent(decodeURIComponent(m[1]!)));
     return new Response(text, { headers: { 'content-type': kind === 'html' ? 'text/html; charset=utf-8' : 'text/x-component', vary: 'rsc' } });
   }
@@ -109,8 +111,10 @@ self.addEventListener('message', (e) => {
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (u.origin !== self.location.origin) return;
-  // Prism asks for some addresses from the root of the site; they mean this folder.
   const inside = u.pathname === BASE || u.pathname.startsWith(`${BASE}/`);
+  // The docs site around the demo, such as the styling of its "not found" page.
+  if (!inside && u.pathname.startsWith(BASE.slice(0, BASE.lastIndexOf('/') + 1))) return;
+  // Prism asks for some addresses from the root of the site; they mean this folder.
   const path = (inside ? u.pathname.slice(BASE.length) : u.pathname) || '/';
   if (path.startsWith('/api/')) {
     e.respondWith((async () => {
@@ -126,7 +130,7 @@ self.addEventListener('fetch', (e) => {
   } else if (e.request.headers.get('rsc') || u.searchParams.has('_rsc')) {
     e.respondWith(page(path, 'rsc').then((r) => r ?? new Response(null, { status: 404 })));
   } else if (e.request.mode === 'navigate') {
-    e.respondWith(page(path, 'html').then((r) => r ?? realFetch(e.request)));
+    e.respondWith(page(path, 'html', e.request.destination === 'iframe').then((r) => r ?? realFetch(e.request)));
   } else if (!inside) {
     e.respondWith(realFetch(BASE + path + u.search));
   }

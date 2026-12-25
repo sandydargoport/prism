@@ -47,3 +47,16 @@ test('every page counts its visit once, sets no cookie, and says so', async ({ p
   }
   expect(await context.cookies()).toEqual([]);
 });
+
+test('scrolling leaves no menu line behind, and pointing at a title adds nothing to it', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto('/integrations/');
+  const tab = page.locator('.md-tabs__item--active');
+  const title = page.locator('.md-content h1');
+  await expect(tab).not.toHaveCSS('box-shadow', 'none');
+  await title.hover();
+  await expect(title.locator('.headerlink')).toBeHidden();
+  await page.mouse.wheel(0, 40);
+  await expect(page.locator('.md-tabs')).toHaveAttribute('hidden', '');
+  await expect(tab).toHaveCSS('box-shadow', 'none');
+});
