@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export const COOKIES_BLOCKED_MESSAGE =
   "This browser is blocking cookies, so Prism can't keep you signed in. Allow cookies for this site to fix it.";
@@ -27,12 +27,11 @@ export function areCookiesBlocked(): boolean {
   }
 }
 
-export function CookiesBlockedNotice({ className }: { className?: string }) {
-  const [blocked, setBlocked] = useState(false);
+const subscribeNoop = () => () => {};
+const getServerSnapshot = () => false;
 
-  useEffect(() => {
-    setBlocked(areCookiesBlocked());
-  }, []);
+export function CookiesBlockedNotice({ className }: { className?: string }) {
+  const blocked = useSyncExternalStore(subscribeNoop, areCookiesBlocked, getServerSnapshot);
 
   if (!blocked) return null;
 
