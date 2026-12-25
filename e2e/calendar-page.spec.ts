@@ -39,6 +39,29 @@ test.describe('the Calendar page', () => {
   test.skip(!HAS_TEST_DB, 'needs the seeded test database');
   test.setTimeout(90_000);
 
+  // The date was cut to one letter on a tablet, and short on an iPad held sideways.
+  test('the date is never cut on a tablet, in any view', async ({ page }) => {
+    await login(page);
+    await page.goto('/calendar');
+    const title = page.locator('[data-subpage-header] h1');
+    for (const view of ['day', 'week', 'multiWeek', 'month', 'agenda']) {
+      await page.setViewportSize({ width: 1280, height: 800 });
+      await page.evaluate((v) => localStorage.setItem('prism-calendar-view-type', v), view);
+      await page.reload();
+      await expect(title).toBeVisible({ timeout: 60_000 });
+      for (const width of [768, 820, 1024, 1180, 1279]) {
+        await page.setViewportSize({ width, height: 800 });
+        await expect(page.locator('[data-calendar-add-pill]')).toBeVisible();
+        const m = await title.evaluate((el) => {
+          const header = el.closest('[data-subpage-header]')!;
+          const [t, row] = [el.getBoundingClientRect(), header.firstElementChild!.getBoundingClientRect()];
+          return { across: el.scrollWidth - el.clientWidth, down: el.scrollHeight - el.clientHeight, over: header.scrollWidth - header.clientWidth, inside: t.top >= row.top && t.bottom <= row.bottom };
+        });
+        expect(m, `${view} at ${width}`).toEqual({ across: 0, down: 0, over: 0, inside: true });
+      }
+    }
+  });
+
   test('month: one Add pill, dot filters, the day numbers in the display face and today on a disc', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     await login(page);

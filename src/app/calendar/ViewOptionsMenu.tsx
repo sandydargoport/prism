@@ -158,7 +158,7 @@ export function ViewOptionsMenu({
           className={cn('gap-1.5 h-9', triggerClassName)}
         >
           <Settings2 className="h-4 w-4" />
-          <span className="hidden sm:inline">{t('trigger')}</span>
+          <span className="hidden sm:inline md:max-xl:hidden">{t('trigger')}</span>
           {nonDefaultCount > 0 && (
             // Count circle is the ONLY visual indicator that filters are
             // active — the button's outer fill stays the same regardless,

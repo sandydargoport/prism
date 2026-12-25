@@ -147,7 +147,7 @@ The calendar subpage and the dashboard widget offer the same seven views, except
 | **Month** | The usual calendar grid, drawn over six weeks. |
 | **3 Months** | Three months side by side, for planning far ahead. |
 
-The view dropdown has ▲▼ triangles that step through the views in one click. In 2W, next and previous move two weeks at a time.
+The view dropdown has ▲▼ triangles that step through the views in one click. On a tablet they are left out, and the **View** and **Add Event** buttons are icons (the sliders and the **+**), so the date fits. In 2W, next and previous move two weeks at a time.
 
 The 1W, 3W and 4W grids have been removed. A screen that was showing one of them now opens on Schedule (for 1W) or Month (for 3W and 4W).
 
