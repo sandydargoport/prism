@@ -268,7 +268,7 @@ export function BusTrackingSection() {
       <div>
         <h2 className="text-2xl font-bold">Bus Tracking</h2>
         <p className="text-muted-foreground">
-          Track school bus arrivals by connecting to your Gmail for FirstView notifications.
+          See the school bus on a map from live positions, or read its arrival times from FirstView emails in Gmail.
         </p>
       </div>
 
