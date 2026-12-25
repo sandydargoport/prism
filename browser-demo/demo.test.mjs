@@ -11,7 +11,9 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', wasm:
 // Serves the files as GitHub Pages does: under a path, a folder's address
 // ending in a slash, and nothing at all outside the demo's own folder.
 const BASE = '/prism/demo';
+let asked = 0;
 const server = createServer((req, res) => {
+  asked++;
   const { pathname } = new URL(req.url, 'http://x');
   const path = decodeURIComponent(pathname);
   let file = join(out, path.slice(BASE.length));
@@ -55,6 +57,13 @@ const started = Date.now();
 await page.goto(base);
 check('opens on the dashboard', await has(phone ? 'Family Movie Night' : 'Empty dishwasher'));
 console.log(`     in ${((Date.now() - started) / 1000).toFixed(1)} s`);
+// GitHub Pages turns away a visitor who asks for too much, and a page left
+// open must not keep asking.
+const opened = asked;
+await page.waitForTimeout(5000);
+check(`a visit asks for under 250 files (${opened})`, opened < 250);
+check(`an open page stays quiet (${asked - opened} in 5 s)`, asked - opened < 40);
+
 
 check('fits the screen', await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 check('counts the visit', await page.locator('script[data-cf-beacon*="token"]').count() === 1);
