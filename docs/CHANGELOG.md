@@ -5,6 +5,7 @@ All notable changes to Prism are documented in this file.
 ## Unreleased
 
 ### Fixed
+- **Snow, leaves and rain are easier to see on a large screen.** On the idle screen they were the same few pixels on every screen. They now grow with it: twice the size on a 1080p wall. Phones are unchanged.
 - **The Chores title fits on a small tablet.** It was cut to "Chor…". On a screen under 1024 pixels wide, **History** and **Add reminder** are now in the **⋮** menu, as on a phone.
 - **Messages are solid.** One such as "Added 7 ingredients to shopping list!" was see-through, so the page showed through its words. Its close button is easy to see too.
 

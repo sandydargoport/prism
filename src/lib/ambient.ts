@@ -154,6 +154,15 @@ export function particleCount(kind: Particle, level: 'full' | 'reduced' | 'minim
 }
 
 /**
+ * How much larger to draw the particles than on a phone. A snowflake of 3 to
+ * 8 pixels suits a phone and is a speck on a wall, so it grows with the
+ * screen's short side: twice the size on a 1080p screen.
+ */
+export function particleScale(width: number, height: number): number {
+  return Math.min(4, Math.max(1, Math.min(width, height) / 540));
+}
+
+/**
  * What the editor's canvas draws behind the photo frame's widgets for a look
  * (#1348): Shuffle shows the first of its list, and a look with no picture
  * of its own (the dashboard, black) shows photos, as before.

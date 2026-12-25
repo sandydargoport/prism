@@ -9,7 +9,7 @@
 import * as React from 'react';
 import { useEffect, useRef, useState } from 'react';
 import {
-  gradientAt, partOfDay, particleCount, seasonAt, seasonParticles, weatherSky,
+  gradientAt, partOfDay, particleCount, particleScale, seasonAt, seasonParticles, weatherSky,
   type Condition, type Particle,
 } from '@/lib/ambient';
 import { usePerformanceLevel } from '@/lib/hooks/usePerformanceMode';
@@ -131,7 +131,7 @@ function Particles({ kind, count }: { kind: Particle; count: number }) {
     const H = () => canvas.height;
     const make = (anyY: boolean): Dot => ({
       x: Math.random() * W(),
-      y: anyY ? Math.random() * H() : -10,
+      y: anyY ? Math.random() * H() : -10 * particleScale(W(), H()),
       vx: kind === 'leaves' ? 0.4 + Math.random() * 0.6 : kind === 'fireflies' ? (Math.random() - 0.5) * 0.3 : (Math.random() - 0.5) * 0.4,
       vy: kind === 'rain' ? 9 + Math.random() * 5 : kind === 'fireflies' ? (Math.random() - 0.5) * 0.3 : 0.5 + Math.random() * 0.9,
       r: kind === 'rain' ? 1 : kind === 'leaves' ? 4 + Math.random() * 3 : 1.5 + Math.random() * 2.5,
@@ -145,28 +145,31 @@ function Particles({ kind, count }: { kind: Particle; count: number }) {
       ctx.clearRect(0, 0, W(), H());
       ctx.fillStyle = COLOR[kind];
       ctx.strokeStyle = COLOR[kind];
+      const scale = particleScale(W(), H());
+      const edge = 10 * scale;
+      ctx.lineWidth = scale;
       for (let i = 0; i < dots.length; i++) {
         const d = dots[i]!;
-        d.x += d.vx + (kind === 'snow' || kind === 'blossom' ? Math.sin(frame / 60 + d.phase) * 0.3 : 0);
-        d.y += d.vy;
+        d.x += scale * (d.vx + (kind === 'snow' || kind === 'blossom' ? Math.sin(frame / 60 + d.phase) * 0.3 : 0));
+        d.y += scale * d.vy;
         if (kind === 'fireflies') {
           if (d.x < 0 || d.x > W()) d.vx = -d.vx;
           if (d.y < H() * 0.3 || d.y > H()) d.vy = -d.vy;
           ctx.globalAlpha = 0.25 + 0.75 * Math.max(0, Math.sin(frame / 40 + d.phase));
-        } else if (d.y > H() + 10 || d.x > W() + 10) {
+        } else if (d.y > H() + edge || d.x > W() + edge) {
           dots[i] = make(false);
           continue;
         }
         ctx.beginPath();
         if (kind === 'rain') {
           ctx.moveTo(d.x, d.y);
-          ctx.lineTo(d.x - 1, d.y - 12);
+          ctx.lineTo(d.x - scale, d.y - 12 * scale);
           ctx.stroke();
         } else if (kind === 'leaves') {
-          ctx.ellipse(d.x, d.y, d.r, d.r / 2, frame / 50 + d.phase, 0, Math.PI * 2);
+          ctx.ellipse(d.x, d.y, d.r * scale, (d.r * scale) / 2, frame / 50 + d.phase, 0, Math.PI * 2);
           ctx.fill();
         } else {
-          ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+          ctx.arc(d.x, d.y, d.r * scale, 0, Math.PI * 2);
           ctx.fill();
         }
         ctx.globalAlpha = 1;
