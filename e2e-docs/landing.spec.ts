@@ -21,6 +21,10 @@ for (const [label, width, height] of [['desktop', 1280, 800], ['tablet', 900, 10
       await open(page, width, height, scheme);
       await expect(page.locator('.pl-title')).toBeInViewport();
       await expect(page.locator('.pl-hero .pl-btn')).toBeInViewport({ ratio: 1 });
+      const demo = page.getByRole('link', { name: 'Try it in your browser' });
+      await expect(demo).toBeInViewport({ ratio: 1 });
+      // Nothing drawn in the hero sits on top of the link.
+      expect(await demo.evaluate((el) => { const r = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })).toBe(true);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
       // The docs layout (sidebar + article) is not drawn on the front page.
       await expect(page.locator('.md-main')).toBeHidden();

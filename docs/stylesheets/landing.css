@@ -112,6 +112,8 @@
 .pl .pl-make div > p { margin-top: 20px; }
 .pl-go { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 28px; }
 .pl-link { font-weight: 600; }
+.pl-say .pl-go { margin-top: 0; }
+.pl .pl-say .pl-try { text-decoration: underline; text-underline-offset: 3px; }
 .pl-make > svg { width: 100%; height: auto; }
 .pl-device { fill: var(--pl-frame); }
 .pl-line { fill: none; stroke: var(--pl-ink); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
