@@ -163,3 +163,19 @@ describe('dashboard screenshots without the side rail and top bar', () => {
     expect(script).toMatch(/rail\.right <= 1\) && \(!bar \|\| bar\.height <= 1\)/);
   });
 });
+
+describe('the staged dashboards idle as a new install does', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('node:fs') as typeof import('node:fs');
+  const script = fs.readFileSync(require.resolve('../../../scripts/capture-screenshots.ts'), 'utf8');
+
+  it("sets the screen's day, not the dashboard's old idle background, which nothing reads", () => {
+    expect(script).toMatch(/setSetting\(HOUSEHOLD_DAY_SETTING, DEFAULT_SCREEN_DAY\)/);
+    expect(script).not.toMatch(/idleBackground/);
+  });
+
+  it('fails when the photo frame opens instead, or a calendar group is listed twice', () => {
+    expect(script).toMatch(/locator\('\[data-screensaver\]'\)\.count\(\)/);
+    expect(script).toMatch(/await checkCalendarGroups\(/);
+  });
+});

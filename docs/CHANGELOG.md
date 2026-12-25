@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **Nobody is listed twice in the calendar.** On a new install, two screens opening at the same moment could each create everyone's calendar group, so every name showed twice for good. Updating removes the extra ones and keeps every calendar.
+
 ## [1.38.0] – 2026-12-25
 
 ### Added
