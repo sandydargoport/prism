@@ -7,6 +7,9 @@ All notable changes to Prism are documented in this file.
 ### Added
 - **Other ports for https.** When another program already uses port 80 or 443, set `HTTP_PORT` and `HTTPS_PORT` in `.env`. The defaults are unchanged.
 
+### Fixed
+- **A browser that blocks cookies is told so.** A PIN was accepted and then asked for again with no explanation. The sign-in page and PIN prompts now say that cookies are blocked. (#1641)
+
 ## [1.37.1] – 2026-12-25
 
 ### Fixed

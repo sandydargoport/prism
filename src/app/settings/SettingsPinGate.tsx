@@ -12,7 +12,7 @@ import { DEFAULT_PIN_LENGTH } from '@/lib/constants';
 import { pinErrorMessage } from '@/lib/utils/pinErrorMessage';
 import { useHydrated } from '@/lib/hooks/useStoredValue';
 import { SettingsView } from './SettingsView';
-import { NumberPad, PinDisplay } from '@/components/auth';
+import { CookiesBlockedNotice, NumberPad, PinDisplay } from '@/components/auth';
 
 type GateState = 'checking' | 'prompt' | 'verified';
 
@@ -245,6 +245,8 @@ export function SettingsPinPrompt({
             <X className="h-4 w-4" />
           </Button>
         </div>
+
+        <CookiesBlockedNotice />
 
         {loading ? (
           <div className="flex justify-center py-8">
