@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **The Calendar shows the whole date on a tablet.** Under 1280 pixels wide it was cut, down to one letter on a small tablet. The View and Add Event buttons are icons there, and a long date takes two lines.
+
 ## [1.38.1] – 2026-12-25
 
 ### Fixed
