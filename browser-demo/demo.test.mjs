@@ -27,7 +27,7 @@ const server = createServer((req, res) => {
   if (!inside || !existsSync(file)) { res.writeHead(404, { 'content-type': 'text/html' }); res.end('<link rel="stylesheet" href="/prism/site.css">Not found'); return; }
   res.writeHead(200, { 'content-type': types[file.split('.').pop()] ?? 'application/octet-stream' });
   // Test runs are not visitors: the visit counter's script never leaves here.
-  res.end(file.endsWith('.html') ? readFileSync(file, 'utf8').replaceAll('https://static.cloudflareinsights.com/beacon.min.js', 'data:text/javascript,') : readFileSync(file));
+  res.end(/(\.html|\/sw\.js)$/.test(file) ? readFileSync(file, 'utf8').replaceAll('https://static.cloudflareinsights.com/beacon.min.js', 'data:text/javascript,') : readFileSync(file));
 });
 await new Promise((r) => server.listen(0, r));
 const origin = `http://localhost:${server.address().port}`;

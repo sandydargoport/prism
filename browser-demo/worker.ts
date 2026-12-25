@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { NextRequest } from 'next/server';
 import { setDatabase } from './shims/db-client';
 import { cookieHeader, onPageCookie, setRequestHeaders } from './shims/next-headers';
-import { BASE, routes, pages, schemaSql } from 'demo:generated';
+import { BASE, counter, routes, pages, schemaSql } from 'demo:generated';
 import { demoWeather } from './weather';
 import { arrange } from './household';
 
@@ -89,8 +89,8 @@ async function page(path: string, kind: 'html' | 'rsc', framed = false): Promise
     const m = pattern.exec(clean);
     if (!m) continue;
     let text = await savedText(`${file}.${kind}`);
-    // The editor's preview is not another visit.
-    if (framed) text = text.replace(/<script[^>]*data-cf-beacon[^>]*><\/script>/, '');
+    // The visit counter; the editor's preview is not another visit.
+    if (kind === 'html' && !framed) text = text.replace('<head>', () => `<head>${counter}`);
     if (mark) text = text.replaceAll(mark, encodeURIComponent(decodeURIComponent(m[1]!)));
     return new Response(text, { headers: { 'content-type': kind === 'html' ? 'text/html; charset=utf-8' : 'text/x-component', vary: 'rsc' } });
   }
