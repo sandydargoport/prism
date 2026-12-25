@@ -4,6 +4,8 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.37.1] – 2026-12-25
+
 ### Fixed
 - **A new install answers on https:// too.** Nginx, which serves that address, had no certificate and restarted in a loop. The installer now makes one, and leaves an existing one alone. On an older install, run `bash scripts/make-certificate.sh`. (#1631)
 - **The pre-built Docker install works on an empty machine.** The old steps fetched a file that builds from source, without the source. The new ones are `git clone`, then `bash scripts/install.sh --prebuilt`, and updates download the new image too. Installs that build from source are unchanged.

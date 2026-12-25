@@ -4,6 +4,14 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.37.1] – 2026-12-25
+
+### Fixed
+- **A new install answers on https:// too.** Nginx, which serves that address, had no certificate and restarted in a loop. The installer now makes one, and leaves an existing one alone. On an older install, run `bash scripts/make-certificate.sh`. (#1631)
+- **The pre-built Docker install works on an empty machine.** The old steps fetched a file that builds from source, without the source. The new ones are `git clone`, then `bash scripts/install.sh --prebuilt`, and updates download the new image too. Installs that build from source are unchanged.
+- **The demo family opens.** With `PRISM_DEMO_SEED=true` a new install showed the setup wizard instead of the made-up family.
+- **Every release gets its Docker image.** The Raspberry Pi half was built by emulation, which hung or failed for 1.34.0, 1.35.0, 1.36.0 and, at first, 1.37.0. Both halves now build on real machines of their kind.
+
 ## [1.37.0] – 2026-12-24
 
 ### Fixed
