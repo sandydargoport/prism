@@ -1509,6 +1509,106 @@ test.describe('screensaver widget outlines', () => {
     expect(alpha.clock, 'Outline: None hides the card outline').toBe(0);
   });
 
+  // The photo frame clears every background, and the pinned day was the one it
+  // left: in light mode a white bar across the calendar list.
+  for (const mode of ['inline', 'cards'] as const) {
+    test(`the pinned day of a calendar list has no bar behind it on the photo frame (${mode})`, async ({ page }) => {
+      const T = new Date('2028-03-15T18:00:00Z');
+      const at = (min: number) => new Date(T.getTime() + min * 60_000).toISOString();
+      const event = (id: string, title: string, startTime: string, endTime: string, allDay: boolean) => ({
+        id, title, startTime, endTime, allDay, color: '#2563eb', recurring: false, calendarId: 'c-family', calendarName: 'Family',
+      });
+      await page.route('**/api/events?**', (route) => route.fulfill({ json: { events: [
+        event('day', 'Winter fair', '2028-03-15T00:00:00.000Z', '2028-03-16T00:00:00.000Z', true),
+        ...[-240, -180, -120, -10, 60, 120, 180].map((m, i) => event(`t${i}`, `Errand ${i}`, at(m), at(m + 30), false)),
+      ] } }));
+      await page.addInitScript((display) => {
+        localStorage.setItem('prism-theme', 'light');
+        localStorage.setItem('prism-screensaver-motion', 'off');
+        localStorage.setItem('prism-screensaver-motion-v2', '1');
+        localStorage.setItem('prism-screensaver-drift', 'off');
+        localStorage.setItem('prism-calendar-view:screensaver', 'agenda');
+        localStorage.setItem('prism-calendar-display-mode:screensaver', display);
+      }, mode);
+      await page.clock.setFixedTime(T);
+      await arrangedAs(page, [
+        { i: 'calendar', x: 2, y: 2, w: 16, h: 10, visible: true },
+        { i: 'clock', x: 20, y: 2, w: 16, h: 10, visible: true },
+      ]);
+      await page.goto('/');
+      await waitForQuiet(page);
+      await page.evaluate(() => window.dispatchEvent(new Event('prism:screensaver')));
+      const list = page.locator('.fixed.inset-0.z-9999 .prism-screensaver-flat [data-agenda-list]');
+      await expect(list.getByText('Errand 6')).toBeAttached({ timeout: 30_000 });
+      await list.evaluate((el) => {
+        const row = el.querySelector('[data-agenda-rail] > *')!;
+        el.scrollTop = row.getBoundingClientRect().height * 2;
+      });
+      const pin = list.locator('[data-agenda-day-pin][data-stuck]');
+      await expect(pin).toContainText('Winter fair');
+      await expect.poll(() => pin.evaluate((el) => {
+        const box = el.getBoundingClientRect();
+        const rows = [...el.nextElementSibling!.children].filter((r) => {
+          const b = r.getBoundingClientRect();
+          return b.bottom > box.top + 2 && b.top < box.bottom - 2;
+        });
+        // How much of the rail is cut off, against how much of it is under the pin.
+        const rail = el.nextElementSibling!;
+        const cut = parseFloat(getComputedStyle(rail).clipPath.match(/inset\(([\d.]+)px/)?.[1] ?? '0');
+        const covered = box.bottom - rail.getBoundingClientRect().top;
+        const cs = getComputedStyle(el);
+        return {
+          under: rows.length > 0, cutOff: cut >= covered - 1,
+          background: cs.backgroundColor, blur: cs.backdropFilter,
+        };
+      }), 'nothing is painted behind the pinned day, and the rows under it are cut off')
+        .toEqual({ under: true, cutOff: true, background: 'rgba(0, 0, 0, 0)', blur: 'none' });
+    });
+  }
+
+  // A mark that is nothing but its colour disappears with the backgrounds.
+  test('dots and bars keep their colour on the photo frame', async ({ page }) => {
+    const EMMA = '#10b981';
+    await page.route('**/api/goals*', (route) => route.fulfill({ json: {
+      goals: [{ id: 'g1', name: 'Movie night', emoji: null, pointCost: 20, priority: 1, recurring: false, childIds: null, fullyAchieved: false }],
+      progress: { 'u-emma': { g1: { allocated: 10, achieved: false } } },
+      children: [{ userId: 'u-emma', name: 'Emma', color: EMMA, counters: { weekly: 10, monthly: 10, yearly: 10 } }],
+    } }));
+    await page.route('**/api/tasks*', (route) => route.fulfill({ json: { tasks: [
+      { id: 't1', title: 'Return library books', completed: false, priority: 'medium', assignedTo: { id: 'u-emma', name: 'Emma', color: EMMA } },
+    ] } }));
+    await page.addInitScript(() => {
+      localStorage.setItem('prism-screensaver-motion', 'off');
+      localStorage.setItem('prism-screensaver-motion-v2', '1');
+      localStorage.setItem('prism-screensaver-drift', 'off');
+    });
+    await arrangedAs(page, [
+      { i: 'points', x: 2, y: 2, w: 16, h: 14, visible: true },
+      { i: 'tasks', x: 20, y: 2, w: 16, h: 14, visible: true },
+    ]);
+    await page.goto('/');
+    await waitForQuiet(page);
+    await page.evaluate(() => window.dispatchEvent(new Event('prism:screensaver')));
+    const frame = page.locator('.fixed.inset-0.z-9999');
+    await expect(frame.getByText('Movie night')).toBeVisible({ timeout: 30_000 });
+    await expect(frame.getByText('Return library books')).toBeVisible({ timeout: 30_000 });
+    // Every element painted in Emma's colour, and the bar's unfilled part.
+    const marks = await frame.evaluate((root) => {
+      const painted = [...root.querySelectorAll<HTMLElement>('[style*="background-color: rgb(16, 185, 129)"]')];
+      const bar = painted.find((el) => el.style.width === '50%');
+      const widget = (el: HTMLElement) => el.closest('.widget-cell')?.getAttribute('data-widget');
+      return {
+        points: painted.filter((el) => widget(el) === 'points').map((el) => getComputedStyle(el).backgroundColor),
+        tasks: painted.filter((el) => widget(el) === 'tasks').map((el) => getComputedStyle(el).backgroundColor),
+        track: bar ? getComputedStyle(bar.parentElement!).backgroundColor : 'no bar',
+      };
+    });
+    expect(marks.points, "the child's dot and the filled part of the bar").toEqual(['rgb(16, 185, 129)', 'rgb(16, 185, 129)']);
+    expect(marks.tasks.length, "the task's dot").toBeGreaterThan(0);
+    expect(new Set(marks.tasks)).toEqual(new Set(['rgb(16, 185, 129)']));
+    expect(marks.track, 'the rest of the bar, faint').toBe('rgba(255, 255, 255, 0.2)');
+  });
+
   test('an empty widget is hidden by default and keeps its place, unless set to show', async ({ page }) => {
     // #738: on the screensaver an empty widget hides unless set otherwise.
     // Messages is made empty by answering its fetch with nothing.

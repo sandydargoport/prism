@@ -183,6 +183,7 @@ export function UserAvatar({
     const emoji = imageUrl!.slice(6);
     return (
       <div
+        data-keep-bg
         className={cn(
           sizeClasses[size],
           'rounded-full flex items-center justify-center shrink-0',
@@ -201,6 +202,9 @@ export function UserAvatar({
         <AvatarImage src={imageUrl} alt={name} />
       )}
       <AvatarFallback
+        // The idle screen clears backgrounds and whitens text; this keeps both.
+        data-keep-bg
+        data-keep-color
         // White initials, as always, except on a custom colour too light for
         // them to show. Every preset keeps white (see memberColors.ts).
         style={color ? { backgroundColor: color, color: isTooLightForWhiteText(color) ? '#000000' : 'white' } : undefined}

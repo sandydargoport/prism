@@ -43,7 +43,7 @@ Most families connect at least these:
 Many families also add these:
 
 - [Kroger / Mariano's cart push](../features/KROGER.md) sends your shopping list straight into your online cart for pickup or delivery.
-- Gmail with FirstView tracks when the school bus will arrive, using the emails FirstView sends when the bus passes set points on its route.
+- [School bus tracking](../features/BUS.md) shows the bus on a map, from a small program you run, or its arrival time from FirstView's emails in Gmail.
 
 ## 4. Customize the dashboard
 

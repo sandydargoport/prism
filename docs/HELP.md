@@ -111,7 +111,7 @@ Maintenance keeps reminders for jobs that repeat every few months, like filters 
 
 ### [Bus Tracking](features/BUS.md)
 
-Bus Tracking predicts when the school bus will arrive by reading FirstView emails in Gmail. It adjusts how often it checks, finds routes on its own and keeps separate morning and afternoon trips for each student. With a walk time set on a route, the Now & Next widget says when to leave for the stop.
+Bus Tracking shows the school bus moving on a map, with the time it will reach your stop. The positions come from a small program you run. Without one, Prism can read FirstView's arrival emails in Gmail and show the arrival time alone. It keeps separate morning and afternoon trips for each student. With a walk time set on a route, the Now & Next widget says when to leave for the stop.
 
 ### [Idle, Away and Sitter](features/DISPLAY-MODES.md)
 

@@ -61,6 +61,7 @@ const Progress = React.forwardRef<
       'overflow-hidden rounded-full bg-primary/20',
       className
     )}
+    data-keep-bg
     {...props}
   >
     {/*
@@ -69,6 +70,7 @@ const Progress = React.forwardRef<
       Width is controlled by the 'value' prop (0-100).
     */}
     <ProgressPrimitive.Indicator
+      data-keep-bg
       className={cn(
         // Fills container height
         'h-full w-full',

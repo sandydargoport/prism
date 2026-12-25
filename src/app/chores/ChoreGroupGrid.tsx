@@ -10,6 +10,7 @@ import { useIsTouch } from '@/lib/hooks/useIsTouch';
 import { CarouselArrows } from '@/components/ui/CarouselArrows';
 import { ChoreGroupCard } from './ChoreGroupCard';
 import { cn } from '@/lib/utils';
+import type { Chore } from '@/types';
 
 export interface ChoreGroupEntry {
   user: { id: string; name: string; color: string } | null;
@@ -21,10 +22,9 @@ interface ChoreGroupGridProps {
   inlineChoreByUser: Record<string, string>;
   setInlineChoreByUser: React.Dispatch<React.SetStateAction<Record<string, string>>>;
   inlineAddChore: (title: string, assignedTo?: string) => Promise<boolean>;
-  completeChore: (id: string) => Promise<boolean>;
+  completeChore: (chore: Chore) => Promise<boolean>;
   editChore: (chore: any) => void;
   deleteChore: (id: string) => void;
-  setCelebratingUser: (user: { id: string; name: string } | null) => void;
   isMobile?: boolean;
 }
 
@@ -36,7 +36,6 @@ export function ChoreGroupGrid({
   completeChore,
   editChore,
   deleteChore,
-  setCelebratingUser,
   isMobile = false,
 }: ChoreGroupGridProps) {
   const isTouch = useIsTouch();
@@ -186,12 +185,9 @@ export function ChoreGroupGrid({
                 <ChoreGroupCard
                   key={chore.id}
                   chore={chore}
-                  assignedUser={user}
-                  allChores={chores}
-                  onComplete={() => completeChore(chore.id)}
+                  onComplete={() => completeChore(chore)}
                   onEdit={() => editChore(chore)}
                   onDelete={() => deleteChore(chore.id)}
-                  setCelebratingUser={setCelebratingUser}
                 />
               ))}
               {chores.length === 0 && (

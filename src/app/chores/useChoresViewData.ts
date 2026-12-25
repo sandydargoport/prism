@@ -365,7 +365,7 @@ export function useChoresViewData() {
     sortBy, setSortBy,
     showAddModal, setShowAddModal,
     editingChore, setEditingChore,
-    filteredChores,
+    chores, filteredChores,
     completeChore, toggleEnabled, deleteChore, editChore, undoCompletion,
     postponeChore, skipChore,
     inlineAddChore,

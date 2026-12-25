@@ -33,7 +33,9 @@ import { ChoreGroupGrid } from './ChoreGroupGrid';
 import { ChoreCompletionsList } from './ChoreCompletionsList';
 import { useChoresViewData } from './useChoresViewData';
 import { useChoreModals } from './useChoreModals';
+import { useChoreCelebration } from './useChoreCelebration';
 import { useAuth, useDisplayToday } from '@/components/providers';
+import type { Chore } from '@/types';
 
 
 export function ChoresView() {
@@ -53,7 +55,7 @@ export function ChoresView() {
     sortBy, setSortBy,
     showAddModal, setShowAddModal,
     editingChore, setEditingChore,
-    filteredChores,
+    chores, filteredChores,
     completeChore, toggleEnabled, deleteChore, editChore, undoCompletion,
     postponeChore, skipChore,
     inlineAddChore,
@@ -77,7 +79,10 @@ export function ChoresView() {
   const [groupByUser, setGroupByUser] = usePersistedState(
     'prism-chores-group-by-user', false, isBoolean,
   );
-  const [celebratingUser, setCelebratingUser] = useState<{ id: string; name: string } | null>(null);
+  // Every way of ticking a chore on this page goes through it, on the whole
+  // list, so a filter cannot make a chore look like someone's last.
+  const { celebrating, celebrateAfter, finish: finishCelebration } = useChoreCelebration(chores, now, displayTimezone);
+  const completeAndCelebrate = (chore: Chore) => celebrateAfter(chore, () => completeChore(chore.id));
   // The page opens on what to do (#880); switches, points and categories are
   // behind Manage.
   const [manage, setManage] = useState(false);
@@ -264,7 +269,7 @@ export function ChoresView() {
               chores={effectiveFilteredChores}
               today={now}
               timeZone={displayTimezone}
-              onTick={(c) => tick(c, () => completeChore(c.id))}
+              onTick={(c) => celebrateAfter(c, () => tick(c, () => completeChore(c.id)))}
               onApprove={(c) => void completeChore(c.id)}
               onPostpone={(c, by) => void postponeChore(c, by)}
               onSkip={(c) => void skipChore(c)}
@@ -288,8 +293,8 @@ export function ChoresView() {
           ) : groupByUser && choresByUser && choresByUser.length > 0 ? (
             <ChoreGroupGrid choresByUser={choresByUser} inlineChoreByUser={inlineChoreByUser}
               setInlineChoreByUser={setInlineChoreByUser} inlineAddChore={inlineAddChore}
-              completeChore={completeChore} editChore={editChore} deleteChore={deleteChore}
-              setCelebratingUser={setCelebratingUser} isMobile={isMobile} />
+              completeChore={completeAndCelebrate} editChore={editChore} deleteChore={deleteChore}
+              isMobile={isMobile} />
           ) : (
             <div className="space-y-2 max-w-4xl mx-auto">
               <Input placeholder="Add chore..." value={inlineChore}
@@ -305,7 +310,7 @@ export function ChoresView() {
                 className="h-9 mb-2" />
               {effectiveFilteredChores.map((chore) => (
                 <ChoreItem key={chore.id} chore={chore}
-                  onComplete={() => completeChore(chore.id)}
+                  onComplete={() => completeAndCelebrate(chore)}
                   onToggleEnabled={() => toggleEnabled(chore.id)}
                   onEdit={() => editChore(chore)}
                   onDelete={() => deleteChore(chore.id)} />
@@ -328,8 +333,8 @@ export function ChoresView() {
 
         {showCategories && <ChoreCategoriesModal onClose={() => setShowCategories(false)} onChanged={() => { void refreshChores(); }} />}
 
-        <PlaneCelebration show={!!celebratingUser} userName={celebratingUser?.name || ''}
-          onComplete={() => setCelebratingUser(null)} />
+        <PlaneCelebration show={!!celebrating} userName={celebrating?.name || ''}
+          onComplete={finishCelebration} />
         <ConfirmDialog {...confirmDialogProps} />
         {whoDidIt}
       </div>

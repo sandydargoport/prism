@@ -43,6 +43,7 @@ export const PointsWidget = React.memo(function PointsWidget({
               {goalChildren.map((child) => (
                 <div key={child.userId} className="flex items-center gap-1.5 text-xs">
                   <div
+                    data-keep-bg
                     className="w-2 h-2 rounded-full"
                     style={{ backgroundColor: child.color }}
                   />
@@ -80,8 +81,9 @@ export const PointsWidget = React.memo(function PointsWidget({
                     ) : (
                       <div className="w-3 h-3 shrink-0" />
                     )}
-                    <div className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
+                    <div data-keep-bg data-bar-track className="flex-1 h-1.5 bg-muted rounded-full overflow-hidden">
                       <div
+                        data-keep-bg
                         className="h-full rounded-full transition-all"
                         style={{ width: `${pct}%`, backgroundColor: child.color }}
                       />
