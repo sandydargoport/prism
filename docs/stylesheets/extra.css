@@ -103,6 +103,8 @@ body:has(.md-tabs__item--active:nth-child(6)) { --site-color: #ff6fb5; }
 }
 .md-main:has(.md-content h1) > .md-main__inner { margin-top: calc(var(--band) + 1rem); position: relative; }
 .md-content { position: relative; }
+/* With no menu beside it, the text starts further left, and so does its title. */
+.md-main__inner > .md-content:first-child h1 { left: 0.8rem; right: 0.8rem; }
 .md-typeset h1 {
   position: absolute; bottom: 100%; left: 1.2rem; right: 1.2rem; margin: 0 0 calc(1rem + 3vw);
   font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 0.95; letter-spacing: -0.045em;
