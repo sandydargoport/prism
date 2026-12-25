@@ -175,6 +175,12 @@ if ! docker run --rm -v "$PWD/data":/d -v "$PWD/uploads":/u alpine \
     warn "  docker run --rm -v \"\$PWD/data\":/d alpine chown -R 1001:1001 /d"
 fi
 
+# nginx serves https:// on port 443 and cannot start without a certificate.
+if ! bash scripts/make-certificate.sh; then
+    warn "No certificate, so https:// will not work and prism-nginx will keep restarting."
+    warn "Prism itself still works on port 3000. To try again: bash scripts/make-certificate.sh"
+fi
+
 # Build and start containers. With --prebuilt only the small backup container
 # is built here.
 if [ "$PREBUILT" = true ]; then

@@ -11,6 +11,8 @@ on:
       - 'src/lib/db/init/**'
       - 'package*.json'
       - 'scripts/install.sh'
+      - 'scripts/make-certificate.sh'
+      - 'docker/nginx.conf'
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
@@ -27,6 +29,8 @@ on:
       - 'src/lib/db/init/**'
       - 'package*.json'
       - 'scripts/install.sh'
+      - 'scripts/make-certificate.sh'
+      - 'docker/nginx.conf'
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
@@ -108,6 +112,14 @@ jobs:
           curl -sf http://localhost:3000/api/health || exit 1
           echo "Health endpoint OK"
 
+      - name: Nginx is up on https, and its certificate is kept
+        run: |
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
+          before=$(sha256sum config/certs/*)
+          bash scripts/make-certificate.sh
+          [ "$before" = "$(sha256sum config/certs/*)" ]
+
       - name: Test page loads
         run: |
           RESPONSE=$(curl -sf http://localhost:3000)
@@ -167,12 +179,21 @@ jobs:
           echo "setup status: $status"
           [ "$(jq -r .complete <<<"$status")" = "$COMPLETE" ]
 
+      - name: Nginx is up on https, and its certificate is kept
+        run: |
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
+          before=$(sha256sum config/certs/*)
+          bash scripts/make-certificate.sh
+          [ "$before" = "$(sha256sum config/certs/*)" ]
+
       - name: Show logs on failure
         if: failure()
         run: |
           docker ps -a
           docker logs prism-app --tail 100
           docker logs prism-db --tail 50
+          docker logs prism-nginx --tail 20
 
   build-only:
     runs-on: ubuntu-latest

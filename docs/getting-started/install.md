@@ -12,34 +12,6 @@ When it is running, open **<http://localhost:3000>**. A fresh install opens the 
 
 ## Option 1: Clone and build
 
-### HTTPS / Nginx certificate prerequisite (Linux / WSL)
-
-The microphone, camera scanning, copy buttons and installing as an app only work when Prism is opened over `https://`. If you want a certificate that every device trusts without a warning, follow [Using https at home](https.md).
-
-Prism's default Nginx config handles TLS (the encryption behind `https://`) on port `443` and expects these two files:
-
-- `config/certs/prism.crt`
-- `config/certs/prism.key`
-
-If they are missing, Nginx stops with `cannot load certificate "/etc/nginx/certs/prism.crt"`.
-
-To make a self-signed certificate on your machine, run:
-
-```bash
-mkdir -p config/certs
-openssl req -x509 -nodes -days 365 \
-  -newkey rsa:2048 \
-  -keyout config/certs/prism.key \
-  -out config/certs/prism.crt \
-  -subj "/CN=localhost"
-```
-
-If you see `Permission denied` while the certificate is being written, take ownership of the folder:
-
-```bash
-sudo chown -R "$USER:$USER" config/certs
-```
-
 ### Clone and run
 
 ```bash
@@ -67,10 +39,21 @@ You need git and Docker Compose 2.24 or newer (`docker compose version` shows yo
 
 `scripts/update.sh` and **Settings > About > Update now** then download each new release instead of building it. To stay on one version, add `PRISM_VERSION=1.37.0` to `.env`.
 
-The certificate note under Option 1 applies here too, if you want `https://`.
-
 !!! note "Raspberry Pi"
     Prism has been tested on a Pi 4 with 4 GB of memory or more. The pre-built ARM64 image runs on it as is, with nothing to compile.
+
+### The https:// address
+
+Options 1 and 2 also answer on `https://`, port `443`, through Nginx (a small web server in front of Prism). The installer makes the certificate it needs in `config/certs` and never replaces one that is already there. Browsers show a warning for it, because it is self-signed.
+
+The microphone, camera scanning, copy buttons and installing as an app only work over `https://`. For a certificate that every device trusts without a warning, follow [Using https at home](https.md).
+
+If `prism-nginx` keeps restarting on an older install, run this in the prism folder:
+
+```bash
+bash scripts/make-certificate.sh
+docker compose restart nginx
+```
 
 ---
 
