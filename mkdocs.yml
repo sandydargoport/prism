@@ -13,9 +13,9 @@ theme:
   custom_dir: overrides
   logo: assets/logo.svg
   favicon: assets/logo.svg
-  font:
-    text: Inter
-    code: JetBrains Mono
+  # The typefaces are served from docs/assets/fonts (landing.css), so a visit
+  # asks no other site for them.
+  font: false
   features:
     - navigation.instant
     - navigation.tracking

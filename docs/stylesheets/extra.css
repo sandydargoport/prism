@@ -39,41 +39,91 @@
   border-color: var(--md-default-fg-color--lighter);
 }
 
-/* Site palette from docs/DESIGN.md: warm paper, warm ink, one blue accent.
-   The header is the page colour with ink text, not a coloured bar. */
+/* The front page's look (landing.css) on every other page: its two typefaces,
+   white or near-black ground, and one color per section of the site. The color
+   fills the band behind the title and marks links and the current page. Text
+   on a color is always the dark ink, in both schemes. */
 :root, [data-md-color-scheme="default"] {
-  --md-primary-fg-color: hsl(214 62% 40%);
-  --md-primary-fg-color--light: hsl(214 62% 50%);
-  --md-primary-fg-color--dark: hsl(214 62% 32%);
-  --md-accent-fg-color: hsl(214 62% 40%);
-  --md-default-bg-color: hsl(40 30% 97%);
-  --md-default-fg-color: hsl(30 12% 14%);
-  --md-typeset-a-color: hsl(214 62% 40%);
+  --site-ink: #17151c;
+  --md-primary-fg-color: #17151c;
+  --md-primary-fg-color--light: #56515f;
+  --md-primary-fg-color--dark: #17151c;
+  --md-accent-fg-color: #56515f;
+  --md-default-bg-color: #fff;
+  --md-default-fg-color: #17151c;
+  --md-default-fg-color--light: #56515f;
+  --md-typeset-a-color: #17151c;
+  --md-code-bg-color: #f5f4f7;
 }
 [data-md-color-scheme="slate"] {
-  --md-primary-fg-color: hsl(212 80% 72%);
-  --md-primary-fg-color--light: hsl(212 80% 80%);
-  --md-primary-fg-color--dark: hsl(212 60% 60%);
-  --md-accent-fg-color: hsl(212 80% 72%);
-  --md-default-bg-color: hsl(30 8% 8%);
-  --md-typeset-a-color: hsl(212 80% 72%);
-  --md-hue: 30;
+  --md-primary-fg-color: #f4f2f7;
+  --md-primary-fg-color--light: #fff;
+  --md-primary-fg-color--dark: #b9b3c4;
+  --md-accent-fg-color: #b9b3c4;
+  --md-default-bg-color: #131117;
+  --md-default-fg-color: #f4f2f7;
+  --md-default-fg-color--light: #b9b3c4;
+  --md-typeset-a-color: #f4f2f7;
+  --md-code-bg-color: #211e28;
+  --md-hue: 260;
 }
-.md-header, .md-tabs {
-  background: color-mix(in srgb, var(--md-default-bg-color) 88%, transparent);
-  color: var(--md-default-fg-color);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-}
-.md-header { box-shadow: none; border-bottom: 1px solid var(--md-default-fg-color--lightest); }
-.md-header--shadow { box-shadow: none; }
+/* Sections in the order of the menu: Screenshots, Get Started, User Guide,
+   Integrations, Releases. A page outside the menu gets the first. */
+body { --site-color: #ff7d68; --md-text-font: Figtree; --md-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas; }
+body:has(.md-tabs__item--active:nth-child(3)) { --site-color: #1fc793; }
+body:has(.md-tabs__item--active:nth-child(4)) { --site-color: #5b9bff; }
+body:has(.md-tabs__item--active:nth-child(5)) { --site-color: #ffb224; }
+body:has(.md-tabs__item--active:nth-child(6)) { --site-color: #ff6fb5; }
+
+.md-header, .md-tabs { background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
+.md-header, .md-header--shadow { box-shadow: none; }
 .md-tabs { border-bottom: 1px solid var(--md-default-fg-color--lightest); }
 .md-tabs__link { opacity: 0.75; }
-.md-tabs__link--active, .md-tabs__link:hover { opacity: 1; color: var(--md-primary-fg-color); }
-.md-search__form { background: var(--md-default-fg-color--lightest); }
-.md-header__title { font-weight: 700; }
-.md-typeset h1 { font-weight: 750; letter-spacing: -0.02em; color: var(--md-default-fg-color); }
-.md-typeset h2 { font-weight: 700; letter-spacing: -0.01em; }
+.md-tabs__link:hover, .md-tabs__item--active .md-tabs__link { opacity: 1; color: inherit; }
+.md-tabs__item--active { box-shadow: inset 0 -4px var(--site-color); }
+.md-search__form { background: var(--md-default-fg-color--lightest); border-radius: 0.5rem; }
+.md-search__input::placeholder, .md-search__input + .md-search__icon { color: var(--md-default-fg-color--light); }
+.md-header__title, .md-typeset h1, .md-typeset h2, .md-typeset h3 {
+  font-family: "Familjen Grotesk", Figtree, system-ui, sans-serif; font-weight: 700; color: var(--md-default-fg-color);
+}
+.md-typeset h2 { font-size: 1.6rem; letter-spacing: -0.025em; }
+.md-typeset h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
+
+/* The title sits above the text, so the theme always counts it as scrolled past
+   and would show it here too. Keep the site's name. */
+.md-header__title .md-header__topic { opacity: 1; transform: none; pointer-events: auto; }
+.md-header__title .md-header__topic + .md-header__topic { display: none; }
+
+/* The band. The title hangs from the top of the text, so a long one grows up
+   into the color and never down over the page. */
+.md-main:has(.md-content h1) { --band: 8.75rem; position: relative; }
+.md-main:has(.md-content h1)::before {
+  content: ""; position: absolute; inset: 0 0 auto; height: var(--band);
+  background: var(--site-color); clip-path: polygon(0 0, 100% 0, 100% calc(100% - 3vw), 0 100%);
+}
+.md-main:has(.md-content h1) > .md-main__inner { margin-top: calc(var(--band) + 1rem); position: relative; }
+.md-content { position: relative; }
+.md-typeset h1 {
+  position: absolute; bottom: 100%; left: 1.2rem; right: 1.2rem; margin: 0 0 calc(1rem + 3vw);
+  font-size: clamp(2.1rem, 4.2vw, 3.6rem); line-height: 0.95; letter-spacing: -0.045em;
+  color: var(--site-ink, #17151c); text-wrap: balance;
+}
+
+.md-typeset a:not(.md-button, .headerlink, .glightbox, .md-content__button, .tabbed-labels a) {
+  text-decoration: underline; text-decoration-color: var(--site-color); text-decoration-thickness: 0.14em; text-underline-offset: 0.2em;
+}
+.md-typeset a:not(.md-button, .headerlink):hover { text-decoration-color: currentColor; }
+.md-nav__link--active, .md-nav__item .md-nav__link--active { font-weight: 700; color: var(--md-default-fg-color); }
+.md-typeset :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+.md-typeset .admonition, .md-typeset details {
+  border: 0; border-left: 0.25rem solid var(--site-color); border-radius: 0 0.5rem 0.5rem 0; box-shadow: none; background: var(--md-code-bg-color);
+}
+.md-typeset pre > code, .md-typeset table:not([class]) { border-radius: 0.5rem; }
+
+@media screen and (max-width: 76.1875em) {
+  .md-main:has(.md-content h1) { --band: 7.75rem; }
+  .md-typeset h1 { left: 0.8rem; right: 0.8rem; margin-bottom: calc(1.35rem + 3vw); }
+}
 
 /* Screenshots page (#1144): one screen at a time, scrolled sideways, with
    the next one peeking in at the edge. CSS only, so it survives instant
