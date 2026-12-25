@@ -59,11 +59,12 @@ export const randomBytes = (n: number) => {
   return Object.assign(b, { toString: () => hex(b) });
 };
 export const randomInt = (max: number) => {
-  // Draw again past the last whole multiple of max, so every number is as likely.
-  const limit = 2 ** 32 - (2 ** 32 % max);
+  // Keep as few bits as max needs, and draw again until the number is below it.
+  let mask = 1;
+  while (mask < max - 1) mask = mask * 2 + 1;
   let n: number;
-  do { n = crypto.getRandomValues(new Uint32Array(1))[0]!; } while (n >= limit);
-  return Math.floor((n / limit) * max);
+  do { n = crypto.getRandomValues(new Uint32Array(1))[0]! & mask; } while (n >= max);
+  return n;
 };
 export const timingSafeEqual = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 const no = () => { throw new Error('Connected accounts are off in the browser demo'); };
