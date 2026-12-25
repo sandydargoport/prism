@@ -129,7 +129,11 @@ export function useCalendarFilter(): UseCalendarFilterResult {
         const familyGroup = calendarGroups.find((g) => g.name === 'Family');
         if (familyGroup) map.set(s.id, familyGroup.id);
       } else if (s.user) {
-        map.set(s.id, s.user.id);
+        // A new install reads its calendars while the groups are still being
+        // created, so find the person's group here. Without groups from the
+        // server, a person's id is their group's id.
+        const userId = s.user.id;
+        map.set(s.id, calendarGroups.find((g) => g.userId === userId)?.id ?? userId);
       }
     }
     return map;

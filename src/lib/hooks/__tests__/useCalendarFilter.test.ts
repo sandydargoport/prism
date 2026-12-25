@@ -44,6 +44,7 @@ jest.mock('../useCalendarEvents', () => ({
 }));
 
 import { useCalendarFilter } from '../useCalendarFilter';
+import type { CalendarEvent } from '@/types/calendar';
 
 describe('useCalendarFilter', () => {
   beforeEach(() => {
@@ -102,6 +103,41 @@ describe('useCalendarFilter', () => {
 
       expect(result.current.calendarGroups[0]!.id).toBe('api-group-1');
       expect(result.current.calendarGroups[0]!.name).toBe('API Group');
+    });
+  });
+
+  // The first request for the groups creates them, so on a new install the
+  // calendars can arrive without one. Split then showed only Family's events.
+  describe('calendars that do not have their group yet', () => {
+    const saved = mockCalendarSources.map((s) => s.groupId);
+    beforeEach(() => {
+      mockCalendarSources.forEach((s) => { (s as { groupId: string | null }).groupId = null; });
+      (global.fetch as jest.Mock).mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({
+          groups: [
+            { id: 'g-alice', name: 'Alice', color: '#FF0000', type: 'user', userId: 'user-1' },
+            { id: 'g-bob', name: 'Bob', color: '#0000FF', type: 'user', userId: 'user-2' },
+            { id: 'g-family', name: 'Family', color: '#F59E0B', type: 'family', userId: null },
+          ],
+        }),
+      });
+    });
+    afterEach(() => { mockCalendarSources.forEach((s, i) => { s.groupId = saved[i]!; }); });
+
+    const events = ['src-1', 'src-2', 'src-family'].map((calendarId) => ({ id: calendarId, calendarId })) as unknown as CalendarEvent[];
+
+    it("puts each event in its person's group, which Split draws as a column", async () => {
+      const { result } = renderHook(() => useCalendarFilter());
+      await waitFor(() => expect(result.current.calendarGroups[0]?.id).toBe('g-alice'));
+      expect(result.current.filterEvents(events).map((e) => e.groupId)).toEqual(['g-alice', 'g-bob', 'g-family']);
+    });
+
+    it("keeps a person's events when another person is hidden", async () => {
+      const { result } = renderHook(() => useCalendarFilter());
+      await waitFor(() => expect(result.current.calendarGroups[0]?.id).toBe('g-alice'));
+      act(() => result.current.toggleCalendar('g-bob'));
+      expect(result.current.filterEvents(events).map((e) => e.id)).toEqual(['src-1', 'src-family']);
     });
   });
 
