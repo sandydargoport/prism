@@ -11,6 +11,7 @@ import { computeWaterfall, getGoalPeriodKey, goalsForChild, isGoalForChild } fro
 import { formatGoalRow } from '@/lib/utils/formatters';
 import { logError } from '@/lib/utils/logError';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
+import { serverNow } from '@/lib/utils/serverNow';
 
 export async function GET(request: NextRequest) {
   const auth = await getDisplayAuth();
@@ -57,7 +58,7 @@ export async function GET(request: NextRequest) {
         .select({ goalId: goalRedemptions.goalId, userId: goalRedemptions.userId, points: goalRedemptions.points, redeemedAt: goalRedemptions.redeemedAt })
         .from(goalRedemptions);
 
-      const now = new Date();
+      const now = serverNow();
       const goalDefs = goalRows.map((g) => ({
         id: g.id,
         pointCost: g.pointCost,

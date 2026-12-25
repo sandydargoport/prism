@@ -7,6 +7,7 @@ import { getCached } from '@/lib/cache/redis';
 import { logError } from '@/lib/utils/logError';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
 import { currentPeriodStarts } from '@/lib/utils/pointWaterfall';
+import { serverNow } from '@/lib/utils/serverNow';
 
 export async function GET() {
   const auth = await getDisplayAuth();
@@ -26,7 +27,7 @@ export async function GET() {
 
       // The household's week, month and year, not the server's.
       const { week: weekStart, month: monthStart, year: yearStart } =
-        currentPeriodStarts(new Date(), weekStartsOn, await getHouseholdTimezone());
+        currentPeriodStarts(serverNow(), weekStartsOn, await getHouseholdTimezone());
 
       const summaries = await Promise.all(
         children.map(async (child) => {

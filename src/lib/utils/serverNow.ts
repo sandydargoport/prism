@@ -1,6 +1,7 @@
 /**
  * "Now" for what the server decides by the date: the household's today for
- * birthdays, and whether the bus is due.
+ * birthdays, the week and month that points and goals count, when a chore
+ * was done, and whether the bus is due.
  *
  * The screenshot run draws one fixed moment (PRISM_SEED_NOW for its seed and
  * browser). It sets PRISM_SCREENSHOT_NOW too, so these agree with the rest of

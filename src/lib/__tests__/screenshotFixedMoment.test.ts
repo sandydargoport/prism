@@ -129,6 +129,13 @@ describe('the screenshot run uses all of the above', () => {
     expect(read('src/lib/services/bus-arrival-predictor.ts')).toMatch(/const now = serverNow\(\);/);
   });
 
+  it('counts points and goals in the fixed week, so the shots do not show empty bars', () => {
+    expect(read('src/app/api/points/route.ts')).toMatch(/currentPeriodStarts\(serverNow\(\)/);
+    expect(read('src/app/api/goals/route.ts')).toMatch(/const now = serverNow\(\);/);
+    // A chore ticked while recording has to land in that week too.
+    expect(read('src/lib/services/choreCompletion.ts')).toMatch(/const now = serverNow\(\);/);
+  });
+
   it('draws the fixed moment\'s weather', () => {
     expect(read('scripts/capture-screenshots.ts')).toMatch(/route\('\*\*\/api\/weather\*\*'[\s\S]*freezeWeather\(/);
   });
