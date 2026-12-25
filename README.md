@@ -67,12 +67,12 @@ Tap **Split**, and one crowded day becomes a column for each person, in their ow
 
 ## On the wall, and in every pocket
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="docs/demos/hero-dark.png">
-    <img src="docs/demos/hero-light.png" width="900" alt="Prism on a wall display, a tablet and a phone">
-  </picture>
-</p>
+<table>
+  <tr>
+    <td width="78%" valign="top"><a href="https://sandydargoport.github.io/prism/#everyone"><img src="docs/demos/front/wall.jpg" alt="Prism on a wall display: the family's day in five colored columns, tonight's dinner and the kids' points"></a></td>
+    <td width="22%" valign="top"><img src="docs/demos/front/phone.jpg" alt="The same calendar on a phone, as a list of what is coming up"></td>
+  </tr>
+</table>
 
 A screen in the kitchen shows what is on today, and turns into a photo frame when nobody is using it. Everyone in the house gets the same calendar, chores and lists on their phone, installed as an app.
 

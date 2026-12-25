@@ -23,8 +23,8 @@ describe('README', () => {
   });
 
   it('shows the hero in light and dark', () => {
-    expect(readme).toMatch(/<source media="\(prefers-color-scheme: dark\)" srcset="docs\/demos\/hero-dark\.png">/);
-    expect(readme).toContain('src="docs/demos/hero-light.png"');
+    expect(readme).toMatch(/<source media="\(prefers-color-scheme: dark\)" srcset="docs\/assets\/readme\/hero-dark\.svg">/);
+    expect(readme).toContain('src="docs/assets/readme/hero-light.svg"');
   });
 
   it('opens with a pitch of 8 words or fewer, before the install steps', () => {
