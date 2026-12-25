@@ -1,3 +1,10 @@
+<p align="center">
+  <a href="https://sandydargoport.github.io/prism/"><picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/readme/hero-dark.svg">
+    <img src="docs/assets/readme/hero-light.svg" width="900" alt="Chaos in. Clarity out. A tangle of family plans goes into a prism and comes out as one color per person.">
+  </picture></a>
+</p>
+
 <h1 align="center">Prism</h1>
 
 <p align="center"><b>Your family's day, on the wall.</b><br>
@@ -12,14 +19,53 @@ A family wall calendar and dashboard you host yourself, for calendars, chores, m
 </p>
 
 <p align="center">
-  <a href="https://github.com/sandydargoport/prism/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/sandydargoport/prism?style=flat-square&color=2b5ea7"></a>
-  <a href="https://github.com/sandydargoport/prism/releases"><img alt="Release" src="https://img.shields.io/github/v/release/sandydargoport/prism?style=flat-square&color=2b5ea7"></a>
-  <a href="#home-assistant-add-on"><img alt="Home Assistant add-on" src="https://img.shields.io/badge/Home_Assistant-add--on-2b5ea7?style=flat-square&logo=homeassistant&logoColor=white"></a>
-  <a href="https://github.com/sandydargoport/prism/pkgs/container/prism"><img alt="Docker amd64 and arm64" src="https://img.shields.io/badge/docker-amd64_%7C_arm64-2b5ea7?style=flat-square&logo=docker&logoColor=white"></a>
-  <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm_NC_1.0-2b5ea7?style=flat-square"></a>
+  <a href="https://github.com/sandydargoport/prism/stargazers"><img alt="Stars" src="https://img.shields.io/github/stars/sandydargoport/prism?style=flat-square&color=ffb224"></a>
+  <a href="https://github.com/sandydargoport/prism/releases"><img alt="Release" src="https://img.shields.io/github/v/release/sandydargoport/prism?style=flat-square&color=1fc793"></a>
+  <a href="#home-assistant-add-on"><img alt="Home Assistant add-on" src="https://img.shields.io/badge/Home_Assistant-add--on-5b9bff?style=flat-square&logo=homeassistant&logoColor=white"></a>
+  <a href="https://github.com/sandydargoport/prism/pkgs/container/prism"><img alt="Docker amd64 and arm64" src="https://img.shields.io/badge/docker-amd64_%7C_arm64-ff6fb5?style=flat-square&logo=docker&logoColor=white"></a>
+  <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm_NC_1.0-ff7d68?style=flat-square"></a>
 </p>
 
 <p align="center"><sub>Wall, tablet and phone · Raspberry Pi 4 or newer · English and German · PIN sign-in, no accounts · one anonymous update check, off with one switch</sub></p>
+
+## One day, five people
+
+Tap **Split**, and one crowded day becomes a column for each person, in their own color.
+
+<p align="center">
+  <a href="https://sandydargoport.github.io/prism/"><img src="docs/demos/front/split.jpg" width="900" alt="One day in Prism's calendar, split into five columns: the family, Alex, Jordan, Emma and Sophie, each in their own color"></a>
+</p>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/emma.svg" alt="Emma">
+      <p>empties the dishwasher, taps it done on the wall and gets points toward her allowance.</p>
+      <a href="https://sandydargoport.github.io/prism/#emma"><img src="docs/demos/front/chores.jpg" alt="The Chores page, with each person's chores in a list of their own"></a>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/alex.svg" alt="Alex">
+      <p>picks spaghetti for dinner and sends its ingredients to the grocery list.</p>
+      <a href="https://sandydargoport.github.io/prism/#alex"><img src="docs/demos/front/recipe.jpg" alt="A spaghetti recipe, with a button that adds its ingredients to a shopping list"></a>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/sophie.svg" alt="Sophie">
+      <p>doesn't read the whole calendar. She looks for yellow.</p>
+      <a href="https://sandydargoport.github.io/prism/#sophie"><img src="docs/demos/front/sophie.jpg" alt="The week in Prism's calendar, one color per person"></a>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/assets/readme/jordan.svg" alt="Jordan">
+      <p>checks off the last thing at the hardware store, and gets a very small parade.</p>
+      <a href="https://sandydargoport.github.io/prism/#jordan"><img src="docs/demos/front/cart.jpg" alt="A finished shopping list: a small cart rolls past with confetti"></a>
+    </td>
+  </tr>
+</table>
+
+<p align="center"><sub>The family is made up. Tap a picture to see it move on the <a href="https://sandydargoport.github.io/prism/">website</a>.</sub></p>
+
+## On the wall, and in every pocket
 
 <p align="center">
   <picture>
@@ -28,28 +74,7 @@ A family wall calendar and dashboard you host yourself, for calendars, chores, m
   </picture>
 </p>
 
-## On the wall, and in every pocket
-
-<table>
-  <tr>
-    <td width="70%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/demos/hero-wall-dark.png">
-        <img src="docs/demos/hero-wall-light.png" alt="The wall display: today's events, the weather and upcoming birthdays">
-      </picture>
-    </td>
-    <td width="30%" valign="top">
-      <picture>
-        <source media="(prefers-color-scheme: dark)" srcset="docs/demos/hero-phone-dark.png">
-        <img src="docs/demos/hero-phone-light.png" alt="The phone: calendar, bus, chores, tasks and shopping as cards">
-      </picture>
-    </td>
-  </tr>
-  <tr>
-    <td>A screen in the kitchen shows what is on today, the weather and whose birthday is coming up. When nobody is using it, it turns into a photo frame.</td>
-    <td>Everyone in the house gets the same calendar, chores and lists on their phone, installed as an app.</td>
-  </tr>
-</table>
+A screen in the kitchen shows what is on today, and turns into a photo frame when nobody is using it. Everyone in the house gets the same calendar, chores and lists on their phone, installed as an app.
 
 ## What it replaces
 
@@ -59,12 +84,6 @@ A family wall calendar and dashboard you host yourself, for calendars, chores, m
 | A chore chart app | Chores and reminders with points that add up to goals |
 | A shopping list app | Shared lists grouped by category, a barcode scanner, and a push to your Kroger-family store cart |
 | A digital photo frame | Your OneDrive or uploaded photos behind the day, and a photo slideshow when idle |
-
-## Works together
-
-- Add a recipe's ingredients to the shopping list, then send the list to your store's cart with one tap.
-- Kids tick off chores on the wall and a parent approves them. The points go toward a reward the kid picked.
-- Your photos fill the wall when the house is quiet, and the places you have been show up as pins on a globe.
 
 ## Quick start
 
