@@ -8,7 +8,7 @@ P.setAttribute=function(k,v){return A.call(this,k,String(k).toLowerCase()==='src
 Object.defineProperty(P,'src',{configurable:true,enumerable:true,get:D.get,set:function(v){D.set.call(this,at(v))}});
 document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('a[href^="/"]');if(a)a.setAttribute('href',at(a.getAttribute('href')))},true);
 var s=navigator.serviceWorker;if(!s)return;
-try{var L=localStorage,d={'prism-calendar-view':'day','prism-calendar-view-type':'day','prism-new-look-offer-dismissed':'1','prism-screensaver-outlines':'off','prism-screensaver-motion':'fireworks','prism-screensaver-motion-v2':'1'};for(var k in d)if(L.getItem(k)===null)L.setItem(k,d[k])}catch{}
+try{var L=localStorage,d={'prism-calendar-view':'day','prism-calendar-view-type':'day','prism-new-look-offer-dismissed':'1','prism-chores-group-by-user':'true','prism-wallpaper-interval':'3600','prism-screensaver-outlines':'off','prism-screensaver-motion':'fireworks','prism-screensaver-motion-v2':'1'};for(var k in d)if(L.getItem(k)===null)L.setItem(k,d[k])}catch{}
 sessionStorage.demoTries=0;
 function put(c){document.cookie=c.name+'='+(c.value===null?'; max-age=0':encodeURIComponent(c.value))+'; path='+B+'/'}
 s.addEventListener('message',function(e){if(e.data&&e.data.demoCookie)put(e.data.demoCookie)});

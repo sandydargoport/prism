@@ -82,6 +82,7 @@ await page.evaluate(() => { window.stayed = true; });
 await page.locator('a[href$="/chores"]').first().dispatchEvent('click');
 await page.waitForURL('**/chores');
 check('the menu moves without a reload', await page.evaluate(() => window.stayed === true));
+check('chores are listed by person', await has('Anyone'));
 await page.goto(`${base}/settings`);
 await page.evaluate(() => window.demoGo('/tasks'));
 await page.waitForURL(`${base}/tasks`);
