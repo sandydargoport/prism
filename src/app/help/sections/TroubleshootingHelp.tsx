@@ -5,6 +5,8 @@ export function TroubleshootingHelp() {
     <>
       <H3>Forgot PIN</H3>
       <P>Ask a parent to reset it in <Go>Settings &gt; Security &gt; Member PINs</Go>.</P>
+      <H3>PIN accepted, then asked again</H3>
+      <P>Prism needs cookies to keep you signed in. If the PIN screen says this browser is blocking cookies, allow cookies for this site.</P>
       <H3>Calendar events not showing</H3>
       <P>Open the Calendar page and choose <strong>Manage calendars</strong> in the View menu. Is the calendar enabled? Tap &quot;Sync Now&quot; to force a refresh. Verify the Google / Microsoft / Apple connection is active in <Go>Settings &gt; Integrations</Go>.</P>
       <H3>Tasks/Shopping not syncing</H3>

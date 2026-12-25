@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **Nobody is listed twice in the calendar.** On a new install, two screens opening at the same moment could each create everyone's calendar group, so every name showed twice for good. Updating removes the extra ones and keeps every calendar.
+- **A browser that blocks cookies is told so.** A PIN was accepted and then asked for again with no explanation. The sign-in page and PIN prompts now say that cookies are blocked. (#1641)
 
 ## [1.38.0] – 2026-12-25
 

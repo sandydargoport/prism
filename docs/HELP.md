@@ -22,6 +22,8 @@ After setup, install Prism as a PWA (a web app you can add to the home screen) o
 
 Tap your avatar and enter your PIN, which is 4 or 6 digits depending on how it was set. The PIN goes in as soon as you type the last digit. You can also use a keyboard (0-9, Backspace and Enter). A member with an alphanumeric PIN gets an **ABC** key on the pad, which shows the letters, and **123** to go back; letters typed on a keyboard work too. Each time you use Prism, your sign-in is extended: parents stay signed in for about 7 days after their last use and children for 1 day, up to a hard limit of 30 days for parents and 7 days for children.
 
+Prism needs cookies to keep you signed in. If your browser blocks them, a PIN is accepted and then asked for again: the sign-in page and PIN prompts say so, and allowing cookies for the site fixes it.
+
 A parent can keep a phone they use every day signed in for longer. In **Settings > Security > Signed-in devices**, tap **Keep signed in**: that device then stays signed in for 30 days from its last use, up to a year from sign-in. The same card lists the parent's other signed-in devices, with **Sign out** on each and **Sign out all other devices**.
 
 ---
