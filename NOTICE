@@ -54,6 +54,20 @@ its own — typically a minimal kiosk build. Self-hosted, split by unicode-range
 so a display fetches only the ranges it draws.
 
 --------------------------------------------------------------------------
+Familjen Grotesk and Figtree  —  SIL Open Font License 1.1
+--------------------------------------------------------------------------
+Packages:  @fontsource-variable/familjen-grotesk 5.3.1
+           @fontsource-variable/figtree 5.3.1
+Sources:   https://github.com/Familjen-Sthlm/Familjen-Grotesk
+           https://github.com/erikdkennedy/figtree
+Licence:   third-party/familjen-grotesk/OFL.txt, third-party/figtree/OFL.txt
+Copyright 2021 The Familjen Grotesk Project Authors
+Copyright 2022 The Figtree Project Authors
+
+The typefaces of the docs site's front page, Latin subsets served from
+docs/assets/fonts. The app does not use them.
+
+--------------------------------------------------------------------------
 d3-celestial star data  -  BSD 3-Clause
 --------------------------------------------------------------------------
 Package:   d3-celestial 0.7.35 (data files only)

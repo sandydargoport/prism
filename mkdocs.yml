@@ -82,6 +82,9 @@ extra_css:
   - stylesheets/extra.css
   - stylesheets/landing.css
 
+extra_javascript:
+  - javascripts/landing.js
+
 extra:
   social:
     - icon: fontawesome/brands/github

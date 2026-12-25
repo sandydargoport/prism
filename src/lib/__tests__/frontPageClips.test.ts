@@ -1,15 +1,28 @@
 /**
- * scripts/capture-front-page.ts records the docs site's front page clips in the
- * Refresh Screenshots workflow, on a throwaway database, from the made-up week
- * in scripts/front-page-specs.ts.
+ * The docs site's front page (overrides/home.html) and the script that records
+ * its clips (scripts/capture-front-page.ts) have to name the same files, at the
+ * same sizes, and the sample day has to be the one the page describes.
  */
 import fs from 'node:fs';
 import path from 'node:path';
-import { COLORS, WEEK, weekEvents, type Who } from '../../../scripts/front-page-specs';
+import { CLIPS, COLORS, STILLS, WEEK, weekEvents, type Who } from '../../../scripts/front-page-specs';
 
 const read = (p: string) => fs.readFileSync(path.join(__dirname, '../../..', p), 'utf8');
+const page = read('overrides/home.html');
 
-describe('the front page recorder', () => {
+describe('the front page and its recorder', () => {
+  it('records every clip the page plays, at the size the page reserves', () => {
+    const played = [...page.matchAll(/<video src="\{\{ img \}\}(\w+)\.mp4" poster="\{\{ img \}\}(\w+)\.jpg" width="(\d+)" height="(\d+)"/g)]
+      .map(([, clip, poster, w, h]) => [clip, poster, Number(w), Number(h)]);
+    expect(played.sort()).toEqual(Object.entries(CLIPS).map(([name, [w, h]]) => [name, name, w, h]).sort());
+  });
+
+  it('takes every picture the page shows, at the size the page reserves', () => {
+    const shown = [...page.matchAll(/<img src="\{\{ img \}\}(\w+)\.jpg" width="(\d+)" height="(\d+)"/g)]
+      .map(([, name, w, h]) => [name, Number(w), Number(h)]);
+    expect(shown.sort()).toEqual(Object.entries(STILLS).map(([name, [w, h]]) => [name, w, h]).sort());
+  });
+
   it('runs in the screenshot workflow after the screenshots, and its files go in the pull request', () => {
     const workflow = read('.github/workflows/refresh-screenshots.yml');
     const stills = workflow.indexOf('npm run screenshots:capture');
@@ -33,9 +46,12 @@ describe('the sample week', () => {
   const events = weekEvents(today, calendars);
   const start = (title: string) => events.find((e) => e.title === title && e.startTime >= today.toISOString())?.startTime;
 
-  it('has soccer at 4:00, ballet at 5:30 and movie night at 7:00', () => {
+  it('has the plans the page mentions, at the times it gives', () => {
+    expect(page).toMatch(/Emma<small>Soccer at 4:00/);
     expect(start('Soccer Practice')).toBe('2026-06-17T21:00:00.000Z');
+    expect(page).toMatch(/Sophie<small>Ballet at 5:30/);
     expect(start('Ballet Rehearsal')).toBe('2026-06-17T22:30:00.000Z');
+    expect(page).toMatch(/Everyone<small>Movie night at 7:00/);
     expect(start('Family Movie Night')).toBe('2026-06-18T00:00:00.000Z');
   });
 

@@ -2,213 +2,123 @@
 
 {#
   The site's front page (docs/index.md sets `template: home.html`).
-  The landing sections replace the docs layout on this page only; every
-  other page keeps the normal sidebar + content. Interactive bits are
-  CSS-only (radio tabs, <details>) so they keep working after Material's
-  instant navigation swaps the page in without re-running inline scripts.
+  A tangle goes into a prism and comes out as one color per person; the page
+  then follows each person's color down. These sections replace the docs layout
+  on this page only. docs/javascripts/landing.js plays a clip while it is on
+  screen and runs again after Material's instant navigation.
 #}
 
-{% set img = base_url ~ "/demos/" %}
+{% set img = base_url ~ "/demos/front/" %}
 
 {% block tabs %}
   {{ super() }}
   <div class="pl">
 
-    <section class="pl-hero">
-      <div class="pl-wrap">
-        <p class="pl-eyebrow">Self-hosted family display</p>
-        <h1 class="pl-title">Your family's day, <em>on the wall.</em></h1>
-        <p class="pl-sub">Calendars, chores, meals and shopping on one calm screen, and in every pocket. No subscription, no account. Your data stays in your house.</p>
-        <div class="pl-cta">
-          <a class="pl-btn pl-btn--primary" href="{{ base_url }}/getting-started/install/">Install Prism</a>
-          <a class="pl-btn" href="{{ base_url }}/screenshots/">See every screen</a>
-          <a class="pl-btn pl-btn--ghost" href="https://github.com/sandydargoport/prism">GitHub</a>
-        </div>
+    <header class="pl-hero">
+      <div class="pl-say">
+        <h1 class="pl-title">Chaos in. Clarity out.</h1>
+        <p>Prism is a free family calendar for a screen on your wall. It takes everything your house is juggling and gives each person their own color.</p>
+        <a class="pl-btn" href="{{ base_url }}/getting-started/install/">Get Prism</a>
       </div>
-      <div class="pl-shot">
-        {# Two images, not <picture>: the site's light/dark toggle sets
-           data-md-color-scheme, which a media query cannot see. #}
-        <img class="pl-hero-img pl-only-light" src="{{ img }}hero-light.png" width="2400" height="1350" alt="Prism on a wall display, a tablet and a phone">
-        <img class="pl-hero-img pl-only-dark" src="{{ img }}hero-dark.png" width="2400" height="1350" alt="Prism on a wall display, a tablet and a phone, in dark mode">
+      <div class="pl-knot" aria-hidden="true">
+        <svg viewBox="0 0 600 300" preserveAspectRatio="none"><path pathLength="1" d="M-10 60C160 0 230 250 110 240S60 40 220 40s120 240 10 230S150 60 340 50s150 210 30 215-60-170 90-170 40 130 150 85"/></svg>
+        <span style="left:5%;top:2%;rotate:-5deg">Who has pickup?</span><span style="left:36%;top:22%;rotate:4deg">Soccer moved to 4!</span><span style="left:2%;top:50%;rotate:-3deg">We are out of milk</span><span style="left:44%;top:62%;rotate:6deg">Is it your turn?</span><span style="left:12%;top:82%;rotate:-4deg">Dentist Thursday??</span>
       </div>
-      <ul class="pl-proof">
-        <li>Runs on a Raspberry Pi 4, a NAS or a mini PC</li>
-        <li>Home Assistant add-on</li>
-        <li>amd64 + arm64 images</li>
-        <li>English and German</li>
-        <li>No account, no subscription</li>
-      </ul>
+      <svg class="pl-fan pl-fan--h" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="pl-green" points="0,64 100,-22 100,20.3 0,66.1"/><polygon class="pl-blue" points="0,66 100,20 100,40.3 0,68.1"/><polygon class="pl-amber" points="0,68 100,40 100,60.3 0,70.1"/><polygon class="pl-pink" points="0,70 100,60 100,80.3 0,72.1"/><polygon class="pl-coral" points="0,72 100,80 100,122.3 0,74.1"/></svg>
+      <svg class="pl-gem" viewBox="0 0 120 150" aria-hidden="true"><path class="pl-gem-1" d="M60 2 116 75 60 148 4 75Z"/><path class="pl-gem-2" d="M60 2 116 75H60Z"/><path class="pl-gem-3" d="M4 75H60V148Z"/><path class="pl-gem-4" d="M60 75h56L60 148Z"/></svg>
+      <svg class="pl-fan pl-fan--v" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon class="pl-green" points="44,0 46.5,0 20.3,100 0,100"/><polygon class="pl-blue" points="46.4,0 48.9,0 40.3,100 20,100"/><polygon class="pl-amber" points="48.8,0 51.3,0 60.3,100 40,100"/><polygon class="pl-pink" points="51.2,0 53.7,0 80.3,100 60,100"/><polygon class="pl-coral" points="53.6,0 56.1,0 100.3,100 80,100"/></svg>
+      <nav class="pl-rays" aria-label="Follow a person's color">
+        <a style="--c: var(--pl-green)" href="#emma">Emma<small>Soccer at 4:00</small></a>
+        <a style="--c: var(--pl-blue)" href="#alex">Alex<small>Making spaghetti</small></a>
+        <a style="--c: var(--pl-amber)" href="#sophie">Sophie<small>Ballet at 5:30</small></a>
+        <a style="--c: var(--pl-pink)" href="#jordan">Jordan<small>At the hardware store</small></a>
+        <a style="--c: var(--pl-coral)" href="#everyone">Everyone<small>Movie night at 7:00</small></a>
+      </nav>
+    </header>
+
+    <section class="pl-week">
+      <p class="pl-lead">Five people had a plan for today. Tap Split, and everyone gets their own.</p>
+      <video src="{{ img }}split.mp4" poster="{{ img }}split.jpg" width="1600" height="1000" muted loop playsinline preload="none" aria-label="One tangled day in Prism's calendar separates into five columns, one color per person, at a tap on Split"></video>
+      <p class="pl-works">Those plans come from the Google and iCloud calendars you already use, and a change made on the wall goes back to them. Prism itself runs on a machine in your house. <a href="{{ base_url }}/integrations/">Every service it works with</a></p>
     </section>
 
-    <section class="pl-section">
-      <div class="pl-wrap">
-        <div class="pl-head">
-          <p class="pl-eyebrow">Works together</p>
-          <h2>One thing leads to the next.</h2>
-          <p>Recipes, lists, chores and calendars usually sit in separate apps. In Prism they share one household, so something you add in one place shows up wherever it is needed.</p>
-        </div>
-        <div class="pl-rows">
-          <article class="pl-row">
-            <div class="pl-row-text">
-              <ol class="pl-steps"><li>Recipe</li><li>Shopping list</li><li>Grocery cart</li></ol>
-              <p>Add a recipe's ingredients to the shopping list, then send the whole list to your cart at a Kroger-family store with one tap.</p>
-            </div>
-            <img src="{{ img }}shopping.png" width="1440" height="900" alt="The shopping list grouped by category" loading="lazy">
-          </article>
-          <article class="pl-row">
-            <div class="pl-row-text">
-              <ol class="pl-steps"><li>Chore done</li><li>Points</li><li>Goal reached</li></ol>
-              <p>Kids tick off chores on the wall and a parent approves them. The points go toward a reward the kid picked.</p>
-            </div>
-            <img src="{{ img }}chores.png" width="1440" height="900" alt="Chores with points and an approval waiting" loading="lazy">
-          </article>
-          <article class="pl-row">
-            <div class="pl-row-text">
-              <ol class="pl-steps"><li>Your photos</li><li>Idle screen</li><li>Travel map</li></ol>
-              <p>When nobody is using the wall, it turns into a photo frame with the time and weather, and your trips show up as pins on a globe.</p>
-            </div>
-            <img src="{{ img }}travel-globe.png" width="1440" height="900" alt="The travel globe with pins for visited places" loading="lazy">
-          </article>
-        </div>
+    <section class="pl-who" id="emma" style="--c: var(--pl-green)">
+      <h2>Emma</h2>
+      <div class="pl-row">
+        <p class="pl-txt">empties the dishwasher, taps it done on the wall and gets five points closer to her allowance.</p>
+        <div class="pl-shot"><video src="{{ img }}chores.mp4" poster="{{ img }}chores.jpg" width="1120" height="840" muted loop playsinline preload="none" aria-label="Emma finishes a chore, then the family's goals show each child's points"></video></div>
       </div>
     </section>
-
-    <section class="pl-section pl-section--tint pl-keeps">
-      <div class="pl-wrap">
-        <div class="pl-head">
-          <p class="pl-eyebrow">Works with what you use</p>
-          <h2>Your data stays where it is.</h2>
-          <p>Prism shows the services your family already keeps things in, and where a service allows it, a change made in Prism goes back to it. Nobody has to move anything or keep a second copy.</p>
-        </div>
-        <div class="pl-install md-typeset">
-          <a class="pl-card" href="{{ base_url }}/integrations/#calendars">
-            <h3>Calendars</h3>
-            <p>Your calendars stay in Google or iCloud. Events you add or edit on the wall change there too, and any calendar link works.</p>
-          </a>
-          <a class="pl-card" href="{{ base_url }}/integrations/#tasks-and-lists">
-            <h3>Lists</h3>
-            <p>Your to-dos stay in Microsoft To Do or Google Tasks, and your shopping and wish lists in To Do. A tick on the wall ticks the item there too.</p>
-          </a>
-          <a class="pl-card" href="{{ base_url }}/integrations/#recipes-and-groceries">
-            <h3>Recipes</h3>
-            <p>Your recipes and meal plans stay in Tandoor or Mealie, and the shopping list goes to your Kroger cart.</p>
-          </a>
-          <a class="pl-card" href="{{ base_url }}/integrations/#photos">
-            <h3>Photos</h3>
-            <p>Your photos stay in OneDrive or Immich and fill the wall when nobody is using it.</p>
-          </a>
-        </div>
-        <p class="pl-more"><a href="{{ base_url }}/integrations/">Every service Prism works with</a></p>
+    <section class="pl-who pl-who--flip" id="alex" style="--c: var(--pl-blue)">
+      <h2>Alex</h2>
+      <div class="pl-row">
+        <p class="pl-txt">picks spaghetti for dinner. Two taps later all seven ingredients are waiting with the groceries.</p>
+        <div class="pl-shot"><video src="{{ img }}recipe.mp4" poster="{{ img }}recipe.jpg" width="1120" height="840" muted loop playsinline preload="none" aria-label="Sending a recipe's ingredients to the grocery list"></video></div>
+      </div>
+    </section>
+    <section class="pl-who" id="sophie" style="--c: var(--pl-amber)">
+      <h2>Sophie</h2>
+      <div class="pl-row">
+        <p class="pl-txt">doesn't read the whole calendar. She looks for yellow.</p>
+        <div class="pl-shot"><video src="{{ img }}sophie.mp4" poster="{{ img }}sophie.jpg" width="1260" height="840" muted loop playsinline preload="none" aria-label="The calendar narrows to Sophie's yellow events only"></video></div>
+      </div>
+    </section>
+    <section class="pl-who pl-who--flip" id="jordan" style="--c: var(--pl-pink)">
+      <h2>Jordan</h2>
+      <div class="pl-row">
+        <p class="pl-txt">checks off the last thing at the hardware store, and gets a very small parade.</p>
+        <div class="pl-shot"><video src="{{ img }}cart.mp4" poster="{{ img }}cart.jpg" width="1120" height="840" muted loop playsinline preload="none" aria-label="The last item is ticked and a cart rolls past with confetti"></video></div>
       </div>
     </section>
 
-    <section class="pl-section">
-      <div class="pl-wrap">
-        <div class="pl-head">
-          <p class="pl-eyebrow">A day at home</p>
-          <h2>The right thing at the right time.</h2>
-          <p>What the family needs to know changes through the day, and the same screen keeps up with it.</p>
+    <section class="pl-who pl-who--all" id="everyone" style="--c: var(--pl-coral)">
+      <h2>Everyone</h2>
+      <div class="pl-row">
+        <div class="pl-txt">
+          <p>walks past the same wall in the morning, and carries the same calendar out the door.</p>
+          <img src="{{ img }}phone.jpg" width="600" height="1298" alt="The same calendar on a phone" loading="lazy">
         </div>
-        <div class="pl-day">
-          <input type="radio" name="pl-day" id="pl-day-1" checked>
-          <input type="radio" name="pl-day" id="pl-day-2">
-          <input type="radio" name="pl-day" id="pl-day-3">
-          <div class="pl-day-tabs" role="tablist">
-            <label for="pl-day-1">Morning</label>
-            <label for="pl-day-2">After school</label>
-            <label for="pl-day-3">Evening</label>
-          </div>
-          <figure class="pl-day-panel">
-            <img src="{{ img }}day-morning.png" width="1920" height="1080" alt="The wall at 7:30 in the morning: the day's events, the weather and the next three days" loading="lazy">
-            <figcaption>7:30 am: the whole day ahead, the weather, and the next three days below.</figcaption>
-          </figure>
-          <figure class="pl-day-panel">
-            <img src="{{ img }}day-afternoon.png" width="1920" height="1080" alt="The wall at 5:40 in the afternoon: soccer practice is over and the scouts meeting is next" loading="lazy">
-            <figcaption>5:40 pm: soccer is over and fades; the scouts meeting is next.</figcaption>
-          </figure>
-          <figure class="pl-day-panel">
-            <img src="{{ img }}day-evening.png" width="1920" height="1080" alt="The wall at 8:45 in the evening: family movie night is on and tomorrow is already listed" loading="lazy">
-            <figcaption>8:45 pm: movie night is on, and tomorrow's dentist appointment is already there.</figcaption>
-          </figure>
-        </div>
+        <div class="pl-shot"><img src="{{ img }}wall.jpg" width="2200" height="1238" alt="Prism on a wall display: the family's day in five colored columns, tonight's dinner and the kids' points, over a photo of a lake" loading="lazy"></div>
       </div>
     </section>
 
-    <section class="pl-section pl-section--tint">
-      <div class="pl-wrap">
-        <div class="pl-head">
-          <p class="pl-eyebrow">Install</p>
-          <h2>Runs on hardware you already have.</h2>
-          <p>Prism runs as a set of Docker containers. Each of these ways takes a few minutes, so pick the one that suits your setup.</p>
-        </div>
-        <div class="pl-install md-typeset">
-          <a class="pl-card" href="{{ base_url }}/home-assistant/">
-            <h3>Home Assistant add-on</h3>
-            <p>You do not need a terminal. Add the repository in the add-on store and press Install.</p>
-          </a>
-          <a class="pl-card" href="{{ base_url }}/getting-started/install/">
-            <h3>Docker</h3>
-            <p>Pull the pre-built image onto any Linux machine, a NAS or a Raspberry Pi 4.</p>
-          </a>
-          <a class="pl-card" href="{{ base_url }}/getting-started/install/">
-            <h3>Build it yourself</h3>
-            <pre><code>git clone https://github.com/sandydargoport/prism.git
-cd prism && bash scripts/install.sh</code></pre>
-          </a>
-        </div>
+    <section class="pl-touch">
+      <div class="pl-touch-say">
+        <h2>Visual touches</h2>
+        <p>When nobody's using it, the wall can snow in January, glow with fireflies in July, or set off fireworks between panels. Or it can show your family photos.</p>
+      </div>
+      <div class="pl-strip">
+        <video src="{{ img }}stars.mp4" poster="{{ img }}stars.jpg" width="1600" height="900" muted loop playsinline preload="none" aria-label="The calendar bursts into sparks over a night sky and tonight's meals fade in"></video>
+        <video src="{{ img }}winter.mp4" poster="{{ img }}winter.jpg" width="480" height="1080" muted loop playsinline preload="none" aria-label="The idle screen in January, with snow falling"></video>
+        <video src="{{ img }}spring.mp4" poster="{{ img }}spring.jpg" width="480" height="1080" muted loop playsinline preload="none" aria-label="The idle screen in April, with blossom drifting"></video>
+        <video src="{{ img }}summer.mp4" poster="{{ img }}summer.jpg" width="480" height="1080" muted loop playsinline preload="none" aria-label="The idle screen on a July evening, with fireflies"></video>
+        <video src="{{ img }}autumn.mp4" poster="{{ img }}autumn.jpg" width="480" height="1080" muted loop playsinline preload="none" aria-label="The idle screen in October, with leaves falling"></video>
       </div>
     </section>
 
-    <section class="pl-section">
-      <div class="pl-wrap pl-wrap--narrow">
-        <div class="pl-head">
-          <p class="pl-eyebrow">Before you install</p>
-          <h2>The questions people usually ask.</h2>
-        </div>
-        <div class="pl-faq">
-          <details>
-            <summary>What does it cost?</summary>
-            <p><strong>Nothing.</strong> There is no paid tier and no subscription, and you never make an account.</p>
-          </details>
-          <details>
-            <summary>Where does my family's data live?</summary>
-            <p><strong>On your own machine,</strong> in a Postgres database next to the app. You can export it from Settings &gt; Backup.</p>
-          </details>
-          <details>
-            <summary>What does it connect to?</summary>
-            <p><strong>It talks to the services you switch on</strong> (calendars, photos, weather, grocery) and makes one anonymous update check a week, which you can turn off. <a href="{{ base_url }}/features/TELEMETRY/">What it sends</a>.</p>
-          </details>
-          <details>
-            <summary>What is the licence?</summary>
-            <p><strong>Prism is free for personal and non-commercial use</strong> under PolyForm Noncommercial 1.0.0. You can run it, change it and share it; you cannot sell it or run it as a paid service.</p>
-          </details>
-          <details>
-            <summary>What if the project stops?</summary>
-            <p><strong>Your install keeps working.</strong> It does not depend on any server of ours, and your data sits in a standard database that you own.</p>
-          </details>
-          <details>
-            <summary>What screen do I need?</summary>
-            <p><strong>Anything with a web browser will do:</strong> a TV or monitor on the wall, a tablet, or a phone, where you can install it as an app.</p>
-          </details>
+    <section class="pl-make" id="get">
+      <div>
+        <h2>Got an old tablet and a free Saturday?</h2>
+        <p>Prop it up in the kitchen and run Prism on a Raspberry&nbsp;Pi&nbsp;4 or newer, or on the home server or <a href="{{ base_url }}/home-assistant/">Home Assistant</a> you already have.</p>
+        <p>Want it to look built in? A ViewSonic TD touchscreen with a Beelink mini PC behind it works great too.</p>
+        <p>It takes someone who enjoys setting things up, or a friend who does.</p>
+        <div class="pl-go">
+          <a class="pl-btn" href="{{ base_url }}/getting-started/install/">Get Prism</a>
+          <a class="pl-link" href="{{ base_url }}/screenshots/">See every screen</a>
+          <a class="pl-link" href="https://github.com/sandydargoport/prism">Star it on GitHub</a>
         </div>
       </div>
+      <svg viewBox="0 0 640 560" role="img" aria-label="A drawing of a wall touchscreen wired to a mini PC on a shelf, with an old tablet showing the same calendar beside it, and a price tag that says Prism is zero dollars">
+        <path class="pl-line" d="M310 330C310 390 236 372 250 432S300 455 336 455M30 500H610M96 500v40M544 500v40"/>
+        <rect class="pl-device" x="70" y="28" width="480" height="304" rx="26"/><rect x="92" y="50" width="436" height="260" rx="8" fill="#fff"/><rect class="pl-coral" x="92" y="50" width="87.2" height="260" opacity=".16"/><rect class="pl-blue" x="179.2" y="50" width="87.2" height="260" opacity=".16"/><rect class="pl-pink" x="266.4" y="50" width="87.2" height="260" opacity=".16"/><rect class="pl-green" x="353.6" y="50" width="87.2" height="260" opacity=".16"/><rect class="pl-amber" x="440.8" y="50" width="87.2" height="260" opacity=".16"/><rect class="pl-coral" x="100" y="66" width="71" height="34" rx="6"/><rect class="pl-coral" x="100" y="236" width="71" height="58" rx="6"/><rect class="pl-blue" x="187.2" y="92" width="71" height="30" rx="6"/><rect class="pl-blue" x="187.2" y="168" width="71" height="50" rx="6"/><rect class="pl-pink" x="274.4" y="78" width="71" height="28" rx="6"/><rect class="pl-pink" x="274.4" y="150" width="71" height="62" rx="6"/><rect class="pl-green" x="361.6" y="112" width="71" height="46" rx="6"/><rect class="pl-green" x="361.6" y="206" width="71" height="40" rx="6"/><rect class="pl-amber" x="448.8" y="70" width="71" height="26" rx="6"/><rect class="pl-amber" x="448.8" y="136" width="71" height="56" rx="6"/><rect class="pl-amber" x="448.8" y="226" width="71" height="30" rx="6"/>
+        <rect class="pl-device" x="336" y="412" width="150" height="86" rx="14"/><circle class="pl-green" cx="362" cy="455" r="8"/><path d="M388 442h72M388 455h72M388 468h72" stroke="#8a8494" stroke-width="5" stroke-linecap="round"/>
+        <g transform="rotate(-7 130 440)"><rect class="pl-device" x="52" y="398" width="152" height="98" rx="12"/><rect x="62" y="408" width="132" height="78" rx="4" fill="#fff"/><rect class="pl-coral" x="62.0" y="408" width="26.4" height="78" opacity=".18"/><rect class="pl-coral" x="65.0" y="414" width="20.4" height="16" rx="3"/><rect class="pl-coral" x="65.0" y="439" width="20.4" height="14" rx="3"/><rect class="pl-blue" x="88.4" y="408" width="26.4" height="78" opacity=".18"/><rect class="pl-blue" x="91.4" y="424" width="20.4" height="14" rx="3"/><rect class="pl-blue" x="91.4" y="447" width="20.4" height="14" rx="3"/><rect class="pl-pink" x="114.8" y="408" width="26.4" height="78" opacity=".18"/><rect class="pl-pink" x="117.8" y="416" width="20.4" height="22" rx="3"/><rect class="pl-pink" x="117.8" y="447" width="20.4" height="14" rx="3"/><rect class="pl-green" x="141.2" y="408" width="26.4" height="78" opacity=".18"/><rect class="pl-green" x="144.2" y="428" width="20.4" height="18" rx="3"/><rect class="pl-green" x="144.2" y="455" width="20.4" height="14" rx="3"/><rect class="pl-amber" x="167.6" y="408" width="26.4" height="78" opacity=".18"/><rect class="pl-amber" x="170.6" y="414" width="20.4" height="24" rx="3"/><rect class="pl-amber" x="170.6" y="447" width="20.4" height="14" rx="3"/></g>
+        <path class="pl-string" d="M540 300C566 312 570 330 566 346"/><path class="pl-tag" d="M566 340 610 366V452H522V366Z"/><circle cx="566" cy="364" r="6" fill="#17151c"/><text x="566" y="396" font-size="22">Prism</text><text x="566" y="436" font-size="40">$0</text>
+      </svg>
+      <p class="pl-fine">Prism is free for <a href="https://github.com/sandydargoport/prism/blob/master/LICENSE">personal, non-commercial use</a> and never asks for an account. It makes one anonymous update check a week, which you can <a href="{{ base_url }}/features/TELEMETRY/">turn off</a>. Every clip here is the real app, with a made-up family and sample weather. <a href="{{ base_url }}/CHANGELOG/">Changelog</a> · <a href="https://github.com/sandydargoport/prism/discussions">Discussions</a> · <a href="{{ base_url }}/credits/">Credits</a></p>
     </section>
 
-    <section class="pl-section pl-close">
-      <div class="pl-wrap pl-wrap--narrow">
-        <h2>Put it on the wall this weekend.</h2>
-        <div class="pl-cta">
-          <a class="pl-btn pl-btn--primary" href="{{ base_url }}/getting-started/install/">Install Prism</a>
-          <a class="pl-btn" href="{{ base_url }}/HELP/">Read the guide</a>
-        </div>
-        <p class="pl-meta">
-          <a href="{{ base_url }}/CHANGELOG/">Changelog</a> ·
-          <a href="https://github.com/sandydargoport/prism/discussions">Discussions</a> ·
-          <a href="{{ base_url }}/credits/">Credits</a>
-        </p>
-      </div>
-    </section>
-
+    <button class="pl-stop" type="button" hidden>Pause clips</button>
   </div>
 {% endblock %}
 
