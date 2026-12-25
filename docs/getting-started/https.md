@@ -29,18 +29,18 @@ The downside is that every device that opens Prism needs Tailscale running.
 
 ## A reverse proxy with a real certificate
 
-A reverse proxy is a small web server that sits in front of Prism and handles https for it. If you own a domain name, a reverse proxy can get a trusted certificate for it on its own, even when the server is only reachable at home. It proves you own the domain through your DNS provider (this is called a DNS challenge), so you do not have to open anything to the internet. Two reverse proxies can do this:
+A reverse proxy is a small web server that sits in front of Prism and handles https for it. If you own a domain name, a reverse proxy can get a trusted certificate for it on its own even when the server is only reachable at home. It proves you own the domain through your DNS provider (this is called a DNS challenge), so you do not have to open anything to the internet. Two reverse proxies can do this:
 
-- [Caddy](https://caddyserver.com), with the plugin for your DNS provider
+- [Caddy](https://caddyserver.com) with the plugin for your DNS provider
 - [Nginx Proxy Manager](https://nginxproxymanager.com), which has a web page for requesting the certificate and also runs as a Home Assistant add-on
 
-Then add a record to your home network's DNS (usually in the router, or in Pi-hole or AdGuard) that points a name such as `prism.example.com` at the server, and open Prism at `https://prism.example.com`.
+Then add a record to your home network's DNS (usually in the router, or in Pi-hole or AdGuard) that points a name such as `prism.example.com` at the server and open Prism at `https://prism.example.com`.
 
 Prism's own Compose file already puts Nginx in front with TLS on port 443 (see [Install](install.md#the-https-address)). With the self-signed certificate the installer makes, though, every device shows a warning until you install the certificate on it and trust it. The options above save you that step on each device.
 
 ## Home Assistant add-on
 
-Opening Home Assistant over `https://` (through Nabu Casa or your own certificate) leaves Prism on plain `http://`, because the add-on is reached on its own port. A browser also refuses to show an `http://` Prism inside an `https://` Home Assistant page. Give Prism its own `https://` address with one of the options above, and you can then show it in Home Assistant as a [Webpage dashboard](../home-assistant.md).
+Opening Home Assistant over `https://` (through Nabu Casa or your own certificate) leaves Prism on plain `http://` because the add-on is reached on its own port. A browser also refuses to show an `http://` Prism inside an `https://` Home Assistant page. Give Prism its own `https://` address with one of the options above, and you can then show it in Home Assistant as a [Webpage dashboard](../home-assistant.md).
 
 ## A single kiosk display
 

@@ -4,16 +4,16 @@ The first time you open Prism, a short wizard helps you set up your family. You 
 
 ## The setup wizard
 
-A fresh install opens straight into the wizard, since there is no default PIN to log in with. The wizard has six steps:
+A fresh install opens straight into the wizard since there is no default PIN to log in with. The wizard has six steps:
 
 1. **Welcome** gives a short introduction.
 2. **Family** is where you add each family member with a name, role and avatar, and choose a 4- or 6-digit PIN for each one.
 3. **Household** sets your location by city or ZIP or postal code, and the day your week starts on. Prism works out the time zone from the location.
-4. **Calendars** takes calendar links: Google's secret iCal address, an iCloud public calendar, an Outlook published calendar, or a feed from a school or team. Add as many as you like, or skip the step. Two-way sync with Google and Outlook is connected later, in Settings.
+4. **Calendars** takes calendar links: Google's secret iCal address, an iCloud public calendar, an Outlook published calendar, or a feed from a school or team. Add as many as you like or skip the step. Two-way sync with Google and Outlook is connected later in Settings.
 5. **Look** offers **Photo** (national park scenery behind glass cards), **Night** (the Photo look, always dark) or **Paper** (plain warm cards with no photo). If you run setup again, it skips this step.
 6. **Done** takes you to a dashboard that already shows your calendar, and nobody has to sign in to see it.
 
-You can change anything the wizard set later, in Settings. The steps below show where, and cover the optional extras: integrations, the layout and installing Prism as an app.
+You can change anything the wizard set later in Settings. The steps below show where and cover the optional extras: integrations, the layout and installing Prism as an app.
 
 ## 1. Add or edit family members
 
@@ -38,7 +38,7 @@ Most families connect at least these:
 - **Google Calendar** for school, work and shared family events. It syncs both ways.
 - **Weather**. Open-Meteo is the default and needs no setup or API key. OpenWeatherMap and Pirate Weather also work.
 - **OneDrive** for the photo slideshow on the screensaver and the dashboard photo widget.
-- **Microsoft To Do**, if your family already uses it for tasks, shopping or wish lists.
+- **Microsoft To Do** if your family already uses it for tasks, shopping or wish lists.
 
 Many families also add these:
 
@@ -59,4 +59,4 @@ In Safari on iOS, use **Share > Add to Home Screen**.
 
 ---
 
-Next, read [updating Prism](updating.md), or go to the [user guide](../HELP.md) for a tour of every feature.
+Next, read [updating Prism](updating.md) or go to the [user guide](../HELP.md) for a tour of every feature.

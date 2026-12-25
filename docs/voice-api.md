@@ -6,7 +6,7 @@ The API lives under `/api/v1/voice/*` and needs a token. It works with Alexa ski
 
 ## Auth
 
-Every Voice API endpoint requires `Authorization: Bearer <token>`, where the token's scopes include `voice` or `*`. Session cookies are rejected, because the API is for machines, so a stolen browser session can't reach voice endpoints.
+Every Voice API endpoint requires `Authorization: Bearer <token>` where the token's scopes include `voice` or `*`. Session cookies are rejected because the API is for machines, so a stolen browser session can't reach voice endpoints.
 
 Tokens are issued by `POST /api/auth/tokens` (parents only), stored as SHA-256 hashes, and never shown again after creation. Use the scope `['voice']` for voice integrations, so a leaked token cannot read or change anything outside `/api/v1/voice/*`.
 
@@ -17,7 +17,7 @@ curl -X POST http://localhost:3000/api/auth/tokens \
   -d '{ "name": "Alexa skill", "scopes": ["voice"] }'
 ```
 
-The response includes `token`. Store it at once, because it cannot be retrieved later.
+The response includes `token`. Store it at once because it cannot be retrieved later.
 
 ### Known scopes
 
@@ -103,7 +103,7 @@ Returns the next `N` events ordered by start time (default 3, clamped to 1..10).
 
 Incomplete tasks due today in the household time zone.
 
-**Response data**: `{ count, tasks: [{ id, title, dueDate, dueTime, priority, assignedTo }] }`. `dueDate` is `YYYY-MM-DD`; `dueTime` is `HH:mm`, or null for a task due any time that day.
+**Response data**: `{ count, tasks: [{ id, title, dueDate, dueTime, priority, assignedTo }] }`. `dueDate` is `YYYY-MM-DD`; `dueTime` is `HH:mm` or null for a task due any time that day.
 
 **Spoken**: `"You have 2 tasks today: Fix leaky faucet, and Practice piano."`
 
@@ -111,7 +111,7 @@ Incomplete tasks due today in the household time zone.
 
 **Body**: `{ item: string, list?: string, quantity?: number, unit?: string }`
 
-Fuzzy-matches the list by name when `list` is given, and otherwise adds to the first list (by `sortOrder`). Clears the `shopping-lists` cache on success.
+Fuzzy-matches the list by name when `list` is given and otherwise adds to the first list (by `sortOrder`). Clears the `shopping-lists` cache on success.
 
 **Spoken**: `"Added milk to Grocery."`
 
@@ -135,7 +135,7 @@ The author is the first parent (by `sortOrder`). Voice has no way to check which
 
 ### `GET /api/v1/voice/weather/today`
 
-Returns current conditions and today's high and low, using the active weather provider (`WEATHER_PROVIDER=meteo|pirate|openweather`) and the household location setting.
+Returns current conditions and today's high and low using the active weather provider (`WEATHER_PROVIDER=meteo|pirate|openweather`) and the household location setting.
 
 **Response data**: `{ location, currentTemp, feelsLike, description, condition, humidity, high, low, precipProbability }`
 
@@ -206,7 +206,7 @@ Voice cannot gain more rights than the app gives:
 
 - A chore completion records the chore's `assignedTo` as the completer, so one family member cannot claim another's points by voice.
 - An ambiguous chore name must be resolved. If a fuzzy name match returns multiple chores assigned to different family members (e.g. both Emma and Sophie have "Feed the dog"), the endpoint returns `ok: false` with a `spoken` prompt asking for the assignee (*"Multiple chores match 'feed the dog'. Which family member?"*) and `data.candidates: [...]`. The caller resends with `assignee` in the body. A single match completes immediately.
-- A chore without `requiresApproval` is approved at once, with the assignee recorded as approver, as it is in the app. A child cannot add a second completion (HTTP 409) while one is still pending. Pending completions keep their points, which count once a parent approves.
+- A chore without `requiresApproval` is approved at once with the assignee recorded as approver, as it is in the app. A child cannot add a second completion (HTTP 409) while one is still pending. Pending completions keep their points, which count once a parent approves.
 - A chore with `requiresApproval: true` is always *pending* when completed by voice, even a parent's. The `spoken` response makes this explicit (e.g. *"Marked feed the dog complete. A parent will need to approve in the app."*).
 - Approval happens only in the app, behind the Parent PIN. Voice cannot approve a pending chore, because it cannot verify that the speaker is a parent.
 

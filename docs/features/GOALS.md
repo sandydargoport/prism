@@ -27,7 +27,7 @@ A goal is something a kid works toward by collecting points. The sample data com
 - **Priority**: a whole number, where 1 is the highest. It decides the fill order (see [The waterfall](#the-waterfall)).
 - **For**: **Everyone**, or one or more children. Only those children's points fill the goal, and only their progress bars show on it. A child's points pass over goals that are not theirs and fill the next one that is, in the same priority order. Existing goals are for everyone. The choice shows when there is more than one child.
 - **Recurring**: yes or no.
-- **Recurrence period**: `weekly`, `monthly` or `yearly`, for a recurring goal.
+- **Recurrence period**: `weekly`, `monthly` or `yearly` for a recurring goal.
 
 #### One-time vs. Recurring
 
@@ -54,9 +54,9 @@ Points come from chores once they are approved:
 
 1. A parent creates a chore with a `pointValue` (any whole number from 0 up).
 2. A child marks the chore done.
-3. If the chore has **Requires approval** turned on (new chores do), the completion waits as "Pending approval" and no points are given yet. It waits for a parent whether the child marked it in the app or by voice. A chore without approval is approved the moment the child marks it, with no waiting for step 4.
+3. If the chore has **Requires approval** turned on (new chores do), the completion waits as "Pending approval" and no points are given yet. It waits for a parent whether the child marked it in the app or by voice. A chore without approval is approved the moment the child marks it with no waiting for step 4.
 4. A parent approves it, and the points go onto the child's totals.
-5. When a parent marks a chore done (for themselves, or on a child's behalf), it is approved at once with no separate approval step. By voice, a chore with `requiresApproval` always waits for approval in the app, because Prism cannot tell who is speaking.
+5. When a parent marks a chore done (for themselves, or on a child's behalf), it is approved at once with no separate approval step. By voice, a chore with `requiresApproval` always waits for approval in the app because Prism cannot tell who is speaking.
 
 Each completion stores the points it earned (the `pointsAwarded` column on `chore_completions`), copied from the chore's `pointValue` at the moment it was done. To change what a chore is worth, edit its point value in the chore editor.
 
@@ -79,7 +79,7 @@ Each child has a section with:
 
 - Their avatar, name and color.
 - **Point counters**: This Week, This Month and This Year totals.
-- **Goal progress cards**: one for each active goal, with a progress bar.
+- **Goal progress cards**: one for each active goal with a progress bar.
 
 Click a goal card to see its details, and, for parents, the controls.
 
@@ -90,7 +90,7 @@ Each card shows:
 - The emoji and goal name.
 - The point cost.
 - A progress bar for the child's progress toward the goal.
-- A **Recurring** badge with the period, on recurring goals.
+- A **Recurring** badge with the period on recurring goals.
 - An **Achieved!** checkmark once the bar is full.
 
 Reaching a goal plays a celebration (see [Celebrations](#celebrations)).
@@ -101,11 +101,11 @@ Parents get extra controls on each goal:
 
 - **Edit**: change any field.
 - **Delete**: remove the goal.
-- **Reorder priority**: the ▲▼ buttons, or drag.
+- **Reorder priority**: the ▲▼ buttons or drag.
 - **Redeem**: a button next to each child who has reached a one-time goal. It spends that child's points for the goal and starts it again for them.
 - **History**: a count such as **×3** next to a child shows how many times they have reached the goal.
 
-Children can see goals and progress, but cannot create, edit or redeem them.
+Children can see goals and progress but cannot create, edit or redeem them.
 
 ### Celebrations
 
@@ -174,7 +174,7 @@ Recurring goals such as an allowance have no reset. Their points roll over when 
 
 ### The waterfall
 
-A child's points fill goals one at a time in priority order, and are not shared out evenly:
+A child's points fill goals one at a time in priority order and are not shared out evenly:
 
 1. Recurring goals, in priority order, take points earned in their own period (week, month or year). In the current period the goal shows that progress. A past period the goal reached spent its cost; a past period it missed spends nothing, so those points stay the child's.
 2. Every point not spent that way, less what the child has spent redeeming goals, fills the one-time goals in priority order: the top one fills, then the rest flows down. A goal the child redeemed fills only from points earned after its last redemption.
@@ -185,7 +185,7 @@ To change which goal fills first, change the priority order with the ▲▼ arro
 
 ### Cache invalidation
 
-Prism caches results to answer faster, and has to clear (invalidate) the cache when the data changes. Chores, points and goals depend on each other more than anything else in Prism:
+Prism caches results to answer faster and has to clear (invalidate) the cache when the data changes. Chores, points and goals depend on each other more than anything else in Prism:
 
 - Creating, editing or deleting a chore clears `chores:*`, which in turn clears `points:*` and `goals:*`.
 - Approving a chore clears the same chain.

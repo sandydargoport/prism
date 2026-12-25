@@ -1,11 +1,11 @@
 # School bus
 
-See the school bus move on a map on the wall, with the time it will reach your stop.
+See the school bus move on a map on the wall with the time it will reach your stop.
 
 There are two ways to feed it:
 
 - **Live tracking** shows the bus on a map, moving along its route, with an arrival time that updates as it drives. It needs a *position provider*: a small program you run that reads positions from your bus service and posts them to Prism. Prism doesn't come with one for any particular service, but it has an example to start from.
-- **FirstView emails** need no extra program. If your district uses FirstView, Prism reads its arrival emails in your Gmail and shows "Bus 4 minutes away", with no map.
+- **FirstView emails** need no extra program. If your district uses FirstView, Prism reads its arrival emails in your Gmail and shows "Bus 4 minutes away" with no map.
 
 ## Set it up
 
@@ -13,9 +13,9 @@ There are two ways to feed it:
 
 The provider sends positions in the format below. Prism stores what arrives and keeps the history.
 
-While a linked trip is running, the Bus Tracker widget fills with a map of the bus moving along today's route, with each stop ahead labelled with its projected time. A card in the map's corner shows the arrival time at your stop, how today compares with when the bus usually comes, how many stops are done and when the last update came in. From 480 x 360 px it also shows the next stop, the bus and the driver. Below 200 x 240 px the widget shows only the card, with no map. When there is no live data, the widget shows the route's scheduled time as before.
+While a linked trip is running, the Bus Tracker widget fills with a map of the bus moving along today's route with each stop ahead labelled with its projected time. A card in the map's corner shows the arrival time at your stop, how today compares with when the bus usually comes, how many stops are done and when the last update came in. From 480 x 360 px it also shows the next stop, the bus and the driver. Below 200 x 240 px the widget shows only the card with no map. When there is no live data, the widget shows the route's scheduled time as before.
 
-Projected times start from the provider's planned stop times, shifted by how late or early the bus reached its latest stop. Before the first stop, the start of the trip sets the shift: a bus that leaves the depot late, or is still parked after its planned start, moves every stop later at once, because a bus seldom makes up a late start. Once the bus has a few recent trips, the arrival time before the first stop is the earliest it has reached your stop lately, and the card says "Earliest it has come lately". It does not compare the bus with the timetable. A bus that has not reached its first stop by that stop's planned time (taken from the last trip's plan) is late by at least that much, so the arrival time climbs a minute at a time instead of jumping when the bus gets there. Times also take off the most the bus has made up between its latest stop and yours on recent trips, so the bus does not come before the time shown. Once today's trip is measured, the card says "About usual" or how many minutes later or earlier than usual it is. A projected time is never earlier than now.
+Projected times start from the provider's planned stop times, shifted by how late or early the bus reached its latest stop. Before the first stop, the start of the trip sets the shift: a bus that leaves the depot late, or is still parked after its planned start, moves every stop later at once because a bus seldom makes up a late start. Once the bus has a few recent trips, the arrival time before the first stop is the earliest it has reached your stop lately, and the card says "Earliest it has come lately". It does not compare the bus with the timetable. A bus that has not reached its first stop by that stop's planned time (taken from the last trip's plan) is late by at least that much, so the arrival time climbs a minute at a time instead of jumping when the bus gets there. Times also take off the most the bus has made up between its latest stop and yours on recent trips, so the bus does not come before the time shown. Once today's trip is measured, the card says "About usual" or how many minutes later or earlier than usual it is. A projected time is never earlier than now.
 
 From the bus's last reported position, a dashed line shows the road still ahead, following the way the bus usually drives it, pooled from its recent trips (mornings and afternoons each have their own). GPS positions wander a few metres either side of the road, so the pooled line is smoothed along its length, while street corners keep their shape. Between reports the marker moves along that line, so it turns where the road turns, and the solid line replaces the dashes as each new position comes in. Until there is an earlier trip to follow, the line joins the remaining stops in straight lines. On those first trips the solid line is today's own positions, smoothed the same way. The solid line behind the bus follows those usual streets between the positions it reported, so it turns the corners instead of cutting across them; where the bus left its usual streets, the line goes straight through the positions it reported there.
 
@@ -49,7 +49,7 @@ A provider posts one JSON body containing any mix of four parts. It normally sen
 ```
 
 - You choose `key`. It only has to stay the same for the day, and Prism never needs to know what it means.
-- `ts` is when the bus was there, with a time zone. Fixes can arrive late or out of order. Prism drops any fix stamped more than five minutes in the future.
+- `ts` is when the bus was there with a time zone. Fixes can arrive late or out of order. Prism drops any fix stamped more than five minutes in the future.
 - If the same `eventId` arrives twice, Prism stores it once, so a provider can retry safely.
 - `heading` is degrees clockwise from north, and `speed` is metres per second.
 - `rider: true` marks your stop, the one the widget gives an arrival time for. Without it, Prism uses the stop whose name matches the route's *Stop name*, and failing that the last stop.
@@ -73,7 +73,7 @@ A daily job deletes anything older than these limits. Both kinds of history stay
 
 #### Arrival time accuracy
 
-While a trip runs, Prism saves the arrival time it is showing for your stop at 20, 15, 10, 5 and 2 minutes out, and later compares each with when the bus really got there. *Live Tracking > Arrival time accuracy* shows, for each of those lead times, the typical miss, the margin that four trips in five land within, and which way it leans (whether the bus tends to come later or earlier than shown). Only trips that reached your stop are scored, and a lead time appears once it has three.
+While a trip runs, Prism saves the arrival time it is showing for your stop at 20, 15, 10, 5 and 2 minutes out and later compares each with when the bus really got there. *Live Tracking > Arrival time accuracy* shows, for each of those lead times, the typical miss, the margin that four trips in five land within, and which way it leans (whether the bus tends to come later or earlier than shown). Only trips that reached your stop are scored, and a lead time appears once it has three.
 
 ### FirstView emails
 
@@ -104,7 +104,7 @@ For each route, set:
 - **Student name**: the name to show, such as "Emma", in place of a bare "Trip 28-C".
 - **Family member**: an optional link to a Prism user, so the widget can show one child's bus only.
 - **Home ETA**: when the bus is due at your stop, in HH:mm (for example `07:42`).
-- **Checkpoints**: the geofence labels you want to show, in order. A geofence is a zone FirstView draws on the map, and its emails name the zone the bus just entered. You list the ones you care about, such as "Bus barn", "Maple & 3rd" and "Pine Grove".
+- **Checkpoints**: the geofence labels you want to show in order. A geofence is a zone FirstView draws on the map, and its emails name the zone the bus just entered. You list the ones you care about, such as "Bus barn", "Maple & 3rd" and "Pine Grove".
 - **Your Stop**: a dropdown to choose which of your checkpoints is your stop. The arrival prediction counts down to it.
 - **School name**: the school, which counts as the last checkpoint in the morning and the first in the afternoon.
 - **Minutes to walk to the stop** (0 to 60): how long it takes to get from the door to the stop. With a walk time, the Now & Next widget says when to leave (see [When to leave](#when-to-leave)). 0 shows no leave time.
@@ -142,11 +142,11 @@ With six or more checkpoints, the dots wrap onto two rows that read in order, le
 
 #### On a phone
 
-On a phone, a dashboard of cards shows a Bus Tracker card (or a Bus tile) with the arrival line at your stop. While the bus is moving, the card also shows a small map with the bus on it, under that line. Tap the card, or the tile, to open the full map in a sheet, with the same card of arrival time and lateness as on the wall and its + and - buttons. Before the trip starts and once it is done, the card shows the arrival line alone and a tap does nothing. Glance's phone page has no bus line.
+On a phone, a dashboard of cards shows a Bus Tracker card (or a Bus tile) with the arrival line at your stop. While the bus is moving, the card also shows a small map with the bus on it under that line. Tap the card, or the tile, to open the full map in a sheet with the same card of arrival time and lateness as on the wall and its + and - buttons. Before the trip starts and once it is done, the card shows the arrival line alone and a tap does nothing. Glance's phone page has no bus line.
 
 #### On the photo frame
 
-You can also put the Bus Tracker widget on a dashboard's photo frame arrangement (More > Edit layout > Screen > When idle > **Arrange the photo frame**; it's hidden there by default). It shows the same full train-map widget, with no cut-down version. It helps when a child checks the wall screen on the way out of the door.
+You can also put the Bus Tracker widget on a dashboard's photo frame arrangement (More > Edit layout > Screen > When idle > **Arrange the photo frame**; it's hidden there by default). It shows the same full train-map widget with no cut-down version. It helps when a child checks the wall screen on the way out of the door.
 
 ### When to leave
 
@@ -254,8 +254,8 @@ With FirstView emails, the most common cause is that no FirstView email has arri
 
 If Gmail has them and Prism doesn't, check:
 
-1. *Settings > Bus Tracking > Gmail Connection*, to see that it is still connected.
-2. *Settings > Bus Tracking > Gmail label*, to see that the label filter is right. If your filter sends the emails to a `bus` label, the default search of all mail might not find them, but a search of that label would.
+1. *Settings > Bus Tracking > Gmail Connection* to see that it is still connected.
+2. *Settings > Bus Tracking > Gmail label* to see that the label filter is right. If your filter sends the emails to a `bus` label, the default search of all mail might not find them, but a search of that label would.
 3. Then force a sync with *Settings > Bus Tracking > Sync now.*
 
 #### Route auto-discovery missed a trip
@@ -264,7 +264,7 @@ Discovery looks at the latest 100 or so FirstView emails. If your district has j
 
 #### Checkpoint progress dots don't fill in
 
-Your checkpoint names have to match (loosely) the ones FirstView sends. If a checkpoint never fills, look at the `bus_geofence_log` rows to see which `checkpoint_name` Prism read, and change your `checkpoints` setting to match.
+Your checkpoint names have to match (loosely) the ones FirstView sends. If a checkpoint never fills, look at the `bus_geofence_log` rows to see which `checkpoint_name` Prism read and change your `checkpoints` setting to match.
 
 #### "Overdue" status on weekends
 

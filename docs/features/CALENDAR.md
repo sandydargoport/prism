@@ -8,7 +8,7 @@ Meals, chores and to-dos show up next to the events. Google calendars sync both 
 
 ## Set it up
 
-Calendar settings live in **Manage calendars**, on the Calendar page itself: open the **View** menu (the gear beside the view dropdown) and tap **Manage calendars** at its foot. On a phone, which has no View menu, it is in the header menu: *Calendar > header menu > **Manage calendars***. Each mention of Manage calendars below means this window.
+Calendar settings live in **Manage calendars** on the Calendar page itself: open the **View** menu (the gear beside the view dropdown) and tap **Manage calendars** at its foot. On a phone, which has no View menu, it is in the header menu: *Calendar > header menu > **Manage calendars***. Each mention of Manage calendars below means this window.
 
 ### Setting up calendar sources
 
@@ -28,7 +28,7 @@ This connection covers Calendar only. Google Tasks sync is set per list inside t
 
 *Settings > Integrations > Google > **Connect without a public URL (advanced)**.*
 
-The normal **Connect** button needs a public HTTPS address, because Google will not register a private or LAN redirect URI such as `http://homeassistant.local:8123/…` or `http://192.168.x.x:3000/…`. If you try, you see *"must end with a public top-level domain."* When Prism only runs on your LAN (Home Assistant add-on, bare Docker) and you don't want to put it behind a public URL, you can still get full read and write access. You make a refresh token yourself in Google's OAuth Playground and paste it into Prism. The sign-in happens on Google's own domain and never passes through a third party.
+The normal **Connect** button needs a public HTTPS address because Google will not register a private or LAN redirect URI such as `http://homeassistant.local:8123/…` or `http://192.168.x.x:3000/…`. If you try, you see *"must end with a public top-level domain."* When Prism only runs on your LAN (Home Assistant add-on, bare Docker) and you don't want to put it behind a public URL, you can still get full read and write access. You make a refresh token yourself in Google's OAuth Playground and paste it into Prism. The sign-in happens on Google's own domain and never passes through a third party.
 
 Do every step signed into one Google account, the one whose calendars you want, and use a private or incognito window so the accounts can't get mixed up. Most setup trouble here comes from having the project under one account and the calendars under another.
 
@@ -44,7 +44,7 @@ Do every step signed into one Google account, the one whose calendars you want, 
 **Troubleshooting:**
 
 - *"Google rejected the client ID / secret pair"* means the Client ID and Secret don't match, or the secret was rotated. Open your client in the Console, generate a new secret (shown only once) and use it in both the Playground and Prism.
-- *"Google rejected the refresh token"* means the token expired, was revoked, or was made with a different client from the one you pasted. Make a new token in the Playground with the same Client ID and Secret, in one go, and paste it right away. Check that you copied the **Refresh token** (`1//…`) and left the Access token (`ya29.…`) alone.
+- *"Google rejected the refresh token"* means the token expired, was revoked, or was made with a different client from the one you pasted. Make a new token in the Playground with the same Client ID and Secret in one go and paste it right away. Check that you copied the **Refresh token** (`1//…`) and left the Access token (`ya29.…`) alone.
 - If the Playground's *Exchange* step returns no refresh token, you have already granted the app once. Revoke it at [myaccount.google.com/permissions](https://myaccount.google.com/permissions), then authorize again to get a fresh consent.
 - If the project doesn't appear in the Console, you are signed into the wrong Google account. The project, client, consent screen and Playground authorization all have to be on the same account.
 
@@ -83,7 +83,7 @@ If you don't want to mark a calendar Public, or you want **Reminders** to sync a
 
 The same steps work for **Nextcloud** (`https://your-server/remote.php/dav`), **Radicale**, **Baikal** (`https://your-server/dav.php`) and **Synology Calendar** (`https://your-nas:5001/caldav/`).
 
-Editing a CalDAV event in Prism changes it on the server as well. Prism reads the event, changes only the fields you edited and writes it back, so alarms, invitees, the repeat rule and other apps' properties survive. On a repeating event, a new title, notes or place apply to the whole series. A new time for one occurrence stays in Prism only, with a warning, and the next sync puts the old time back. If someone changed the event elsewhere while you were saving, Prism refuses the save so it doesn't overwrite their change. On a read-only calendar the edit stays in Prism with a warning.
+Editing a CalDAV event in Prism changes it on the server as well. Prism reads the event, changes only the fields you edited and writes it back, so alarms, invitees, the repeat rule and other apps' properties survive. On a repeating event, a new title, notes or place apply to the whole series. A new time for one occurrence stays in Prism only with a warning, and the next sync puts the old time back. If someone changed the event elsewhere while you were saving, Prism refuses the save so it doesn't overwrite their change. On a read-only calendar the edit stays in Prism with a warning.
 
 A new event you create in Prism on a CalDAV calendar is created on the server too, repeating ones included. Prism writes repeating events in the household time zone so they keep their time of day across clock changes. Deleting a single, non-repeating synced event in Prism also deletes it from the source server (iCloud, Nextcloud and the rest), so treat that delete as permanent. Deleting a repeating series still only removes it from Prism. App-specific passwords are stored encrypted in the Prism database and never leave your server. Apple Reminders lists that are still on CalDAV sync into Prism's Tasks list, one way, with the same priorities and due dates the iOS app uses. Apple has moved most lists to a newer system with no outside access, and those do not come through.
 
@@ -110,14 +110,14 @@ Each calendar also has three display rules, which change how its events show in 
 In Day and List views, events sit in columns, one per calendar group:
 
 - The **Family** group always comes first and holds shared or Family-tagged calendars.
-- Person columns follow, in the order set in *Settings > Family Members*. Reorder the family members there to change the columns.
+- Person columns follow in the order set in *Settings > Family Members*. Reorder the family members there to change the columns.
 - The **Merge / Split** toggle in View Options puts every event in one column or splits them by person.
 
 Under the header, after **Show:**, is a row of person dots, one per calendar group. Tap one to show or hide that group in the current view: a shown group is its dot and name, a hidden one a faded ring. Tap **All** to show everything again.
 
 ### Hidden Hours
 
-You can hide a range of hours from the Day, Schedule and Week views so the space goes to the hours your family uses. Set the range in **Manage calendars**, under **Calendar Hours**, with a start hour (say midnight) and an end hour (say 6 AM).
+You can hide a range of hours from the Day, Schedule and Week views so the space goes to the hours your family uses. Set the range in **Manage calendars** under **Calendar Hours**, with a start hour (say midnight) and an end hour (say 6 AM).
 
 The **clock button** in the calendar views turns hiding on and off, and it dims while hiding is on. The hours that are left stretch to fill the panel, so events don't shrink into tiny blocks.
 
@@ -135,7 +135,7 @@ When the same event is on two calendars (say your personal Google calendar and t
 
 ### Views
 
-The calendar subpage and the dashboard widget offer the same seven views, except that the widget has no 3 Months:
+The calendar subpage and the dashboard widget offer the same seven views except that the widget has no 3 Months:
 
 | View | Best for |
 |---|---|
@@ -145,7 +145,7 @@ The calendar subpage and the dashboard widget offer the same seven views, except
 | **Schedule** | The week as one tall column. Good for narrow displays. |
 | **2W** | Two weeks as a grid of days. |
 | **Month** | The usual calendar grid, drawn over six weeks. |
-| **3 Months** | Three months side by side, for planning far ahead. |
+| **3 Months** | Three months side by side for planning far ahead. |
 
 The view dropdown has ▲▼ triangles that step through the views in one click. On a tablet they are left out, and the **View** and **Add Event** buttons are icons (the sliders and the **+**), so the date fits. In 2W, next and previous move two weeks at a time.
 
@@ -153,7 +153,7 @@ The 1W, 3W and 4W grids have been removed. A screen that was showing one of them
 
 On phones the calendar only shows Agenda, with no view switcher and no chevrons, and the header reads "Upcoming Events."
 
-Multi-day events, such as trips and holidays, draw as one continuous bar across their days in the Month, multi-week and week grids, instead of a separate chip on each day. Where the bar crosses a week or month boundary it ends in a chevron and carries on in the next row. All-day events are placed by calendar date, so they stay on the right day whatever time zone the display uses.
+Multi-day events, such as trips and holidays, draw as one continuous bar across their days in the Month, multi-week and week grids instead of a separate chip on each day. Where the bar crosses a week or month boundary it ends in a chevron and carries on in the next row. All-day events are placed by calendar date, so they stay on the right day whatever time zone the display uses.
 
 ### Past events
 
@@ -210,12 +210,12 @@ Tasks, chores and meals on the calendar widget open their own edit windows, the 
 
 The gear next to the view dropdown opens View Options. Which toggles you see depends on the view:
 
-- **Hide weekends**: multi-week views only, since those are the only views where hiding weekends makes sense.
+- **Hide weekends**: multi-week views only since those are the only views where hiding weekends makes sense.
 - **Grid lines**: on unless you turn it off. Draws the lines between days and hours in every view, and in Agenda the line beside each day's events, a line between days and, in Cards, each event's outline. Off draws none; the colour bar stays.
 - **Merge calendars**: puts all events in one column in Day and List views instead of one column per person.
 - **Notes column**: Day and List views only. Shows the calendar notes panel beside the events.
 - **Overlay toggles**: show or hide events, meals, chores and tasks separately. A badge on the View Options button tells you when any of these is changed from its default.
-- **Display mode**: Inline or Cards, in every view, Agenda included. You can set it here too, on top of the per-view default.
+- **Display mode**: Inline or Cards in every view, Agenda included. You can set it here too on top of the per-view default.
 - **Reset to defaults**: puts every option back.
 - **Manage calendars**: at the foot of the menu, opens the calendar settings described under [Set it up](#set-it-up).
 
@@ -273,7 +273,7 @@ This is on purpose. The grid views don't fit well on a phone, and when you check
 
 ### Server-side sync
 
-A background job runs every 10 minutes and keeps Google and iCal events in sync, so nobody needs to have the dashboard open. By default it syncs from 90 days back to 365 days ahead. That keeps the last three months filled in for looking back, and leaves room for the next school year.
+A background job runs every 10 minutes and keeps Google and iCal events in sync, so nobody needs to have the dashboard open. By default it syncs from 90 days back to 365 days ahead. That keeps the last three months filled in for looking back and leaves room for the next school year.
 
 Events outside that window are never deleted. Once an event is in Prism's database it stays there. The pass that deletes removed events only looks inside the window, so making the window smaller by hand won't lose your history.
 
@@ -287,7 +287,7 @@ A connection can expire or be revoked. A password change can do it, so can withd
 
 Prism tells you when this happens. A **Sync paused** badge appears on the Calendar page next to **Review N**, and a matching line appears on the Calendar dashboard widget. Either one opens **Manage calendars**, where the **Reconnect** button restores the connection for every calendar on that account at once.
 
-The badge says as little as possible: how many calendars are affected, and which service if they are all on the same one. It never names a calendar or an account, because anyone walking past can read a wall display. It also stays off the photo frame.
+The badge says as little as possible: how many calendars are affected and which service if they are all on the same one. It never names a calendar or an account, because anyone walking past can read a wall display. It also stays off the photo frame.
 
 Set `PRISM_DISABLE_CALENDAR_CRON=true` in your `.env` if you only want syncs you start yourself, for example on a low-power device where you don't want background work. You can always sync by hand with **Sync Now** in **Manage calendars**.
 
@@ -315,7 +315,7 @@ If the badge clears and then comes back within a week, the grant is being revoke
 
 #### Sync cron not running
 
-Check whether `PRISM_DISABLE_CALENDAR_CRON` is set to `true` in `.env`, since that turns the job off. If it isn't, the job starts from `instrumentation.ts` when the app starts and runs every 10 minutes.
+Check whether `PRISM_DISABLE_CALENDAR_CRON` is set to `true` in `.env` since that turns the job off. If it isn't, the job starts from `instrumentation.ts` when the app starts and runs every 10 minutes.
 
 #### Drag-and-drop not working
 
@@ -323,7 +323,7 @@ Drag-and-drop only works in **cards display mode**, which you can switch to from
 
 #### "Failed to move" error chip
 
-The API refused the move. The usual cause is dragging one occurrence of a recurring event to another day, which Google Calendar's API restricts. Move the original event, or detach the occurrence first.
+The API refused the move. The usual cause is dragging one occurrence of a recurring event to another day, which Google Calendar's API restricts. Move the original event or detach the occurrence first.
 
 #### Hidden hours showing the wrong range
 

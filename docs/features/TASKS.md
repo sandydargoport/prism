@@ -1,6 +1,6 @@
 # To-dos
 
-Keep to-dos for each person, with due dates, and sync them with Microsoft To Do or Google Tasks.
+Keep to-dos for each person with due dates and sync them with Microsoft To Do or Google Tasks.
 
 ![Tasks page with multiple lists](../demos/tasks.png){ .hero-image }
 
@@ -42,12 +42,12 @@ Microsoft To Do's steps come in as subtasks, indented under their task. A step h
 
 #### Google Tasks (bidirectional)
 
-1. In *Settings > Integrations > Google* card, connect your account. This is the same Google sign-in used for Calendar, with Tasks access added.
+1. In *Settings > Integrations > Google* card, connect your account. This is the same Google sign-in used for Calendar with Tasks access added.
 2. In the same card, choose which Google Tasks list goes with which Prism list.
 
 It works the same as Microsoft: both ways, newest change wins, and it syncs the title, notes, completed state and due date. Subtasks come in too, indented under their task in the order Google keeps them, each with its own due date and notes, and ticking one off in Prism ticks it off in Google. Ticking a task leaves its subtasks as they are, as Google does. Attachments are not imported.
 
-**No public web address?** Google's browser sign-in has to send you back to an address Google accepts, and an install that only runs on your home network has none. Use *Connect without a public URL (advanced)* on the same card and paste a refresh token (a long-lived key that lets Prism sign in again on its own) made in Google's OAuth Playground, with `https://www.googleapis.com/auth/tasks` among the scopes. Prism then takes you straight to the list picker. CALENDAR.md has the full walkthrough; the only change for tasks is the scope. To add another list later, use **Connect** on that list in the same card: Prism reuses the token it already has and opens the list picker, with nothing to paste again. If the stored token was made without the Tasks scope, paste a new one that has it.
+**No public web address?** Google's browser sign-in has to send you back to an address Google accepts, and an install that only runs on your home network has none. Use *Connect without a public URL (advanced)* on the same card and paste a refresh token (a long-lived key that lets Prism sign in again on its own) made in Google's OAuth Playground with `https://www.googleapis.com/auth/tasks` among the scopes. Prism then takes you straight to the list picker. CALENDAR.md has the full walkthrough; the only change for tasks is the scope. To add another list later, use **Connect** on that list in the same card: Prism reuses the token it already has and opens the list picker with nothing to paste again. If the stored token was made without the Tasks scope, paste a new one that has it.
 
 #### Removed tasks are held for review
 
@@ -94,7 +94,7 @@ If the task syncs with Microsoft To Do or Google Tasks, the completed state goes
 
 In the task's window, **Repeat** offers Daily, Weekly, Every weekday, Monthly, Yearly or **Custom…** (every so many days, weeks, months or years, and when it ends), the same choices as a repeating event. A repeating task with no due date starts today.
 
-Ticking a repeating task marks it done and adds the next one, due on the rule's next date after both its due date and today, so a task ticked late is not overdue again at once. Unticking it takes the next one back, unless someone has already changed it. A repeat set to end after a number of times, or on a date, stops adding tasks when it ends.
+Ticking a repeating task marks it done and adds the next one, due on the rule's next date after both its due date and today, so a task ticked late is not overdue again at once. Unticking it takes the next one back unless someone has already changed it. A repeat set to end after a number of times, or on a date, stops adding tasks when it ends.
 
 The repeat is Prism's own. A task that syncs with Microsoft To Do or Google Tasks sends each new task there as a plain task.
 
@@ -102,7 +102,7 @@ The repeat is Prism's own. A task that syncs with Microsoft To Do or Google Task
 
 Only parents can delete tasks. You can do it from the trash icon on the task's row, or the **Delete** button in the task's edit window. Both ask you to confirm.
 
-Deleting a synced task also deletes it at the provider straight away, without waiting for the next sync. If the provider cannot be reached, Prism still removes the task and leaves a marker (a tombstone) so the next sync does not bring it back. Either way the task stays deleted.
+Deleting a synced task also deletes it at the provider straight away without waiting for the next sync. If the provider cannot be reached, Prism still removes the task and leaves a marker (a tombstone) so the next sync does not bring it back. Either way the task stays deleted.
 
 ### Filtering + sorting
 
@@ -189,11 +189,11 @@ Use the Microsoft To Do or Google Tasks sync. Share the list with the other pers
 
 #### Two-way sync created duplicates
 
-This usually happens once, when a task was created in both places before the first sync ran. Delete the duplicate and the deletion syncs across.
+This usually happens once when a task was created in both places before the first sync ran. Delete the duplicate and the deletion syncs across.
 
 #### Completed task came back uncompleted
 
-The other service marked the task not done, and because the newest change wins, Prism took that change. Check what happened on the other side, and mark the task done again if you want it gone.
+The other service marked the task not done, and because the newest change wins, Prism took that change. Check what happened on the other side and mark the task done again if you want it gone.
 
 #### "Create List" button missing
 
@@ -205,4 +205,4 @@ That should not happen: deleting a list moves its tasks to the inbox. If tasks d
 
 #### Sub-grouping (Person → List) looks weird
 
-Two-level grouping always puts the first level in cards and the second as dividers with a colored left edge. If that gets confusing, go back to one level of grouping, or set "Group: None" and sort instead.
+Two-level grouping always puts the first level in cards and the second as dividers with a colored left edge. If that gets confusing, go back to one level of grouping or set "Group: None" and sort instead.

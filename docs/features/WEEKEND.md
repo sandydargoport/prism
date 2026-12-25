@@ -1,6 +1,6 @@
 # Weekend ideas
 
-Keep a list of local places to go, for the next time someone asks what to do this weekend.
+Keep a list of local places to go for the next time someone asks what to do this weekend.
 
 ![Weekend activity board](../demos/weekend.png){ .hero-image }
 
@@ -31,7 +31,7 @@ A place can also hold a location (place name, address, latitude and longitude), 
 
 A new place starts with one of two statuses:
 
-- **Want to Try**: the default, for somewhere you haven't been and would like to try.
+- **Want to Try**: the default for somewhere you haven't been and would like to try.
 - **Been There**: for somewhere you have already been, added afterwards as a favorite or for the record. Choosing "Been There" shows the star rating field.
 
 ### The Weekend page
@@ -70,7 +70,7 @@ Tap a card to slide out its detail panel, which has:
 
 **Mark as Visited** (or **Log Another Visit** for a place you have been to) takes one tap and asks nothing about the date, rating or notes. Straight away it:
 
-- changes the status to `Been There`, if it was still `Want to Try`
+- changes the status to `Been There` if it was still `Want to Try`
 - adds one to the visit count
 - sets the last-visited date to today.
 

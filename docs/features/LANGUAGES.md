@@ -52,7 +52,7 @@ Translations are plain JSON files, one per language, in `src/i18n/messages/`. Th
 To fix a wording or fill in a gap:
 
 1. Open `src/i18n/messages/de.json` (or the file for your language) on GitHub.
-2. Edit the value on the right of the colon. **Leave the key on the left alone**, because that is what the app looks up.
+2. Edit the value on the right of the colon. **Leave the key on the left alone** because that is what the app looks up.
 3. Open a pull request.
 
 ```json

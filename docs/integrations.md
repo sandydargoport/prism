@@ -31,7 +31,7 @@ Each row says whether Prism **reads** from the service, **writes** to it, or bot
 | **Mealie** | Reads recipes and the meal plan. | [Recipes](features/RECIPES.md) |
 | **Recipe web pages** | Reads a recipe from its web address. | [Recipes](features/RECIPES.md) |
 | **Paprika** | Imports a Paprika export file. Prism makes no connection to Paprika. | [Recipes](features/RECIPES.md) |
-| **Kroger and its stores** (Mariano's, Ralphs, King Soopers and the rest) | Reads products and stores, and adds your shopping list to your Kroger cart. | [Grocery cart](features/KROGER.md) |
+| **Kroger and its stores** (Mariano's, Ralphs, King Soopers and the rest) | Reads products and stores and adds your shopping list to your Kroger cart. | [Grocery cart](features/KROGER.md) |
 | **Open Food Facts and UPCitemdb** | Reads a product's name when you scan its barcode. | [Shopping](features/SHOPPING.md) |
 
 ## Photos
@@ -40,23 +40,23 @@ Each row says whether Prism **reads** from the service, **writes** to it, or bot
 |---|---|---|
 | **OneDrive** | Reads the photos in a folder you choose. | [Photos](features/PHOTOS.md) |
 | **Immich** | Reads the photos in a shared album link. | [Photos](features/PHOTOS.md) |
-| **OpenStreetMap** | Reads the name of the town where a photo was taken, when you turn on **Show where photos were taken**. Prism sends a location rounded to about a kilometre. | [Photos](features/PHOTOS.md) |
+| **OpenStreetMap** | Reads the name of the town where a photo was taken when you turn on **Show where photos were taken**. Prism sends a location rounded to about a kilometre. | [Photos](features/PHOTOS.md) |
 
 ## Weather, sky and maps
 
 | Service | What Prism does | Guide |
 |---|---|---|
 | **Open-Meteo** | Reads the weather. This is the default and needs no account. | [First-time setup](getting-started/first-time-setup.md) |
-| **OpenWeatherMap** | Reads the weather, with your own key. | [First-time setup](getting-started/first-time-setup.md) |
-| **Pirate Weather** | Reads the weather, with your own key. | [First-time setup](getting-started/first-time-setup.md) |
-| **NOAA aurora forecast** | Reads the aurora forecast for the night sky, when you turn it on. | [Idle, away and sitter screens](features/DISPLAY-MODES.md) |
+| **OpenWeatherMap** | Reads the weather with your own key. | [First-time setup](getting-started/first-time-setup.md) |
+| **Pirate Weather** | Reads the weather with your own key. | [First-time setup](getting-started/first-time-setup.md) |
+| **NOAA aurora forecast** | Reads the aurora forecast for the night sky when you turn it on. | [Idle, away and sitter screens](features/DISPLAY-MODES.md) |
 | **OpenStreetMap and OpenFreeMap** | Find places and draw the maps on the travel globe and the bus map. | [Travel map](features/TRAVEL.md) |
 
 ## School bus
 
 | Service | What Prism does | Guide |
 |---|---|---|
-| **Gmail** (FirstView bus emails) | Reads the bus alert emails under a label you choose, and marks each one read once Prism has it. | [School bus](features/BUS.md) |
+| **Gmail** (FirstView bus emails) | Reads the bus alert emails under a label you choose and marks each one read once Prism has it. | [School bus](features/BUS.md) |
 | **Live bus positions** | A bus position service can send positions to Prism. Prism receives them and calls out to no one. | [School bus](features/BUS.md) |
 
 ## Smart home and voice
@@ -66,7 +66,7 @@ Each row says whether Prism **reads** from the service, **writes** to it, or bot
 | **Home Assistant** | Prism runs as a Home Assistant add-on, shows inside a dashboard, and answers Home Assistant's sensors. | [Home Assistant](home-assistant.md) |
 | **Alexa** | A personal Alexa skill asks Prism for today's events, tasks, the weather, the list and the bus, and can add to the list. | [Voice and automation API](voice-api.md) |
 | **Voice and automation API** | Any assistant or script with a token can read the day and add shopping items, tick chores and post messages. | [Voice and automation API](voice-api.md) |
-| **AI assistants over MCP** | A small MCP server lets an assistant such as Claude read and change your family's data through Prism, with a Full access token you create. It hands the assistant calendar and list text marked as data from outside, so an instruction written into a calendar invite is not followed. | [MCP server on GitHub](https://github.com/sandydargoport/prism/tree/master/.mcp) |
+| **AI assistants over MCP** | A small MCP server lets an assistant such as Claude read and change your family's data through Prism with a Full access token you create. It hands the assistant calendar and list text marked as data from outside, so an instruction written into a calendar invite is not followed. | [MCP server on GitHub](https://github.com/sandydargoport/prism/tree/master/.mcp) |
 
 ## Prism itself
 

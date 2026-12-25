@@ -1,6 +1,6 @@
 # On your phone
 
-Install Prism on your phone like an app, for lists and the calendar when you are out.
+Install Prism on your phone like an app for lists and the calendar when you are out.
 
 ![Mobile dashboard](../demos/dashboard-mobile.png){ .hero-image-mobile width="300" }
 
@@ -49,9 +49,9 @@ You can add your own shortcuts by editing `public/manifest.json`.
 
 ### Getting around
 
-Every page has the dock, one row of pages along the bottom of the screen, on a phone as on a wall screen or a laptop. On a phone it holds five pages and **More**: Home, Calendar, Chores, Shopping and Meals, unless the household chose others in *Settings > Features*. Each page shows its icon and its name, and the page you are on is marked. **Home** goes back to the dashboard.
+Every page has the dock, one row of pages along the bottom of the screen, on a phone as on a wall screen or a laptop. On a phone it holds five pages and **More**: Home, Calendar, Chores, Shopping and Meals unless the household chose others in *Settings > Features*. Each page shows its icon and its name, and the page you are on is marked. **Home** goes back to the dashboard.
 
-- **More** opens the rest, in four groups: the other pages under **Pages**; **Cards**, **Reorder** and **Reload** under **This phone** (Cards and Reorder only on a dashboard of cards); **Edit a screen**, **Away mode** and **Babysitter mode** under **Screens**; and **Settings**, **Help** and **Sign in** under **Prism**. Signed in, the **Sign in** tile shows your name, and a tap signs you out.
+- **More** opens the rest in four groups: the other pages under **Pages**; **Cards**, **Reorder** and **Reload** under **This phone** (Cards and Reorder only on a dashboard of cards); **Edit a screen**, **Away mode** and **Babysitter mode** under **Screens**; and **Settings**, **Help** and **Sign in** under **Prism**. Signed in, the **Sign in** tile shows your name, and a tap signs you out.
 - **More > Edit a screen** is how a phone gets to the editor. A phone is not a screen, so from a phone you edit a screen, never the phone. It asks for a parent's PIN, then opens a screen's editor: with one named screen, that screen; with two or more, *Settings > Screens* to pick one; with none, the default dashboard. The editor shows the screen at its own size, and under its title one line says what you are editing, for example "You are editing Hallway, not this phone." The picture of the screen stays at the top while you scroll, and widgets are moved and sized with buttons in the list (see [Dashboard](DASHBOARD.md)). A signed-in child has no **Edit a screen**.
 - **Swipe in from the edge** to move along the dock: from the left edge of the screen to the page before, from the right edge to the next one. The swipe has to start at the very edge and go sideways, so a swipe in the middle of a page (the Calendar's dates, Shopping's lists) still belongs to the page.
 
@@ -83,7 +83,7 @@ On a phone, Glance, the built-in dashboard, shows a phone page instead of widget
 
 The page is one screen tall, so a drag springs back. It shows the parts that are switched on in Glance's **Widgets** panel (see [Glance](DASHBOARD.md#glance-the-built-in-dashboard)). Tap an event to open it.
 
-A dashboard with a grid layout keeps its cards on a phone: a single column of summary cards, or tiles. In their usual order they are Weather, Calendar, Bus Tracker (once a route is set up), Chores, Tasks, Shopping, Meals, Recipes, Messages, Birthdays (when one is coming up), Goals (when there are goals) and Wishes. **Clock** and **Photos** are off until you turn them on in **More > This phone > Cards**.
+A dashboard with a grid layout keeps its cards on a phone: a single column of summary cards or tiles. In their usual order they are Weather, Calendar, Bus Tracker (once a route is set up), Chores, Tasks, Shopping, Meals, Recipes, Messages, Birthdays (when one is coming up), Goals (when there are goals) and Wishes. **Clock** and **Photos** are off until you turn them on in **More > This phone > Cards**.
 
 Tap a card to open the full page for that feature. While the bus is moving, the Bus Tracker card shows a small map of it, and a tap opens the full map in a sheet (see [Bus Tracking](BUS.md#on-a-phone)). You can reorder the cards and hide any of them from **More > This phone**.
 
@@ -92,7 +92,7 @@ Tap a card to open the full page for that feature. While the bus is moving, the 
 On a phone the calendar only shows the **agenda view**:
 
 - The view switcher is hidden.
-- The day and week chevrons are hidden, since they do nothing in the agenda.
+- The day and week chevrons are hidden since they do nothing in the agenda.
 - The Today button is hidden.
 - The header reads "Upcoming Events" in place of the date.
 - A `useEffect` switches to agenda on mobile, whatever view was last picked on a desktop.
@@ -111,7 +111,7 @@ The usual gestures:
 
 ### Idle and Away mode on an installed app
 
-A phone never idles; it dims and locks itself. An installed PWA on a larger screen does not go idle or turn on Away mode by itself either, unless it is a screen named in its editor (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name). Without a name it skips both, for these reasons:
+A phone never idles; it dims and locks itself. An installed PWA on a larger screen does not go idle or turn on Away mode by itself either unless it is a screen named in its editor (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name). Without a name it skips both, for these reasons:
 
 - A phone has no idle time the way a kiosk does. It is either in your pocket or in your hand.
 - If Away mode turned on by itself on a phone, it would lock the family member out of their own device.
@@ -127,7 +127,7 @@ Install Prism as a PWA on the phone. It opens on the dashboard: Glance's phone p
 
 #### Tablet permanently mounted in the kitchen
 
-Open it in full-screen Chrome or use kiosk mode, or install it as a PWA and name the screen (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name) so it rests and goes idle. Set the device's own display sleep to Never, pin Prism with kiosk mode, app pinning or Guided Access, use a charger that keeps the battery from going down, and set brightness to about half. A screen set up from a phone shows these as a list, and More > Edit layout > Screen > Device checklist shows it again. On the dashboard the dock may be out of sight: a tap brings up the small **Menu** tab on the bottom edge, and a tap on the tab brings the dock. If photos come up for the wrong shape, set **Orientation** in More > Edit layout > Screen > Advanced.
+Open it in full-screen Chrome or use kiosk mode or install it as a PWA and name the screen (More > Edit layout > Screen > Shows > **Normally** > **Edit**, which asks for a name) so it rests and goes idle. Set the device's own display sleep to Never, pin Prism with kiosk mode, app pinning or Guided Access, use a charger that keeps the battery from going down, and set brightness to about half. A screen set up from a phone shows these as a list, and More > Edit layout > Screen > Device checklist shows it again. On the dashboard the dock may be out of sight: a tap brings up the small **Menu** tab on the bottom edge, and a tap on the tab brings the dock. If photos come up for the wrong shape, set **Orientation** in More > Edit layout > Screen > Advanced.
 
 #### Phone in shopping mode at the grocery store
 
@@ -146,7 +146,7 @@ The service worker (`public/sw.js`, a script the browser runs in the background 
 - The app shell (the `_next` static files: CSS and JS chunks) is cached when the app is installed.
 - The start URL (`/`) is fetched from the network first, and the cached copy is used when the device is offline.
 
-That is all it does. It doesn't cache API responses, queue changes made offline or retry them in the background. Prism is built to be used online. If the device goes offline, plan to refresh by hand once you are back online, and expect changes made while offline to be lost.
+That is all it does. It doesn't cache API responses, queue changes made offline or retry them in the background. Prism is built to be used online. If the device goes offline, plan to refresh by hand once you are back online and expect changes made while offline to be lost.
 
 ### Responsive font sizes
 
@@ -178,7 +178,7 @@ iOS 16+ and Android Chrome support PWA notification badges, the small number on 
 
 #### "Install" prompt missing
 
-To be installable, Prism has to be served over HTTPS with a valid manifest and a valid service worker, and it can't already be installed. If Chrome doesn't offer to install it, look for the install icon (a small `+`) in the address bar, or check DevTools > Application > Manifest for errors.
+To be installable, Prism has to be served over HTTPS with a valid manifest and a valid service worker, and it can't already be installed. If Chrome doesn't offer to install it, look for the install icon (a small `+`) in the address bar or check DevTools > Application > Manifest for errors.
 
 iOS Safari never shows an install prompt. You always install through Share > Add to Home Screen.
 

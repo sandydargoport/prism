@@ -1,6 +1,6 @@
 # Photos
 
-Show your photos on the wall while it is idle. Upload them, or sync a OneDrive folder.
+Show your photos on the wall while it is idle. Upload them or sync a OneDrive folder.
 
 ![Photo gallery](../demos/photos.png){ .hero-image }
 
@@ -14,9 +14,9 @@ Photos come from two kinds of source.
 
 #### Local upload
 
-Photos you upload through Prism live in `data/photos/` on the host, or wherever you mapped the volume. This suits family photos you have already picked out.
+Photos you upload through Prism live in `data/photos/` on the host or wherever you mapped the volume. This suits family photos you have already picked out.
 
-Upload from *Photos > Add photos*. You can drag and drop or use the file picker, and add several files at once. Prism takes JPEG, PNG, WebP and HEIC (HEIC is converted to JPEG).
+Upload from *Photos > Add photos*. You can drag and drop or use the file picker and add several files at once. Prism takes JPEG, PNG, WebP and HEIC (HEIC is converted to JPEG).
 
 Each upload goes through the sharp image library, which:
 
@@ -41,7 +41,7 @@ You can add more than one OneDrive source, for example one folder for the family
 
 ##### Getting photos into the folder from your iPhone
 
-OneDrive backs up your whole camera roll to one big folder and has no way to map an iOS album or your favorites to a folder of its own. You fill the Prism folder yourself, in one of three ways:
+OneDrive backs up your whole camera roll to one big folder and has no way to map an iOS album or your favorites to a folder of its own. You fill the Prism folder yourself in one of three ways:
 
 1. **iOS Shortcut (recommended)**: an "Add to Prism" action on the Photos share sheet, which you build once:
    - Open the **Shortcuts** app, tap **+** and name it "Add to Prism".
@@ -59,9 +59,9 @@ OneDrive backs up your whole camera roll to one big folder and has no way to map
 If the same photos sit in more than one source (local uploads and a OneDrive folder, say, or two OneDrive folders that overlap), Prism shows each photo once. When it finds the same shot in several sources:
 
 - It matches photos by capture time and dimensions. A cropped edit keeps the original timestamp but has new dimensions, so the edit and the original both show, and only true duplicates are hidden.
-- The copy from your preferred source is the one shown. Order your sources in *Settings > Photos* with the ▲▼ controls; the top of the list is preferred. A new order applies at once, with no re-sync.
+- The copy from your preferred source is the one shown. Order your sources in *Settings > Photos* with the ▲▼ controls; the top of the list is preferred. A new order applies at once with no re-sync.
 
-For example, put "OneDrive: originals" above "OneDrive: web-optimized" and any photo in both folders comes from the originals folder, with the smaller copy hidden.
+For example, put "OneDrive: originals" above "OneDrive: web-optimized" and any photo in both folders comes from the originals folder with the smaller copy hidden.
 
 ### Usage tags
 
@@ -69,9 +69,9 @@ Each photo carries usage tags that decide where it can appear. There are no free
 
 - **Wallpaper**: can be shown as the dashboard background.
 - **Gallery**: shown in the main Photos grid.
-- **Photo frame**: included in the photo frame's rotation, when a screen is idle.
+- **Photo frame**: included in the photo frame's rotation when a screen is idle.
 
-A photo can have any mix of these, or none. The usage tags also work as gallery filters (see [Filtering](#filtering)), and there is a **Favorites** filter for photos marked as favorites.
+A photo can have any mix of these or none. The usage tags also work as gallery filters (see [Filtering](#filtering)), and there is a **Favorites** filter for photos marked as favorites.
 
 ### Pinned photos
 
@@ -82,7 +82,7 @@ Pinning replaces the slideshow with one fixed photo. You set pins on the Pinned 
 
 Use it when you want one particular family portrait behind the dashboard all the time.
 
-A pin belongs to one screen. Prism stores it in that browser's local storage, so each screen can pin its own wallpaper and photo frame photo, or none. You can pin a wallpaper and still let the photo frame cycle through the rest.
+A pin belongs to one screen. Prism stores it in that browser's local storage, so each screen can pin its own wallpaper and photo frame photo or none. You can pin a wallpaper and still let the photo frame cycle through the rest.
 
 To change or clear a pin, go back to the same Pinned Photos card in *Settings > Photos*.
 
@@ -94,9 +94,9 @@ The Photos page is a grid split into pages, and thumbnails load as you scroll. C
 
 - the full-resolution photo
 - arrow keys (or swipe on a phone) for next and previous
-- the **Tag for:** toggles, to add or remove the photo from Wallpaper, Gallery and Photo frame (see [Usage tags](#usage-tags))
+- the **Tag for:** toggles to add or remove the photo from Wallpaper, Gallery and Photo frame (see [Usage tags](#usage-tags))
 - **Delete**, which removes the photo from Prism
-- a resolution dot, with the photo's dimensions and orientation.
+- a resolution dot with the photo's dimensions and orientation.
 
 #### Pages
 
@@ -108,14 +108,14 @@ Photos come 50 to a page, with numbered pages, **Previous** and **Next** under t
 - **Orientation**: show only landscape, portrait or square photos.
 - **Usage**: show photos tagged for Wallpaper, Gallery or Photo frame.
 - **Favorites**: show only photos marked as favorites.
-- **Below HD**: show only photos smaller than 1920×1080, to find the low-resolution shots that will look poor full screen.
+- **Below HD**: show only photos smaller than 1920×1080 to find the low-resolution shots that will look poor full screen.
 
 #### Bulk actions (desktop)
 
 On a computer, tap **Select** to pick several photos at once. The button is hidden on phones.
 
-- Tap photos to select them. **Shift-click** another photo to select every photo between them, or press on a photo and **drag** across others to select them all; a drag that starts on a selected photo unselects instead.
-- **Select page** selects every photo on this page (tap it again to unselect them). **Select all** selects every photo that matches the filters, on every page. **Clear** unselects everything.
+- Tap photos to select them. **Shift-click** another photo to select every photo between them or press on a photo and **drag** across others to select them all; a drag that starts on a selected photo unselects instead.
+- **Select page** selects every photo on this page (tap it again to unselect them). **Select all** selects every photo that matches the filters on every page. **Clear** unselects everything.
 - The selection stays as you move between pages.
 - **Show in:** adds or removes the Wallpaper, Gallery and Photo frame tags on all the selected photos in one go.
 - **Remove from Prism**: deletes the selected photos from Prism. The source files, OneDrive included, are left alone. A photo you remove from a synced source stays removed and isn't downloaded again on the next sync.
@@ -135,7 +135,7 @@ Use it with the **Below HD** filter to find photos too small for a full-screen w
 The slideshow runs in three places:
 
 - the **Photo widget** on the dashboard
-- the **photo frame**, when a screen is idle
+- the **photo frame** when a screen is idle
 - the photo display in **Away mode**.
 
 Each of these has its own settings:
@@ -157,12 +157,12 @@ The zoom is off when the device asks for reduced motion, below the **Full** perf
 
 ### When and where a photo was taken
 
-The wallpaper and the photo frame can say when the photo on screen was taken, in a bottom corner: "March", "March last year", "March 2019" or "On this day, 2021". The line moves clear of anything small already in that corner, and hides when neither bottom corner has room. It doesn't show on a phone.
+The wallpaper and the photo frame can say when the photo on screen was taken in a bottom corner: "March", "March last year", "March 2019" or "On this day, 2021". The line moves clear of anything small already in that corner and hides when neither bottom corner has room. It doesn't show on a phone.
 
-Two switches set it, under *Settings > Photos > Captions and On this day*. They apply on every screen, whether the photos are behind the dashboard or in the photo frame:
+Two switches set it under *Settings > Photos > Captions and On this day*. They apply on every screen, whether the photos are behind the dashboard or in the photo frame:
 
 - **Show when photos were taken**: on by default.
-- **Show where photos were taken**: off by default. Turned on, the line also names the town, for photos that have a location. To find it, Prism sends the photo's rough location (rounded to about a kilometre) to OpenStreetMap, once per photo.
+- **Show where photos were taken**: off by default. Turned on, the line also names the town for photos that have a location. To find it, Prism sends the photo's rough location (rounded to about a kilometre) to OpenStreetMap once per photo.
 
 ### On this day
 
@@ -170,7 +170,7 @@ Two switches set it, under *Settings > Photos > Captions and On this day*. They 
 
 ### Travel Map photo linking
 
-Photos with GPS data link themselves to travel pins nearby, using the Haversine formula for distance on a globe (by default within 50 km of each pin). A pin's detail panel shows a strip of the matching photos, and tapping one opens the lightbox.
+Photos with GPS data link themselves to travel pins nearby using the Haversine formula for distance on a globe (by default within 50 km of each pin). A pin's detail panel shows a strip of the matching photos, and tapping one opens the lightbox.
 
 The [Travel Map guide](TRAVEL.md#gps-photo-linking) covers setup and how to change the radius for each pin.
 
@@ -198,7 +198,7 @@ Babysitter mode uses the photo frame's photos by default, which means the ones t
 
 When a photo's EXIF data has a latitude and longitude, Prism stores them with the photo. The Travel Map uses them to link photos to travel pins nearby.
 
-iOS removes GPS data when you share a photo, unless you change it. Turn on "Preserve location" in the photo share options, or use AirDrop with location kept, so the GPS data survives the trip to OneDrive.
+iOS removes GPS data when you share a photo unless you change it. Turn on "Preserve location" in the photo share options or use AirDrop with location kept, so the GPS data survives the trip to OneDrive.
 
 #### GPS backfill
 
@@ -209,13 +209,13 @@ For photos that synced before you set up GPS linking, *Settings > Photos > Backf
 At the **Minimal** performance level (set per screen in its editor under **More > Edit layout > Screen > Advanced > Performance**, or chosen by Auto):
 
 - The Photo widget shows one fixed photo, the first one matching its filter, and stops cycling.
-- A pinned dashboard wallpaper still shows, since a fixed image costs nothing per frame.
+- A pinned dashboard wallpaper still shows since a fixed image costs nothing per frame.
 
 This saves processing and bandwidth on a Raspberry Pi or an older tablet.
 
 ### Caching
 
-Prism downloads each synced OneDrive photo once and keeps it locally, in a `photos-cache` Docker volume. Expect around 1 GB, though the size depends on your library.
+Prism downloads each synced OneDrive photo once and keeps it locally in a `photos-cache` Docker volume. Expect around 1 GB, though the size depends on your library.
 
 **Immich** photos aren't copied as the iPhone originals. The lightbox, the photo frame and the wallpaper ask Immich for its web-safe `fullsize` (or `preview`) JPEG or WebP, so Firefox and other browsers that can't decode HEIC still show the picture. Prism ignores HEIC files cached by an older version.
 
@@ -239,7 +239,7 @@ If you delete the volume, the next sync downloads everything again. The database
 
 #### Slideshow shows a thumbnail-quality image, not full
 
-The photo frame uses the smaller cached copy on purpose, to keep it fast. Open the lightbox to see full resolution.
+The photo frame uses the smaller cached copy on purpose to keep it fast. Open the lightbox to see full resolution.
 
 #### Wallpaper photo loads slowly
 

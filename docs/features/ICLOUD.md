@@ -11,7 +11,7 @@ Show your iCloud calendars in Prism. This page also lists what iCloud does not l
 | **Calendars** | ✅ Yes | CalDAV (`caldav.icloud.com`): Prism reads events, and events you create or edit in Prism change in iCloud too. Deleting a single event deletes it in iCloud; deleting a repeating series removes it from Prism only. See [Calendar setup](CALENDAR.md#apple-icloud-caldav-private-calendars-reminders-alpha). |
 | **Contacts** (incl. birthdays) | ✅ Yes, read-only | CardDAV (`contacts.icloud.com`). The planned [family contacts page](https://github.com/sandydargoport/prism/issues/75) will use it. |
 | **Reminders / Tasks** | ⚠️ Only older lists, read-only | A Reminders list still on CalDAV syncs into Prism's Tasks, one way. Apple has moved most lists to CloudKit, which has no public web API, and those do not come through. |
-| **Notes** | ❌ No | iCloud Notes have always lived only in CloudKit, with no IMAP-style or web API. |
+| **Notes** | ❌ No | iCloud Notes have always lived only in CloudKit with no IMAP-style or web API. |
 | **Photos (shared album)** | ❌ No (was attempted) | In 2024 to 2025 Apple moved public shares from the old `sharedstreams` endpoint to a new "iCloud Links" backend in CloudKit. The old endpoint returns 404 for current shares, nothing public replaces it, and as of mid-2026 no community library works with the new backend. See [photo source setup](PHOTOS.md#sources) for the OneDrive workaround. |
 | **Photos (full library)** | ❌ No | This would need CloudKit Web, which needs an Apple Developer subscription, a container ID for each app and a consent step for each user. That doesn't suit a self-hosted family dashboard. |
 | **Find My** (devices / people) | ❌ No | The iCloud.com web client uses an undocumented private CloudKit endpoint. Community libraries such as `pyicloud` scrape it, but Apple breaks them with each iOS release, and **Advanced Data Protection** encrypts Find My data end to end, so the scrape returns nothing at all. The best route today is [Home Assistant's iCloud3 / FindMy integration](https://github.com/gcobb321/icloud3), whose community keeps up with the breakage; Prism could in principle read HA's `device_tracker` entities. It isn't on the roadmap, and it hasn't been ruled out either. |
@@ -29,7 +29,7 @@ Everything else lives in CloudKit, Apple's own cloud database, which is:
 
 1. Proprietary
 2. Not publicly documented for access from third-party servers
-3. Built around consent given by each user in an iOS app, with no server-to-server access
+3. Built around consent given by each user in an iOS app with no server-to-server access
 4. More and more often end-to-end encrypted through Advanced Data Protection. Even if you reverse-engineer the endpoints, the data is unreadable without the user's device keys
 
 So no amount of further research turns a ❌ into a ✅. A community library that claims to do iCloud Reminders or Find My is one of these:
