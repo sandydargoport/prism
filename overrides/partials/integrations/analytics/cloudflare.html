@@ -1,0 +1,4 @@
+{#- Counts visits to this site without cookies. The token names the site in
+    Cloudflare Web Analytics; it is public by design. The footer says so on
+    every page (`copyright` in mkdocs.yml). -#}
+<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "{{ config.extra.analytics.token }}"}'></script>
