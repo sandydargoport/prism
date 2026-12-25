@@ -34,10 +34,11 @@ const toastVariants = cva(
         default: 'bg-foreground text-background',
         destructive:
           'destructive group border-destructive bg-destructive text-destructive-foreground',
+        // Solid, tinted: a see-through one mixed its words with the page's
         success:
-          'border-success/50 bg-success/10 text-success',
+          'border-success/50 bg-[color-mix(in_srgb,hsl(var(--success))_10%,hsl(var(--card)))] text-success',
         warning:
-          'border-warning/50 bg-warning/10 text-warning',
+          'border-warning/50 bg-[color-mix(in_srgb,hsl(var(--warning))_10%,hsl(var(--card)))] text-warning',
       },
     },
     defaultVariants: {
@@ -82,7 +83,8 @@ const ToastClose = React.forwardRef<
   <ToastPrimitives.Close
     ref={ref}
     className={cn(
-      'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-background/60 opacity-70 transition-opacity hover:text-background focus:opacity-100 focus:outline-hidden focus:ring-2 group-hover:opacity-100 group-[.destructive]:text-destructive hover:group-[.destructive]:text-destructive focus:group-[.destructive]:ring-destructive focus:group-[.destructive]:ring-offset-red-600',
+      // The message's own color, so it shows on every kind of message.
+      'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-current opacity-70 transition-opacity hover:opacity-100 focus:opacity-100 focus:outline-hidden focus:ring-2 focus:ring-current group-hover:opacity-100',
       className
     )}
     toast-close=""

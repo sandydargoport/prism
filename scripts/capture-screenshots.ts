@@ -56,6 +56,7 @@ import { SCENERY } from '../src/lib/scenery';
 import { freezeWeather } from './frozen-weather';
 import { LOOKS } from '../src/lib/looks';
 import { DEFAULT_SCREEN_DAY, HOUSEHOLD_DAY_SETTING } from '../src/lib/screenDay';
+import { HIDDEN_HOURS_SETTING_KEY, NEW_INSTALL_HIDDEN_HOURS } from '../src/lib/calendar/hiddenHours';
 import { DEVICES, SCREENSHOTS, STAGE_LAYOUTS, scenerySource, themeOf, type CaptureSpec, type Stage } from './screenshot-specs';
 
 // Refuse to run against anything that is not a declared test database. This is
@@ -235,6 +236,22 @@ async function stageLook(browser: Browser, stage: Stage): Promise<() => Promise<
       throw new Error(`Restoring after the ${stage.look} look failed: ${failed.map((r) => `${r.url()} ${r.status()}`).join(', ')}`);
     }
   };
+}
+
+/**
+ * Hide the empty night hours in the Day and Week shots, as a new install does.
+ * Setup writes this setting, and the seed never runs setup.
+ */
+async function hideEmptyHours(browser: Browser): Promise<void> {
+  const context = await browser.newContext({ baseURL: BASE_URL });
+  try {
+    const page = await context.newPage();
+    await loginAsAlex(page);
+    const answer = await page.request.patch('/api/settings', { data: { key: HIDDEN_HOURS_SETTING_KEY, value: NEW_INSTALL_HIDDEN_HOURS } });
+    if (!answer.ok()) throw new Error(`Hiding the empty hours failed: ${answer.status()}`);
+  } finally {
+    await context.close();
+  }
 }
 
 /** Stop when the calendar would show someone twice: every calendar shot would be wrong. */
@@ -612,6 +629,7 @@ async function main() {
   const otherSpecs = specs.filter((s) => !s.stage);
 
   try {
+    await hideEmptyHours(await browserFor({} as CaptureSpec));
     // Staged shots show a new install, so they run before any demo photos
     // exist: with photos, the scenery steps aside.
     for (const group of stages.values()) {

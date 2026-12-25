@@ -154,4 +154,25 @@ test.describe('sheet and toast on the wall', () => {
       await parentSide.close();
     }
   });
+
+  // A success message was one tenth solid, so a recipe's name showed through
+  // "Added 7 ingredients to shopping list!".
+  test('a success message is solid, so nothing shows through its words', async ({ page }) => {
+    expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: PIN } })).ok()).toBe(true);
+    await page.goto('/recipes');
+    await page.getByText('Classic Spaghetti and Meatballs', { exact: true }).first().click({ timeout: 60_000 });
+    await page.getByRole('button', { name: /Add to Shopping List/ }).click();
+    await page.getByText('Grocery', { exact: true }).last().click();
+    const toast = page.locator('[data-toast-text]').filter({ hasText: /^Added \d+ ingredients/ }).locator('..');
+    await expect(toast).toBeVisible({ timeout: 15_000 });
+    const alpha = await toast.evaluate((el) => {
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      ctx.fillStyle = getComputedStyle(el).backgroundColor;
+      ctx.fillRect(0, 0, 1, 1);
+      return ctx.getImageData(0, 0, 1, 1).data[3];
+    });
+    expect(alpha, 'the background is solid').toBe(255);
+    const [words, close] = await toast.evaluate((el) => [el, el.querySelector('[toast-close]')!].map((e) => getComputedStyle(e).color));
+    expect(close, 'the close button is the color of the words').toBe(words);
+  });
 });

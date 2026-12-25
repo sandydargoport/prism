@@ -50,7 +50,8 @@ export function SubpageHeader({ icon, title, badge, actions, overflow }: Subpage
             {!isMobile && icon && <span className="shrink-0 flex">{icon}</span>}
             {/* The page title in the display face (#923). */}
             <h1 className={cn('font-medium truncate', isMobile ? 'text-base' : 'text-title')} style={{ fontFamily: 'var(--font-display)' }}>{title}</h1>
-            {badge}
+            {/* A count stays on one line. */}
+            {badge && <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">{badge}</span>}
           </div>
         </div>
         <div className="flex items-center gap-2 shrink-0">

@@ -140,6 +140,19 @@ describe('the screenshot run uses all of the above', () => {
     expect(read('scripts/capture-screenshots.ts')).toMatch(/route\('\*\*\/api\/weather\*\*'[\s\S]*freezeWeather\(/);
   });
 
+  it('dates every message from the seed\'s "now", so none is "in 6 months"', () => {
+    const block = /insert\(schema\.familyMessages\)\.values\(\[([\s\S]*?)\n {2}\]\)/.exec(read('src/lib/db/seed.ts'))![1]!;
+    const messages = block.split('\n').filter((line) => line.includes('message:'));
+    expect(messages.length).toBeGreaterThan(0);
+    for (const line of messages) expect(line).toMatch(/createdAt: hoursAgo\(\d+\)/);
+    expect(read('src/lib/db/seed.ts')).toMatch(/hoursAgo = \(n: number\) => new Date\(NOW\.getTime\(\) - /);
+  });
+
+  it('hides the empty night hours, as a new install does', () => {
+    expect(read('scripts/capture-screenshots.ts')).toMatch(/key: HIDDEN_HOURS_SETTING_KEY, value: NEW_INSTALL_HIDDEN_HOURS/);
+    expect(read('scripts/capture-screenshots.ts')).toMatch(/await hideEmptyHours\(/);
+  });
+
   it('seeds today\'s afternoon trip', () => {
     expect(read('src/lib/db/seed.ts')).toMatch(/afternoonTripEvents\(NOW\)/);
   });
