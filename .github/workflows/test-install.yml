@@ -1,5 +1,8 @@
 name: Test Fresh Install
 
+# Runs when a change touches the install, and every week: a published image can
+# go missing, or something the install downloads can change, with no commit here.
+
 on:
   push:
     branches: [master, main]
@@ -37,12 +40,19 @@ on:
       - 'ha-app/**'
       - 'scripts/test-ha-pg-upgrade.sh'
       - 'scripts/check-ha-pg-majors.sh'
+  schedule:
+    - cron: '20 13 * * 1'  # Mondays, 13:20 UTC
   workflow_dispatch:  # Allow manual trigger
 
 # Read-only token: no job here writes to the repo (CodeQL
 # actions/missing-workflow-permissions).
 permissions:
   contents: read
+
+# About a quarter of GitHub's machines run a proxy of their own on 443.
+env:
+  HTTP_PORT: '8080'
+  HTTPS_PORT: '8443'
 
 jobs:
   ha-pg-upgrade:
@@ -64,8 +74,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Docker-in-Docker can be flaky in GitHub Actions
-    # This job is informational - build-only is the real gate
-    continue-on-error: true
+    # On a pull request this job is informational - build-only is the real gate.
+    # The weekly run has to fail out loud.
+    continue-on-error: ${{ github.event_name != 'schedule' }}
 
     steps:
       - name: Checkout repository
@@ -114,7 +125,7 @@ jobs:
 
       - name: Nginx is up on https, and its certificate is kept
         run: |
-          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost:8443/api/health
           [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
           before=$(sha256sum config/certs/*)
           bash scripts/make-certificate.sh
@@ -181,16 +192,29 @@ jobs:
 
       - name: Nginx is up on https, and its certificate is kept
         run: |
-          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost:8443/api/health
           [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
           before=$(sha256sum config/certs/*)
           bash scripts/make-certificate.sh
           [ "$before" = "$(sha256sum config/certs/*)" ]
 
+      # 1.34.0 to 1.36.0 had no image, and installs quietly got an older one.
+      # Not on a pull request: a release's image is published after it merges.
+      - name: The image is the newest release
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          released=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" --jq .tag_name)
+          running=$(curl -sf http://localhost:3000/api/health | jq -r .version)
+          echo "released: $released, installed: v$running"
+          [ "$released" = "v$running" ]
+
       - name: Show logs on failure
         if: failure()
         run: |
           docker ps -a
+          sudo ss -ltnp
           docker logs prism-app --tail 100
           docker logs prism-db --tail 50
           docker logs prism-nginx --tail 20

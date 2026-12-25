@@ -48,6 +48,15 @@ Options 1 and 2 also answer on `https://`, port `443`, through Nginx (a small we
 
 The microphone, camera scanning, copy buttons and installing as an app only work over `https://`. For a certificate that every device trusts without a warning, follow [Using https at home](https.md).
 
+If the installer stops with `address already in use` for port 80 or 443, another program on the computer has that port. Add free ones to `.env`, then run the installer again:
+
+```bash
+HTTP_PORT=8080
+HTTPS_PORT=8443
+```
+
+Prism is then at `https://<server>:8443`. The plain `http://` address stays on port 3000.
+
 If `prism-nginx` keeps restarting on an older install, run this in the prism folder:
 
 ```bash
