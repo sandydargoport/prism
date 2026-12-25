@@ -2,8 +2,9 @@ name: Refresh Screenshots
 
 # Manually-triggered. Boots an ephemeral, freshly-seeded Prism, captures every
 # docs screenshot with scripts/capture-screenshots.ts (which also uploads the
-# bundled park scenery and pins one for the dashboard hero), and opens a PR
-# with the refreshed docs/demos/*.png. Runs against a throwaway seeded DB only,
+# bundled park scenery and pins one for the dashboard hero), records the front
+# page's clips with scripts/capture-front-page.ts, and opens a PR with the
+# refreshed docs/demos/*.png and docs/demos/front/. Runs against a throwaway seeded DB only,
 # never a live instance. This is an on-demand chore, not part of the merge gate.
 on:
   workflow_dispatch:
@@ -43,7 +44,7 @@ jobs:
   screenshots:
     name: Capture docs screenshots
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 60
     needs: playwright-image
 
     # Official Playwright image so Chromium is preinstalled, tag derived from
@@ -104,9 +105,9 @@ jobs:
 
       - run: npm ci
 
-      - name: Install psql + redis-cli (not bundled in the Playwright image)
+      - name: Install psql, redis-cli and ffmpeg (not bundled in the Playwright image)
         # Drop the NodeSource apt source first — it periodically 403s.
-        run: rm -f /etc/apt/sources.list.d/nodesource* && apt-get update && apt-get install -y --no-install-recommends postgresql-client redis-tools
+        run: rm -f /etc/apt/sources.list.d/nodesource* && apt-get update && apt-get install -y --no-install-recommends postgresql-client redis-tools ffmpeg
 
       - name: Apply base schema
         run: psql -h postgres -U prism -d prism -v ON_ERROR_STOP=1 -f src/lib/db/init/02-schema.sql
@@ -117,7 +118,7 @@ jobs:
       - name: Seed database
         run: npm run db:seed
 
-      - name: Boot app and capture screenshots
+      - name: Boot app, capture screenshots and record the front page
         # Start the dev server (same boot the e2e suite uses), wait for health,
         # then run the capture against it. The capture script uploads the
         # bundled park scenery and pins one for the dashboard hero.
@@ -136,6 +137,11 @@ jobs:
           PRISM_URL=http://localhost:3000 npm run screenshots:capture || {
             echo "Capture failed. Last 120 server log lines:"; tail -120 /tmp/dev.log; exit 1
           }
+          # Last: it ticks off a chore and a shopping list, which the
+          # screenshots above show still to do.
+          PRISM_URL=http://localhost:3000 npm run screenshots:front || {
+            echo "Recording failed. Last 120 server log lines:"; tail -120 /tmp/dev.log; exit 1
+          }
 
       - name: Show changed images
         if: always()
@@ -150,13 +156,15 @@ jobs:
           token: ${{ secrets.SCREENSHOTS_PAT || github.token }}
           branch: chore/refresh-screenshots
           delete-branch: true
-          add-paths: docs/demos/*.png
+          add-paths: |
+            docs/demos/*.png
+            docs/demos/front/*
           commit-message: "docs(demos): refresh screenshots"
           title: "docs(demos): refresh screenshots"
           body: |
-            Automated refresh of `docs/demos/*.png` from the **Refresh Screenshots** workflow,
+            Automated refresh of `docs/demos/*.png` and the front page's clips in `docs/demos/front/` from the **Refresh Screenshots** workflow,
             captured against an ephemeral, freshly-seeded instance built from the current default branch.
 
-            Review the image diffs, then merge.
+            Review the image diffs and play the clips, then merge.
 
             ${{ secrets.SCREENSHOTS_PAT != '' && 'Opened with `SCREENSHOTS_PAT`, so the checks below run on their own.' || '**The checks on this PR will not start by themselves.** It was opened by `GITHUB_TOKEN`, and GitHub does not trigger workflows for PRs a token opens, to avoid runaway loops. Close this PR and reopen it, or push an empty commit, and the checks will run. That is expected here: the alternative is storing a write-capable token in a public repository, which this project decided against.' }}

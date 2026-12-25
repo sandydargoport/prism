@@ -21,6 +21,7 @@ import { and, count, eq, gte, isNotNull, isNull, lt } from 'drizzle-orm';
 import { requireRole, type AuthResult } from '@/lib/auth';
 import { calculateNextDue, type ChoreFrequency } from '@/lib/utils/calculateNextDue';
 import { getHouseholdTimezone } from '@/lib/householdTimezone';
+import { serverNow } from '@/lib/utils/serverNow';
 import { dayWindowUtc, todayKey } from '@/lib/utils/zonedDate';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { logActivity } from '@/lib/services/auditLog';
@@ -157,9 +158,9 @@ export async function recordChoreCompletion(params: {
 }) {
   const { chore, completedBy, approvedBy, actorUserId } = params;
   const approved = approvedBy !== null;
-  const now = new Date();
+  const now = serverNow();
   const timeZone = await getHouseholdTimezone();
-  const today = todayKey(timeZone);
+  const today = todayKey(timeZone, now);
 
   const completion = await db.transaction(async (tx) => {
     const [comp] = await tx
