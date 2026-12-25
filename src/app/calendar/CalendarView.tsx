@@ -390,6 +390,8 @@ function CalendarViewHydrated() {
         <SubpageHeader
           icon={!isMobile ? <Calendar className="h-5 w-5 text-primary" /> : undefined}
           title={getDateRangeTitle()}
+          // On a tablet the buttons are icons, so the date has room.
+          wrapTitle
           actions={<>
             {needsReauth > 0 && (
               <Button
@@ -410,9 +412,11 @@ function CalendarViewHydrated() {
                 onClick={() => setShowPendingReview(true)}
                 className="h-9 border-warning/50 text-warning hover:bg-warning/10"
                 title={t('toolbar.reviewTitle')}
+                aria-label={t('toolbar.review', { count: pendingCount })}
               >
                 <AlertTriangle className="h-4 w-4 mr-1" />
-                {t('toolbar.review', { count: pendingCount })}
+                <span className="md:max-xl:hidden">{t('toolbar.review', { count: pendingCount })}</span>
+                <span className="hidden md:max-xl:inline">{pendingCount}</span>
               </Button>
             )}
             {isMobile ? null : (
@@ -479,8 +483,8 @@ function CalendarViewHydrated() {
             {/* One Add pill (#879), the height of the header's other
                 buttons; Manage calendars lives in the menu. */}
             {!isMobile && (
-              <Button size="sm" onClick={handleAddWithAuth} className="h-9" data-calendar-add-pill>
-                <Plus className="h-4 w-4" />{t('toolbar.addEvent')}
+              <Button size="sm" onClick={handleAddWithAuth} className="h-9" aria-label={t('toolbar.addEvent')} data-calendar-add-pill>
+                <Plus className="h-4 w-4" /><span className="md:max-xl:hidden">{t('toolbar.addEvent')}</span>
               </Button>
             )}
           </>}

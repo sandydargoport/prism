@@ -108,7 +108,8 @@ export function ViewMenu({ viewType, onViewChange }: ViewMenuProps) {
           })}
         </PopoverContent>
       </Popover>
-      <div className="grid grid-rows-2 gap-0.5 w-7 h-full">
+      {/* Not on a tablet: the date needs the room, and the menu has every view. */}
+      <div className="grid grid-rows-2 gap-0.5 w-7 h-full md:max-xl:hidden">
         <button
           type="button"
           aria-label={t('nav.previousView')}

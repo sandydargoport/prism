@@ -27,12 +27,14 @@ export interface OverflowItem {
 export interface SubpageHeaderProps {
   icon: React.ReactNode;
   title: string;
+  /** On a tablet, a long title (a date) takes two smaller lines instead of being cut. */
+  wrapTitle?: boolean;
   badge?: React.ReactNode;
   actions?: React.ReactNode;
   overflow?: OverflowItem[];
 }
 
-export function SubpageHeader({ icon, title, badge, actions, overflow }: SubpageHeaderProps) {
+export function SubpageHeader({ icon, title, wrapTitle, badge, actions, overflow }: SubpageHeaderProps) {
   const isMobile = useIsMobile();
 
   return (
@@ -49,7 +51,8 @@ export function SubpageHeader({ icon, title, badge, actions, overflow }: Subpage
           <div className="flex items-center gap-2 min-w-0">
             {!isMobile && icon && <span className="shrink-0 flex">{icon}</span>}
             {/* The page title in the display face (#923). */}
-            <h1 className={cn('font-medium truncate', isMobile ? 'text-base' : 'text-title')} style={{ fontFamily: 'var(--font-display)' }}>{title}</h1>
+            <h1 className={cn('font-medium truncate', isMobile ? 'text-base' : 'text-title',
+              wrapTitle && 'md:max-xl:line-clamp-2 md:max-xl:whitespace-normal md:max-xl:text-balance md:max-xl:text-base md:max-xl:leading-tight')} style={{ fontFamily: 'var(--font-display)' }}>{title}</h1>
             {/* A count stays on one line. */}
             {badge && <span className="flex shrink-0 items-center gap-2 whitespace-nowrap">{badge}</span>}
           </div>
