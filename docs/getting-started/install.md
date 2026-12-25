@@ -3,10 +3,10 @@
 Install Prism on a computer that stays on at home. There are three ways to do it, and each takes a few minutes:
 
 - If you already run Home Assistant, use the add-on (Option 3). You will not need a terminal or any certificates.
-- If you have Docker on an amd64 or ARM64 machine (such as a Raspberry Pi), pull the pre-built image (Option 2).
+- If you have Docker and git on an amd64 or ARM64 machine (such as a Raspberry Pi), use the pre-built image (Option 2).
 - On any machine with Docker and git, clone the code and build it (Option 1).
 
-When it is running, open **<http://localhost:3000>**. A fresh install opens the **setup wizard** (Welcome → Family → Household → Calendars → Look → Done), where you add each family member and choose their PIN. If you loaded the optional demo family instead, every demo account uses the PIN `1234`.
+When it is running, open **<http://localhost:3000>**. A fresh install opens the **setup wizard** (Welcome → Family → Household → Calendars → Look → Done), where you add each family member and choose their PIN. To look around with a made-up family first, put `PRISM_DEMO_SEED=true` in front of the install command, as in `PRISM_DEMO_SEED=true bash scripts/install.sh`. That skips the wizard, and every demo account uses the PIN `1234`.
 
 ---
 
@@ -58,14 +58,16 @@ bash scripts/install.sh
 The image works on amd64 and ARM64, and Docker picks the right one for your machine on its own.
 
 ```bash
-# Download docker-compose.yml and .env.example
-curl -O https://raw.githubusercontent.com/sandydargoport/prism/master/docker-compose.yml
-curl -O https://raw.githubusercontent.com/sandydargoport/prism/master/.env.example
-cp .env.example .env
-# Edit .env with your secrets
-
-docker compose up -d
+git clone --depth 1 https://github.com/sandydargoport/prism.git
+cd prism
+bash scripts/install.sh --prebuilt
 ```
+
+You need git and Docker Compose 2.24 or newer (`docker compose version` shows yours). The folder holds the settings and the database setup that go with the image. The installer writes your passwords and keys to `.env`, downloads Prism and starts it.
+
+`scripts/update.sh` and **Settings > About > Update now** then download each new release instead of building it. To stay on one version, add `PRISM_VERSION=1.37.0` to `.env`.
+
+The certificate note under Option 1 applies here too, if you want `https://`.
 
 !!! note "Raspberry Pi"
     Prism has been tested on a Pi 4 with 4 GB of memory or more. The pre-built ARM64 image runs on it as is, with nothing to compile.

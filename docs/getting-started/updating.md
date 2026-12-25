@@ -24,7 +24,7 @@ cd prism
 ./scripts/update.sh
 ```
 
-It pulls the latest code and any prebuilt images, then rebuilds and restarts the containers.
+It pulls the latest code, then rebuilds and restarts the containers. An install made with `--prebuilt` downloads the new image instead of building it.
 
 Your database, settings and uploaded files live in Docker volumes, so a rebuild keeps them. Database migrations (the changes a new version makes to the database) run on their own when the container starts, so you never need to run `drizzle-kit push` by hand.
 

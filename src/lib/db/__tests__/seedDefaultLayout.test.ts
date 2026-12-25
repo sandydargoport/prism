@@ -38,3 +38,13 @@ describe('demo seed default layout', () => {
     expect(Math.max(...widgets.map((w) => w.y + w.h))).toBeLessThanOrEqual(27);
   });
 });
+
+describe('demo seed settings', () => {
+  // Without these a PRISM_DEMO_SEED=true install opened the setup wizard
+  // instead of the demo family (isSetupComplete in lib/setup.ts).
+  it('marks setup as finished, as the wizard does', () => {
+    const sql = fs.readFileSync(path.join(__dirname, '..', 'init', 'demo', 'seed.sql'), 'utf8');
+    expect(sql).toMatch(/\('setupComplete', jsonb_build_object\('completedAt', now\(\)\)\)/);
+    expect(sql).toMatch(/\('displayUserId', to_jsonb\(alex_id::text\)\)/);
+  });
+});

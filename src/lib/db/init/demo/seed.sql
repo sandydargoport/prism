@@ -208,7 +208,13 @@ BEGIN
         ('location', '{"city": "Springfield", "state": "IL", "country": "US"}'),
         ('security', '{"requirePinForEvents": true, "requirePinForDelete": true, "requirePinForSettings": true, "sessionTimeout": 30}');
 
-    RAISE NOTICE '  Created 3 settings';
+    -- What finishing the setup wizard writes: without setupComplete the app
+    -- opens the wizard instead of this family.
+    INSERT INTO settings (key, value) VALUES
+        ('displayUserId', to_jsonb(alex_id::text)),
+        ('setupComplete', jsonb_build_object('completedAt', now()));
+
+    RAISE NOTICE '  Created 5 settings';
 
     -- ========================================================================
     -- DEFAULT LAYOUT

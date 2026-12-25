@@ -1,22 +1,133 @@
 name: Build & Publish Docker Image
 
+# Publishes ghcr.io/sandydargoport/prism for amd64 and arm64 when a release is
+# published. Each half is built on a machine of its own kind: building arm64 by
+# emulation crashed inside npm ("Illegal instruction") and then hung until the
+# six-hour limit, so 1.34.0, 1.35.0 and 1.36.0 had no image.
+#
+# A pull request that changes the image builds both halves and publishes nothing.
+#
+# To publish a release whose image is missing: Actions > this workflow > Run
+# workflow, with its version. Tick "latest" only for the newest release.
+
 on:
   release:
     types: [published]
+  pull_request:
+    paths:
+      - 'Dockerfile'
+      - '.dockerignore'
+      - 'docker/entrypoint.sh'
+      - '.github/workflows/docker-publish.yml'
   workflow_dispatch:
     inputs:
-      tag:
-        description: 'Image tag (e.g., latest, v1.1.0)'
-        required: false
-        default: 'latest'
+      version:
+        description: 'Released version to publish, such as 1.37.0'
+        required: true
+      latest:
+        description: 'This is the newest release: also move the latest and major.minor tags'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
 
 env:
-  REGISTRY: ghcr.io
-  IMAGE_NAME: ${{ github.repository }}
+  IMAGE: ghcr.io/${{ github.repository }}
+  # Built and thrown away on a pull request; otherwise pushed without a tag, so
+  # nobody can pull it by name until both halves exist.
+  OUTPUT: ${{ github.event_name == 'pull_request' && 'type=cacheonly' || format('type=image,name=ghcr.io/{0},push-by-digest=true,name-canonical=true,push=true', github.repository) }}
 
 jobs:
-  build-and-push:
+  build:
+    name: Build image (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    # One output per half; each matrix job fills in its own.
+    outputs:
+      amd64: ${{ steps.digest.outputs.amd64 }}
+      arm64: ${{ steps.digest.outputs.arm64 }}
+
+    steps:
+      - name: Check the version asked for
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must look like 1.37.0"; exit 1; }
+
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ github.event_name == 'workflow_dispatch' && format('refs/tags/v{0}', inputs.version) || github.ref }}
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
+
+      - name: Log in to GitHub Container Registry
+        if: github.event_name != 'pull_request'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build
+        id: first
+        continue-on-error: true
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          outputs: ${{ env.OUTPUT }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          cache-to: type=gha,mode=max,scope=image-${{ matrix.arch }}
+          build-args: |
+            NEXT_TELEMETRY_DISABLED=1
+            PRISM_TELEMETRY_URL=https://prism-telemetry.sandydargoport.workers.dev
+
+      # The build downloads its fonts from Google, and 1.37.0 failed on that.
+      - name: Build, second try
+        id: second
+        if: steps.first.outcome == 'failure'
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          platforms: linux/${{ matrix.arch }}
+          outputs: ${{ env.OUTPUT }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          cache-from: type=gha,scope=image-${{ matrix.arch }}
+          build-args: |
+            NEXT_TELEMETRY_DISABLED=1
+            PRISM_TELEMETRY_URL=https://prism-telemetry.sandydargoport.workers.dev
+
+      - name: Pass the digest on
+        id: digest
+        if: github.event_name != 'pull_request'
+        env:
+          ARCH: ${{ matrix.arch }}
+          DIGEST: ${{ steps.second.outputs.digest || steps.first.outputs.digest }}
+        run: |
+          [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest from the build"; exit 1; }
+          echo "$ARCH=$DIGEST" >> "$GITHUB_OUTPUT"
+
+  publish:
+    name: Publish under its version
+    needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       packages: write
@@ -25,40 +136,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
 
-      - name: Set up QEMU (for ARM64 cross-compilation)
-        uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1  # v4
-
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069  # v4.4.1
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
         with:
-          registry: ${{ env.REGISTRY }}
+          registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Extract metadata
-        id: meta
-        uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302  # v6
-        with:
-          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
-            type=raw,value=${{ github.event.inputs.tag }},enable=${{ github.event_name == 'workflow_dispatch' }}
-
-      - name: Build and push multi-arch image
-        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
-        with:
-          context: .
-          platforms: linux/amd64,linux/arm64
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
-          build-args: |
-            NEXT_TELEMETRY_DISABLED=1
-            PRISM_TELEMETRY_URL=https://prism-telemetry.sandydargoport.workers.dev
+      - name: Tag both halves as one image, and check it
+        env:
+          VERSION: ${{ inputs.version || github.event.release.tag_name }}
+          NEWEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || inputs.latest }}
+          AMD64: ${{ needs.build.outputs.amd64 }}
+          ARM64: ${{ needs.build.outputs.arm64 }}
+        run: bash scripts/publish-image-tags.sh

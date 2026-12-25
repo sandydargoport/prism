@@ -15,8 +15,7 @@ services:
       - prism-network
 
   app:
-    # To use pre-built image (including ARM64/Raspberry Pi), replace 'build' with:
-    # image: ghcr.io/sandydargoport/prism:latest
+    # To run the published image instead of building, see docker-compose.prebuilt.yml.
     build:
       context: .
       dockerfile: Dockerfile

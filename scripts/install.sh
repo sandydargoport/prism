@@ -4,9 +4,19 @@
 # ============================================================================
 # Usage: curl -fsSL https://raw.githubusercontent.com/sandydargoport/prism/master/scripts/install.sh | bash
 # Or locally: ./scripts/install.sh
+#
+# --prebuilt  run the published image instead of compiling Prism here
 # ============================================================================
 
 set -e
+
+PREBUILT=false
+for arg in "$@"; do
+    case "$arg" in
+        --prebuilt) PREBUILT=true ;;
+        *) echo "Unknown option: $arg (the only one is --prebuilt)"; exit 1 ;;
+    esac
+done
 
 # Colors for output
 RED='\033[0;31m'
@@ -48,6 +58,14 @@ else
 fi
 
 success "Docker and Docker Compose are installed"
+
+# docker-compose.prebuilt.yml uses !reset, which older versions cannot read.
+if [ "$PREBUILT" = true ]; then
+    COMPOSE_VERSION=$($COMPOSE version --short 2>/dev/null | sed 's/^v//')
+    if [ "$(printf '%s\n' 2.24.0 "$COMPOSE_VERSION" | sort -V | head -1)" != "2.24.0" ]; then
+        error "The pre-built image needs Docker Compose 2.24 or newer (this is ${COMPOSE_VERSION:-unknown}). Update Docker, or run this again without --prebuilt."
+    fi
+fi
 
 # Clone if not in prism directory
 if [ ! -f "docker-compose.yml" ]; then
@@ -132,6 +150,16 @@ else
     warn ".env file already exists, skipping generation"
 fi
 
+# Saved in .env so that every later docker compose command, and
+# scripts/update.sh, keeps using the published image.
+if [ "$PREBUILT" = true ] && ! grep -q '^COMPOSE_FILE=.*prebuilt' .env; then
+    if grep -q '^COMPOSE_FILE=' .env; then
+        error ".env already sets COMPOSE_FILE. Add docker-compose.prebuilt.yml to it, then run this again."
+    fi
+    printf '\n# Run the published image instead of building from source\nCOMPOSE_FILE=docker-compose.yml:docker-compose.prebuilt.yml\n' >> .env
+    success "Using the pre-built image"
+fi
+
 # Create necessary directories
 mkdir -p uploads backups data/photos config
 
@@ -147,7 +175,12 @@ if ! docker run --rm -v "$PWD/data":/d -v "$PWD/uploads":/u alpine \
     warn "  docker run --rm -v \"\$PWD/data\":/d alpine chown -R 1001:1001 /d"
 fi
 
-# Build and start containers
+# Build and start containers. With --prebuilt only the small backup container
+# is built here.
+if [ "$PREBUILT" = true ]; then
+    log "Downloading Prism..."
+    $COMPOSE pull app
+fi
 log "Building and starting containers (this may take a few minutes)..."
 $COMPOSE up -d --build
 
@@ -172,14 +205,14 @@ fi
 
 success "Prism is running!"
 
-# Verify database was seeded (init scripts handle this automatically)
+# A new install has no family yet: the setup wizard creates it.
 log "Verifying database setup..."
 FAMILY_COUNT=$(docker exec prism-db psql -U prism -d prism -t -c "SELECT COUNT(*) FROM users;" 2>/dev/null | tr -d ' ' || echo "error")
 
 if [ "$FAMILY_COUNT" = "error" ]; then
     warn "Could not verify database. Check logs with: docker logs prism-app"
 elif [ "$FAMILY_COUNT" = "0" ]; then
-    warn "Database tables exist but no seed data found. You can seed manually via Settings > Admin."
+    success "Database ready. The setup wizard will add your family."
 else
     success "Database ready with $FAMILY_COUNT family members"
 fi
@@ -192,14 +225,14 @@ echo -e "${GREEN}║${NC}     Prism is ready!                                   
 echo -e "${GREEN}║                                                            ║${NC}"
 echo -e "${GREEN}║${NC}     Open ${BLUE}http://localhost:3000${NC} in your browser           ${GREEN}║${NC}"
 echo -e "${GREEN}║                                                            ║${NC}"
-echo -e "${GREEN}║${NC}     Default PIN: ${YELLOW}1234${NC} (parent) or ${YELLOW}0000${NC} (child)            ${GREEN}║${NC}"
+echo -e "${GREEN}║${NC}     The setup wizard adds your family and their PINs.      ${GREEN}║${NC}"
 echo -e "${GREEN}║                                                            ║${NC}"
 echo -e "${GREEN}╚════════════════════════════════════════════════════════════╝${NC}"
 echo ""
 echo -e "Next steps:"
-echo -e "  1. Open Prism and log in with PIN ${YELLOW}1234${NC}"
-echo -e "  2. Go to Settings to add your family members"
-echo -e "  3. Edit ${BLUE}.env${NC} to add calendar/task integrations"
+echo -e "  1. Open Prism and follow the setup wizard"
+echo -e "     (the demo family skips it: every demo account uses PIN ${YELLOW}1234${NC})"
+echo -e "  2. Edit ${BLUE}.env${NC} to add calendar/task integrations"
 echo -e ""
 echo -e "Useful commands:"
 echo -e "  ${BLUE}$COMPOSE logs -f app${NC}     # View logs"
