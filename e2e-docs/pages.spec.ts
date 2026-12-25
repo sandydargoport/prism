@@ -38,3 +38,12 @@ test('each section of the menu has a color of its own, and the page asks no othe
   expect(new Set(colors).size).toBe(5);
   expect(outside).toEqual([]);
 });
+
+test('every page counts its visit once, sets no cookie, and says so', async ({ page, context }) => {
+  for (const path of ['/', '/getting-started/install/', '/features/CHORES/']) {
+    await page.goto(path);
+    await expect(page.locator('script[data-cf-beacon*="token"]')).toHaveCount(1);
+    await expect(page.locator('.md-footer')).toContainText('This site counts visits, without cookies.');
+  }
+  expect(await context.cookies()).toEqual([]);
+});

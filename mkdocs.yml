@@ -1,6 +1,7 @@
 site_name: Prism
 site_description: A subscription-free, self-hosted family dashboard.
 site_url: https://sandydargoport.github.io/prism/
+copyright: This site counts visits, without cookies.
 repo_url: https://github.com/sandydargoport/prism
 repo_name: sandydargoport/prism
 edit_uri: edit/master/docs/
@@ -86,6 +87,10 @@ extra_javascript:
   - javascripts/landing.js
 
 extra:
+  # overrides/partials/integrations/analytics/cloudflare.html
+  analytics:
+    provider: cloudflare
+    token: 82a81bdb77d74ce58c58ea3da1d4c73e
   social:
     - icon: fontawesome/brands/github
       link: https://github.com/sandydargoport/prism
