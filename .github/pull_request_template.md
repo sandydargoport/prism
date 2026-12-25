@@ -34,7 +34,7 @@ fix: or feat: PR without either fails the Regression test check. -->
 
 - [ ] `npx tsc --noEmit`
 - [ ] `npx jest`
-- [ ] `npx next lint` (pre-existing warnings are fine, new ones are not)
+- [ ] `npm run lint` (pre-existing warnings are fine, new ones are not)
 - [ ] Tried it on a real display or device
 
 ## Anything you are unsure about
