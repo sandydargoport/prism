@@ -3,7 +3,9 @@
  */
 
 import { renderHook, act } from '@testing-library/react';
-import { useHiddenHours } from '../useHiddenHours';
+import { useHiddenHours, visibleHours } from '../useHiddenHours';
+import type { HiddenHoursSettings } from '@/lib/calendar/hiddenHours';
+import type { CalendarEvent } from '@/types/calendar';
 
 const STORAGE_KEY = 'prism:calendar-hidden-hours';
 
@@ -182,6 +184,29 @@ describe('useHiddenHours', () => {
       expect(hours).toHaveLength(23);
       expect(hours).not.toContain(12);
       expect(hours).toContain(13);
+    });
+  });
+
+  // Auto-fit used to look only at events, and dropped a chore outside them.
+  describe('auto-fit', () => {
+    const at = (h: number) => new Date(2026, 10, 12, h, 0);
+    const day = { from: at(0), to: new Date(2026, 10, 13) };
+    const event = (from: number, to: number) => ({ allDay: false, startTime: at(from), endTime: at(to) }) as CalendarEvent;
+    const auto: HiddenHoursSettings = { mode: 'auto-fit', startHour: 0, endHour: 6, bufferHours: 1, enabled: true };
+
+    it('keeps an hour either side of the events', () => {
+      const hours = visibleHours(auto, [event(9, 10), event(16, 18)], day);
+      expect([hours[0], hours.at(-1)]).toEqual([8, 18]);
+    });
+
+    it('stretches to a chore or meal outside the events', () => {
+      const hours = visibleHours(auto, [event(9, 10)], day, [6, 20]);
+      expect([hours[0], hours.at(-1)]).toEqual([5, 21]);
+    });
+
+    it('goes by the items alone on a day without events', () => {
+      const hours = visibleHours(auto, [], day, [6, 20]);
+      expect([hours[0], hours.at(-1)]).toEqual([5, 21]);
     });
   });
 });

@@ -7,6 +7,11 @@ All notable changes to Prism are documented in this file.
 ### Added
 - **Other ports for https.** When another program already uses port 80 or 443, set `HTTP_PORT` and `HTTPS_PORT` in `.env`. The defaults are unchanged.
 
+### Changed
+- **No outlines on the photo frame and night sky** unless you turn them on, in **More > Edit layout > Screen**, under **Advanced**. A screen where someone already chose keeps its choice.
+- **New installs hide the empty hours in the Day and Week views.** Auto-fit keeps an hour either side of what is on the calendar. Existing installs keep all 24 hours; switch in **Manage calendars > Calendar Hours**. In the Day view, Auto-fit now also counts chores, tasks and meals with a time, which it could hide before.
+- The demo family has a full week.
+
 ### Fixed
 - On a new install, **Split** in the calendar's Day view could show only the Family events the first time the calendar opened. Everyone's events are there now.
 - **The plane flies for your own last chore.** Ticking the last of your chores due today on the Chores page now plays it. It used to play only under **Manage**, grouped by person, and waited for every chore in your column, even one due another day.

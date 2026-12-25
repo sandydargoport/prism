@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { HIDDEN_HOURS_SETTING_KEY, NEW_INSTALL_HIDDEN_HOURS } from '@/lib/calendar/hiddenHours';
 import { db } from '@/lib/db/client';
 import { layouts, settings, users } from '@/lib/db/schema';
 import { NEW_INSTALL_HIDDEN_PAGES } from '@/lib/constants/layoutTemplates';
@@ -109,6 +110,10 @@ async function writeFirstScreen(createdBy: string) {
   }
   if (!(await read('hiddenPages'))) {
     await db.insert(settings).values({ key: 'hiddenPages', value: [...NEW_INSTALL_HIDDEN_PAGES] });
+  }
+  // Day and week views open on the hours in use, not on an empty night.
+  if (!(await read(HIDDEN_HOURS_SETTING_KEY))) {
+    await db.insert(settings).values({ key: HIDDEN_HOURS_SETTING_KEY, value: NEW_INSTALL_HIDDEN_HOURS });
   }
   // Bundled scenery behind the dashboard until the household adds photos.
   if (!(await read(SCENERY_SETTING_KEY))) {

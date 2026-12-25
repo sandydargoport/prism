@@ -94,7 +94,8 @@ export function useScreensaverMotion() {
   const interval = num(useStoredString(INTERVAL_KEY), (n) => n > 0, DEFAULT_MOTION_INTERVAL);
   const floor = num(useStoredString(FLOOR_KEY), (n) => n > 0, DEFAULT_FLOOR);
   const ceiling = num(useStoredString(CEILING_KEY), (n) => n >= 0, DEFAULT_CEILING);
-  const outlines = useStoredString(OUTLINES_KEY) !== 'off';
+  // Off until someone turns them on: the frame is calmer without boxes.
+  const outlines = useStoredString(OUTLINES_KEY) === 'on';
   // Off by default. The screensaver is what a room looks like when nobody is
   // using it, and putting a control on it changes that for every display on
   // update — the same reason the effects themselves default to off.

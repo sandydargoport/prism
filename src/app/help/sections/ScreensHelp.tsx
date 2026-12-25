@@ -59,7 +59,7 @@ export function ScreensHelp() {
         <Li><strong>It shows</strong>, <strong>At night</strong>: <strong>Same as by day</strong>, one of the others, or <strong>Screen off</strong></Li>
         <Li><strong>Darker</strong> at night: Not darker, 25%, 50% or 75%</Li>
         <Li><strong>Arrange the photo frame</strong>, once a photo frame is chosen, opens its arrangement on the canvas</Li>
-        <Li><strong>Advanced</strong>: when night is (dusk to dawn, moved earlier or later, or set times), and the photo frame&apos;s motion: the transition effect, how often it changes, how many widgets, drift, how often the photo changes, and <strong>Outlines on the photo frame</strong></Li>
+        <Li><strong>Advanced</strong>: when night is (dusk to dawn, moved earlier or later, or set times), and the photo frame&apos;s motion: the transition effect, how often it changes, how many widgets, drift, how often the photo changes, and <strong>Outlines on the photo frame</strong> (a border around each widget, off unless you turn it on)</Li>
       </Ul>
       <P>Night changes how the screen idles. To show a different dashboard in the evening, add a time under Shows. A screen that never idles has no night look, and says so.</P>
       <P>Idle and night belong to the screen, not to the dashboard it shows, so a switch to another dashboard does not change how the screen idles. A device with no name uses the household&apos;s starting day; a screen named on it keeps that day. On a new install that is the dashboard, quieter, from dusk to dawn, 50% darker at night.</P>

@@ -90,20 +90,43 @@ BEGIN
     -- ========================================================================
     -- EVENTS
     -- ========================================================================
-    INSERT INTO events (title, location, start_time, end_time, color, created_by) VALUES
-        ('Soccer Practice', 'Community Park',
-            (((today + TIME '16:00') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'), (((today + TIME '17:30') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'),
-            '#10B981', jordan_id),
-        ('Dentist Appointment', 'Dr. Smith''s Office',
-            (((tomorrow + TIME '09:00') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'), (((tomorrow + TIME '10:00') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'),
-            '#3B82F6', alex_id),
-        ('Family Movie Night', NULL,
-            ((((today + 3) + TIME '18:00') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'), ((((today + 3) + TIME '20:00') AT TIME ZONE seed_tz) AT TIME ZONE 'UTC'),
-            '#EC4899', jordan_id);
+    -- A full week around today, past days included. Each row is a day from
+    -- today and wall times, converted like every other time here.
+    INSERT INTO events (title, location, start_time, end_time, color, created_by)
+    SELECT v.title, v.location,
+        (((today + v.day) + v.starts) AT TIME ZONE seed_tz) AT TIME ZONE 'UTC',
+        (((today + v.day) + v.ends) AT TIME ZONE seed_tz) AT TIME ZONE 'UTC',
+        v.color, v.person
+    FROM (VALUES
+        ('Dinner at Grandma''s', NULL, -3, TIME '17:30', TIME '20:00', '#EC4899', jordan_id),
+        ('Swim Lesson', 'Community Center', -2, TIME '16:30', TIME '17:15', '#F59E0B', sophie_id),
+        ('Lunch with the Team', NULL, -1, TIME '12:00', TIME '13:00', '#3B82F6', alex_id),
+        ('Band Rehearsal', 'Maple Elementary', 0, TIME '14:30', TIME '15:30', '#10B981', emma_id),
+        ('Dentist Appointment', 'Dr. Smith''s Office', 1, TIME '09:00', TIME '10:00', '#3B82F6', alex_id),
+        ('Piano Lesson', NULL, 1, TIME '16:00', TIME '16:45', '#F59E0B', sophie_id),
+        ('Book Club', 'Coffee shop', 2, TIME '19:00', TIME '20:30', '#EC4899', jordan_id),
+        ('Family Movie Night', NULL, 3, TIME '18:00', TIME '20:00', '#EC4899', jordan_id),
+        ('Haircut', NULL, 4, TIME '10:00', TIME '11:00', '#EC4899', jordan_id),
+        ('Science Fair', 'Maple Elementary', 5, TIME '13:00', TIME '15:00', '#10B981', emma_id),
+        ('Neighborhood BBQ', NULL, 6, TIME '12:00', TIME '15:00', '#EC4899', alex_id)
+    ) AS v(title, location, day, starts, ends, color, person);
+
+    -- Weekly ones, begun three weeks back so this week's past days have them.
+    INSERT INTO events (title, location, start_time, end_time, color, created_by, recurring, recurrence_rule)
+    SELECT v.title, v.location,
+        (((week_start - 21 + v.weekday) + v.starts) AT TIME ZONE seed_tz) AT TIME ZONE 'UTC',
+        (((week_start - 21 + v.weekday) + v.ends) AT TIME ZONE seed_tz) AT TIME ZONE 'UTC',
+        v.color, v.person, true, v.rule
+    FROM (VALUES
+        ('School Drop-off', NULL, 1, TIME '08:00', TIME '08:30', '#3B82F6', alex_id, 'FREQ=WEEKLY;BYDAY=MO,TU,WE,TH,FR'),
+        ('Soccer Practice', 'Community Park', 2, TIME '16:00', TIME '17:30', '#10B981', emma_id, 'FREQ=WEEKLY;BYDAY=TU,TH'),
+        ('Scouts Meeting', 'Community Center', 3, TIME '18:00', TIME '19:00', '#F59E0B', sophie_id, 'FREQ=WEEKLY;BYDAY=WE'),
+        ('Family Game Night', NULL, 6, TIME '19:00', TIME '21:00', '#EC4899', jordan_id, 'FREQ=WEEKLY;BYDAY=SA')
+    ) AS v(title, location, weekday, starts, ends, color, person, rule);
 
     UPDATE events SET description = 'Vote on the movie by Friday!' WHERE title = 'Family Movie Night';
 
-    RAISE NOTICE '  Created 3 events';
+    RAISE NOTICE '  Created 15 events';
 
     -- ========================================================================
     -- CHORES
@@ -213,8 +236,11 @@ BEGIN
     INSERT INTO settings (key, value) VALUES
         ('displayUserId', to_jsonb(alex_id::text)),
         ('setupComplete', jsonb_build_object('completedAt', now()));
+    -- As setup writes it (NEW_INSTALL_HIDDEN_HOURS).
+    INSERT INTO settings (key, value) VALUES
+        ('calendarHiddenHours', '{"mode":"auto-fit","startHour":0,"endHour":6,"bufferHours":1,"enabled":true}');
 
-    RAISE NOTICE '  Created 5 settings';
+    RAISE NOTICE '  Created 6 settings';
 
     -- ========================================================================
     -- DEFAULT LAYOUT

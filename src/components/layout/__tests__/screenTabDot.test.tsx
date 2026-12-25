@@ -197,7 +197,7 @@ describe('every control on the Screen tab waits for Done (#1341, #1349)', () => 
     expect(onSave).not.toHaveBeenCalled();
     expect(realHost!.settings).toMatchObject({
       'prism-screensaver-timeout': '600', 'prism-theme': 'dark', 'prism-wallpaper-enabled': 'false',
-      'prism-screensaver-motion': 'fade', 'prism-screensaver-outlines': 'off', 'prism-perf-mode': 'reduced',
+      'prism-screensaver-motion': 'fade', 'prism-screensaver-outlines': 'on', 'prism-perf-mode': 'reduced',
     });
     expect(JSON.parse(realHost!.settings['prism-screen-day']!)).toMatchObject({ nightLevel: 75 });
     expect(seen.idle).toEqual({ day: 'photos', night: 'sky', switch: { by: 'clock', from: '21:00', to: '06:30' } });
