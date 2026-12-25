@@ -330,5 +330,11 @@
     "later": "Später",
     "allDayShort": "Ganztägig",
     "next": "Als Nächstes"
+  },
+  "points": {
+    "title": "Punkte",
+    "empty": "Noch keine Ziele",
+    "perWeek": "{count}/Wo.",
+    "pts": "{count} Pkt."
   }
 }

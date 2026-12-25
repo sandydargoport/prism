@@ -33,7 +33,8 @@ Anything that isn't translated yet shows in English, so a language that is only 
 | Travel: widget + page | ⬜ to do |
 | Wishes: widget + page | ⬜ to do |
 | Clock / Weather widgets | ✅ done |
-| Points / Bus widgets | ⬜ to do |
+| Points widget | ✅ done |
+| Bus widget | ⬜ to do |
 | Settings pages | ⬜ to do |
 | Setup wizard | ⬜ to do |
 
