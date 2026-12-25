@@ -61,6 +61,8 @@ const nextConfig = {
   agentRules: false,
 
   output: 'standalone',
+  // Only the browser demo sets this (browser-demo/README.md): it lives under a path.
+  basePath: process.env.DEMO_BASE_PATH || undefined,
   reactStrictMode: true,
   serverExternalPackages: ['undici'],
 
