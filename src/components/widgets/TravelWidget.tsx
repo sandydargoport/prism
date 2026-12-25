@@ -70,12 +70,12 @@ export const TravelWidget = React.memo(function TravelWidget({ className }: Trav
           {/* Stats row */}
           <div className="grid grid-cols-2 gap-1.5 shrink-0">
             <StatChip
-              icon={<span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_CONFIG.been_there.color }} />}
+              icon={<span data-keep-bg className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_CONFIG.been_there.color }} />}
               value={visited.length}
               label="visited"
             />
             <StatChip
-              icon={<span className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_CONFIG.want_to_go.color }} />}
+              icon={<span data-keep-bg className="h-2 w-2 rounded-full shrink-0" style={{ backgroundColor: STATUS_CONFIG.want_to_go.color }} />}
               value={wantToGo.length}
               label="want to go"
             />
@@ -117,6 +117,7 @@ export const TravelWidget = React.memo(function TravelWidget({ className }: Trav
                     >
                       <span
                         className="h-2 w-2 rounded-full shrink-0"
+                        data-keep-bg
                         style={{ backgroundColor: pin.color || STATUS_CONFIG.been_there.color }}
                       />
                       <span className="flex-1 min-w-0">

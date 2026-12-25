@@ -37,6 +37,8 @@ The page opens on what to do, as a list:
 
 Each row shows the chore, a dot in the colour of the person it belongs to, and their name and points. A chore whose time has passed today, or whose day has gone, says **Late**. Tap anywhere on the row to tick it: its name is struck through while the tick saves, then it leaves the list. With nothing due this week, the page says so.
 
+When someone ticks the last of their own chores due today, a plane flies across the page with their name. It does not wait for anyone else's chores. It stays away when the device asks for reduced motion, or Performance is Reduced or Minimal.
+
 A chore for a pet says who did it today and when, for example *Emma 7:40 AM*. Once it is done for the day it stays at the foot of the list under **Pets, done today**, so everyone can see the dog was fed. Other chores leave the list once they are done.
 
 A chore that is waiting for a parent to approve shows as one line, for example *Clean room: waiting for a parent to approve (done by Emma)*, with **Approve** for parents.

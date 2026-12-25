@@ -60,7 +60,7 @@ export function TodayList({ events, now, onOpenEvent, variant, onlyNext = false 
       >
         {/* Across the room on the wall (#1030): about 4.4rem at 1920 wide. */}
         <span className={cn('flex min-w-0 items-center gap-3 leading-tight', wall ? 'text-[clamp(2.4rem,3.6vw,4.4rem)]' : 'text-title')} style={{ fontFamily: 'var(--font-display)' }}>
-          <span className={cn('shrink-0 rounded-full', wall ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5')} style={{ background: eventDotBackground(next) }} aria-hidden data-event-mark data-shared={next.alsoColors?.length ? '' : undefined} />
+          <span className={cn('shrink-0 rounded-full', wall ? 'h-3.5 w-3.5' : 'h-2.5 w-2.5')} style={{ background: eventDotBackground(next) }} aria-hidden data-keep-bg data-event-mark data-shared={next.alsoColors?.length ? '' : undefined} />
           {wall
             ? <WrittenTitle title={next.title} />
             : <span className="min-w-0 [text-wrap:balance]">{next.title}</span>}

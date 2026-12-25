@@ -17,12 +17,9 @@ function renderCard(chore: Partial<ChoreCardData>) {
   render(
     <ChoreGroupCard
       chore={full}
-      assignedUser={null}
-      allChores={[full]}
       onComplete={async () => true}
       onEdit={() => {}}
       onDelete={() => {}}
-      setCelebratingUser={() => {}}
     />,
   );
 }
