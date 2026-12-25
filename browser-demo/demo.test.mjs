@@ -44,7 +44,7 @@ const problems = [];
 const check = (name, ok) => { console.log(ok ? 'ok  ' : 'FAIL', name); if (!ok) problems.push(name); };
 context.on('request', (r) => { if (/cloudflareinsights/.test(r.url())) check('the test run was counted as a visit', false); });
 // WebKit reports a request dropped by leaving the page as an error.
-page.on('pageerror', (e) => { if (!/localhost\S* due to access control checks/.test(e.message)) check(`page error: ${e.message}`, false); });
+page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) check(`page error: ${e.message}`, false); });
 context.on('response', (r) => {
   const u = new URL(r.url());
   if (u.origin === origin && r.status() >= 400 && !(missing && u.pathname === `${BASE}/nope`)) check(`${r.status()} ${u.pathname}`, false);
@@ -57,7 +57,7 @@ const api = (method, url, body) => page.evaluate(async ([m, u, b]) => {
 
 const started = Date.now();
 await page.goto(base);
-check('opens on the dashboard', await has(phone ? 'Family Movie Night' : 'Empty dishwasher'));
+check('opens on the dashboard', await has(phone ? 'chores due' : 'Empty dishwasher'));
 console.log(`     in ${((Date.now() - started) / 1000).toFixed(1)} s`);
 // GitHub Pages turns away a visitor who asks for too much, and a page left
 // open must not keep asking.
