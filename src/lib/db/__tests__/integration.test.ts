@@ -14,6 +14,8 @@
  *   - DB_PASSWORD in .env (or as env var)
  */
 
+import fs from 'node:fs';
+import path from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { getTestDb, closeTestDb } from './testDb';
 import * as schema from '../schema';
@@ -40,6 +42,8 @@ async function truncateTables(): Promise<void> {
   await db.delete(schema.choreCompletions);
   await db.delete(schema.chores);
   await db.delete(schema.events);
+  await db.delete(schema.calendarSources);
+  await db.delete(schema.calendarGroups);
   await db.delete(schema.users);
 }
 
@@ -382,5 +386,61 @@ describeIf('Parameter types', () => {
   it('a boolean in a raw query comes back as a boolean, not the text "true"', async () => {
     const rows = await db.execute(sql`select ${true} as flag`);
     expect(rows[0]?.flag).toBe(true);
+  });
+});
+
+// ─── One calendar group per person ───────────────────────────────────────────
+
+describeIf('calendar groups', () => {
+  const person = async (name: string) =>
+    (await db.insert(schema.users).values({ name, role: 'parent', color: '#3B82F6' }).returning())[0]!;
+
+  it('two first requests at once create one set of groups', async () => {
+    const alex = await person('Alex');
+    const create = () => db.insert(schema.calendarGroups).values([
+      { name: 'Alex', type: 'user', userId: alex.id },
+      { name: 'Family', type: 'family' },
+    ]).onConflictDoNothing();
+    await Promise.all([create(), create(), create()]);
+
+    const names = (await db.select().from(schema.calendarGroups)).map((g) => g.name).sort();
+    expect(names).toEqual(['Alex', 'Family']);
+  });
+
+  it('the migration merges copies, keeps every calendar, and leaves made groups alone', async () => {
+    const alex = await person('Alex');
+    const emma = await person('Emma');
+    await db.execute(sql`DROP INDEX calendar_groups_user_unique, calendar_groups_family_unique`);
+    try {
+      const group = async (values: typeof schema.calendarGroups.$inferInsert) =>
+        (await db.insert(schema.calendarGroups).values(values).returning())[0]!;
+      await group({ name: 'Alex', type: 'user', userId: alex.id });
+      const used = await group({ name: 'Alex', type: 'user', userId: alex.id, color: '#112233' });
+      const emmaGroup = await group({ name: 'Emma', type: 'user', userId: emma.id });
+      const family = await group({ name: 'Family', type: 'family', createdAt: new Date('2026-01-01') });
+      const familyCopy = await group({ name: 'Family', type: 'family' });
+      await group({ name: 'Work', type: 'custom' });
+      await group({ name: 'Work', type: 'custom' });
+      const source = (name: string, groupId: string) =>
+        ({ provider: 'local', sourceCalendarId: name, dashboardCalendarName: name, groupId });
+      await db.insert(schema.calendarSources).values([
+        source('alex', used.id), source('school', family.id), source('trips', familyCopy.id),
+      ]);
+
+      const migration = fs.readFileSync(path.resolve(process.cwd(), 'drizzle/0066_calendar_groups_unique.sql'), 'utf8');
+      await db.execute(sql.raw(migration));
+
+      const groups = await db.select().from(schema.calendarGroups);
+      expect(groups.map((g) => g.name).sort()).toEqual(['Alex', 'Emma', 'Family', 'Work', 'Work']);
+      expect(groups.map((g) => g.id)).toEqual(expect.arrayContaining([used.id, emmaGroup.id, family.id]));
+      const sources = await db.select().from(schema.calendarSources);
+      expect(Object.fromEntries(sources.map((s) => [s.sourceCalendarId, s.groupId])))
+        .toEqual({ alex: used.id, school: family.id, trips: family.id });
+    } finally {
+      await db.delete(schema.calendarSources);
+      await db.delete(schema.calendarGroups);
+      await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS calendar_groups_user_unique ON calendar_groups (user_id) WHERE type = 'user'`);
+      await db.execute(sql`CREATE UNIQUE INDEX IF NOT EXISTS calendar_groups_family_unique ON calendar_groups (type) WHERE type = 'family'`);
+    }
   });
 });
