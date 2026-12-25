@@ -4,6 +4,11 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.39.0] – 2026-12-25
+
+### Added
+- **Try Prism in your browser.** The [demo](https://sandydargoport.github.io/prism/demo/) is the real app with a made-up family, and there is nothing to install. What you change stays in your browser and goes away after you close it.
+
 ### Fixed
 - **Snow, leaves and rain are easier to see on a large screen.** On the idle screen they were the same few pixels on every screen. They now grow with it: twice the size on a 1080p wall. Phones are unchanged.
 - **The Calendar shows the whole date on a tablet.** Under 1280 pixels wide it was cut, down to one letter on a small tablet. The View and Add Event buttons are icons there, and a long date takes two lines.
