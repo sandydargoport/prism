@@ -1,10 +1,9 @@
 'use client';
 
-import { tileAlign, type AlignSetting } from '@/lib/layout/tileAlign';
 import { startTransition, useEffect, useLayoutEffect, useMemo, useRef, useState, ViewTransition } from 'react';
 import { SCHEDULE_TRANSITION } from '@/lib/screenSwitches';
 import { WidgetBgOverrideProvider, WidgetEmptyReportContext } from '@/components/widgets/WidgetContainer';
-import { getWidgetStyle, getWidgetContentStyle, getTextColorClass, getWidgetOutlineClass } from './gridWidgetStyles';
+import { getWidgetCell, getWidgetContentStyle } from './gridWidgetStyles';
 import { useSquareCells } from './useSquareCells';
 import { useEmptyWidgets } from './useEmptyWidgets';
 import { hidesWhenEmpty } from './hideWhenEmpty';
@@ -327,40 +326,29 @@ export function CssGridDisplay({
         {visibleWidgets.map(w => {
           // On the idle screen a glass card that stays drops its glass.
           const clear = idleClear && w.backgroundColor === 'glass' && !fadedIds?.has(w.i);
-          const widgetStyle = clear ? undefined : getWidgetStyle(w);
+          const look = getWidgetCell(w, { cols, rows: fitRows, clear });
           const contentStyle = getWidgetContentStyle(w);
-          const textClass = getTextColorClass(w);
-          const outlineClass = getWidgetOutlineClass(w);
           const hasCustomBg = !!w.backgroundColor;
           const faded = fadedIds?.has(w.i) ?? false;
           // Nothing to show and set to hide: out of sight the same way as a
           // faded widget, keeping its place (#738).
           const hiddenEmpty = emptyIds.has(w.i) && hidesWhenEmpty(w, hideEmptyByDefault);
           const gone = faded || hiddenEmpty;
-          // The clock and weather line up by where the tile sits (#988): in a
-          // screen corner they hug it, elsewhere they centre; Align overrides.
-          const align = w.i === 'clock' || w.i === 'weather'
-            ? tileAlign(w, cols, fitRows, (w.settings?.align as AlignSetting | undefined) ?? null)
-            : undefined;
-          const corner = align && align.x !== 'center' ? align.x : undefined;
 
           const cell = (
             <div
               key={w.i}
-              className={`widget-cell relative overflow-hidden ${textClass} ${outlineClass} ${clear ? 'idle-clear' : ''} transition-opacity duration-1000 motion-reduce:duration-200`}
+              className={`${look.className} transition-opacity duration-1000 motion-reduce:duration-200`}
               ref={(el) => { if (el) cells.current.set(w.i, el); else cells.current.delete(w.i); }}
               data-widget={w.i}
-              data-corner={corner}
-              data-align-x={align?.x}
-              data-align-y={align?.y}
-              data-fill={w.backgroundColor === 'glass' || w.backgroundColor === 'frosted' ? w.backgroundColor : w.backgroundColor === 'transparent' ? 'none' : undefined}
+              {...look.data}
               data-faded={faded || undefined}
               data-hidden-empty={hiddenEmpty || undefined}
               aria-hidden={gone || undefined}
               style={{
                 gridColumn: `${w.x + 1} / span ${w.w}`,
                 gridRow: `${w.y + 1} / span ${w.h}`,
-                ...widgetStyle,
+                ...look.style,
                 // Faded, not removed: the cell keeps its place in the grid, so
                 // nothing around it reflows. A tap on it falls to the empty
                 // grid, which wakes the display without pressing anything.

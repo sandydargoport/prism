@@ -2,6 +2,7 @@ import type { CSSProperties } from 'react';
 import { hexToRgba, isLightColor } from '@/lib/utils/color';
 import type { WidgetConfig } from '@/lib/hooks/useLayouts';
 import { widgetZoomVars } from '@/lib/utils/zoomVars';
+import { tileAlign, type AlignSetting } from '@/lib/layout/tileAlign';
 
 /**
  * Compute inline CSSProperties for a widget's background, outline, and text
@@ -98,4 +99,39 @@ export function getTextColorClass(w: WidgetConfig, fallback = ''): string {
   if (w.textColor) return '';
   if (!w.backgroundColor || w.backgroundColor === 'transparent' || isSeeThroughFill(w.backgroundColor) || w.backgroundOpacity === 0) return fallback;
   return isLightColor(w.backgroundColor) ? 'text-black' : 'text-white';
+}
+
+/** The rows a design uses, down to its lowest widget, and all of the frame it is fitted to when there is one. */
+export function designRows(widgets: WidgetConfig[], frameRows = 1): number {
+  return Math.max(1, frameRows, ...widgets.map((w) => w.y + w.h));
+}
+
+/**
+ * The cell a widget is drawn in: what globals.css reads to draw it over a
+ * photo (`.widget-cell`, its fill and its corner) and its own colours. The
+ * dashboard and its editor both take it from here, so the editor shows what
+ * the screen shows.
+ */
+export function getWidgetCell(w: WidgetConfig, { cols, rows, clear = false }: {
+  cols: number;
+  rows: number;
+  /** On the idle screen a glass card that stays drops its glass. */
+  clear?: boolean;
+}) {
+  // The clock and weather line up by where the tile sits (#988): in a
+  // screen corner they hug it, elsewhere they centre; Align overrides.
+  const align = w.i === 'clock' || w.i === 'weather'
+    ? tileAlign(w, cols, rows, (w.settings?.align as AlignSetting | undefined) ?? null)
+    : undefined;
+  const fill = w.backgroundColor === 'transparent' ? 'none' : isSeeThroughFill(w.backgroundColor) ? w.backgroundColor : undefined;
+  return {
+    className: `widget-cell relative overflow-hidden ${getTextColorClass(w)} ${getWidgetOutlineClass(w)} ${clear ? 'idle-clear' : ''}`,
+    style: clear ? undefined : getWidgetStyle(w),
+    data: {
+      'data-corner': align && align.x !== 'center' ? align.x : undefined,
+      'data-align-x': align?.x,
+      'data-align-y': align?.y,
+      'data-fill': fill,
+    },
+  };
 }
