@@ -2,7 +2,7 @@
  * The drawn idle backgrounds and Shuffle (#1113).
  */
 import {
-  canvasLook, DEFAULT_SHUFFLE, gradientAt, particleCount, partOfDay, pickShuffle, seasonAt, seasonParticles, weatherSky,
+  canvasLook, DEFAULT_SHUFFLE, gradientAt, particleCount, particleScale, partOfDay, pickShuffle, seasonAt, seasonParticles, weatherSky,
 } from '../ambient';
 import { DEFAULT_SCREEN_DAY, parseScreenDay, serializeScreenDay, shufflePool, withBackground } from '../screenDay';
 
@@ -67,6 +67,13 @@ it('the season turns round south of the equator, with fireflies on summer nights
 it('draws fewer particles on a lighter screen and none at minimal', () => {
   expect(particleCount('snow', 'full')).toBeGreaterThan(particleCount('snow', 'reduced'));
   expect(particleCount('snow', 'minimal')).toBe(0);
+});
+
+it('draws particles larger on a larger screen, whichever way it hangs', () => {
+  expect(particleScale(390, 844)).toBe(1);
+  expect(particleScale(1920, 1080)).toBe(2);
+  expect(particleScale(1080, 1920)).toBe(2);
+  expect(particleScale(3840, 2160)).toBe(4);
 });
 
 describe("the screen's Shuffle lists", () => {

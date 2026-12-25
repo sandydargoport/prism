@@ -49,4 +49,34 @@ describe('AmbientBackdrop', () => {
     const { container } = render(<AmbientBackdrop look="seasons" night lat={41} now={new Date(2027, 6, 5, 22)} />);
     expect(container.querySelector('[data-ambient]')?.getAttribute('data-ambient-particle')).toBe('fireflies');
   });
+
+  it('draws snow twice as large on a 1080p wall as on a phone', () => {
+    const radii: number[] = [];
+    const ctx = { clearRect() {}, beginPath() {}, fill() {}, arc: (_x: number, _y: number, r: number) => { radii.push(r); } };
+    const spies = [
+      jest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(ctx as unknown as null),
+      jest.spyOn(Math, 'random').mockReturnValue(0.5),
+    ];
+    const largestOn = (width: number, height: number) => {
+      radii.length = 0;
+      const frames: FrameRequestCallback[] = [];
+      const local = [
+        jest.spyOn(window, 'requestAnimationFrame').mockImplementation((f) => frames.push(f)),
+        jest.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(width),
+        jest.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockReturnValue(height),
+      ];
+      const { unmount } = render(<AmbientBackdrop look="weather" night={false} lat={41} now={new Date(2027, 0, 5, 12)} />);
+      frames.forEach((f) => f(0));
+      unmount();
+      local.forEach((spy) => spy.mockRestore());
+      return Math.max(...radii);
+    };
+    try {
+      const phone = largestOn(390, 844);
+      expect(phone).toBeGreaterThan(0);
+      expect(largestOn(1920, 1080)).toBeCloseTo(phone * 2);
+    } finally {
+      spies.forEach((spy) => spy.mockRestore());
+    }
+  });
 });
