@@ -48,6 +48,20 @@ export function getDataRoot(): string {
   return path.join(process.cwd(), 'data');
 }
 
+/**
+ * Database backups. Docker Compose mounts ./backups at <cwd>/backups; an
+ * install with one data directory keeps them inside it.
+ */
+export function getBackupsRoot(): string {
+  if (process.env.PRISM_DATA_ROOT) return path.join(process.env.PRISM_DATA_ROOT, 'backups');
+  return path.join(process.cwd(), 'backups');
+}
+
+/** Recipe photos. */
+export function getRecipeImagesRoot(): string {
+  return path.join(getDataRoot(), 'recipe-images');
+}
+
 /** Photo storage root. Overrideable independently via PRISM_PHOTO_ROOT. */
 export function getPhotosRoot(): string {
   if (process.env.PRISM_PHOTO_ROOT) return process.env.PRISM_PHOTO_ROOT;

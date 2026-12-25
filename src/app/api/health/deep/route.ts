@@ -5,11 +5,11 @@ import { checkDatabaseConnection, db } from '@/lib/db/client';
 import { getRedisClient } from '@/lib/cache/getRedisClient';
 import { calendarSources, photoSources } from '@/lib/db/schema';
 import { APP_VERSION } from '@/lib/constants';
+import { getBackupsRoot } from '@/lib/config/runtime';
 import { isNotNull, lt } from 'drizzle-orm';
 import * as fs from 'fs';
 import * as path from 'path';
 
-const BACKUP_DIR = path.join(process.cwd(), 'backups');
 const BACKUP_STALE_HOURS = 26; // alert if no backup in 26h (daily backups)
 const OAUTH_WARN_DAYS = 7;     // warn if OAuth token expires within 7 days
 
@@ -19,6 +19,7 @@ interface CheckResult {
 }
 
 async function checkLastBackup(): Promise<CheckResult> {
+  const BACKUP_DIR = getBackupsRoot();
   try {
     if (!fs.existsSync(BACKUP_DIR)) {
       return { status: 'warn', detail: 'Backup directory not found' };

@@ -1,16 +1,44 @@
-import { exec, spawn } from 'child_process';
+import { exec, execFile, spawn } from 'child_process';
 import { createReadStream } from 'fs';
 import { createGunzip } from 'zlib';
+import { Transform } from 'stream';
+import { pipeline } from 'stream/promises';
 import { promisify } from 'util';
 import fs from 'fs/promises';
 import path from 'path';
+import { getBackupsRoot } from '@/lib/config/runtime';
 
 const execAsync = promisify(exec);
 
-const BACKUP_DIR = '/app/backups';
-const DB_HOST = 'db';
-const DB_NAME = 'prism';
-const DB_USER = 'prism';
+type DbConnection = { host: string; port: string; name: string; user: string; password: string };
+
+/**
+ * Where the database is, from DATABASE_URL: a container called `db` on Docker
+ * Compose, this same container in the Home Assistant add-on. DB_PASSWORD wins
+ * when it is set, because Compose pastes it into the URL without escaping it.
+ */
+function dbConnection(): DbConnection | null {
+  let url: URL | null = null;
+  try {
+    url = new URL(process.env.DATABASE_URL ?? '');
+  } catch {
+    /* unset, or a password that does not fit in a URL */
+  }
+  const password = process.env.DB_PASSWORD || (url ? decodeURIComponent(url.password) : '');
+  if (!url && !password) return null;
+  return {
+    host: url?.hostname || 'db',
+    port: url?.port || '5432',
+    name: url ? decodeURIComponent(url.pathname.slice(1)) || 'prism' : 'prism',
+    user: url ? decodeURIComponent(url.username) || 'prism' : 'prism',
+    password,
+  };
+}
+
+/** The connection as libpq reads it, so no part of it is on a command line. */
+function pgEnv(c: DbConnection): NodeJS.ProcessEnv {
+  return { ...process.env, PGHOST: c.host, PGPORT: c.port, PGDATABASE: c.name, PGUSER: c.user, PGPASSWORD: c.password };
+}
 
 /**
  * A backup file name: letters, digits, dot, dash and underscore, ending in
@@ -82,7 +110,7 @@ function formatBytes(bytes: number): string {
  */
 async function ensureBackupDir(): Promise<void> {
   try {
-    await fs.mkdir(BACKUP_DIR, { recursive: true });
+    await fs.mkdir(getBackupsRoot(), { recursive: true });
   } catch {
     // Directory might already exist
   }
@@ -95,12 +123,12 @@ export async function listBackups(): Promise<BackupInfo[]> {
   await ensureBackupDir();
 
   try {
-    const files = await fs.readdir(BACKUP_DIR);
+    const files = await fs.readdir(getBackupsRoot());
     const backups: BackupInfo[] = [];
 
     for (const file of files) {
       if (file.endsWith('.sql.gz') || file.endsWith('.sql')) {
-        const filePath = path.join(BACKUP_DIR, file);
+        const filePath = path.join(getBackupsRoot(), file);
         const stat = await fs.stat(filePath);
 
         backups.push({
@@ -130,23 +158,21 @@ export async function createBackup(): Promise<{ success: boolean; filename?: str
 
   const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
   const filename = `prism_${timestamp}.sql.gz`;
-  const filePath = path.join(BACKUP_DIR, filename);
+  const filePath = path.join(getBackupsRoot(), filename);
 
-  const dbPassword = process.env.DB_PASSWORD;
-  if (!dbPassword) {
+  const connection = dbConnection();
+  if (!connection) {
     return { success: false, error: 'Database password not configured' };
   }
 
   try {
     // Run pg_dump and compress with gzip.
-    // PGPASSWORD is passed via env (not inline) to avoid shell injection if the password
-    // contains metacharacters.
-    const command = `pg_dump -h ${DB_HOST} -U ${DB_USER} -d ${DB_NAME} --no-owner --no-acl | gzip > "${filePath}"`;
+    const command = `pg_dump --no-owner --no-acl | gzip > "${filePath}"`;
 
     await execAsync(command, {
       shell: '/bin/sh',
       timeout: 300000, // 5 minute timeout
-      env: { ...process.env, PGPASSWORD: dbPassword },
+      env: pgEnv(connection),
     });
 
     // Verify the file was created and has content
@@ -167,23 +193,24 @@ export async function createBackup(): Promise<{ success: boolean; filename?: str
 }
 
 /**
- * Restore from a backup file
+ * Replace the whole database with a backup. A backup only knows how to fill an
+ * empty database: run over a full one, every CREATE and every table that still
+ * had a row in it failed, and psql reported success with nothing put back.
  */
 export async function restoreBackup(filename: string): Promise<{ success: boolean; error?: string }> {
   if (!isValidBackupName(filename)) {
     return { success: false, error: 'Invalid filename' };
   }
-  const filePath = path.join(BACKUP_DIR, filename);
+  const filePath = path.join(getBackupsRoot(), filename);
 
-  const dbPassword = process.env.DB_PASSWORD;
-  if (!dbPassword) {
+  const connection = dbConnection();
+  if (!connection) {
     return { success: false, error: 'Database password not configured' };
   }
 
   try {
     await fs.access(filePath);
-    await runPsqlWithFile(filePath, filename.endsWith('.gz'), dbPassword);
-    return { success: true };
+    await runPsqlWithFile(filePath, filename.endsWith('.gz'), connection);
   } catch (error) {
     console.error('Error restoring backup:', error);
     return {
@@ -191,35 +218,106 @@ export async function restoreBackup(filename: string): Promise<{ success: boolea
       error: error instanceof Error ? error.message : 'Unknown error restoring backup'
     };
   }
+
+  // A backup from an older version has older tables, so bring them up to date.
+  try {
+    await promisify(execFile)(process.execPath, [path.join(process.cwd(), 'scripts', 'migrate.js')], {
+      timeout: 300000,
+      env: { ...process.env },
+    });
+    return { success: true };
+  } catch (error) {
+    console.error('Error updating the restored database:', error);
+    return { success: false, error: 'The backup was restored, but updating it to this version failed. Restart Prism to try again.' };
+  }
+}
+
+/** Empties the database first, in the same transaction as the backup. */
+const RESTORE_START = `SET client_min_messages = warning;
+SET lock_timeout = '30s';
+BEGIN;
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+`;
+
+/** Prism's other connections still remember the old tables, so they are closed and reopen. */
+const RESTORE_END = `
+COMMIT;
+SELECT pg_catalog.pg_terminate_backend(pid) FROM pg_catalog.pg_stat_activity
+WHERE datname = pg_catalog.current_database() AND usename = current_user AND pid <> pg_catalog.pg_backend_pid();
+`;
+
+const DUMP_END = 'PostgreSQL database dump complete';
+
+/**
+ * Wraps a backup so it replaces the database. One without pg_dump's last line
+ * was cut short, and it errors here so the transaction never commits.
+ *
+ * pg_dump 17 and newer writes a transaction_timeout setting that an older
+ * server refuses. It is in the first lines, before any family data.
+ */
+export function restoreScript(): Transform {
+  let head: Buffer | null = Buffer.alloc(0);
+  let tail = Buffer.alloc(0);
+  const cleanHead = (b: Buffer) =>
+    Buffer.from(b.toString('latin1').replace(/^SET transaction_timeout = .*$/m, ''), 'latin1');
+  return new Transform({
+    construct(done) {
+      this.push(RESTORE_START);
+      done();
+    },
+    transform(chunk: Buffer, _encoding, done) {
+      tail = Buffer.concat([tail, chunk]).subarray(-512);
+      if (!head) return done(null, chunk);
+      head = Buffer.concat([head, chunk]);
+      if (head.length < 2048) return done();
+      const start = cleanHead(head);
+      head = null;
+      done(null, start);
+    },
+    flush(done) {
+      if (!tail.includes(DUMP_END)) {
+        return done(new Error('This backup file is incomplete, so nothing was changed.'));
+      }
+      if (head) this.push(cleanHead(head));
+      this.push(RESTORE_END);
+      done();
+    },
+  });
 }
 
 /**
  * Feed a backup file to psql on stdin. psql runs without a shell and the
- * file path is never part of a command line (#1535).
+ * file path is never part of a command line (#1535). It stops at the first
+ * error, which leaves the database as it was.
  */
-function runPsqlWithFile(filePath: string, compressed: boolean, dbPassword: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const psql = spawn('psql', ['-h', DB_HOST, '-U', DB_USER, '-d', DB_NAME, '--quiet'], {
-      env: { ...process.env, PGPASSWORD: dbPassword },
-      timeout: 600000, // 10 minute timeout
-    });
-    let stderr = '';
-    psql.stderr?.on('data', (chunk) => { stderr += String(chunk); });
+async function runPsqlWithFile(filePath: string, compressed: boolean, connection: DbConnection): Promise<void> {
+  const psql = spawn('psql', ['--no-psqlrc', '--quiet', '--set', 'ON_ERROR_STOP=1', '--output', '/dev/null'], {
+    env: pgEnv(connection),
+    timeout: 600000, // 10 minute timeout
+  });
+  let stderr = '';
+  psql.stderr?.on('data', (chunk) => { stderr += String(chunk); });
+  const finished = new Promise<void>((resolve, reject) => {
     psql.on('error', reject);
     psql.on('close', (code) => {
       if (code === 0) resolve();
       else reject(new Error(stderr.trim() || `psql exited with code ${code}`));
     });
-    const source = createReadStream(filePath);
-    source.on('error', (err) => { psql.kill(); reject(err); });
-    if (compressed) {
-      const gunzip = createGunzip();
-      gunzip.on('error', (err) => { psql.kill(); reject(err); });
-      source.pipe(gunzip).pipe(psql.stdin);
-    } else {
-      source.pipe(psql.stdin);
-    }
   });
+  finished.catch(() => {}); // the first failure is thrown below
+
+  try {
+    const source = createReadStream(filePath);
+    if (compressed) await pipeline(source, createGunzip(), restoreScript(), psql.stdin);
+    else await pipeline(source, restoreScript(), psql.stdin);
+  } catch (error) {
+    // psql stopping early breaks the pipe; its own message says why.
+    if ((error as NodeJS.ErrnoException).code === 'EPIPE') await finished;
+    psql.kill();
+    throw error;
+  }
+  await finished;
 }
 
 /**
@@ -231,7 +329,7 @@ export async function deleteBackup(filename: string): Promise<{ success: boolean
     return { success: false, error: 'Invalid filename' };
   }
 
-  const filePath = path.join(BACKUP_DIR, filename);
+  const filePath = path.join(getBackupsRoot(), filename);
 
   try {
     await fs.unlink(filePath);
@@ -254,7 +352,7 @@ export async function getBackupPath(filename: string): Promise<string | null> {
     return null;
   }
 
-  const filePath = path.join(BACKUP_DIR, filename);
+  const filePath = path.join(getBackupsRoot(), filename);
 
   try {
     await fs.access(filePath);
@@ -268,21 +366,20 @@ export async function getBackupPath(filename: string): Promise<string | null> {
  * Truncate all data from the database
  */
 export async function truncateAllData(): Promise<{ success: boolean; error?: string }> {
-  const dbPassword = process.env.DB_PASSWORD;
-  if (!dbPassword) {
+  const connection = dbConnection();
+  if (!connection) {
     return { success: false, error: 'Database password not configured' };
   }
 
   try {
     // Use TRUNCATE with CASCADE to handle foreign keys.
-    // PGPASSWORD is passed via env to avoid shell injection.
     const truncateSQL = ALL_TABLES.map(table => `TRUNCATE TABLE "${table}" CASCADE;`).join(' ');
-    const command = `psql -h ${DB_HOST} -U ${DB_USER} -d ${DB_NAME} -c "${truncateSQL}"`;
+    const command = `psql -c "${truncateSQL}"`;
 
     await execAsync(command, {
       shell: '/bin/sh',
       timeout: 60000,
-      env: { ...process.env, PGPASSWORD: dbPassword },
+      env: pgEnv(connection),
     });
 
     return { success: true };

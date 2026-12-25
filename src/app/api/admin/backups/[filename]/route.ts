@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole } from '@/lib/auth';
 import { restoreBackup, deleteBackup, getBackupPath } from '@/lib/utils/backup';
+import { invalidateCache } from '@/lib/cache/redis';
 import fs from 'fs/promises';
 import { logError } from '@/lib/utils/logError';
 
@@ -66,6 +67,7 @@ export async function POST(_request: NextRequest, { params }: RouteParams) {
       );
     }
 
+    await invalidateCache('*');
     return NextResponse.json({ success: true });
   } catch (error) {
     logError('Error restoring backup:', error);
