@@ -4,6 +4,8 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.38.0] – 2026-12-25
+
 ### Added
 - **Other ports for https.** When another program already uses port 80 or 443, set `HTTP_PORT` and `HTTPS_PORT` in `.env`. The defaults are unchanged.
 
