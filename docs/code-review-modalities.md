@@ -37,7 +37,7 @@ For any non-trivial change, the relevant modalities below must sign off before t
 | Modality | Catches | How |
 |---|---|---|
 | LLM review | Logic errors, edge cases in code path, type issues, missing error handling | Default — applied to every change |
-| Build + type-check | Compile errors, type drift | `npx tsc --noEmit && npx next lint` |
+| Build + type-check | Compile errors, type drift | `npx tsc --noEmit && npm run lint` |
 | Unit / integration tests | Logic + state-machine bugs | `npx jest` against a real test DB; do not mock Drizzle |
 | Headless browser execution | Render bugs, stacking-context bugs, hydration mismatches, dark-mode contrast | Playwright (`e2e/`) — capture screenshots in both themes for any visual change |
 | Install flow | Missing env vars, install.sh gaps, fresh-install failures | `scripts/test-fresh-install.sh` |
