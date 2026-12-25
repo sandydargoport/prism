@@ -55,15 +55,17 @@ export async function arrange(call: Call): Promise<void> {
   await setting('screenStartingDay', { day: 'seasons', night: 'sky', switch: { by: 'sun', duskOffset: 30, dawnOffset: -30 }, nightLevel: 0 });
 
   const { layouts } = (await (await call('/api/layouts')).json()) as { layouts: { id: string; isDefault: boolean }[] };
-  // No cards and no lines, just white text on the wallpaper. Chores sit low, where the first photo is dark.
-  const clear = { visible: true, backgroundColor: 'transparent', outlineColor: 'transparent', textColor: '#ffffff', gridLineOpacity: 0 };
+  // No cards and no lines. Chores sit low, where the first photo is dark.
+  const clear = { visible: true, backgroundColor: 'transparent', outlineColor: 'transparent' };
+  // The clock and weather leave their color to Prism, whose small text shows up better against the sky.
+  const white = { ...clear, textColor: '#ffffff', gridLineOpacity: 0 };
   await send('PATCH', `/api/layouts/${layouts.find((l) => l.isDefault)!.id}`, {
     name: 'Kitchen',
     widgets: [
       { i: 'clock', x: 0, y: 0, w: 16, h: 6, ...clear },
       { i: 'weather', x: 34, y: 0, w: 14, h: 6, ...clear },
-      { i: 'calendar', x: 0, y: 6, w: 34, h: 21, ...clear },
-      { i: 'chores', x: 34, y: 15, w: 14, h: 12, ...clear },
+      { i: 'calendar', x: 0, y: 6, w: 34, h: 21, ...white },
+      { i: 'chores', x: 34, y: 15, w: 14, h: 12, ...white },
     ],
   });
 }
