@@ -254,6 +254,7 @@ function TaskItem({
       {/* Who it is for, in their colour, where the checkbox border used to show it. */}
       <span
         aria-hidden
+        data-keep-bg
         className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-muted-foreground/50"
         style={task.assignedTo ? { backgroundColor: task.assignedTo.color } : undefined}
       />

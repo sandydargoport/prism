@@ -9,6 +9,10 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - On a new install, **Split** in the calendar's Day view could show only the Family events the first time the calendar opened. Everyone's events are there now.
+- **The plane flies for your own last chore.** Ticking the last of your chores due today on the Chores page now plays it. It used to play only under **Manage**, grouped by person, and waited for every chore in your column, even one due another day.
+- On the photo frame and night sky, the calendar's Agenda no longer has a white bar behind today's heading in light mode.
+- On the photo frame and night sky, colours that carry meaning are back: goal progress bars, people's dots and avatars, travel dots, calendar event marks and the shopping progress bar.
+- Amounts on the shopping list, such as "2 loaves", are readable in light mode on a Glass widget over a photo.
 
 ## [1.37.1] – 2026-12-25
 

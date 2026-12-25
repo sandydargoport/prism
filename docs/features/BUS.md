@@ -1,60 +1,17 @@
 # School bus
 
-See on the wall when the school bus is coming. This works if your district uses FirstView.
+See the school bus move on a map on the wall, with the time it will reach your stop.
 
-Prism reads the arrival emails FirstView sends to your Gmail and shows "Bus 4 minutes away" on the screen, so nobody needs to keep checking the app. It checks more often as the bus gets close.
+There are two ways to feed it:
+
+- **Live tracking** shows the bus on a map, moving along its route, with an arrival time that updates as it drives. It needs a *position provider*: a small program you run that reads positions from your bus service and posts them to Prism. Prism doesn't come with one for any particular service, but it has an example to start from.
+- **FirstView emails** need no extra program. If your district uses FirstView, Prism reads its arrival emails in your Gmail and shows "Bus 4 minutes away", with no map.
 
 ## Set it up
 
-### Setup
+### Live tracking
 
-#### 1. Connect Gmail
-
-Go to *Settings > Bus Tracking > Gmail Connection > Connect.*
-
-This opens Google's sign-in (OAuth, the standard way to grant an app access without giving it your password). Prism asks for the `gmail.modify` scope so it can mark each bus email read once it has it. It doesn't send or delete mail. All it does is list and read the messages that match the bus filter and mark them read. A token with only the `gmail.readonly` scope still works, and the emails stay unread.
-
-#### 2. Auto-discover routes
-
-Go to *Settings > Bus Tracking > Discover from Emails.*
-
-Prism looks through your Gmail for FirstView emails (up to the latest 100 or so) and creates every new route it finds in one click. It skips any route whose trip ID and direction you already have. Each new route gets:
-
-- the FirstView trip ID (for example "28-C")
-- the direction (AM or PM)
-- the student name read from the email.
-
-Edit or delete the routes you don't want afterwards. New routes are saved in your `bus_routes` table.
-
-#### 3. Configure each route
-
-For each route, set:
-
-- **Student name**: the name to show, such as "Emma", in place of a bare "Trip 28-C".
-- **Family member**: an optional link to a Prism user, so the widget can show one child's bus only.
-- **Home ETA**: when the bus is due at your stop, in HH:mm (for example `07:42`).
-- **Checkpoints**: the geofence labels you want to show, in order. A geofence is a zone FirstView draws on the map, and its emails name the zone the bus just entered. You list the ones you care about, such as "Bus barn", "Maple & 3rd" and "Pine Grove".
-- **Your Stop**: a dropdown to choose which of your checkpoints is your stop. The arrival prediction counts down to it.
-- **School name**: the school, which counts as the last checkpoint in the morning and the first in the afternoon.
-- **Minutes to walk to the stop** (0 to 60): how long it takes to get from the door to the stop. With a walk time, the Now & Next widget says when to leave (see [When to leave](#when-to-leave)). 0 shows no leave time.
-
-Active days are Mon to Fri by default (`[1,2,3,4,5]`), and you can't change them in the route dialog yet.
-
-#### 4. Optional: Gmail label filter
-
-If a Gmail filter sends FirstView emails to a label and skips the inbox (a `bus` label, say), tell Prism which label to read in *Settings > Bus Tracking > Gmail label*.
-
-By default Prism searches all mail. With a busy inbox, the label filter makes sync faster.
-
-### Active days awareness
-
-Without active days the widget would flag "overdue" every weekend morning, since no bus means no email and the predicted arrival never comes. Routes are active Mon to Fri (`[1,2,3,4,5]`) by default, so on weekends and any other inactive day the widget shows a neutral "off duty".
-
-You can't edit active days in the route dialog yet, so a route that runs only on some days (Tue and Thu after-school clubs, for example) still uses the Mon to Fri default for now.
-
-### Live tracking from a position provider
-
-Prism can also take live bus positions from a position provider: a small program you run that reads positions from your bus service and posts them to Prism. Prism ships no provider for any particular vendor. It sets the format, stores what arrives and keeps the history.
+The provider sends positions in the format below. Prism stores what arrives and keeps the history.
 
 While a linked trip is running, the Bus Tracker widget fills with a map of the bus moving along today's route, with each stop ahead labelled with its projected time. A card in the map's corner shows the arrival time at your stop, how today compares with when the bus usually comes, how many stops are done and when the last update came in. From 480 x 360 px it also shows the next stop, the bus and the driver. Below 200 x 240 px the widget shows only the card, with no map. When there is no live data, the widget shows the route's scheduled time as before.
 
@@ -70,7 +27,7 @@ Positions come every few seconds and are already a little old when they arrive, 
 2. Point your provider at `https://<your-prism>/api/bus-tracking/live/ingest` with the header `Authorization: Bearer <token>`.
 3. If you like, choose the map's look under *Map style*: Simple (plain grey streets) is the default, and Detailed adds coloured roads and parks. Choose what it shows under *Camera*: *Follow* frames the bus and your stop and zooms in as the bus gets near, and *Whole route* keeps the whole trip in view. The camera moves only when the bus nears the edge or the view can zoom in a whole level, so it isn't zooming all the time. The map goes dark with Prism's theme. Its + and - buttons zoom by hand, and the camera takes over again a minute later. The bus shows as a beacon, a dot with a cone pointing the way it is heading, which pulses while its position is live. Speed shows in mph or km/h, following **Units** in *Settings > Appearance > All screens*.
 4. Once a provider reports drivers, *Drivers this week* lists them. Type how each one should appear on the display (say "Mr. Lastname"), and wide widgets read "Today's driver: Mr. Lastname". Prism never chooses a title itself, and if you leave the entry blank it shows the name as reported.
-5. Once the provider sends today's trips, they appear under *Trips reported this week*. Pick the route each one belongs to. Prism remembers the trip's provider, label and direction, so the next day's trip links itself.
+5. Once the provider sends today's trips, they appear under *Trips reported this week*. Pick the route each one belongs to; if you have none yet, add it first with *Settings > Bus Tracking > Add Route*. Prism remembers the trip's provider, label and direction, so the next day's trip links itself.
 
 #### The format
 
@@ -117,6 +74,54 @@ A daily job deletes anything older than these limits. Both kinds of history stay
 #### Arrival time accuracy
 
 While a trip runs, Prism saves the arrival time it is showing for your stop at 20, 15, 10, 5 and 2 minutes out, and later compares each with when the bus really got there. *Live Tracking > Arrival time accuracy* shows, for each of those lead times, the typical miss, the margin that four trips in five land within, and which way it leans (whether the bus tends to come later or earlier than shown). Only trips that reached your stop are scored, and a lead time appears once it has three.
+
+### FirstView emails
+
+Prism reads the arrival emails FirstView sends to your Gmail, so nobody needs to keep checking the app. It checks more often as the bus gets close.
+
+#### 1. Connect Gmail
+
+Go to *Settings > Bus Tracking > Gmail Connection > Connect.*
+
+This opens Google's sign-in (OAuth, the standard way to grant an app access without giving it your password). Prism asks for the `gmail.modify` scope so it can mark each bus email read once it has it. It doesn't send or delete mail. All it does is list and read the messages that match the bus filter and mark them read. A token with only the `gmail.readonly` scope still works, and the emails stay unread.
+
+#### 2. Auto-discover routes
+
+Go to *Settings > Bus Tracking > Discover from Emails.*
+
+Prism looks through your Gmail for FirstView emails (up to the latest 100 or so) and creates every new route it finds in one click. It skips any route whose trip ID and direction you already have. Each new route gets:
+
+- the FirstView trip ID (for example "28-C")
+- the direction (AM or PM)
+- the student name read from the email.
+
+Edit or delete the routes you don't want afterwards. New routes are saved in your `bus_routes` table.
+
+#### 3. Configure each route
+
+For each route, set:
+
+- **Student name**: the name to show, such as "Emma", in place of a bare "Trip 28-C".
+- **Family member**: an optional link to a Prism user, so the widget can show one child's bus only.
+- **Home ETA**: when the bus is due at your stop, in HH:mm (for example `07:42`).
+- **Checkpoints**: the geofence labels you want to show, in order. A geofence is a zone FirstView draws on the map, and its emails name the zone the bus just entered. You list the ones you care about, such as "Bus barn", "Maple & 3rd" and "Pine Grove".
+- **Your Stop**: a dropdown to choose which of your checkpoints is your stop. The arrival prediction counts down to it.
+- **School name**: the school, which counts as the last checkpoint in the morning and the first in the afternoon.
+- **Minutes to walk to the stop** (0 to 60): how long it takes to get from the door to the stop. With a walk time, the Now & Next widget says when to leave (see [When to leave](#when-to-leave)). 0 shows no leave time.
+
+Active days are Mon to Fri by default (`[1,2,3,4,5]`), and you can't change them in the route dialog yet.
+
+#### 4. Optional: Gmail label filter
+
+If a Gmail filter sends FirstView emails to a label and skips the inbox (a `bus` label, say), tell Prism which label to read in *Settings > Bus Tracking > Gmail label*.
+
+By default Prism searches all mail. With a busy inbox, the label filter makes sync faster.
+
+### Active days awareness
+
+Without active days the widget would flag "overdue" every weekend morning, since no bus means no email and the predicted arrival never comes. Routes are active Mon to Fri (`[1,2,3,4,5]`) by default, so on weekends and any other inactive day the widget shows a neutral "off duty".
+
+You can't edit active days in the route dialog yet, so a route that runs only on some days (Tue and Thu after-school clubs, for example) still uses the Mon to Fri default for now.
 
 ## Use it
 
@@ -179,14 +184,14 @@ When the bus is late, the widget shows which checkpoints it has passed (so you c
 
 ## Details
 
-### How it works (at a glance)
+### How the emails work (at a glance)
 
 1. You connect Gmail in *Settings > Bus Tracking > Gmail Connection*.
 2. You set up one or more bus routes. Each route is a student, a morning or afternoon trip, and an ordered list of geofence checkpoints.
 3. Prism checks Gmail for new FirstView emails, reads them, and updates each route's next checkpoint, ETA and status.
 4. The dashboard widget shows the status as it changes. As the bus gets closer, Prism checks more often so the ETA stays accurate.
 
-### Adaptive polling
+### How often Prism checks your email
 
 How often Prism checks (polls) Gmail depends on how close the bus is:
 
@@ -233,7 +238,7 @@ If the median from `Pine Grove → Our stop` is 4 minutes and the bus has just p
 
 ### Privacy
 
-Your bus tracking data stays on your instance. Gmail is the only outside service involved, and Prism's read-only access lets it read the FirstView emails you already get.
+Your bus tracking data stays on your instance. With live tracking, your provider sends positions to Prism and Prism calls no bus service itself; the map's background comes from OpenFreeMap. With FirstView emails, Prism reads the ones you already get in Gmail.
 
 - Gmail OAuth tokens are stored encrypted with AES-256-GCM.
 - Prism doesn't keep the email text. It stores only the fields it reads out (checkpoint, event time, event type) and the Gmail message ID for skipping duplicates.
@@ -243,7 +248,9 @@ Your bus tracking data stays on your instance. Gmail is the only outside service
 
 #### "Bus tracker shows nothing"
 
-The most common cause is that no FirstView email has arrived yet today. The widget starts when the day's first email arrives, so check Gmail for today's emails.
+With live tracking, check in *Settings > Bus Tracking > Live Tracking* that today's trip was reported and is linked to a route.
+
+With FirstView emails, the most common cause is that no FirstView email has arrived yet today. The widget starts when the day's first email arrives, so check Gmail for today's emails.
 
 If Gmail has them and Prism doesn't, check:
 

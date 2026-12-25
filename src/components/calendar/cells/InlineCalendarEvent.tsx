@@ -78,6 +78,7 @@ export function InlineCalendarEvent({
         <>
           <span
             aria-hidden
+            data-keep-bg
             className={cn('shrink-0 rounded-full', compact ? 'h-1 w-1' : 'h-1.5 w-1.5')}
             style={{ background: eventDotBackground(event) }}
             data-event-mark

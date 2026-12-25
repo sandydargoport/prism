@@ -91,6 +91,46 @@ test.describe('the Chores page', () => {
       await page.request.patch('/api/settings', { data: { key: 'security', value: original } });
     }
   });
+  // The plane played only under Manage, grouped by person.
+  test('the plane flies when someone ticks their own last chore, whoever else has chores left', async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 900 });
+    const parentId = getSeededParentId();
+    expect((await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } })).ok()).toBe(true);
+    // The security setting needs the Settings PIN (#1529).
+    expect((await page.request.post('/api/auth/verify-pin', { data: { userId: parentId, pin: PIN } })).ok()).toBe(true);
+    const settings = (await (await page.request.get('/api/settings')).json()).settings ?? {};
+    const original = settings.security ?? {};
+    const today = await householdToday(page);
+    const chore = (id: string, title: string, person: { id: string; name: string; color: string }) => ({
+      id, title, category: 'cleaning', frequency: 'daily', enabled: true, requiresApproval: false, pointValue: 1,
+      createdAt: '2026-01-01T00:00:00.000Z', nextDue: today, assignedTo: person,
+    });
+    const alex = { id: parentId, name: 'Alex', color: '#2563eb' };
+    const emma = { id: '00000000-0000-4000-8000-00000000e33a', name: 'Emma', color: '#10b981' };
+    let open = [chore('c1', 'Sweep the porch', alex), chore('c2', 'Fold the towels', alex), chore('c3', 'Feed the fish', emma)];
+    await page.route(/\/api\/chores(\?.*)?$/, (route) => route.fulfill({ json: { chores: open } }));
+    await page.route(/\/api\/chores\/c\d\/complete$/, (route) => {
+      const id = route.request().url().match(/(c\d)\/complete$/)![1];
+      open = open.filter((c) => c.id !== id);
+      return route.fulfill({ json: { approvedBy: parentId } });
+    });
+    try {
+      await page.request.patch('/api/settings', { data: { key: 'security', value: { ...original, requirePinForEveryChange: false } } });
+      await page.goto('/chores');
+      const row = (title: string) => page.locator('[data-chores-section="today"] [data-list-row]').filter({ hasText: title });
+      const plane = page.locator('.animate-plane-fly');
+      await row('Sweep the porch').locator('button').first().click({ timeout: 60_000 });
+      await expect(row('Sweep the porch'), 'the first is done').toHaveCount(0, { timeout: 15_000 });
+      await expect(plane, 'one chore is still left').toHaveCount(0);
+      await row('Fold the towels').locator('button').first().click();
+      await expect(plane, 'the last of their own').toBeVisible({ timeout: 4_000 });
+      await expect(plane).toContainText('Way to go, Alex!');
+      await expect(row('Feed the fish'), "someone else's chore is still open").toBeVisible();
+    } finally {
+      await page.request.patch('/api/settings', { data: { key: 'security', value: original } });
+    }
+  });
+
   // #1107: a daily chore done twice a day stays on the do list after the
   // first tick, showing how many are done, and leaves after the second.
   test('a chore done twice a day stays until its second tick', async ({ page }) => {
