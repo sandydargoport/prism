@@ -18,8 +18,9 @@ const require = createRequire(join(root, 'package.json'));
 const esbuild = require('esbuild');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');
 
-// The path the demo lives under, as Prism was built for it.
-const BASE = JSON.parse(read('.next/routes-manifest.json')).basePath;
+// The path the demo lives under. Prism has to have been built for it too.
+const BASE = '/prism/demo';
+if (JSON.parse(read('.next/routes-manifest.json')).basePath !== BASE) throw new Error('Run `npm run demo:build`');
 // The docs site's visit counter, counting page loads only.
 const token = /provider: cloudflare\s+token: (\w+)/.exec(read('mkdocs.yml'))[1];
 const counter = `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${token}", "spa": false}'></script>`;
@@ -32,8 +33,11 @@ function find(dir, name, prefix = '') {
 /** Next's order: a fixed segment before a [param], a [param] before [...rest]. */
 const rank = (p) => p.split('/').map((s) => (s.startsWith('[...') ? '2' : s.startsWith('[') ? '1' : `0${s}`)).join('/');
 const byRank = (a, b) => (rank(a) < rank(b) ? -1 : 1);
-const pattern = (p) => `/^${p.split('/').filter(Boolean).map((s) => `\\/${s.startsWith('[...') ? '(.+)' : s.startsWith('[') ? '([^/]+)' : s.replace(/[.\-]/g, '\\$&')}`).join('') || '\\/'}$/`;
+const pattern = (p) => `/^${p.split('/').filter(Boolean).map((s) => `\\/${s.startsWith('[...') ? '(.+)' : s.startsWith('[') ? '([^/]+)' : s.replace(/[\\^$.*+?()[\]{}|\-]/g, '\\$&')}`).join('') || '\\/'}$/`;
 const names = (p) => [...p.matchAll(/\[([^\]]+)\]/g)].map((m) => m[1]);
+
+/** A value written into the generated script. */
+const lit = (v) => JSON.stringify(v).replace(/[<>\u2028\u2029]/g, (c) => `\\u${c.charCodeAt(0).toString(16).padStart(4, '0')}`);
 
 const MARK = 'demo-page-mark';
 const routes = find(join(root, 'src/app/api'), 'route.ts', '/api').sort(byRank);
@@ -48,10 +52,10 @@ const schemaSql = [
 ].join('\n;\n');
 
 const generated = `
-export const BASE = ${JSON.stringify(BASE)};
-export const routes = [${routes.map((r) => `[${pattern(r)}, ${JSON.stringify(names(r))}, () => require(${JSON.stringify(join(root, 'src/app', r, 'route.ts'))})]`).join(',\n')}];
-export const pages = [${pages.map((p) => `[${pattern(p)}, ${JSON.stringify(fileOf(p))}, ${names(p).length ? JSON.stringify(MARK) : 'null'}]`).join(',\n')}];
-export const schemaSql = ${JSON.stringify(schemaSql)};`;
+export const BASE = ${lit(BASE)};
+export const routes = [${routes.map((r) => `[${pattern(r)}, ${lit(names(r))}, () => require(${lit(join(root, 'src/app', r, 'route.ts'))})]`).join(',\n')}];
+export const pages = [${pages.map((p) => `[${pattern(p)}, ${lit(fileOf(p))}, ${names(p).length ? lit(MARK) : 'null'}]`).join(',\n')}];
+export const schemaSql = ${lit(schemaSql)};`;
 
 const shim = (f) => join(here, 'shims', f);
 const NODE = /^(node:)?(fs|path|os|child_process|util|stream|zlib|dns|net|tls|http|http2|https|url|events|buffer|assert|querystring|async_hooks|worker_threads|diagnostics_channel|perf_hooks|timers|console|module|process|sqlite)(\/.*)?$/;
@@ -108,7 +112,7 @@ async function savePages() {
     const bridge = placed('bridge.js');
     mkdirSync(join(out, '_demo/pages'), { recursive: true });
     await Promise.all(pages.map(async (p) => {
-      const url = at + (p.replace(/\[[^\]]+\]/g, MARK) || (BASE ? '' : '/'));
+      const url = at + (p.replace(/\[[^\]]+\]/g, MARK) || '');
       for (const kind of ['html', 'rsc']) {
         const r = await fetch(kind === 'rsc' ? `${url}?_rsc=demo` : url, { headers: kind === 'rsc' ? { RSC: '1' } : {}, redirect: kind === 'rsc' ? 'follow' : 'manual' });
         if (r.status !== 200) throw new Error(`${p || '/'} (${kind}): ${r.status}`);

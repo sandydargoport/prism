@@ -92,6 +92,7 @@ onPageCookie(async (name, value) => {
 self.addEventListener('install', () => { void self.skipWaiting(); });
 self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
 self.addEventListener('message', (e) => {
+  if (e.origin !== self.location.origin) return;
   // A page's heartbeat keeps the worker, and so the visitor's changes, awake.
   const port = e.ports[0];
   e.waitUntil(boot().then(() => port?.postMessage({ ready: true, cookies: cookieHeader() }), (err) => port?.postMessage({ error: String(err) })));

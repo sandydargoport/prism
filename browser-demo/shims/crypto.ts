@@ -58,7 +58,13 @@ export const randomBytes = (n: number) => {
   const b = crypto.getRandomValues(new Uint8Array(n));
   return Object.assign(b, { toString: () => hex(b) });
 };
-export const randomInt = (max: number) => crypto.getRandomValues(new Uint32Array(1))[0]! % max;
+export const randomInt = (max: number) => {
+  // Draw again past the last whole multiple of max, so every number is as likely.
+  const limit = 2 ** 32 - (2 ** 32 % max);
+  let n: number;
+  do { n = crypto.getRandomValues(new Uint32Array(1))[0]!; } while (n >= limit);
+  return Math.floor((n / limit) * max);
+};
 export const timingSafeEqual = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 const no = () => { throw new Error('Connected accounts are off in the browser demo'); };
 export const createCipheriv = no, createDecipheriv = no, createVerify = no;

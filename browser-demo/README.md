@@ -25,5 +25,5 @@ A copy of Prism a visitor can try with nothing installed and no server behind it
 - Google, iCloud, Microsoft and the other connections do nothing here. Weather is made up.
 - The first visit downloads about 12 MB.
 - Maps ask tiles.openfreemap.org for their streets, as Prism itself does.
-- It lives at the one path it was built for. To move it, change `DEMO_BASE_PATH` in the `demo:build` script and `BASE` in `test.mjs`.
+- It lives at the one path it was built for. To move it, change `DEMO_BASE_PATH` in the `demo:build` script and `BASE` in `build.mjs` and `demo.test.mjs`.
 - A browser with service workers turned off, such as a private window in Firefox, cannot run it and says so.
