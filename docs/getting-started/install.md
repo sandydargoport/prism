@@ -40,11 +40,11 @@ You need git and Docker Compose 2.24 or newer (`docker compose version` shows yo
 `scripts/update.sh` and **Settings > About > Update now** then download each new release instead of building it. To stay on one version, add `PRISM_VERSION=1.37.0` to `.env`.
 
 !!! note "Raspberry Pi"
-    Prism has been tested on a Pi 4 with 4 GB of memory or more. The pre-built ARM64 image runs on it as is, with nothing to compile.
+    Prism has been tested on a Pi 4 with 4 GB of memory or more. The pre-built ARM64 image runs on it as is with nothing to compile.
 
 ### The https:// address
 
-Options 1 and 2 also answer on `https://`, port `443`, through Nginx (a small web server in front of Prism). The installer makes the certificate it needs in `config/certs` and never replaces one that is already there. Browsers show a warning for it, because it is self-signed.
+Options 1 and 2 also answer on `https://`, port `443`, through Nginx (a small web server in front of Prism). The installer makes the certificate it needs in `config/certs` and never replaces one that is already there. Browsers show a warning for it because it is self-signed.
 
 The microphone, camera scanning, copy buttons and installing as an app only work over `https://`. For a certificate that every device trusts without a warning, follow [Using https at home](https.md).
 
@@ -87,7 +87,7 @@ Every add-on option, the layout of `/data` and add-on troubleshooting are in [`h
 
 ## First login
 
-Open **<http://localhost:3000>**. On a fresh install this takes you to the **setup wizard**, where you add your family members and set a 4- or 6-digit PIN for each one. There is no default PIN to log in with, because you choose every PIN here. The optional demo family is the only case with preset PINs, and it uses `1234` for everyone.
+Open **<http://localhost:3000>**. On a fresh install this takes you to the **setup wizard**, where you add your family members and set a 4- or 6-digit PIN for each one. There is no default PIN to log in with because you choose every PIN here. The optional demo family is the only case with preset PINs, and it uses `1234` for everyone.
 
 The next step is [first-time setup](first-time-setup.md).
 
@@ -122,4 +122,4 @@ docker compose exec app node scripts/reset-pin.js "Jordan" 1234
 ```
 
 The script stores the new PIN the same way the app does and changes only that
-member. They can log in with the new PIN straight away, without a restart.
+member. They can log in with the new PIN straight away without a restart.

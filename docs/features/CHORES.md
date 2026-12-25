@@ -23,7 +23,7 @@ Parents manage categories under *Chores > … > Manage categories*:
 
 - Tap the emoji beside any category, built-in ones included, and type or paste another.
 - **Add a category**: give it a name and an emoji, then tap **Add**. It appears in the chore form and in the Category filter.
-- Rename a category you added by editing its name, or delete it with the trash icon. Deleting a category moves its chores to **Other**. The built-in categories keep their names and cannot be deleted.
+- Rename a category you added by editing its name or delete it with the trash icon. Deleting a category moves its chores to **Other**. The built-in categories keep their names and cannot be deleted.
 
 ## Use it
 
@@ -47,7 +47,7 @@ A chore that is waiting for a parent to approve shows as one line, for example *
 
 - **Add Chore**, and edit or delete a chore with the pencil and trash icons at the end of its row. A tap anywhere else on the row ticks it, as on the do list.
 - **Copy** a chore from its edit form (the pencil): the form keeps every field, such as who it is for, points and how often, and **Add Chore** saves it as a new chore. The original stays as it was.
-- Group by **Person** or **None**, and sort by **Next Due**, **Frequency** or **Category**.
+- Group by **Person** or **None** and sort by **Next Due**, **Frequency** or **Category**.
 - Use **Hide Completed** and **Show Disabled** to choose which chores the list shows.
 - Each chore has an on and off switch. A chore that is off keeps its history but stops coming back until it is on again.
 
@@ -71,26 +71,26 @@ The **…** at the end of a chore's row on the do list has:
 - **Postpone a day** and **Postpone a week**: the chore moves to that day and says *Postponed*. A chore that is already late moves a day or a week from today. It keeps its usual repeat: once it is done, the next round is due on its normal day, not a day or a week later than that. Anyone who can tick the chore can postpone it.
 - **Skip this round**: asks for a parent's PIN and lets this round go. It earns no points and does not count as done; the next round comes on its normal day.
 
-**History** and **Add Reminder** are at the top of the page; on a phone or a small tablet they are in the **⋮** menu there. History lists each postpone and skip with who did it, or *On the wall* for a postpone made at the wall without a PIN.
+**History** and **Add Reminder** are at the top of the page; on a phone or a small tablet they are in the **⋮** menu there. History lists each postpone and skip with who did it or *On the wall* for a postpone made at the wall without a PIN.
 
-#### On the wall, without the PIN
+#### On the wall without the PIN
 
 *Settings > Security > Require the PIN for every change* decides whether the wall asks for a PIN to tick a chore.
 
 - **On**: every tick asks who you are and for your PIN, as it always has.
-- **Off** (the default on new installs): anyone at the wall can tick a chore without a PIN. The tick goes to the person it is assigned to. A chore for anyone asks *Who did it?* and offers the family to choose from. **Undo** appears for a short while in case of a wrong tap, and takes back only that wall's own tick.
+- **Off** (the default on new installs): anyone at the wall can tick a chore without a PIN. The tick goes to the person it is assigned to. A chore for anyone asks *Who did it?* and offers the family to choose from. **Undo** appears for a short while in case of a wrong tap and takes back only that wall's own tick.
 
-With the switch off, a tick without a PIN works only on a screen Prism knows: one that has been named (on the device, More > Edit layout > Screen > **Name this screen**, and then listed in *Settings > Screens*), or a device a parent trusted. On a wall that is not named yet, sign in to tick, or name the screen first.
+With the switch off, a tick without a PIN works only on a screen Prism knows: one that has been named (on the device, More > Edit layout > Screen > **Name this screen**, and then listed in *Settings > Screens*), or a device a parent trusted. On a wall that is not named yet, sign in to tick or name the screen first.
 
 Ticks made this way are written to the activity log, and the household's walls can make up to 60 of them a minute between them. The wall can never approve a chore: on one that requires approval, its tick waits for a parent like any other. Approving, editing and settings always need a parent.
 
 ### On the dashboard
 
-On the Glance front page, a quiet line in the bottom corner says how many chores are left today, with a ring per chore in its person's colour. Glance keeps the rings: tap a ring to tick that chore.
+On the Glance front page, a quiet line in the bottom corner says how many chores are left today with a ring per chore in its person's colour. Glance keeps the rings: tap a ring to tick that chore.
 
 The Chores widget on a grid dashboard lists the same chores.
 
-In the Chores widget, a chore ticked today moves to the end of the list as one slim, quieter line, so what is left to do keeps the room. When every chore is done, the widget says "All done today" in one line. On Glance, ticked chores leave the rings, and once none are left the chores line becomes one small "All done today". The Chores page keeps full rows, since that is where a tick is taken back.
+In the Chores widget, a chore ticked today moves to the end of the list as one slim, quieter line, so what is left to do keeps the room. When every chore is done, the widget says "All done today" in one line. On Glance, ticked chores leave the rings, and once none are left the chores line becomes one small "All done today". The Chores page keeps full rows since that is where a tick is taken back.
 
 ### Points and goals
 
@@ -101,5 +101,5 @@ Approved chores add their points to the person who did them, and those points fi
 ### Tips
 
 - Keep chores small and specific: *Empty the dishwasher* is easier to tick than *Kitchen*.
-- Leave **Requires approval** on for chores you want to check, and turn it off for the small daily ones.
+- Leave **Requires approval** on for chores you want to check and turn it off for the small daily ones.
 - Use **Assigned to: nobody** for jobs anyone can grab; the wall asks who did it.

@@ -2,7 +2,7 @@
 
 Send your shopping list to your online cart at Kroger or any of its stores, such as Mariano's or Ralphs.
 
-Use the cart for pickup or delivery, or as a list while you walk round the store. One Kroger account works at every store in the group:
+Use the cart for pickup or delivery or as a list while you walk round the store. One Kroger account works at every store in the group:
 
 > Kroger · Mariano's · Ralphs · King Soopers · Fred Meyer · QFC · Smith's · Fry's · Harris Teeter · Pick 'n Save · Metro Market · Pay Less · Food 4 Less · Foods Co. · Bakers' Plus · City Market · Copps · Dillons · Gerbes · Jay C · Ruler Foods
 
@@ -12,7 +12,7 @@ Prism uses Kroger's free public API. You sign in on Kroger's own page, so Prism 
 
 ### One-time setup
 
-You need to register a Kroger Developer application for your Prism install, for the same reason the Google and Microsoft integrations need one: each install runs on its own domain, and Kroger only accepts a redirect URI (the address it sends you back to after sign-in) that exactly matches one you registered.
+You need to register a Kroger Developer application for your Prism install for the same reason the Google and Microsoft integrations need one: each install runs on its own domain, and Kroger only accepts a redirect URI (the address it sends you back to after sign-in) that exactly matches one you registered.
 
 It takes about 5 minutes.
 
@@ -22,7 +22,7 @@ It takes about 5 minutes.
 - Click **Sign In** (top right). You can use the Kroger or Mariano's account you already shop with, and Kroger makes a separate developer profile for you.
 - If you have no Kroger account at all, sign up for a free one.
 
-> **Heads up on the 403 trap:** the developer portal sometimes drops your session without saying so. If you get `403 Forbidden` when creating an app, sign out and back in, or use a private window. Ad blockers and Brave's strict mode can also break the portal, so turn them off for `developer.kroger.com` if you need to.
+> **Heads up on the 403 trap:** the developer portal sometimes drops your session without saying so. If you get `403 Forbidden` when creating an app, sign out and back in or use a private window. Ad blockers and Brave's strict mode can also break the portal, so turn them off for `developer.kroger.com` if you need to.
 
 #### 2. Register the application
 
@@ -75,11 +75,11 @@ Setup is finished, so go to **Shopping**, add some items and tap **Send to Kroge
 
 ### What it does
 
-- **Per-user OAuth**: each family member who wants to send items to Kroger connects their own shopper account on the **Settings > Integrations > "Kroger / Mariano's cart"** card. Their tokens are stored encrypted with AES-256-GCM, using the existing `ENCRYPTION_KEY`.
+- **Per-user OAuth**: each family member who wants to send items to Kroger connects their own shopper account on the **Settings > Integrations > "Kroger / Mariano's cart"** card. Their tokens are stored encrypted with AES-256-GCM using the existing `ENCRYPTION_KEY`.
 - **SKU picker per item**: for each unchecked shopping item, Prism fetches up to 5 matching products from Kroger and shows them with image, name, size, price and a unit price in the same unit (lb, fl oz or ct), so you can compare the products on a page directly.
 - **SKU caching**: once you pick *"Mariano's 2% Reduced Fat Milk Gallon"* for the item *"milk"*, Prism remembers that productId on the shopping item. The next time you send *"milk"*, the same product is already selected, so after the first trip your weekly staples take one tap.
 - **Quantity controls**: set how many of each item go in the cart (1 to 99) with the +/- buttons. The review screen shows `× 2` next to anything with more than one.
-- **Search override**: every page has a search box you can edit, for when Prism trims the search term too much or too little.
+- **Search override**: every page has a search box you can edit for when Prism trims the search term too much or too little.
 - **Default-store picker**: choose your usual Mariano's (or any other store in the group) by zip code. Later searches use that store's prices and stock.
 - **Modifier-aware parsing**: an item from a recipe such as *"1 Fresno pepper, seeded and sliced, or ½ teaspoon crushed red pepper flakes"* searches Kroger for *"Fresno pepper"*. Prism drops the quantity, the unit, anything after a comma, `" or "` alternatives and anything in brackets.
 
@@ -104,7 +104,7 @@ Setup is finished, so go to **Shopping**, add some items and tap **Send to Kroge
 | Symptom | Cause + fix |
 |---|---|
 | `403 Forbidden` on developer.kroger.com | Your session went stale. Sign out, open a private window and sign back in. |
-| `kroger_state_mismatch` after consent | Redis was cleared, or more than 10 minutes passed between starting and finishing sign-in. Click Connect again. |
+| `kroger_state_mismatch` after consent | Redis was cleared or more than 10 minutes passed between starting and finishing sign-in. Click Connect again. |
 | `kroger_token_exchange_failed` | Usually the secret changed, so paste the credentials again. Less often the redirect URI doesn't match: compare the one in the developer portal with the URL your browser went to. |
 | Picker shows `no price` everywhere | No default store is set. Go to Settings > Integrations > "Kroger / Mariano's card" > "Set store". |
 | Picker can't find your item | Use the search box above the products to change the term (for example shorten `"jumbo, raw, tail-on shrimp, peeled and deveined"` to `"shrimp"`). |

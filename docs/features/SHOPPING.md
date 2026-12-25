@@ -59,7 +59,7 @@ Sync runs both ways, and when the two sides disagree the newest change wins. Ite
 
 You can add an item two ways:
 
-1. Type in the **Add an item** field at the top of the list and tap the **+** beside it, or press Enter. Prism asks where it goes (*Where does milk go?*) and offers the categories, this list's first. Tap one to file the item there, or **Skip** to leave it under Other. The item is saved before the question, so walking away leaves it under Other. On a phone, the round button at the bottom right takes you to the same field.
+1. Type in the **Add an item** field at the top of the list and tap the **+** beside it or press Enter. Prism asks where it goes (*Where does milk go?*) and offers the categories, this list's first. Tap one to file the item there, or **Skip** to leave it under Other. The item is saved before the question, so walking away leaves it under Other. On a phone, the round button at the bottom right takes you to the same field.
 2. Scan a barcode with the phone camera or a USB scanner (see below). Prism fills in the name from Open Food Facts and picks a category.
 
 To set a quantity, unit or note, add the item, then tap the pencil at the end of its row. Each item has:
@@ -72,7 +72,7 @@ To set a quantity, unit or note, add the item, then tap the pencil at the end of
 
 ### Toggling items
 
-Tap anywhere on an item to check it off. Its name gets a line through it, and a moment later it moves down into **Checked off** at the foot of the list. Tap **Checked off** to open it, and tap an item there to put it back on the list. The count beside the Shopping title (for example 3/12) shows how many items are checked off out of the total.
+Tap anywhere on an item to check it off. Its name gets a line through it, and a moment later it moves down into **Checked off** at the foot of the list. Tap **Checked off** to open it and tap an item there to put it back on the list. The count beside the Shopping title (for example 3/12) shows how many items are checked off out of the total.
 
 There are no checkboxes because the whole row is the tap target, which is easier to hit with one hand in the store.
 
@@ -90,7 +90,7 @@ The pencil at the end of each row opens the item's window with its current value
 
 On a phone, open the page's menu (⋮) and tap **Scan Barcode** to open a full-screen scanner. It uses the device camera and the ZXing library to read the barcode. When a scan succeeds:
 
-1. The phone vibrates, where the device supports it.
+1. The phone vibrates where the device supports it.
 2. A tone plays. On iOS, tapping "Open Camera" is what allows the sound to play.
 3. The scanner closes by itself.
 4. Prism looks the product up on **Open Food Facts**, which needs no API key, for its name, category and image.
@@ -112,7 +112,7 @@ The picker goes through each unchecked item on the active list in turn:
 
 - It offers up to five products for each item.
 - Each product shows its image, name (cut to two lines), brand, size, **price** and a **normalized unit price** (per lb, fl oz or count) so you can compare the products on the page directly.
-- **Quantity controls**: the +/- buttons set how many go in the cart, from 1 to 99.
+- **Quantity controls**: the +/- buttons set how many go in the cart from 1 to 99.
 - **Search override**: change the search words when the parser has cut too much.
 - **Skip**: leave this item out of the cart. It stays on the Prism list.
 - **Back**: go back and pick the previous item again.
@@ -191,4 +191,4 @@ The scanner only reaches Prism when the Prism page has keyboard focus. If an ope
 
 #### Microsoft To Do sync stuck
 
-Open the **Microsoft** provider card under *Settings > Integrations* and tap **Sync now**. If that does not help, check the card's connection, because the sign-in may have expired.
+Open the **Microsoft** provider card under *Settings > Integrations* and tap **Sync now**. If that does not help, check the card's connection because the sign-in may have expired.

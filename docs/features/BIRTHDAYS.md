@@ -30,7 +30,7 @@ Put the birthday on a calendar and Prism picks it up on the next sync. Your own
 local Prism calendar works for this, so you don't need an outside account.
 
 1. Create an **all-day** event on the birthday. Prism reads a timed event as
-   something happening *near* a birthday, and skips it.
+   something happening *near* a birthday and skips it.
 2. Give it a title with the person's name and the word **birthday**:
    `Grandma's Birthday`
 3. If you want their age shown, add the birth year in brackets:
@@ -72,7 +72,7 @@ name with a birth year; otherwise the title shows as it is.
 
 ### Removing one
 
-Tap a row in the Birthdays widget to remove it, or tap it in the full list the
+Tap a row in the Birthdays widget to remove it or tap it in the full list the
 widget opens on a phone. Prism asks for a parent's PIN, then for a
 confirmation. The birthday goes from the widget at once, and other screens drop
 it within 5 minutes.

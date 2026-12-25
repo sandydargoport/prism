@@ -63,14 +63,14 @@ When nothing else fits, use *Recipes > Add > Create manually*, which gives you t
 
 If you already keep your recipes in [Tandoor](https://tandoor.dev/) or [Mealie](https://mealie.io/), connect that server with its base URL and an API token and Prism pulls the recipes in.
 
-- The server's card says whether the token **Reads only** or **Reads and writes**. In Tandoor that is the token's scope: `read` reads only, `read write` reads and writes (*Settings > API* makes one). A Mealie token always reads and writes, because Mealie has no read-only tokens. A token that reads only works as before.
+- The server's card says whether the token **Reads only** or **Reads and writes**. In Tandoor that is the token's scope: `read` reads only, `read write` reads and writes (*Settings > API* makes one). A Mealie token always reads and writes because Mealie has no read-only tokens. A token that reads only works as before.
 
 - Each sync shows you a list of changes to approve first. New and changed recipes are ticked already. Removals are only made if you tick them, and a guard stops a wrongly set up source from deleting your whole library in one go.
 - Running the sync again is **idempotent**, meaning it gives the same result however often you run it: recipes you already imported are matched and updated in place, so you never get a second copy.
 
 #### Send recipe edits back
 
-*Recipes > Add > Sync recipes…*, on a server whose card says **Reads and writes**.
+*Recipes > Add > Sync recipes…* on a server whose card says **Reads and writes**.
 
 - A synced recipe edited in Prism since the last sync is listed under **Change in …**, ticked. Its name, description, servings, prep time and cook time go back, and so do its ingredients and steps, without losing what the other app knows about them:
   - An ingredient line you did not change keeps the other app's ingredient (its food, unit and amount, and the shopping-list and nutrition links that come with them).
@@ -84,9 +84,9 @@ If you already keep your recipes in [Tandoor](https://tandoor.dev/) or [Mealie](
 
 #### Send meal-plan changes back
 
-*Meals > Add > Sync meal plan…*, on a server whose card says **Reads and writes**.
+*Meals > Add > Sync meal plan…* on a server whose card says **Reads and writes**.
 
-The meal-plan sync also lists what changed in Prism since the last sync, to send to Tandoor or Mealie. Nothing is sent unless it is ticked.
+The meal-plan sync also lists what changed in Prism since the last sync to send to Tandoor or Mealie. Nothing is sent unless it is ticked.
 
 - **Add to …**: a meal planned in Prism from today on that the other app does not have. It is ticked when it was planned since the last sync; older ones, and everything on the first sync, start unticked. Once sent, it is linked, so it is offered only once.
 - **Change in …**: a synced meal moved to another day or meal, or renamed, in Prism since the last sync. Prism's version is sent instead of the other app's being pulled over it.
@@ -94,7 +94,7 @@ The meal-plan sync also lists what changed in Prism since the last sync, to send
 
 Details:
 
-- In Tandoor a meal goes under the meal type of the same kind (Breakfast, Lunch, Dinner, a snack or dessert type). If there is none, Tandoor adds that type. The time is the meal's own, or else the meal type's.
+- In Tandoor a meal goes under the meal type of the same kind (Breakfast, Lunch, Dinner, a snack or dessert type). If there is none, Tandoor adds that type. The time is the meal's own or else the meal type's.
 - Mealie plans have no time of day or servings, so Prism keeps its own for those.
 - A meal linked to a recipe that came from the same server is sent with that recipe; otherwise it goes as a titled entry.
 - A meal's time of day is not compared between the two apps, so changing only the time in either one does not show as a change.
@@ -112,7 +112,7 @@ Prism processes each uploaded photo with the sharp image library:
 - It turns the photo the right way up using its EXIF orientation.
 - It shrinks it to fit within 1200×1200, keeping its shape.
 - It saves it again as a JPEG at quality 85.
-- It checks the file's first bytes to make sure it really is an image, and refuses anything else.
+- It checks the file's first bytes to make sure it really is an image and refuses anything else.
 - Files over 10 MB are refused.
 
 The photo is stored at `data/recipe-images/<recipeId>.jpg` and served from `GET /api/recipes/<id>/image`, which is rate-limited.
@@ -123,7 +123,7 @@ It appears on the recipe's card in the gallery and at the top of the detail wind
 
 ### Browsing + filtering
 
-The Recipes page is a grid of recipe cards. Each card shows the photo, name, cuisine, category and cook time, with a heart for favorites.
+The Recipes page is a grid of recipe cards. Each card shows the photo, name, cuisine, category and cook time with a heart for favorites.
 
 You can filter with:
 
@@ -158,7 +158,7 @@ The ingredient amounts update to match. When a scaled amount lands on a common f
 #### Ingredients
 
 - Section headings show in bold.
-- Tap an ingredient to strike it through while you cook, once it is in the bowl.
+- Tap an ingredient to strike it through while you cook once it is in the bowl.
 - The strikethroughs clear when you close the window.
 - The amounts shown are the scaled ones.
 
@@ -172,7 +172,7 @@ The ingredient amounts update to match. When a scaled amount lands on a common f
 
 - The **Add to Shopping List** dropdown lets you choose which list gets the ingredients.
 - The current scale carries over: if you are looking at the recipe at 2×, the shopping items go in at twice the amounts.
-- Section headings are left out, since they only group the ingredients and are nothing to buy.
+- Section headings are left out since they only group the ingredients and are nothing to buy.
 
 #### Notes + URL
 
@@ -201,7 +201,7 @@ Each recipe has:
 - **Name** (required)
 - **Description**
 - **Ingredients**: a list of `{ text }` and `{ heading }` entries. Headings show in bold; text entries are the ingredients themselves.
-- **Instructions**: plain text, with each line break starting a new step.
+- **Instructions**: plain text with each line break starting a new step.
 - **Prep time + cook time** (minutes)
 - **Servings**
 - **Cuisine** (Italian, Mexican, Thai and so on)
@@ -217,7 +217,7 @@ Each recipe has:
 
 ### Print + share (planned)
 
-For now the only way to share a recipe is the detail window itself: show someone the screen, or save the page's address. A print layout and a read-only link you can send are planned and have not shipped yet.
+For now the only way to share a recipe is the detail window itself: show someone the screen or save the page's address. A print layout and a read-only link you can send are planned and have not shipped yet.
 
 ### Troubleshooting
 
@@ -231,7 +231,7 @@ Title casing keeps a short list of words lowercase (`a, an, the, and, or, for, o
 
 #### Paste import didn't split into steps
 
-The parser looks for numbered steps (`\d+\.\s`) or `Step N:` at the start of a line. Bulleted instructions with no numbers end up as one block of text. Paste again with `1.`, `2.`, `3.` numbering, or split the steps by hand in the form.
+The parser looks for numbered steps (`\d+\.\s`) or `Step N:` at the start of a line. Bulleted instructions with no numbers end up as one block of text. Paste again with `1.`, `2.`, `3.` numbering or split the steps by hand in the form.
 
 #### Recipe scaling rounded oddly
 
@@ -243,7 +243,7 @@ This is the real error from the API. Older versions said only "Failed" and hid t
 
 #### Photo doesn't show on web (only on phone)
 
-The browser is showing an old cached copy. Hard-reload with Ctrl+Shift+R, or use **More > Reload**. Images come from `GET /api/recipes/<id>/image` with a query string that changes when the image does, but a service worker that caches hard can still serve the old one.
+The browser is showing an old cached copy. Hard-reload with Ctrl+Shift+R or use **More > Reload**. Images come from `GET /api/recipes/<id>/image` with a query string that changes when the image does, but a service worker that caches hard can still serve the old one.
 
 #### "Add to Shopping List" returns "too many requests"
 

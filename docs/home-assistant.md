@@ -5,7 +5,7 @@ Run Prism as a Home Assistant add-on, show it in the sidebar, or use Prism's dat
 [Install](getting-started/install.md) covers the add-on. Below are the other two:
 
 1. Show Prism in the Home Assistant sidebar as a Webpage dashboard.
-2. Use Prism's data in Home Assistant sensors, through its REST API.
+2. Use Prism's data in Home Assistant sensors through its REST API.
 
 ---
 
@@ -32,7 +32,7 @@ ALLOWED_FRAME_ANCESTORS=http://homeassistant.local:8123, https://ha.example.com
 
 ### Add the sidebar entry
 
-In Home Assistant: *Settings > Dashboards > Add dashboard > Webpage*. Give it a title and icon, and set the URL to Prism's address, for example `http://homeassistant.local:3000`. To open one particular dashboard, use its own address, such as `http://homeassistant.local:3000/d/kitchen`. Leave **Show in sidebar** on.
+In Home Assistant: *Settings > Dashboards > Add dashboard > Webpage*. Give it a title and icon and set the URL to Prism's address, for example `http://homeassistant.local:3000`. To open one particular dashboard, use its own address, such as `http://homeassistant.local:3000/d/kitchen`. Leave **Show in sidebar** on.
 
 Older guides use `panel_iframe` in `configuration.yaml`. Home Assistant replaced it with Webpage dashboards in 2024.4.
 
@@ -53,7 +53,7 @@ An API token lets Home Assistant call Prism's REST API without logging in with a
 3. Under **API Tokens**, enter a name (e.g. "Home Assistant")
 4. Choose a **scope**: **Voice API only** (the default, and the one to pick; it covers the Voice API and the read-only REST sensors below) or **Full access (legacy)** if you also need to call write endpoints directly
 5. Click **Generate Token**
-6. Copy the token straight away, because Prism shows it only once
+6. Copy the token straight away because Prism shows it only once
 7. Store it in your HA `secrets.yaml`:
 
 ```yaml
@@ -68,7 +68,7 @@ Each token has the **scope** you chose when you generated it:
 - **Voice API only** (default, recommended): reaches the Voice API (`/api/v1/voice/*`) and the read-only REST sensors in Section 3, which show what the wall display shows. Every other endpoint answers 403. Most HA setups need nothing more.
 - **Full access (legacy)**: every endpoint, including writes and admin routes. Pick this only if an automation calls a write endpoint directly instead of going through the Voice API.
 
-The read sensors below (calendar, chores, shopping, meals) work with a **Voice API only** token, since they only make read-only GET requests. Write actions, such as adding a shopping item or completing a chore, go through the Voice API endpoints (see Section 5), which a voice-scoped token can also reach.
+The read sensors below (calendar, chores, shopping, meals) work with a **Voice API only** token since they only make read-only GET requests. Write actions, such as adding a shopping item or completing a chore, go through the Voice API endpoints (see Section 5), which a voice-scoped token can also reach.
 
 - Tokens never expire, and you can revoke one from Settings at any time.
 - Each request updates the token's "Last used" time.
@@ -243,8 +243,8 @@ The write endpoints (`shopping/add`, `chore/complete`) are part of the Voice API
 
 **Sensors show "unknown"**
 - Check that the Prism container is running: `docker ps`
-- Test the endpoint by hand: `curl -H "Authorization: Bearer $PRISM_TOKEN" http://prism.local:3000/api/chores`, with `PRISM_TOKEN` set to the token from step 2
+- Test the endpoint by hand: `curl -H "Authorization: Bearer $PRISM_TOKEN" http://prism.local:3000/api/chores` with `PRISM_TOKEN` set to the token from step 2
 - Look for connection errors in the HA logs.
 
 **Google Calendar won't connect: "must end with a public top-level domain"**
-- The add-on runs on a private LAN address, and Google won't accept that as an OAuth redirect URI (the address Google sends you back to after sign-in). Either put Prism behind a public HTTPS URL, or use the method that needs no public URL, where you paste a refresh token from Google's OAuth Playground. See [Calendar > Google Calendar without a public URL](features/CALENDAR.md#google-calendar-without-a-public-url-oauth-playground).
+- The add-on runs on a private LAN address, and Google won't accept that as an OAuth redirect URI (the address Google sends you back to after sign-in). Either put Prism behind a public HTTPS URL or use the method that needs no public URL, where you paste a refresh token from Google's OAuth Playground. See [Calendar > Google Calendar without a public URL](features/CALENDAR.md#google-calendar-without-a-public-url-oauth-playground).

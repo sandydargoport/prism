@@ -17,7 +17,7 @@ Both need you to be logged in. The message is signed with whoever is logged in, 
 
 #### Notes from the babysitter
 
-While Babysitter Mode is on, the babysitter can leave a note without logging in, from the Babysitter Mode screen or the `/babysitter` page. It shows on the board from **Babysitter**, or **Babysitter (Sam)** if they gave a name, with a 🍼 avatar. See [Display Modes](DISPLAY-MODES.md#leaving-a-note-for-the-family).
+While Babysitter Mode is on, the babysitter can leave a note without logging in from the Babysitter Mode screen or the `/babysitter` page. It shows on the board from **Babysitter**, or **Babysitter (Sam)** if they gave a name, with a 🍼 avatar. See [Display Modes](DISPLAY-MODES.md#leaving-a-note-for-the-family).
 
 ### Expiration
 
@@ -36,7 +36,7 @@ Once a message's time is up it disappears from every view, because the server le
 
 ### Pinning
 
-You pin a message **when you post it**, with the **Pin to top** checkbox in the Post Message window. You cannot pin or unpin a message from the list yet, so to change it you post the message again. A pinned message:
+You pin a message **when you post it** with the **Pin to top** checkbox in the Post Message window. You cannot pin or unpin a message from the list yet, so to change it you post the message again. A pinned message:
 
 - Sorts to the top of the list, above everything else however old it is.
 - Has a pin icon and a light background tint.
@@ -84,7 +84,7 @@ Grouping helps when there are a lot of messages and you want to see what Jordan 
 
 The widget shows the latest few messages, each with:
 
-- The author's avatar and name, in their color.
+- The author's avatar and name in their color.
 - The message text, cut short if it is very long. Tap it to read the rest.
 - Pinned and important badges where they apply.
 
@@ -116,7 +116,7 @@ Set a message to expire after a day for things that matter today and not tomorro
 
 #### Encouragement / "great job"
 
-A quick "Great job on your spelling test, Emma! 🌟" shows up where the whole family will see it, with no phone notification.
+A quick "Great job on your spelling test, Emma! 🌟" shows up where the whole family will see it with no phone notification.
 
 #### Coordination between parents
 

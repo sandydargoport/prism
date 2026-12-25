@@ -3,8 +3,8 @@
 What the wall shows when nobody is using it, when you are away, and when a sitter is in charge.
 
 - **Idle**: once nobody has touched the screen for a while, it shows the dashboard, quieter, a photo frame, the night sky, the weather sky, slow colours, the season, or a shuffle of these. At night it can show something else and go darker.
-- **Away mode**: only photos and the clock, for when the house is empty. A parent PIN turns it off.
-- **Babysitter mode**: house information, contacts and notes about the children, for a sitter.
+- **Away mode**: only photos and the clock for when the house is empty. A parent PIN turns it off.
+- **Babysitter mode**: house information, contacts and notes about the children for a sitter.
 
 Idle is the screen's own look. Away mode and babysitter mode cover the screen, and the dashboard keeps running underneath.
 
@@ -16,7 +16,7 @@ The screen owns time and the dashboard owns content. A screen decides which dash
 
 A screen is in one of three states: **In use** while someone is using it, **Idle** once nobody has touched it for a while, and idle at **Night** after dark. All of it is set on the editor's **Screen** tab (More > Edit layout > Screen). At the top, one sentence says what the screen does, for example "Hallway shows Main. On school days it shows Bus board around bus time and stays awake for it. Idle for 2 minutes, it becomes a photo frame. At night the photo frame is 50% darker." Under it, a strip of today shades the screen's night, draws each of its times as a band in the colour of that row's swatch, and marks now with a line.
 
-Over the canvas, under **Preview**, are **In use | Idle** and, while Idle, **Day | Night** (on Glance, Day | Night shows while In use too, for its night veil). They change only the picture, never the screen; **Set the screen's idle and night** beside them opens the Screen tab, where the screen's own are set. Together they pick which of the four states the canvas draws, and it draws each as the screen does: idle, the photo frame over its photo, the night sky, or the dashboard with the widgets that do not stay faded; at night, as much darker as the screen is set to go, over every look, or black for **Screen off**; Glance in use at night under its night veil. The line under the canvas names what is drawn and at what size, for example "Main, idle, at night: a photo frame, 50% darker. 1280 x 800." The editor always opens on In use, by day, and choosing an idle or night look in the Screen panel sets both toggles to show it.
+Over the canvas, under **Preview**, are **In use | Idle** and, while Idle, **Day | Night** (on Glance, Day | Night shows while In use too for its night veil). They change only the picture, never the screen; **Set the screen's idle and night** beside them opens the Screen tab, where the screen's own are set. Together they pick which of the four states the canvas draws, and it draws each as the screen does: idle, the photo frame over its photo, the night sky, or the dashboard with the widgets that do not stay faded; at night, as much darker as the screen is set to go, over every look, or black for **Screen off**; Glance in use at night under its night veil. The line under the canvas names what is drawn and at what size, for example "Main, idle, at night: a photo frame, 50% darker. 1280 x 800." The editor always opens on In use, by day, and choosing an idle or night look in the Screen panel sets both toggles to show it.
 
 More > Edit layout > Screen > When idle is a few rows, all the screen's own: **Idle after**, then two columns, **By day** and **At night**, with what it shows (**It shows**) and how much darker at night (**Darker**). **Advanced** has when night is, with tonight's times and the offsets, and the photo frame's motion. Idle and night belong to the screen, not to the dashboard it shows, and **Done** saves them to the screen, so a switch to another dashboard does not change how the screen idles. Night changes how the screen idles; to show a different dashboard in the evening, add a time under More > Edit layout > Screen > Shows (see [Which dashboard a screen shows](DASHBOARD.md#which-dashboard-a-screen-shows-and-when-it-switches)). A screen that never idles has no night look: its night column is greyed and says so.
 
@@ -32,17 +32,17 @@ Pick **Idle** over the editor's canvas and each widget on the quieter dashboard 
 
 More > Edit layout > Screen > When idle sets what shows while the screen is idle by day (**The dashboard, quieter**, **A photo frame**, **The night sky**, **The weather sky**, **Slow colours**, **The season** or **Shuffle**) and at night (**Same as by day**, one of the others, or **Screen off**), and how much **Darker** it goes at night. Both belong to the screen, so two screens showing the same dashboard can idle differently, and a switch changes what a screen shows but not how it idles.
 
-- **A photo frame**: the slideshow, with the widgets arranged for it (see [The photo frame](#the-photo-frame)). Once it is chosen, **Arrange the photo frame** opens its arrangement on the canvas.
+- **A photo frame**: the slideshow with the widgets arranged for it (see [The photo frame](#the-photo-frame)). Once it is chosen, **Arrange the photo frame** opens its arrangement on the canvas.
 - **The night sky**: the stars, Milky Way, constellation figures and moon as they are outside right now, worked out from the household location in *Settings > General* and drawn over a treeline on the horizon. As at a real dusk, the Milky Way is the last thing to appear, and it fades when the moon is bright. Once it is dark, one constellation at a time is drawn in, line by line outward from its brightest star (the way you would find it outside). Then it is named, with what the name means and the names of its brightest stars, for about twenty seconds. The next one follows after a pause. Each display remembers which constellations it has shown and picks the one shown longest ago, best known first, skipping any that a widget would cover, so over the nights of a season it gets through all of them. The brightest stars twinkle, and a shooting star crosses every few minutes. On the nights around the peak of one of the ten major yearly meteor showers (the Quadrantids, Lyrids, Eta Aquariids, Southern Delta Aquariids, Perseids, Draconids, Orionids, Leonids, Geminids and Ursids), while its radiant (the point the meteors seem to come from) is above the horizon, a line at the top says so, for example "Geminids peak tonight, up to 150 an hour", and mentions whether a bright moon will hide the fainter ones. A small ring marks the radiant when it is in view, and shooting stars come more often and streak away from it. During a lunar eclipse visible from home, the moon turns copper as it moves into the Earth's shadow. If **Say when aurora may be visible** is ticked in *Settings > Appearance > Night sky* (off by default, one switch for every display), a second line says when NOAA's aurora forecast gives a chance of aurora overhead or low on the horizon toward the pole ("Aurora possible now, low in the northern sky"). When the device is set to reduced motion, or the performance level is Reduced or Minimal, the twinkling and shooting stars stop and each constellation appears whole instead of being traced. In the daytime it shows a plain sky. It loads no images and redraws once a minute, so it costs next to nothing on a display that never sleeps, and visitors see no family photos.
-- **The weather sky**: a sky for the weather where the household is, from the same forecast as the Weather widget. It is blue by day, warm in the hour around sunrise and sunset and dark at night, greyed under cloud, with clouds drifting across, rain or snow falling, and lightning now and then in a storm.
+- **The weather sky**: a sky for the weather where the household is from the same forecast as the Weather widget. It is blue by day, warm in the hour around sunrise and sunset and dark at night, greyed under cloud, with clouds drifting across, rain or snow falling, and lightning now and then in a storm.
 - **Slow colours**: soft colours drifting slowly, warm at dawn and dusk, light by day and deep blue at night. It draws almost nothing, which suits a low-power tablet and keeps the picture moving against burn-in.
-- **The season**: snow in winter, blossom in spring, fireflies on summer evenings and leaves in autumn, over a sky for the time of day. South of the equator the seasons are turned round.
+- **The season**: snow in winter, blossom in spring, fireflies on summer evenings and leaves in autumn over a sky for the time of day. South of the equator the seasons are turned round.
 - **Shuffle**: one of the backgrounds ticked under it (photos, the night sky, the weather sky, slow colours and the season; a new Shuffle has the last three), picked at random each time the screen goes idle and again when day turns to night, never the same one twice running. One left ticked stays ticked. When Shuffle shows both by day and at night it is one list; otherwise each has its own.
 
-For the weather sky, slow colours and the season, a screen whose **Performance** is Reduced draws a third of the particles, and at Minimal none, with the colours holding still. The editor's canvas shows the first background in a Shuffle's list.
+For the weather sky, slow colours and the season, a screen whose **Performance** is Reduced draws a third of the particles, and at Minimal none with the colours holding still. The editor's canvas shows the first background in a Shuffle's list.
 
 - **Night**: from dusk to dawn, half an hour after sunset until half an hour before sunrise where the household is, or at set times on the display's clock, such as 21:00 to 06:30. When idle > **Advanced** > **Night is** picks which, shows tonight's real times, and under them you can move each edge earlier or later by some minutes or hours. Near midsummer, far from the equator, dusk and dawn are only a few hours apart and large offsets can make the night end before it starts. The editor warns you and won't save a setting like that. While idle, the display checks every minute whether night has begun. The same night also turns Glance's ink warm and brings up its veil, and it is when the screen dims.
-- **Screen off**: a black screen until someone touches it, for a bedroom or a hallway.
+- **Screen off**: a black screen until someone touches it for a bedroom or a hallway.
 
 All of this is worked out on the display from the date and location, and nothing is downloaded, apart from the aurora forecast when that is switched on. The server fetches the forecast from NOAA's Space Weather Prediction Center at most every 30 minutes, and only while a display is showing the night sky after dark. If NOAA doesn't answer, the line is left off. The forecast is read for the household location, so it needs a location set in *Settings > General*. Without a location, Prism uses the time zone to estimate it, and the change at sunset is then right to within about an hour.
 
@@ -54,22 +54,22 @@ The arrangement is saved with the dashboard, not in the browser, so a screen sho
 
 #### Widget transitions
 
-By default the photo frame shows every widget in its arrangement all the time. It can instead show some of them and rotate which ones are up, so the board changes slowly. That is easier on the panel, because nothing sits in one place for hours, and it gives the photo frame something to do besides change photos.
+By default the photo frame shows every widget in its arrangement all the time. It can instead show some of them and rotate which ones are up, so the board changes slowly. That is easier on the panel because nothing sits in one place for hours, and it gives the photo frame something to do besides change photos.
 
 **Transition effect** (see [Configuration](#configuration)) offers four ways for a widget to come and go:
 
 - **Fade**: the widget fades in and out, easing at both ends. Arriving and leaving are not mirror images on purpose: a widget appears at once and settles, and it pauses a moment before it goes.
 - **Smoke**: the widget itself dissolves. A turbulence mask thins out its own pixels in soft-edged patches, and nothing is drawn on top of it.
-- **Fill and drain**: a waterline crosses the widget, with a surface that keeps moving and bubbles rising through it. One widget drains while another fills, and the two match exactly, so the water leaving one is the water arriving in the other. Only one pair moves at a time, and the two widgets are picked from opposite sides of the board so it looks like water passing between them and not one column doing something odd.
+- **Fill and drain**: a waterline crosses the widget with a surface that keeps moving and bubbles rising through it. One widget drains while another fills, and the two match exactly, so the water leaving one is the water arriving in the other. Only one pair moves at a time, and the two widgets are picked from opposite sides of the board so it looks like water passing between them and not one column doing something odd.
 - **Fireworks**: the widget breaks apart into its own pixels. Prism samples it pixel by pixel and turns each sample into a fragment with that pixel's colour, so at the moment of the burst the fragments are the widget. It winds up first: the card puts down its background, the widget swells and pulls back in, and then it bursts. The fragments speed up as they scatter and cool to embers.
 
-Fireworks is the only effect with a real cost. It switches to a plain fade automatically on hardware that reports itself as low-end, and whenever the display asks for reduced motion.
+Fireworks is the only effect with a real cost. It switches to a plain fade automatically on hardware that reports itself as low-end and whenever the display asks for reduced motion.
 
 #### Drift
 
 Separately from the transitions, the widgets that are showing move very slowly in a figure eight, 4 px each way over a minute and a half. This is for the panel. Rotating which widgets are shown helps against burn-in, and moving the ones that are up helps more, because it shifts their edges as well as what is inside them. Drift also runs on the dashboard, quieter, when it is the idle look.
 
-All widgets move together, so the gaps between them stay as you designed them. The movement is in whole pixels, since moving by part of a pixel leaves the same physical pixels lit and does nothing. Four pixels is enough to move thin outlines and text clear of where they were. It can't move a thick stroke such as the clock's digits fully off its pixels, and any more movement would start to be noticeable.
+All widgets move together, so the gaps between them stay as you designed them. The movement is in whole pixels since moving by part of a pixel leaves the same physical pixels lit and does nothing. Four pixels is enough to move thin outlines and text clear of where they were. It can't move a thick stroke such as the clock's digits fully off its pixels, and any more movement would start to be noticeable.
 
 #### Darker at night
 
@@ -88,7 +88,7 @@ A screen's own idle settings are in its editor, More > Edit layout. From a phone
 In More > Edit layout > Screen > When idle:
 
 - **Idle after**: how long nobody touches the screen before it goes idle. 30 sec, 1 min, 2 min, 10 min, 1 hour or **Never** (default 2 min).
-- **Darker**, at night: **Not darker**, or 25%, 50% or 75%. A new install starts at 50%; a screen that never set one is not darker. It isn't offered when the night look is **Screen off**.
+- **Darker** at night: **Not darker**, or 25%, 50% or 75%. A new install starts at 50%; a screen that never set one is not darker. It isn't offered when the night look is **Screen off**.
 
 Under When idle > **Advanced**, after when night is, the photo frame's motion:
 
@@ -98,7 +98,7 @@ Under When idle > **Advanced**, after when night is, the photo frame's motion:
 - **Transition length**: Brisk, Normal, Slow or Very slow. It scales every effect at once.
 - **Carbonation**, **Keep text clear of the waterline**, **Surface wobble**: for fill and drain only. Keep text clear of the waterline decides whether the water surface passes over the top line of a widget's text or over the empty space above it. Some people like seeing the water cover the content and others see it as a fault, so it is left as a switch.
 - **Drift**: on or off, on by default.
-- **Change photo every**: how often the photo changes, from 5 seconds up to 1 hour, or Never for one still image.
+- **Change photo every**: how often the photo changes from 5 seconds up to 1 hour, or Never for one still image.
 
 In More > Edit layout > Screen > **Advanced** are the screen's **Orientation**, **Performance**, **On-screen keyboard**, **Auto-hide navigation** and **Notices**, and:
 
@@ -121,7 +121,7 @@ The photo frame's *arrangement*, meaning which widgets show and where, is arrang
 You choose which photos appear under *Settings > Photos:*
 
 - **Source filter**: which photo sources to use.
-- **Pinned photo**: show one fixed photo in place of the slideshow, for places you want to stay the same.
+- **Pinned photo**: show one fixed photo in place of the slideshow for places you want to stay the same.
 
 #### Going idle
 
@@ -129,7 +129,7 @@ You choose which photos appear under *Settings > Photos:*
 - Whether the tab is visible makes no difference, and a tab that is on screen with nobody using it still goes idle. That is the kiosk case: nobody is using the wall screen, so it shows its idle look.
 - **More > This screen > Idle now** makes the screen go idle at once.
 - A screen doesn't go idle when:
-  - Its editor is open, on the screen or from a phone.
+  - Its editor is open on the screen or from a phone.
   - A modal is open.
   - It is phone-sized. A phone never idles; it dims and locks itself.
 
@@ -169,10 +169,10 @@ Any touch, click or key press restarts the auto timer. Only a named screen, a tr
 
 - A header bar across the top:
   - The clock on the left.
-  - The weather on the right, with the current temperature and conditions.
+  - The weather on the right with the current temperature and conditions.
   - Both are compact and fit on one line.
 - Below that, a full-screen photo slideshow.
-  - It uses the photos tagged for the photo frame, with the same filter.
+  - It uses the photos tagged for the photo frame with the same filter.
   - It changes photos at the same interval.
 
 There is no calendar, chores, tasks, messages or widgets, only the time, the weather and the slideshow.
@@ -198,7 +198,7 @@ Babysitter mode is a cover screen with the household details a caregiver needs. 
 
 You fill it in under *Settings > Babysitter Info.* The sections are:
 
-- **Emergency contacts**: phone numbers for parents, grandparents, the doctor, the school, poison control and emergency services. Tap a number to call it, if the device can make calls.
+- **Emergency contacts**: phone numbers for parents, grandparents, the doctor, the school, poison control and emergency services. Tap a number to call it if the device can make calls.
 - **House info**: the WiFi name and password (with a QR code to join in one tap), door codes, security system codes, the garage code, the address and the nearest cross street.
 - **Per-child info**: allergies, medications and when to give them, bedtime, dietary restrictions and any special notes ("Sophie won't sleep without her bunny").
 - **House rules**: anything you want the caregiver to know, such as screen time, snacks or what to do in a given situation.
@@ -209,8 +209,8 @@ You fill it in under *Settings > Babysitter Info.* The sections are:
 You can mark any section as **sensitive** in *Settings > Babysitter Info.* A sensitive section still appears on the screen, but a parent PIN is needed to reveal it. Some places this helps:
 
 - Door codes you don't want on show if someone outside the family walks through.
-- The WiFi password, if lots of people get to see the babysitter screen.
-- A child's medical details, if you only want the caregiver to see them when they need them.
+- The WiFi password if lots of people get to see the babysitter screen.
+- A child's medical details if you only want the caregiver to see them when they need them.
 
 A sensitive section shows a placeholder ("Tap to reveal: parent PIN required") until someone unlocks it, and then it stays visible for that session.
 
@@ -238,14 +238,14 @@ While Babysitter Mode is on, the Babysitter Mode screen has a **Leave a note for
 - Prism only accepts notes while a parent has Babysitter Mode on. When it is turned off, the screen and the box go away and the server refuses new notes.
 - Posting needs no login or PIN, so anyone who can open `/babysitter` during that time can post. Prism accepts up to 10 notes an hour for the whole household.
 - The sitter can't read the Messages board, and only a parent can edit or delete a sitter's note.
-- With the authentication wall on, the note box only works on a trusted device, like the rest of `/babysitter`.
+- With the authentication wall on, the note box only works on a trusted device like the rest of `/babysitter`.
 
 #### Today's meals
 
 While Babysitter Mode is on, the Babysitter Mode screen shows a **Today's Meals** card with what the meal planner has for today. It lists each meal's name and whether it is breakfast, lunch, snack or dinner, in that order, and it is read-only. The screen covers every page while the mode is on, so a sitter on `/babysitter` sees it too.
 
-- It shows today only, by the household's time zone. Other days stay on the family's meal planner.
-- It shows only the name and the meal slot, and leaves out recipes, ingredients, descriptions and who cooked.
+- It shows today only by the household's time zone. Other days stay on the family's meal planner.
+- It shows only the name and the meal slot and leaves out recipes, ingredients, descriptions and who cooked.
 - When nothing is planned today, there is no card. When the mode is turned off, the server stops sending the card's data.
 - Changes to the plan appear within about five minutes.
 
@@ -253,7 +253,7 @@ While Babysitter Mode is on, the Babysitter Mode screen shows a **Today's Meals*
 
 Tap anywhere, enter a parent PIN on the keypad, and you are back on the dashboard.
 
-The public URL `/babysitter` has no exit as such, since it is just a web page. Close the tab.
+The public URL `/babysitter` has no exit as such since it is just a web page. Close the tab.
 
 #### Use cases
 
@@ -269,14 +269,14 @@ The public URL `/babysitter` has no exit as such, since it is just a web page. C
 These modes sit in layers. The dashboard is always running underneath, and whichever mode is on covers it.
 
 - Idle, the screen shows its idle look: the dashboard, quieter, a photo frame or the night sky.
-- Away mode shows the photo slideshow, clock and weather, with no widgets.
-- Babysitter mode shows the babysitter information full screen, with no slideshow.
+- Away mode shows the photo slideshow, clock and weather with no widgets.
+- Babysitter mode shows the babysitter information full screen with no slideshow.
 
 You turn Away mode and Babysitter mode on from **More > This screen**, where **Idle now** also makes the screen go idle at once. Away mode and babysitter mode need a PIN to leave before you can switch.
 
 ### Performance considerations
 
-The photo frame, the night sky, away mode and babysitter mode each load only when they are needed, and not every time the dashboard draws. In v1.0.4 the chain of imports that had pulled them into the root layout was cut, to keep the dashboard's first paint fast.
+The photo frame, the night sky, away mode and babysitter mode each load only when they are needed and not every time the dashboard draws. In v1.0.4 the chain of imports that had pulled them into the root layout was cut, to keep the dashboard's first paint fast.
 
 At the Reduced and Minimal performance levels (**Performance** in More > Edit layout > Screen > Advanced, set for each screen):
 
@@ -320,7 +320,7 @@ Check that the PIN belongs to someone with the **parent** role. A child's PIN ca
 
 #### Public /babysitter URL not loading
 
-Make sure at least one section is filled in under *Settings > Babysitter Info*, because an empty babysitter view has nothing to show. Also check that the device can reach the Prism host on your network.
+Make sure at least one section is filled in under *Settings > Babysitter Info* because an empty babysitter view has nothing to show. Also check that the device can reach the Prism host on your network.
 
 #### The photo frame stutters
 

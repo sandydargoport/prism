@@ -70,7 +70,7 @@ Each family member's wish list can sync both ways with a Microsoft To Do list. S
 
 This helps a family member who uses Microsoft To Do on their phone: they can add to their wish list from anywhere and the items show up in Prism.
 
-**Gift Ideas do NOT sync to MS To Do**, to keep them private. Private gift plans should never end up in a synced list the recipient might share.
+**Gift Ideas do NOT sync to MS To Do** to keep them private. Private gift plans should never end up in a synced list the recipient might share.
 
 ### Gift Ideas
 
@@ -123,11 +123,11 @@ Three months before Emma's birthday, her parents start adding ideas in Gift Idea
 
 #### Holiday season
 
-It works the same way with more people and more gifts. Keep track of ideas and what you have bought as you shop, and note a price on each idea as you go.
+It works the same way with more people and more gifts. Keep track of ideas and what you have bought as you shop and note a price on each idea as you go.
 
 #### Coordinating with extended family
 
-Pin Grandma's gift idea ("she mentioned wanting a new tea kettle") in your Gift Ideas. If relatives are coordinating Christmas, share it with them through Prism, and never by group text, where the recipient might catch sight of it.
+Pin Grandma's gift idea ("she mentioned wanting a new tea kettle") in your Gift Ideas. If relatives are coordinating Christmas, share it with them through Prism and never by group text, where the recipient might catch sight of it.
 
 #### Self-purchase
 
@@ -165,15 +165,15 @@ Claims are stored in the `claimed` flag. Look at the item's row in the database 
 
 #### Wish list sync to MS To Do creates duplicates
 
-This usually happens once, when a wish was created in both places before the first sync. Delete the duplicate and the deletion syncs across.
+This usually happens once when a wish was created in both places before the first sync. Delete the duplicate and the deletion syncs across.
 
 #### Cross-off undid itself when synced
 
-Microsoft To Do marked the matching task not done, and because the newest change wins, your cross-off was reversed. Cross it off again in Prism, or fix it in Microsoft To Do.
+Microsoft To Do marked the matching task not done, and because the newest change wins, your cross-off was reversed. Cross it off again in Prism or fix it in Microsoft To Do.
 
 #### Self-column showing in Gift Ideas
 
-You should never see a column for yourself in Gift Ideas, since that would break the privacy rule. If you do, file an issue and describe how your users are set up.
+You should never see a column for yourself in Gift Ideas since that would break the privacy rule. If you do, file an issue and describe how your users are set up.
 
 #### Bought a gift through Gift Ideas but the wish list still shows unclaimed
 
