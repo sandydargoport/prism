@@ -62,6 +62,11 @@ type Size = { width: number; height: number };
 
 /** What a screen that never reported its size is shown as. */
 const FALLBACK: Size = { width: 1920, height: 1080 };
+/**
+ * The same on a phone. The phone draws the whole screen at its own sharpness
+ * before shrinking it, and at 1920 × 1080 that is about 1 GB in Safari.
+ */
+const PHONE_FALLBACK: Size = { width: 1280, height: 800 };
 /** Common sizes, offered after the screens that show a dashboard. */
 const COMMON: Size[] = [
   { width: 1920, height: 1080 },
@@ -126,6 +131,12 @@ export function sizeChoices(dashboard: Pick<Layout, 'id' | 'isDefault'>, display
     })),
     ...sized.filter((d) => !shows(d)).map((d) => screen(d, 'other')),
   ];
+}
+
+/** The choice the editor opens at: a screen that shows the dashboard, or a common size with no such screen. */
+export function startChoice(choices: SizeChoice[], onPhone: boolean): string {
+  const { width, height } = onPhone ? PHONE_FALLBACK : FALLBACK;
+  return choices.find((c) => c.group === 'shows')?.key ?? `${width}x${height}`;
 }
 
 export function CanvasEditor(target: { screenId: string; startDashboardId?: string } | { dashboardId: string }) {
@@ -207,7 +218,7 @@ export function CanvasEditor(target: { screenId: string; startDashboardId?: stri
     () => (dashboard && displays ? sizeChoices(dashboard, displays) : []),
     [dashboard, displays],
   );
-  const firstChoice = choices.find((c) => c.group === 'shows')?.key ?? `${FALLBACK.width}x${FALLBACK.height}`;
+  const firstChoice = startChoice(choices, narrow);
   const picked = choices.find((c) => c.key === (choice ?? firstChoice));
   const size: Size = screen
     ? (screen.width && screen.height ? { width: screen.width, height: screen.height } : FALLBACK)

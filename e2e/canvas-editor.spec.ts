@@ -139,7 +139,8 @@ test.describe('canvas editor (#1265)', () => {
       const picture = await rect(page, '[data-remote-picture]');
       // The page's width less its 16px at each side.
       expect(Math.abs(picture.width - (390 - 32))).toBeLessThan(2);
-      expect(picture.width / picture.height).toBeCloseTo(1920 / 1080, 2);
+      // Smaller than on a laptop when no named screen shows it: a phone runs out of memory on a large one.
+      expect(picture.width / picture.height).toBeCloseTo(1280 / 800, 2);
       const panels = await rect(page, '[data-editor-panels]');
       expect(panels.top).toBeGreaterThanOrEqual(picture.bottom);
       expect(panels.right).toBeLessThanOrEqual(390);

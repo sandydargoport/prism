@@ -92,6 +92,8 @@ check('a whole-page move stays in the demo', true);
 await page.goto(`${base}/d/default-dashboard?edit=1`);
 const preview = page.frameLocator('[data-remote-frame]');
 check('the editor shows the dashboard', await preview.locator('[data-editor-widget]').first().waitFor({ timeout: 20_000 }).then(() => true, () => false));
+// A phone draws the whole preview at its own sharpness, and a wall-sized one ran an iPhone out of memory.
+if (phone) check('the preview is a size a phone can draw', await page.locator('iframe').evaluate((f) => f.contentWindow.innerWidth <= 1280));
 if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${browser.browserType().name()}-editor.png`) });
 check('only the page itself is counted, and not the preview', await preview.locator('script[data-cf-beacon]').count() === 0);
 await page.getByRole('button', { name: 'Done', exact: true }).first().click();

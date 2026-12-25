@@ -4,7 +4,7 @@
  * narrow as a phone shows the phone layout of cards, never the dashboard's
  * grid, so editing at its size leaves nothing to arrange (#1280).
  */
-import { sizeChoices } from '../CanvasEditor';
+import { sizeChoices, startChoice } from '../CanvasEditor';
 
 const home = { id: 'home', isDefault: true };
 const bus = { id: 'bus', isDefault: false };
@@ -33,5 +33,18 @@ describe('sizeChoices', () => {
     ]);
     expect(choices[0]).toMatchObject({ key: 'screen:kitchen', group: 'shows' });
     expect(choices.at(-1)).toMatchObject({ key: 'screen:hall', group: 'other' });
+  });
+});
+
+describe('startChoice', () => {
+  const hall = { id: 'hall', name: 'Hall', dashboardId: null, switches: [], width: 1920, height: 1080 };
+
+  it('with no screen to match, starts smaller on a phone, which runs out of memory drawing a large one', () => {
+    expect(startChoice(sizeChoices(home, []), false)).toBe('1920x1080');
+    expect(startChoice(sizeChoices(home, []), true)).toBe('1280x800');
+  });
+
+  it('starts at the screen that shows the dashboard, on a phone too', () => {
+    expect(startChoice(sizeChoices(home, [hall]), true)).toBe('screen:hall');
   });
 });
