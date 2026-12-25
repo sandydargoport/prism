@@ -7,8 +7,8 @@
 
 <h1 align="center">Prism</h1>
 
-<p align="center"><b>Your family's day, on the wall.</b><br>
-A family wall calendar and dashboard you host yourself, for calendars, chores, meals and shopping. No subscription, no account. Your data stays in your house.</p>
+<p align="center"><b>Your family's day on the wall.</b><br>
+A family wall calendar and dashboard you host yourself for calendars, chores, meals and shopping. No subscription and no account. Your data stays in your house.</p>
 
 <p align="center">
   <a href="https://sandydargoport.github.io/prism/">Website</a> ·
@@ -26,14 +26,14 @@ A family wall calendar and dashboard you host yourself, for calendars, chores, m
   <a href="LICENSE"><img alt="License: PolyForm Noncommercial" src="https://img.shields.io/badge/license-PolyForm_NC_1.0-ff7d68?style=flat-square"></a>
 </p>
 
-<p align="center"><sub>Wall, tablet and phone · Raspberry Pi 4 or newer · English and German · PIN sign-in, no accounts · one anonymous update check, off with one switch</sub></p>
+<p align="center"><sub>Wall, tablet and phone · Raspberry Pi 4 or newer · English and German · PIN sign-in with no accounts · one anonymous update check you can switch off</sub></p>
 
 ## One day, five people
 
-Tap **Split**, and one crowded day becomes a column for each person, in their own color.
+Tap **Split** and one crowded day becomes a column for each person in their own color.
 
 <p align="center">
-  <a href="https://sandydargoport.github.io/prism/"><img src="docs/demos/front/split.jpg" width="900" alt="One day in Prism's calendar, split into five columns: the family, Alex, Jordan, Emma and Sophie, each in their own color"></a>
+  <a href="https://sandydargoport.github.io/prism/"><img src="docs/demos/front/split.jpg" width="900" alt="One day in Prism's calendar split into five columns: the family, Alex, Jordan, Emma and Sophie, each in their own color"></a>
 </p>
 
 <table>
@@ -41,23 +41,23 @@ Tap **Split**, and one crowded day becomes a column for each person, in their ow
     <td width="50%" valign="top">
       <img src="docs/assets/readme/emma.svg" alt="Emma">
       <p>empties the dishwasher, taps it done on the wall and gets points toward her allowance.</p>
-      <a href="https://sandydargoport.github.io/prism/#emma"><img src="docs/demos/front/chores.jpg" alt="The Chores page, with each person's chores in a list of their own"></a>
+      <a href="https://sandydargoport.github.io/prism/#emma"><img src="docs/demos/front/chores.jpg" alt="The Chores page with each person's chores in a list of their own"></a>
     </td>
     <td width="50%" valign="top">
       <img src="docs/assets/readme/alex.svg" alt="Alex">
       <p>picks spaghetti for dinner and sends its ingredients to the grocery list.</p>
-      <a href="https://sandydargoport.github.io/prism/#alex"><img src="docs/demos/front/recipe.jpg" alt="A spaghetti recipe, with a button that adds its ingredients to a shopping list"></a>
+      <a href="https://sandydargoport.github.io/prism/#alex"><img src="docs/demos/front/recipe.jpg" alt="A spaghetti recipe with a button that adds its ingredients to a shopping list"></a>
     </td>
   </tr>
   <tr>
     <td width="50%" valign="top">
       <img src="docs/assets/readme/sophie.svg" alt="Sophie">
       <p>doesn't read the whole calendar. She looks for yellow.</p>
-      <a href="https://sandydargoport.github.io/prism/#sophie"><img src="docs/demos/front/sophie.jpg" alt="The week in Prism's calendar, one color per person"></a>
+      <a href="https://sandydargoport.github.io/prism/#sophie"><img src="docs/demos/front/sophie.jpg" alt="The week in Prism's calendar with one color per person"></a>
     </td>
     <td width="50%" valign="top">
       <img src="docs/assets/readme/jordan.svg" alt="Jordan">
-      <p>checks off the last thing at the hardware store, and gets a very small parade.</p>
+      <p>checks off the last thing at the hardware store and gets a very small parade.</p>
       <a href="https://sandydargoport.github.io/prism/#jordan"><img src="docs/demos/front/cart.jpg" alt="A finished shopping list: a small cart rolls past with confetti"></a>
     </td>
   </tr>
@@ -70,11 +70,11 @@ Tap **Split**, and one crowded day becomes a column for each person, in their ow
 <table>
   <tr>
     <td width="78%" valign="top"><a href="https://sandydargoport.github.io/prism/#everyone"><img src="docs/demos/front/wall.jpg" alt="Prism on a wall display: the family's day in five colored columns, tonight's dinner and the kids' points"></a></td>
-    <td width="22%" valign="top"><img src="docs/demos/front/phone.jpg" alt="The same calendar on a phone, as a list of what is coming up"></td>
+    <td width="22%" valign="top"><img src="docs/demos/front/phone.jpg" alt="The same calendar on a phone as a list of what is coming up"></td>
   </tr>
 </table>
 
-A screen in the kitchen shows what is on today, and turns into a photo frame when nobody is using it. Everyone in the house gets the same calendar, chores and lists on their phone, installed as an app.
+A screen in the kitchen shows what is on today and turns into a photo frame when nobody is using it. Everyone in the house can install the app on their phone and get the same calendar, chores and lists.
 
 ## What it replaces
 
@@ -82,15 +82,15 @@ A screen in the kitchen shows what is on today, and turns into a photo frame whe
 |---|---|
 | A paid wall-calendar subscription | Google, iCloud and iCal calendars on a screen you already own |
 | A chore chart app | Chores and reminders with points that add up to goals |
-| A shopping list app | Shared lists grouped by category, a barcode scanner, and a push to your Kroger-family store cart |
-| A digital photo frame | Your OneDrive or uploaded photos behind the day, and a photo slideshow when idle |
+| A shopping list app | Shared lists grouped by category, a barcode scanner and a push to your Kroger-family store cart |
+| A digital photo frame | Your OneDrive or uploaded photos behind the day and a photo slideshow when idle |
 
 ## Quick start
 
 <details id="home-assistant-add-on">
 <summary><b>Home Assistant add-on</b> (no terminal)</summary>
 
-In Home Assistant, go to **Settings → Add-ons → Add-on store**, open the **⋮** menu in the top right, choose **Repositories**, and paste:
+In Home Assistant, go to **Settings → Add-ons → Add-on store**, open the **⋮** menu in the top right, choose **Repositories** and paste:
 
 ```
 https://github.com/sandydargoport/prism
@@ -132,9 +132,9 @@ The [install guide](https://sandydargoport.github.io/prism/getting-started/insta
 
 - **What does it cost?** Nothing. There is no paid tier and you never make an account.
 - **What is the licence?** Prism is free for personal and non-commercial use under the [PolyForm Noncommercial 1.0.0](LICENSE) licence. You can run it, change it and share it; you cannot sell it or run it as a paid service.
-- **Where does the data live?** It lives on your own machine, in a Postgres database next to the app. You can export it from **Settings → Backup**.
-- **What does it contact?** It talks to the services you switch on (calendars, photos, weather, grocery) and makes one anonymous update check a week, which you can turn off. The [telemetry page](https://sandydargoport.github.io/prism/features/TELEMETRY/) lists exactly what that check sends.
-- **What if the project stops?** Your install keeps working, because it does not depend on any server of ours.
+- **Where does the data live?** It lives on your own machine in a Postgres database next to the app. You can export it from **Settings → Backup**.
+- **What does it contact?** It talks to the services you switch on (calendars, photos, weather, grocery) and makes one anonymous update check a week that you can turn off. The [telemetry page](https://sandydargoport.github.io/prism/features/TELEMETRY/) lists exactly what that check sends.
+- **What if the project stops?** Your install keeps working because it does not depend on any server of ours.
 - **What screen do I need?** Anything with a web browser will do: a TV or monitor on the wall, a tablet or a phone.
 
 ## Documentation
@@ -146,11 +146,11 @@ The [install guide](https://sandydargoport.github.io/prism/getting-started/insta
 
 ## Behind the project
 
-Prism started as one family's wall display. It connects to the calendars and apps the family already used, and it costs nothing per month.
+Prism started as one family's wall display. It connects to the calendars and apps the family already used and costs nothing per month.
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start. Ideas and questions go to [Discussions](https://github.com/sandydargoport/prism/discussions), and security problems are covered in [SECURITY.md](SECURITY.md).
+Bug reports, ideas and pull requests are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how to start. Ideas and questions go to [Discussions](https://github.com/sandydargoport/prism/discussions). Security problems are covered in [SECURITY.md](SECURITY.md).
 
 <sub>[![Test Install](https://github.com/sandydargoport/prism/actions/workflows/test-install.yml/badge.svg)](https://github.com/sandydargoport/prism/actions/workflows/test-install.yml)</sub>
 

@@ -43,7 +43,7 @@ test('every page counts its visit once, sets no cookie, and says so', async ({ p
   for (const path of ['/', '/getting-started/install/', '/features/CHORES/']) {
     await page.goto(path);
     await expect(page.locator('script[data-cf-beacon*="token"]')).toHaveCount(1);
-    await expect(page.locator('.md-footer')).toContainText('This site counts visits, without cookies.');
+    await expect(page.locator('.md-footer')).toContainText('This site counts visits without cookies.');
   }
   expect(await context.cookies()).toEqual([]);
 });
