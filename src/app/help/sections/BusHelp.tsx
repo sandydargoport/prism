@@ -3,10 +3,8 @@ import { H2, P, Li, Ul, Go } from './prims';
 export function BusHelp() {
   return (
     <>
-      <P>Track school-bus arrival times from FirstView email alerts and show them on the dashboard.</P>
+      <P>See the school bus move on a map, with the time it will reach your stop.</P>
       <Ul>
-        <Li><strong>Connect Gmail</strong>: In <Go>Settings &gt; Bus Tracking</Go>, connect the Gmail account that receives FirstView emails (optionally set a Gmail label to narrow the search)</Li>
-        <Li><strong>Discover routes</strong>: Prism scans for FirstView emails and creates the routes it finds, each with its stop</Li>
         <Li><strong>Bus Tracker widget</strong>: Add the Bus Tracker widget to a dashboard to see predicted arrival times</Li>
         <Li><strong>When to leave</strong>: Give a route its <strong>Minutes to walk to the stop</strong> in <Go>Settings &gt; Bus Tracking</Go>, and the Now &amp; Next widget adds a <strong>Leave</strong> line with how long until you should go (&quot;in 5 min&quot;, or &quot;now&quot;)</Li>
       </Ul>
@@ -17,6 +15,12 @@ export function BusHelp() {
         <Li><strong>Camera and map style</strong>: In <Go>Settings &gt; Bus Tracking &gt; Live Tracking</Go>, choose whether the map follows the bus or shows the whole route</Li>
         <Li><strong>Trip history</strong>: Each finished trip is kept as a one-line summary; set how long history is kept under <strong>Keep history</strong></Li>
         <Li><strong>Arrival time accuracy</strong>: Shows how far off the predicted arrival time typically was at 20, 15, 10, 5 and 2 minutes out</Li>
+      </Ul>
+      <H2>FirstView Emails</H2>
+      <P>If your district uses FirstView, Prism can read its arrival emails in Gmail instead, with no program to run. The widget then shows the arrival time and no map.</P>
+      <Ul>
+        <Li><strong>Connect Gmail</strong>: In <Go>Settings &gt; Bus Tracking</Go>, connect the Gmail account that receives FirstView emails (optionally set a Gmail label to narrow the search)</Li>
+        <Li><strong>Discover routes</strong>: Prism scans for FirstView emails and creates the routes it finds, each with its stop</Li>
       </Ul>
     </>
   );
