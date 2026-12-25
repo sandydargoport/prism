@@ -17,6 +17,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { QuickPinModal, type QuickPinMember } from '@/components/auth';
 import { useAuth } from '@/components/providers';
 import { PairAtSignIn } from '@/components/displays/PairAtSignIn';
+import { CookiesBlockedNotice } from '@/components/auth/CookiesBlockedNotice';
 import { safeNextPath } from '@/lib/auth/safeNextPath';
 
 function LoginPageInner() {
@@ -40,6 +41,7 @@ function LoginPageInner() {
       <div className="text-center">
         <h1 className="text-2xl font-semibold">Prism</h1>
         <p className="mt-2 text-muted-foreground">Sign in to continue</p>
+        <CookiesBlockedNotice className="mt-4 max-w-sm rounded-lg border border-destructive/40 bg-destructive/10 px-3 py-2 text-xs leading-snug text-destructive" />
       </div>
 
       <QuickPinModal

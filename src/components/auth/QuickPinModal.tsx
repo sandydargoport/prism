@@ -34,6 +34,7 @@ import { detectBrowserTimezone } from '@/lib/hooks/useTimezone';
 import { useResetOn } from '@/lib/hooks/useResetOn';
 import { NumberPad } from './NumberPad';
 import { PinDisplay } from './PinDisplay';
+import { CookiesBlockedNotice } from './CookiesBlockedNotice';
 
 /**
  * FAMILY MEMBER TYPE
@@ -284,6 +285,8 @@ export function QuickPinModal({
             <X className="h-4 w-4" />
           </Button>
         </div>
+
+        <CookiesBlockedNotice />
 
         {/* Content — CSS grid stacking: both views share one cell so card never resizes */}
         <div className="grid">
