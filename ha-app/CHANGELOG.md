@@ -4,6 +4,12 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.38.1] – 2026-12-25
+
+### Fixed
+- **Nobody is listed twice in the calendar.** On a new install, two screens opening at the same moment could each create everyone's calendar group, so every name showed twice for good. Updating removes the extra ones and keeps every calendar.
+- **A browser that blocks cookies is told so.** A PIN was accepted and then asked for again with no explanation. The sign-in page and PIN prompts now say that cookies are blocked. Thanks @Aarpit688 for the fix. (#1641)
+
 ## [1.38.0] – 2026-12-25
 
 ### Added
