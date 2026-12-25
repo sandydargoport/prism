@@ -94,7 +94,7 @@ Under When idle > **Advanced**, after when night is, the photo frame's motion:
 
 - **Transition effect** and **Change every**: which effect to use, and the shortest gap between changes. It is a minimum because a new rotation never starts before the last one has finished, so a long effect sets its own pace.
 - **Show at least** and **at most**: the fewest and most widgets on screen at once. By default about two thirds of the layout shows, within those limits.
-- **Outlines on the photo frame**: off removes the border around each widget. Lines inside a widget are left alone.
+- **Outlines on the photo frame**: draws a border around each widget. Off unless you turn it on. Lines inside a widget are left alone.
 - **Transition length**: Brisk, Normal, Slow or Very slow. It scales every effect at once.
 - **Carbonation**, **Keep text clear of the waterline**, **Surface wobble**: for fill and drain only. Keep text clear of the waterline decides whether the water surface passes over the top line of a widget's text or over the empty space above it. Some people like seeing the water cover the content and others see it as a fault, so it is left as a switch.
 - **Drift**: on or off, on by default.

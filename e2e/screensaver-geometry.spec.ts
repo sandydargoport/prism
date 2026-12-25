@@ -1446,7 +1446,7 @@ test.describe('screensaver widget outlines', () => {
   }
 
   test('a widget about to burst sets its outline down first, with outlines shown', async ({ page }) => {
-    // Outlines on is the default, and it was the case that broke: the outline
+    // Outlines on is the case that broke: the outline
     // colour is a Tailwind utility in a cascade layer, and an unlayered
     // !important rule loses to it, so the outline stayed through the wind-up
     // and vanished all at once at the burst.
@@ -1473,7 +1473,7 @@ test.describe('screensaver widget outlines', () => {
   });
 
   test('a widget with Outline set to None has no outline, with outlines shown', async ({ page }) => {
-    // Outlines on is the default and the hard case: their colour is a Tailwind
+    // Outlines on is the hard case: their colour is a Tailwind
     // !important utility in a cascade layer, which beats any unlayered rule.
     await page.addInitScript(() => {
       localStorage.setItem('prism-screensaver-outlines', 'on');

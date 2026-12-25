@@ -17,13 +17,13 @@ beforeEach(() => {
 });
 
 describe('Hide widget outlines', () => {
-  it('is offered in the screensaver panel with no transition effect, and hides outlines', () => {
+  it('is offered in the screensaver panel with no transition effect, and is on until someone wants outlines', () => {
     render(<ScreensaverSettingsPanel open onClose={() => {}} />);
     const toggle = screen.getByRole('checkbox', { name: /hide widget outlines/i }) as HTMLInputElement;
-    expect(toggle.checked).toBe(false);
-    fireEvent.click(toggle);
-    expect(localStorage.getItem('prism-screensaver-outlines')).toBe('off');
     expect(toggle.checked).toBe(true);
+    fireEvent.click(toggle);
+    expect(localStorage.getItem('prism-screensaver-outlines')).toBe('on');
+    expect(toggle.checked).toBe(false);
   });
 });
 

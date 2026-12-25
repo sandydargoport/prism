@@ -7,6 +7,11 @@ All notable changes to Prism are documented in this file.
 ### Added
 - **Other ports for https.** When another program already uses port 80 or 443, set `HTTP_PORT` and `HTTPS_PORT` in `.env`. The defaults are unchanged.
 
+### Changed
+- **No outlines on the photo frame and night sky** unless you turn them on, in **More > Edit layout > Screen**, under **Advanced**. A screen where someone already chose keeps its choice.
+- **New installs hide the empty hours in the Day and Week views.** Auto-fit keeps an hour either side of what is on the calendar. Existing installs keep all 24 hours; switch in **Manage calendars > Calendar Hours**. Auto-fit now also counts chores, tasks and meals with a time, which it could hide before.
+- The demo family has a full week.
+
 ## [1.37.1] – 2026-12-25
 
 ### Fixed
