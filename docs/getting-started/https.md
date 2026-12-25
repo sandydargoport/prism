@@ -36,7 +36,7 @@ A reverse proxy is a small web server that sits in front of Prism and handles ht
 
 Then add a record to your home network's DNS (usually in the router, or in Pi-hole or AdGuard) that points a name such as `prism.example.com` at the server, and open Prism at `https://prism.example.com`.
 
-Prism's own Compose file already puts Nginx in front with TLS on port 443 (see [Install](install.md#https-nginx-certificate-prerequisite-linux-wsl)). With the self-signed certificate from that guide, though, every device shows a warning until you install the certificate on it and trust it. The options above save you that step on each device.
+Prism's own Compose file already puts Nginx in front with TLS on port 443 (see [Install](install.md#the-https-address)). With the self-signed certificate the installer makes, though, every device shows a warning until you install the certificate on it and trust it. The options above save you that step on each device.
 
 ## Home Assistant add-on
 
