@@ -40,6 +40,8 @@ const phone = name === 'webkit';
 const browser = await { chromium, firefox, webkit }[name].launch({ executablePath: process.env.CHROME || undefined });
 const context = await browser.newContext(phone ? devices['iPhone 13'] : { viewport: { width: 1440, height: 810 } });
 const page = await context.newPage();
+let moves = 0;
+page.on('framenavigated', () => { moves++; });
 const problems = [];
 const check = (name, ok) => { console.log(ok ? 'ok  ' : 'FAIL', name); if (!ok) problems.push(name); };
 context.on('request', (r) => { if (/cloudflareinsights/.test(r.url())) check('the test run was counted as a visit', false); });
@@ -47,7 +49,13 @@ context.on('request', (r) => { if (/cloudflareinsights/.test(r.url())) check('th
 page.on('pageerror', (e) => { if (!/due to access control checks/.test(e.message)) check(`page error: ${e.message}`, false); });
 context.on('response', (r) => {
   const u = new URL(r.url());
-  if (u.origin === origin && r.status() >= 400 && !(missing && u.pathname === `${BASE}/nope`)) check(`${r.status()} ${u.pathname}`, false);
+  if (u.origin !== origin || r.status() < 400 || (missing && u.pathname === `${BASE}/nope`)) return;
+  const wrong = `${r.status()} ${u.pathname}`;
+  if (name !== 'firefox') { check(wrong, false); return; }
+  // Firefox sends a request past the worker when the page asking is being
+  // left. It is only a problem if that page is still there afterwards.
+  const at = moves;
+  setTimeout(() => { if (moves === at) check(wrong, false); else console.log('left', wrong); }, 1500);
 });
 const has = (text) => page.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: 20_000 }).then(() => true, () => false);
 const api = (method, url, body) => page.evaluate(async ([m, u, b]) => {
