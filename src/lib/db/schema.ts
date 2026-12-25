@@ -77,6 +77,9 @@ export const calendarGroups = pgTable('calendar_groups', {
   updatedAt: timestamp('updated_at').defaultNow().notNull(),
 }, (table) => ({
   typeIdx: index('calendar_groups_type_idx').on(table.type),
+  // One group per person and one Family, however many requests create them at once.
+  userUnique: uniqueIndex('calendar_groups_user_unique').on(table.userId).where(sql`type = 'user'`),
+  familyUnique: uniqueIndex('calendar_groups_family_unique').on(table.type).where(sql`type = 'family'`),
 }));
 
 

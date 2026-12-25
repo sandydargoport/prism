@@ -33,22 +33,16 @@ export interface ChoreCardData {
 
 interface ChoreGroupCardProps {
   chore: ChoreCardData;
-  assignedUser: { id: string; name: string } | null;
-  allChores: ChoreCardData[];
   onComplete: () => Promise<boolean>;
   onEdit: () => void;
   onDelete: () => void;
-  setCelebratingUser: (user: { id: string; name: string } | null) => void;
 }
 
 export function ChoreGroupCard({
   chore,
-  assignedUser,
-  allChores,
   onComplete,
   onEdit,
   onDelete,
-  setCelebratingUser,
 }: ChoreGroupCardProps) {
   // nextDue is a date column (YYYY-MM-DD): read it as a local date, never as
   // UTC midnight, which is the previous evening west of UTC.
@@ -77,20 +71,7 @@ export function ChoreGroupCard({
           ? 'border-destructive/50 bg-destructive/10'
           : 'border-border'
       )}
-      onClick={async () => {
-        const success = await onComplete();
-        if (success && assignedUser) {
-          const otherChores = allChores.filter((c) => c.id !== chore.id);
-          const allOthersCompleted = otherChores.every(
-            (c) =>
-              c.lastCompleted &&
-              new Date(c.lastCompleted) > new Date(Date.now() - 24 * 60 * 60 * 1000)
-          );
-          if (allOthersCompleted && !isCompletedToday) {
-            setCelebratingUser({ id: assignedUser.id, name: assignedUser.name });
-          }
-        }
-      }}
+      onClick={() => void onComplete()}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex-1 min-w-0">

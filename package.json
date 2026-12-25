@@ -1,6 +1,6 @@
 {
   "name": "prism",
-  "version": "1.37.1",
+  "version": "1.38.0",
   "description": "Prism - Your family's digital home. An open-source family dashboard for calendars, tasks, chores, and more.",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
@@ -50,6 +50,7 @@
     "db:clear": "tsx src/lib/db/clear.ts",
     "db:bundle": "esbuild src/lib/db/seed.ts src/lib/db/clear.ts --bundle --platform=node --target=node20 --format=cjs --outdir=dist/db --out-extension:.js=.cjs --external:bcrypt",
     "screenshots:capture": "tsx scripts/capture-screenshots.ts",
+    "screenshots:front": "tsx scripts/capture-front-page.ts",
     "docker:build": "docker-compose build",
     "docker:up": "docker-compose up -d",
     "docker:down": "docker-compose down",

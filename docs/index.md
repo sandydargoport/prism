@@ -1,5 +1,6 @@
 ---
 title: Prism, a family wall calendar and dashboard you host yourself
+description: A free family calendar for a screen on your wall. It gives each person their own color, and runs on a machine in your house.
 template: home.html
 hide:
   - navigation

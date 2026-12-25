@@ -129,6 +129,13 @@ describe('the screenshot run uses all of the above', () => {
     expect(read('src/lib/services/bus-arrival-predictor.ts')).toMatch(/const now = serverNow\(\);/);
   });
 
+  it('counts points and goals in the fixed week, so the shots do not show empty bars', () => {
+    expect(read('src/app/api/points/route.ts')).toMatch(/currentPeriodStarts\(serverNow\(\)/);
+    expect(read('src/app/api/goals/route.ts')).toMatch(/const now = serverNow\(\);/);
+    // A chore ticked while recording has to land in that week too.
+    expect(read('src/lib/services/choreCompletion.ts')).toMatch(/const now = serverNow\(\);/);
+  });
+
   it('draws the fixed moment\'s weather', () => {
     expect(read('scripts/capture-screenshots.ts')).toMatch(/route\('\*\*\/api\/weather\*\*'[\s\S]*freezeWeather\(/);
   });
@@ -154,5 +161,21 @@ describe('dashboard screenshots without the side rail and top bar', () => {
     // Measured on screen: the rail off the left edge, the top bar collapsed.
     expect(script).toMatch(/querySelector\('aside'\)\?\.getBoundingClientRect\(\)/);
     expect(script).toMatch(/rail\.right <= 1\) && \(!bar \|\| bar\.height <= 1\)/);
+  });
+});
+
+describe('the staged dashboards idle as a new install does', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('node:fs') as typeof import('node:fs');
+  const script = fs.readFileSync(require.resolve('../../../scripts/capture-screenshots.ts'), 'utf8');
+
+  it("sets the screen's day, not the dashboard's old idle background, which nothing reads", () => {
+    expect(script).toMatch(/setSetting\(HOUSEHOLD_DAY_SETTING, DEFAULT_SCREEN_DAY\)/);
+    expect(script).not.toMatch(/idleBackground/);
+  });
+
+  it('fails when the photo frame opens instead, or a calendar group is listed twice', () => {
+    expect(script).toMatch(/locator\('\[data-screensaver\]'\)\.count\(\)/);
+    expect(script).toMatch(/await checkCalendarGroups\(/);
   });
 });

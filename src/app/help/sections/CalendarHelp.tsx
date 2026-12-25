@@ -54,7 +54,7 @@ export function CalendarHelp({ isMobile }: { isMobile: boolean }) {
           <P>Turn on <strong>Notes column</strong> in the View menu to show a notes panel alongside Day or List views. Notes are day-tied, shared across the family, and support formatting shortcuts: Ctrl+B bold, Ctrl+I italic, Ctrl+U underline, Ctrl+Shift+S strikethrough, Ctrl+Shift+L bullet list. Type &quot;- &quot; at the start of a line to auto-convert to a bullet.</P>
 
           <H2>Hidden Hours</H2>
-          <P>Hide a time range from day and week views (e.g., midnight to 6 AM). The remaining hours auto-resize to fill the available space. Set the range in <strong>Manage calendars</strong> (Calendar Hours), and toggle visibility with the clock button in calendar views.</P>
+          <P>Hide a time range from day and week views (e.g., midnight to 6 AM). The remaining hours auto-resize to fill the available space. <strong>Auto-fit</strong> hides the empty hours before and after what is on the calendar, and is how a new install starts. Set the range in <strong>Manage calendars</strong> (Calendar Hours), and toggle visibility with the clock button in calendar views.</P>
         </>
       )}
 

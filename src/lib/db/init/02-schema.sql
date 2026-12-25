@@ -1397,6 +1397,20 @@ CREATE INDEX IF NOT EXISTS calendar_groups_type_idx ON public.calendar_groups US
 
 
 --
+-- Name: calendar_groups_user_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_groups_user_unique ON public.calendar_groups USING btree (user_id) WHERE type = 'user';
+
+
+--
+-- Name: calendar_groups_family_unique; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX IF NOT EXISTS calendar_groups_family_unique ON public.calendar_groups USING btree (type) WHERE type = 'family';
+
+
+--
 -- Name: calendar_notes_date_idx; Type: INDEX; Schema: public; Owner: -
 --
 

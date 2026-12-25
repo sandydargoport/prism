@@ -4,25 +4,12 @@ import { useEffect, useCallback, useMemo } from 'react';
 import { parseStored, readStored, useHydrated, useStoredString, writeStored } from './useStoredValue';
 import type { CalendarEvent } from '@/types/calendar';
 import { sharedGet } from '@/lib/utils/sharedGet';
+import { HIDDEN_HOURS_SETTING_KEY, type HiddenHoursSettings } from '@/lib/calendar/hiddenHours';
 
 // localStorage key doubles as a fast-paint cache AND the migration source for
 // installs that stored hidden-hours locally before it moved to the database.
 const CACHE_KEY = 'prism:calendar-hidden-hours';
-// Database settings key (persists across updates + shared across devices).
-const SETTING_KEY = 'calendarHiddenHours';
-
-export interface HiddenHoursSettings {
-  /** Mode for hour filtering */
-  mode: 'manual' | 'auto-fit';
-  /** Starting hour to hide (0-23) */
-  startHour: number;
-  /** Ending hour to hide (0-23, exclusive) */
-  endHour: number;
-  /** Auto-fit buffer in hours to add around visible events */
-  bufferHours: number;
-  /** Whether the time block is currently hidden */
-  enabled: boolean;
-}
+const SETTING_KEY = HIDDEN_HOURS_SETTING_KEY;
 
 const DEFAULT_SETTINGS: HiddenHoursSettings = {
   mode: 'manual',
@@ -53,12 +40,14 @@ const clampHour = (hour: number) => Math.min(23, Math.max(0, hour));
 
 /**
  * The hours a day or week view shows, given the hidden-hours settings and, for
- * auto-fit, the events in view. Also what dims an idle screen (see idleDim).
+ * auto-fit, the events in view and `itemHours`, the hours of the meals, chores
+ * and tasks drawn with them, so auto-fit never hides one. Also what dims an idle screen (see idleDim).
  */
 export function visibleHours(
   settings: HiddenHoursSettings,
   events?: CalendarEvent[],
   range?: { from: Date; to: Date },
+  itemHours: number[] = [],
 ): number[] {
   const allHours = Array.from({ length: 24 }, (_, i) => i);
   if (!settings.enabled) {
@@ -79,7 +68,7 @@ export function visibleHours(
       !event.allDay && event.endTime > range.from && event.startTime < range.to
     );
 
-    if (timedEvents.length === 0) {
+    if (timedEvents.length === 0 && itemHours.length === 0) {
       return allHours.filter((hour) => hour >= 8 && hour <= 18);
     }
 
@@ -102,6 +91,11 @@ export function visibleHours(
 
       minHour = Math.min(minHour, startHour);
       maxHour = Math.max(maxHour, endHour);
+    }
+
+    for (const hour of itemHours) {
+      minHour = Math.min(minHour, hour);
+      maxHour = Math.max(maxHour, hour);
     }
 
     minHour = clampHour(minHour - settings.bufferHours);
@@ -186,7 +180,8 @@ export function useHiddenHours() {
   }, [setSettings]);
 
   const getVisibleHours = useCallback(
-    (events?: CalendarEvent[], range?: { from: Date; to: Date }): number[] => visibleHours(settings, events, range),
+    (events?: CalendarEvent[], range?: { from: Date; to: Date }, itemHours?: number[]): number[] =>
+      visibleHours(settings, events, range, itemHours),
     [settings],
   );
 

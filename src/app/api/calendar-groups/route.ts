@@ -175,8 +175,10 @@ async function seedDefaultGroups() {
     });
   }
 
+  // Two first requests at once both find the groups missing. The unique indexes
+  // (one group per person, one Family) make the second insert add nothing.
   if (newGroups.length > 0) {
-    await db.insert(calendarGroups).values(newGroups);
+    await db.insert(calendarGroups).values(newGroups).onConflictDoNothing();
   }
 
   // Migrate ungrouped sources using a Map for O(1) lookups

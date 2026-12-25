@@ -4,6 +4,23 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.38.0] – 2026-12-25
+
+### Added
+- **Other ports for https.** When another program already uses port 80 or 443, set `HTTP_PORT` and `HTTPS_PORT` in `.env`. The defaults are unchanged.
+
+### Changed
+- **No outlines on the photo frame and night sky** unless you turn them on, in **More > Edit layout > Screen**, under **Advanced**. A screen where someone already chose keeps its choice.
+- **New installs hide the empty hours in the Day and Week views.** Auto-fit keeps an hour either side of what is on the calendar. Existing installs keep all 24 hours; switch in **Manage calendars > Calendar Hours**. In the Day view, Auto-fit now also counts chores, tasks and meals with a time, which it could hide before.
+- The demo family has a full week.
+
+### Fixed
+- On a new install, **Split** in the calendar's Day view could show only the Family events the first time the calendar opened. Everyone's events are there now.
+- **The plane flies for your own last chore.** Ticking the last of your chores due today on the Chores page now plays it. It used to play only under **Manage**, grouped by person, and waited for every chore in your column, even one due another day.
+- On the photo frame and night sky, the calendar's Agenda no longer has a white bar behind today's heading in light mode.
+- On the photo frame and night sky, colours that carry meaning are back: goal progress bars, people's dots and avatars, travel dots, calendar event marks and the shopping progress bar.
+- Amounts on the shopping list, such as "2 loaves", are readable in light mode on a Glass widget over a photo.
+
 ## [1.37.1] – 2026-12-25
 
 ### Fixed

@@ -129,11 +129,19 @@ export function DayViewSideBySide({
       ? `${formatDisplayTime(event.startTime, timeFormat, {}, displayTimezone)} ${event.title}`
       : event.title;
 
+  // Meals, chores and tasks with a time sit on the grid too, in Cards.
+  const dayItems = cards ? bucketsByDate?.get(format(currentDate, 'yyyy-MM-dd')) : undefined;
+  const itemHours = dayItems
+    ? [...dayItems.meals.map(getMealTime), ...dayItems.chores.map(getChoreTime), ...dayItems.tasks.map(getTaskTime)]
+      .filter((time) => !!time)
+      .map((time) => Number(time!.slice(0, 2)))
+    : [];
+
   const hours = getVisibleHours(timedEvents.map((event) => ({
     ...event,
     startTime: toDisplayDate(event.startTime, displayTimezone),
     endTime: toDisplayDate(event.endTime, displayTimezone),
-  })), { from: dayStart, to: addDays(dayStart, 1) });
+  })), { from: dayStart, to: addDays(dayStart, 1) }, itemHours);
 
   // If there are no calendar groups configured or merged view is on, show all events in a single column
   const showAllInOne = calendarGroups.length === 0 || mergedView;

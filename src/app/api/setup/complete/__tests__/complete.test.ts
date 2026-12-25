@@ -151,6 +151,15 @@ describe('POST /api/setup/complete', () => {
       expect(NEW_INSTALL_HIDDEN_PAGES).toEqual(['/wishes', '/travel', '/weekend']);
     });
 
+    it('fits day and week views to the hours in use, and never overrides a choice already made', async () => {
+      await POST();
+      expect(insertedSetting('calendarHiddenHours')?.value).toMatchObject({ mode: 'auto-fit', enabled: true, bufferHours: 1 });
+      inserted = [];
+      state.settings = { calendarHiddenHours: { mode: 'manual', enabled: false } };
+      await POST();
+      expect(insertedSetting('calendarHiddenHours')).toBeUndefined();
+    });
+
     it('turns on the bundled scenery, and never overrides a choice already made', async () => {
       await POST();
       expect(insertedSetting('wallpaperScenery')?.value).toBe(true);
@@ -185,6 +194,7 @@ describe('POST /api/setup/complete', () => {
       await POST();
       expect(insertedLayouts()).toEqual([]);
       expect(insertedSetting('hiddenPages')).toBeUndefined();
+      expect(insertedSetting('calendarHiddenHours')).toBeUndefined();
       expect(insertedSetting('wallpaperScenery')).toBeUndefined();
       expect(insertedSetting('security')).toBeUndefined();
       expect(updated).toEqual(['setupComplete']);

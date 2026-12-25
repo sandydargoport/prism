@@ -384,7 +384,7 @@ function ChoreItem({
           {/* Who it is for, in the pet's colour (#996). */}
           {chore.pet && (
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground" data-chore-pet={chore.pet.name}>
-              <span aria-hidden className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: chore.pet.color }} />
+              <span aria-hidden data-keep-bg className="inline-block h-2 w-2 rounded-full" style={{ backgroundColor: chore.pet.color }} />
               {chore.pet.name}
             </span>
           )}

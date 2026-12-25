@@ -39,7 +39,7 @@ function oldAlpha(card: number[], ink: number[], lMax: number) {
   return 0.6;
 }
 
-async function showPhoto(page: Page, file: string) {
+async function showPhoto(page: Page, file: string, widget = 'tasks') {
   await page.setViewportSize({ width: 1920, height: 1080 });
   expect((await page.request.post('/api/auth/login', { data: { userId: getSeededParentId(), pin: process.env.E2E_PIN || '1234' } })).ok()).toBe(true);
   await page.addInitScript(() => {
@@ -51,7 +51,7 @@ async function showPhoto(page: Page, file: string) {
   await page.route('**/api/photos/water-photo/file', (route) => route.fulfill({ path: path.join(SCENERY, file), contentType: 'image/webp' }));
   const layout = await (await page.request.post('/api/layouts', { data: {
     name: `Water ${Date.now()}`,
-    widgets: [{ i: 'tasks', x: 12, y: 8, w: 20, h: 16, backgroundColor: 'glass' }],
+    widgets: [{ i: widget, x: 12, y: 8, w: 20, h: 16, backgroundColor: 'glass' }],
   } })).json();
   await page.goto(`/d/${layout.slug}`);
   return () => page.request.delete(`/api/layouts/${layout.id}`);
@@ -60,6 +60,39 @@ async function showPhoto(page: Page, file: string) {
 test.describe('Photo look cards over each bundled photo (#1179)', () => {
   test.skip(!HAS_TEST_DB, 'needs the seeded test database');
   test.setTimeout(90_000);
+
+  // The card's inks turn light over a photo; the badge kept the light theme's
+  // dark one on a badge that had gone dark.
+  test('a shopping amount reads on its badge, in light mode', async ({ page }) => {
+    await page.addInitScript(() => localStorage.setItem('prism-theme', 'light'));
+    await page.route('**/api/shopping-lists*', (route) => route.fulfill({ json: { lists: [{ id: 'l1', name: 'Groceries', items: [
+      { id: 'i1', listId: 'l1', name: 'Bread', quantity: 2, unit: 'loaves', category: 'bakery', checked: false },
+    ] }] } }));
+    await page.route('**/api/shopping-items*', (route) => route.fulfill({ json: { items: [
+      { id: 'i1', listId: 'l1', name: 'Bread', quantity: 2, unit: 'loaves', category: 'bakery', checked: false },
+    ] } }));
+    const cleanup = await showPhoto(page, PHOTOS[0]!, 'shopping');
+    try {
+      await expect(page.locator('html')).toHaveAttribute('data-wallpaper', 'photo', { timeout: 60_000 });
+      const badge = page.locator('.widget-cell[data-widget="shopping"][data-fill="glass"]').getByText('2 loaves');
+      await expect(badge).toBeVisible({ timeout: 60_000 });
+      const look = await badge.evaluate((e) => {
+        const cs = getComputedStyle(e);
+        // The hover ink, read the same way through a throwaway element.
+        const probe = document.createElement('span');
+        probe.style.color = 'hsl(var(--accent-foreground))';
+        probe.style.backgroundColor = 'hsl(var(--accent))';
+        e.append(probe);
+        const p = getComputedStyle(probe);
+        const out = { ink: cs.color, bg: cs.backgroundColor, accentInk: p.color, accent: p.backgroundColor };
+        probe.remove();
+        return out;
+      });
+      const reads = (ink: string, bg: string) => ratio(lum(rgba(ink).rgb), lum(rgba(bg).rgb));
+      expect(reads(look.ink, look.bg), 'the amount on its badge').toBeGreaterThanOrEqual(4.5);
+      expect(reads(look.accentInk, look.accent), 'text on a highlighted row').toBeGreaterThanOrEqual(4.5);
+    } finally { await cleanup(); }
+  });
 
   for (const file of PHOTOS) {
     test(`a water card over ${file} is thinner than before and its text reads at 4.5:1`, async ({ page }) => {

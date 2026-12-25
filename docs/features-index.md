@@ -58,7 +58,7 @@ Mark places your family has been on an interactive globe. Tag trips. Drop pins. 
 
 ## Bus tracking
 
-Pulls school-bus arrival emails from Gmail (FirstView), parses the route, shows live "where the bus is right now" on the dashboard. Specific to FirstView-using school districts but a template for similar pipelines.
+Shows the school bus moving on a map, with the time it will reach your stop. The positions come from a small program you run. Districts that use FirstView can use its arrival emails in Gmail instead, without the map.
 
 → Full docs: [Bus Tracking](features/BUS.md)
 
