@@ -73,13 +73,22 @@ async function call(url: string, init: RequestInit = {}): Promise<Response> {
   return Response.json({ error: 'Not found' }, { status: 404 });
 }
 
+const saved = new Map<string, Promise<string>>();
+/** A saved page's text, fetched once for as long as the worker is awake. */
+function savedText(name: string): Promise<string> {
+  const text = saved.get(name) ?? asset(`pages/${name}`).then((r) => r.text());
+  saved.set(name, text);
+  text.catch(() => saved.delete(name));
+  return text;
+}
+
 /** A saved page, or its data for a move within the app. */
 async function page(path: string, kind: 'html' | 'rsc'): Promise<Response | null> {
   const clean = path.replace(/\/$/, '') || '/';
   for (const [pattern, file, mark] of pages) {
     const m = pattern.exec(clean);
     if (!m) continue;
-    let text = await (await asset(`pages/${file}.${kind}`)).text();
+    let text = await savedText(`${file}.${kind}`);
     if (mark) text = text.replaceAll(mark, encodeURIComponent(decodeURIComponent(m[1]!)));
     return new Response(text, { headers: { 'content-type': kind === 'html' ? 'text/html; charset=utf-8' : 'text/x-component', vary: 'rsc' } });
   }
@@ -110,6 +119,10 @@ self.addEventListener('fetch', (e) => {
       await boot();
       return call(path + u.search, { method, headers, body: body?.byteLength ? body : undefined });
     })());
+  } else if (e.request.headers.has('next-router-prefetch')) {
+    // Next asks ahead for an outline of each page it links to. The demo has only
+    // whole pages, and given one of those Next asks again at once, without end.
+    e.respondWith(new Response(null, { status: 204 }));
   } else if (e.request.headers.get('rsc') || u.searchParams.has('_rsc')) {
     e.respondWith(page(path, 'rsc').then((r) => r ?? new Response(null, { status: 404 })));
   } else if (e.request.mode === 'navigate') {
