@@ -4,6 +4,17 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.39.0] – 2026-12-25
+
+### Added
+- **Try Prism in your browser.** The [demo](https://sandydargoport.github.io/prism/demo/) is the real app with a made-up family, and there is nothing to install. What you change stays in your browser and goes away after you close it.
+
+### Fixed
+- **Snow, leaves and rain are easier to see on a large screen.** On the idle screen they were the same few pixels on every screen. They now grow with it: twice the size on a 1080p wall. Phones are unchanged.
+- **The Calendar shows the whole date on a tablet.** Under 1280 pixels wide it was cut, down to one letter on a small tablet. The View and Add Event buttons are icons there, and a long date takes two lines.
+- **The Chores title fits on a small tablet.** It was cut to "Chor…". On a screen under 1024 pixels wide, **History** and **Add reminder** are now in the **⋮** menu, as on a phone.
+- **Messages are solid.** One such as "Added 7 ingredients to shopping list!" was see-through, so the page showed through its words. Its close button is easy to see too.
+
 ## [1.38.1] – 2026-12-25
 
 ### Fixed
