@@ -65,7 +65,7 @@ Tap **Split**, and one crowded day becomes a column for each person, in their ow
 
 <p align="center"><sub>The family is made up. Tap a picture to see it move on the <a href="https://sandydargoport.github.io/prism/">website</a>.</sub></p>
 
-## On the wall, and in every pocket
+## On the wall, and in your pocket
 
 <table>
   <tr>
