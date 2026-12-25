@@ -12,6 +12,7 @@ const types = { html: 'text/html', js: 'text/javascript', css: 'text/css', wasm:
 // ending in a slash, and nothing at all outside the demo's own folder.
 const BASE = '/prism/demo';
 let asked = 0;
+let missing = false; // the test is asking for a page that is not there
 const server = createServer((req, res) => {
   asked++;
   const { pathname } = new URL(req.url, 'http://x');
@@ -22,7 +23,8 @@ const server = createServer((req, res) => {
     if (!path.endsWith('/')) { res.writeHead(301, { location: `${pathname}/` }); res.end(); return; }
     file = join(file, 'index.html');
   }
-  if (!inside || !existsSync(file)) { res.writeHead(404); res.end('Not found'); return; }
+  if (path === '/prism/site.css') { res.writeHead(200, { 'content-type': 'text/css' }); res.end('body{color:rgb(1,2,3)}'); return; }
+  if (!inside || !existsSync(file)) { res.writeHead(404, { 'content-type': 'text/html' }); res.end('<link rel="stylesheet" href="/prism/site.css">Not found'); return; }
   res.writeHead(200, { 'content-type': types[file.split('.').pop()] ?? 'application/octet-stream' });
   // Test runs are not visitors: the visit counter's script never leaves here.
   res.end(file.endsWith('.html') ? readFileSync(file, 'utf8').replaceAll('https://static.cloudflareinsights.com/beacon.min.js', 'data:text/javascript,') : readFileSync(file));
@@ -45,7 +47,7 @@ context.on('request', (r) => { if (/cloudflareinsights/.test(r.url())) check('th
 page.on('pageerror', (e) => { if (!/localhost\S* due to access control checks/.test(e.message)) check(`page error: ${e.message}`, false); });
 context.on('response', (r) => {
   const u = new URL(r.url());
-  if (u.origin === origin && r.status() >= 400) check(`${r.status()} ${u.pathname}`, false);
+  if (u.origin === origin && r.status() >= 400 && !(missing && u.pathname === `${BASE}/nope`)) check(`${r.status()} ${u.pathname}`, false);
 });
 const has = (text) => page.waitForFunction((t) => document.body.innerText.includes(t), text, { timeout: 20_000 }).then(() => true, () => false);
 const api = (method, url, body) => page.evaluate(async ([m, u, b]) => {
@@ -76,6 +78,21 @@ await page.goto(`${base}/settings`);
 await page.evaluate(() => window.demoGo('/tasks'));
 await page.waitForURL(`${base}/tasks`);
 check('a whole-page move stays in the demo', true);
+
+// The editor draws the dashboard in a frame, and Done goes back to it.
+await page.goto(`${base}/d/default-dashboard?edit=1`);
+const preview = page.frameLocator('[data-remote-frame]');
+check('the editor shows the dashboard', await preview.locator('[data-editor-widget]').first().waitFor({ timeout: 20_000 }).then(() => true, () => false));
+if (process.env.SHOTS) await page.screenshot({ path: join(process.env.SHOTS, `${browser.browserType().name()}-editor.png`) });
+check('only the page itself is counted, and not the preview', await preview.locator('script[data-cf-beacon]').count() === 0);
+await page.getByRole('button', { name: 'Done', exact: true }).first().click();
+check('Done goes back to the dashboard', await page.waitForURL((u) => u.pathname.startsWith(BASE) && !/edit/.test(u.pathname + u.search), { timeout: 15_000 }).then(() => true, () => false));
+
+// An address the demo has no page for gets the docs site's own page, whole.
+missing = true;
+await page.goto(`${base}/nope`);
+check('a wrong address keeps the styling of its page', await page.evaluate(() => getComputedStyle(document.body).color) === 'rgb(1, 2, 3)');
+missing = false;
 
 const { body: { chores } } = await api('GET', '/api/chores');
 const chore = chores.find((c) => c.title === 'Empty dishwasher');
