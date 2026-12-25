@@ -121,7 +121,7 @@ You can hide a range of hours from the Day, Schedule and Week views so the space
 
 The **clock button** in the calendar views turns hiding on and off, and it dims while hiding is on. The hours that are left stretch to fill the panel, so events don't shrink into tiny blocks.
 
-**Auto-fit**, the other mode under **Calendar Hours**, hides the empty hours before and after what is on the calendar. It keeps an hour either side, which you can change with **Buffer**, and stretches for an early event or a late chore. A new install starts with Auto-fit on; an install from before 1.38.0 keeps showing all 24 hours until you change it.
+**Auto-fit**, the other mode under **Calendar Hours**, hides the empty hours before and after what is on the calendar. It keeps an hour either side, which you can change with **Buffer**, and stretches for an early or late event. In the Day view it also stretches for a chore, task or meal with a time; in Schedule, one outside the hours shown sits at the top of its day. A new install starts with Auto-fit on; an install from before 1.38.0 keeps showing all 24 hours until you change it.
 
 ### Color coding
 
