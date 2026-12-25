@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useIsMobile } from '@/lib/hooks/useIsMobile';
+import { useMediaQuery } from '@/lib/hooks/useMediaQuery';
 import { PlaneCelebration } from '@/components/ui/PlaneCelebration';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -185,6 +186,11 @@ export function ChoresView() {
     setShowCategories(true);
   };
 
+  // On a small tablet too, History and Add Reminder go in the menu: with them
+  // in the header the title was cut to "Chor…".
+  const narrow = useMediaQuery('(max-width: 1023px)');
+  const compact = isMobile || narrow;
+
   return (
     <PageWrapper>
       <div className="h-page flex flex-col">
@@ -203,14 +209,14 @@ export function ChoresView() {
             <Button variant={manage ? 'secondary' : 'outline'} size="sm" onClick={() => setManage(!manage)} data-chores-manage>
               {manage ? 'Done' : 'Manage'}
             </Button>
-            {!isMobile && (
+            {!compact && (
               <Button variant={showCompletions ? 'secondary' : 'outline'} size="sm"
                 onClick={() => setShowCompletions(!showCompletions)}>
                 <History className="h-4 w-4 mr-1" />History
               </Button>
             )}
             {/* On a phone the round button adds (#1028). */}
-            {!isMobile && (
+            {!compact && (
               <Button variant="outline" onClick={() => void handleAddWithAuth('reminder')} size="sm" aria-label="Add Reminder" data-chores-add-reminder>
                 <Bell className="h-4 w-4 mr-1" />Add Reminder
               </Button>
@@ -222,7 +228,7 @@ export function ChoresView() {
             )}
           </>}
           overflow={[
-            ...(isMobile ? [
+            ...(compact ? [
               { label: 'Add reminder', icon: Bell, onClick: () => void handleAddWithAuth('reminder') },
               { label: showCompletions ? 'Back to chores' : 'History', icon: History, onClick: () => setShowCompletions(!showCompletions) },
             ] : []),

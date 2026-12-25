@@ -184,13 +184,16 @@ async function seed() {
   // ─── FAMILY MESSAGES ──────────────────────────────────────────────────────
   console.log('Creating family messages...');
 
+  // Written over the last two days, counted from the seed's "now": the column's
+  // default is the real clock, and a fixed-moment picture said "in 6 months".
+  const hoursAgo = (n: number) => new Date(NOW.getTime() - n * 3_600_000);
   await db.insert(schema.familyMessages).values([
-    { message: 'Soccer practice moved to 4pm today!',                authorId: jordan.id, important: true,  pinned: true },
-    { message: 'Grandma is coming to visit this weekend',            authorId: jordan.id, pinned: true },
-    { message: 'Great job on your spelling test, Emma! 🌟',          authorId: alex.id },
-    { message: "Don't forget to feed the fish before bed",           authorId: sophie.id },
-    { message: 'New code for the side gate: 4297',                   authorId: alex.id, important: true },
-    { message: 'Spring break is in 3 weeks — start packing lists!',  authorId: jordan.id },
+    { message: 'Soccer practice moved to 4pm today!',                authorId: jordan.id, important: true,  pinned: true, createdAt: hoursAgo(2) },
+    { message: 'Grandma is coming to visit this weekend',            authorId: jordan.id, pinned: true, createdAt: hoursAgo(7) },
+    { message: 'Great job on your spelling test, Emma! 🌟',          authorId: alex.id, createdAt: hoursAgo(1) },
+    { message: "Don't forget to feed the fish before bed",           authorId: sophie.id, createdAt: hoursAgo(20) },
+    { message: 'New code for the side gate: 4297',                   authorId: alex.id, important: true, createdAt: hoursAgo(26) },
+    { message: 'Spring break is in 3 weeks — start packing lists!',  authorId: jordan.id, createdAt: hoursAgo(48) },
   ]);
 
   console.log(`  Created 6 family messages`);
