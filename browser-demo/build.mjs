@@ -5,6 +5,7 @@
  * the demo's address first; this uses its standalone output to save a copy of
  * each page.
  */
+import { PGlite } from '@electric-sql/pglite';
 import { spawn } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -45,7 +46,7 @@ const routes = find(join(root, 'src/app/api'), 'route.ts', '/api').sort(byRank);
 const pages = find(join(root, 'src/app'), 'page.tsx').filter((p) => !p.startsWith('/setup')).sort(byRank);
 const fileOf = (p) => (p === '' ? 'index' : p.slice(1).replace(/\[[^\]]+\]/g, '_').replaceAll('/', '.'));
 
-const schemaSql = [
+const schema = [
   read('src/lib/db/init/01-init.sql').replace(/CREATE EXTENSION[^;]*;/gi, ''),
   read('src/lib/db/init/02-schema.sql'),
   ...readdirSync(join(root, 'drizzle')).filter((f) => f.endsWith('.sql')).sort().map((f) => read('drizzle', f)),
@@ -55,8 +56,7 @@ const generated = `
 export const BASE = ${lit(BASE)};
 export const counter = ${lit(counter)};
 export const routes = [${routes.map((r) => `[${pattern(r)}, ${lit(names(r))}, () => require(${lit(join(root, 'src/app', r, 'route.ts'))})]`).join(',\n')}];
-export const pages = [${pages.map((p) => `[${pattern(p)}, ${lit(fileOf(p))}, ${names(p).length ? lit(MARK) : 'null'}]`).join(',\n')}];
-export const schemaSql = ${lit(schemaSql)};`;
+export const pages = [${pages.map((p) => `[${pattern(p)}, ${lit(fileOf(p))}, ${names(p).length ? lit(MARK) : 'null'}]`).join(',\n')}];`;
 
 const shim = (f) => join(here, 'shims', f);
 const NODE = /^(node:)?(fs|path|os|child_process|util|stream|zlib|dns|net|tls|http|http2|https|url|events|buffer|assert|querystring|async_hooks|worker_threads|diagnostics_channel|perf_hooks|timers|console|module|process|sqlite)(\/.*)?$/;
@@ -99,6 +99,28 @@ async function worker() {
   return Object.values(r.metafile.outputs)[0].bytes;
 }
 
+/**
+ * Prism's empty database, made here so the visitor's browser does not have to.
+ * Making it takes a second Postgres, and Postgres sets itself up for a server.
+ * In Safari that added about 400 MB, and an iPhone closes a page that uses too much.
+ */
+async function database() {
+  const db = await PGlite.create({
+    postgresqlconf: ['shared_buffers=4MB', 'wal_buffers=64kB', 'max_connections=5', 'min_wal_size=2MB', 'max_wal_size=8MB'],
+    initDbStartParams: ['--wal-segsize=1'],
+  });
+  await db.exec(`SET TIME ZONE 'UTC'; SELECT set_config('prism.process_timezone','UTC',false), set_config('prism.db_default_timezone','UTC',false);`);
+  await db.exec(schema);
+  // Two spare copies Postgres makes new databases from. The demo has just the one.
+  await db.exec('UPDATE pg_database SET datistemplate = false');
+  await db.exec('DROP DATABASE template0');
+  await db.exec('DROP DATABASE template1');
+  await db.exec('CHECKPOINT');
+  const files = await db.dumpDataDir('gzip');
+  writeFileSync(join(out, '_demo/database.tgz'), Buffer.from(await files.arrayBuffer()));
+  await db.close();
+}
+
 async function savePages() {
   const standalone = join(root, '.next/standalone');
   if (!existsSync(join(standalone, 'server.js'))) throw new Error('Run `npm run demo:build`');
@@ -138,12 +160,12 @@ for (const f of readdirSync(join(out, '_next/static'), { recursive: true }).filt
   if (moved !== js) writeFileSync(file, moved);
 }
 const pglite = dirname(require.resolve('@electric-sql/pglite'));
-for (const f of ['pglite.wasm', 'initdb.wasm', 'pglite.data']) cpSync(join(pglite, f), join(out, '_demo', f));
+for (const f of ['pglite.wasm', 'pglite.data']) cpSync(join(pglite, f), join(out, '_demo', f));
 // Every page's address answers with the start page until the worker is there.
 const start = placed('start.html');
 for (const p of pages.filter((p) => !p.includes('['))) {
   mkdirSync(join(out, p), { recursive: true });
   writeFileSync(join(out, p, 'index.html'), start);
 }
-const [bytes] = await Promise.all([worker(), savePages()]);
+const [bytes] = await Promise.all([worker(), savePages(), database()]);
 console.log(`browser-demo/out: ${pages.length} pages, ${routes.length} routes, worker ${(bytes / 1e6).toFixed(1)} MB`);

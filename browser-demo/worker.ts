@@ -10,7 +10,7 @@ import { PGlite } from '@electric-sql/pglite';
 import { NextRequest } from 'next/server';
 import { setDatabase } from './shims/db-client';
 import { cookieHeader, onPageCookie, setRequestHeaders } from './shims/next-headers';
-import { BASE, counter, routes, pages, schemaSql } from 'demo:generated';
+import { BASE, counter, routes, pages } from 'demo:generated';
 import { demoWeather } from './weather';
 import { arrange } from './household';
 
@@ -25,14 +25,13 @@ const asset = async (name: string) => {
 type Handler = (req: NextRequest, ctx: { params: Promise<Record<string, string | string[]>> }) => Promise<Response>;
 
 async function start(): Promise<void> {
-  const [pg, init, fs] = await Promise.all([
+  const [pg, fs, files] = await Promise.all([
     WebAssembly.compileStreaming(asset('pglite.wasm')),
-    WebAssembly.compileStreaming(asset('initdb.wasm')),
     asset('pglite.data').then((r) => r.blob()),
+    asset('database.tgz').then((r) => r.blob()),
   ]);
-  const db = await PGlite.create({ pgliteWasmModule: pg, initdbWasmModule: init, fsBundle: fs });
+  const db = await PGlite.create({ pgliteWasmModule: pg, fsBundle: fs, loadDataDir: files });
   await db.exec(`SET TIME ZONE 'UTC'; SELECT set_config('prism.process_timezone','UTC',false), set_config('prism.db_default_timezone','UTC',false);`);
-  await db.exec(schemaSql);
   setDatabase(db);
   await arrange(call);
 }
