@@ -15,6 +15,13 @@ on:
       - 'scripts/check-prose.py'
       - 'scripts/check-prose-allow.txt'
       - 'scripts/test_check_prose.py'
+      # The browser demo is the app itself, so a change to the app rebuilds it.
+      - 'browser-demo/**'
+      - 'src/**'
+      - 'drizzle/**'
+      - 'public/**'
+      - 'next.config.js'
+      - 'package-lock.json'
   pull_request:
     paths:
       - 'docs/**'
@@ -28,6 +35,13 @@ on:
       - 'scripts/check-prose.py'
       - 'scripts/check-prose-allow.txt'
       - 'scripts/test_check_prose.py'
+      # The browser demo is the app itself, so a change to the app rebuilds it.
+      - 'browser-demo/**'
+      - 'src/**'
+      - 'drizzle/**'
+      - 'public/**'
+      - 'next.config.js'
+      - 'package-lock.json'
   workflow_dispatch:
 
 # Least privilege by default; the deploy job elevates for itself.
@@ -35,10 +49,35 @@ permissions:
   contents: read
 
 jobs:
+  # Prism running in a visitor's browser (browser-demo/README.md), published
+  # with the docs at /prism/demo/.
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run demo:build
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: npm run demo:test
+      - run: npm run demo:test firefox
+      # Safari's engine, at the size of an iPhone.
+      - run: npm run demo:test webkit
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: browser-demo
+          path: browser-demo/out
+          retention-days: 3
+
   # Builds the site with --strict on every push AND pull request so broken
   # links / nav are caught before merge. Only master pushes upload the Pages
   # artifact for the deploy job; pull requests validate without publishing.
   build:
+    needs: demo
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
@@ -73,6 +112,12 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test -c playwright.docs.config.ts
+
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        if: github.event_name != 'pull_request'
+        with:
+          name: browser-demo
+          path: site/demo
 
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9  # v5.0.0
         if: github.event_name != 'pull_request'

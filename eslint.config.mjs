@@ -65,6 +65,7 @@ const eslintConfig = [
     ignores: [
       '.next/**',
       'out/**',
+      'browser-demo/out/**',
       'dist/**',
       'build/**',
       'node_modules/**',

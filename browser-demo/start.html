@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prism demo</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:28px;justify-items:center;background:#fff;color:#17151c;font:600 20px/1.4 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+i{display:block;width:min(260px,70vw);height:8px;border-radius:4px;background:linear-gradient(90deg,#1fc793,#5b9bff,#ffb224,#ff6fb5,#ff7d68,#1fc793);background-size:200%;animation:a 2s linear infinite}@keyframes a{to{background-position:-200%}}@media(prefers-reduced-motion:reduce){i{animation:none}}p{margin:0;max-width:24em}small{position:fixed;inset:auto 0 24px;font-weight:400;font-size:14px;color:#5b5866}</style></head>
+<body><i></i><p id="t" role="status">Moving a made-up family in…</p><small>This site counts visits, without cookies.</small>
+<script>
+const say=(t)=>{document.getElementById('t').textContent=t};
+(async()=>{
+  if(!navigator.serviceWorker)return say('This browser can’t run the demo. A private window or an older browser is the usual reason.');
+  try{
+    const reg=await navigator.serviceWorker.register('%BASE%/sw.js',{scope:'%BASE%/'});
+    await navigator.serviceWorker.ready;
+    const w=reg.active;const ch=new MessageChannel();
+    const done=new Promise((ok,no)=>{ch.port1.onmessage=(e)=>e.data.ready?ok(e.data):no(new Error(e.data.error))});
+    w.postMessage('start',[ch.port2]);
+    const {cookies}=await done;
+    for(const c of cookies.split('; '))if(c)document.cookie=c+'; path=%BASE%/';
+    if(!navigator.serviceWorker.controller)await new Promise(r=>navigator.serviceWorker.addEventListener('controllerchange',r,{once:true}));
+    if(sessionStorage.demoTries>3)return say('That page isn’t part of the demo.');
+    sessionStorage.demoTries=(+sessionStorage.demoTries||0)+1;
+    location.reload();
+  }catch(e){console.error(e);say('The demo couldn’t start in this browser.')}
+})();
+</script></body></html>

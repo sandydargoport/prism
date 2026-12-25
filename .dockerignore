@@ -75,3 +75,6 @@ data/
 backups/
 *.sql
 *.sql.gz
+
+# The browser demo is published with the docs, not in the image.
+browser-demo/
