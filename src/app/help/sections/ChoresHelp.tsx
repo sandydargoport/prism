@@ -22,6 +22,7 @@ export function ChoresHelp() {
       <H2>Categories</H2>
       <P>A chore&apos;s category sets the emoji on its row and in the Category filter. Parents can change them under <Go>Chores &gt; the header menu &gt; Manage categories</Go>: tap an emoji to pick another, for the built-in categories too, add a category with a name and an emoji, rename one you added, or delete it. Deleting a category moves its chores to Other.</P>
       <H2>Chores for Pets</H2>
+      <P><strong>Add Reminder</strong> and <strong>History</strong> are at the top of the page. On a phone or a small tablet they are in the <strong>&#8942;</strong> menu there.</P>
       <P>Add pets in <Go>Settings &gt; Family Members</Go>, under Pets. A chore or reminder can then be <strong>For</strong> a pet: a person does it, and the pet is who it is for. A daily chore can be done up to four times a day (<strong>Times a day</strong>), for feeding morning and evening. <strong>Pets, done today</strong> on the Chores page shows who did each one and when.</P>
       <H2>Copy a Chore</H2>
       <P>Open a chore with its pencil and tap <strong>Copy</strong>. The form keeps every field, such as who it is for, points and how often, so change only what differs and tap <strong>Add Chore</strong> to save it as a new chore. The original stays as it was.</P>

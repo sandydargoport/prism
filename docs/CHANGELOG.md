@@ -4,6 +4,10 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **The Chores title fits on a small tablet.** It was cut to "Chor…". On a screen under 1024 pixels wide, **History** and **Add reminder** are now in the **⋮** menu, as on a phone.
+- **Messages are solid.** One such as "Added 7 ingredients to shopping list!" was see-through, so the page showed through its words. Its close button is easy to see too.
+
 ## [1.38.1] – 2026-12-25
 
 ### Fixed

@@ -164,6 +164,29 @@ test.describe('the Chores page', () => {
     }
   });
 
+  // A small tablet cut the title to "Chor…" and broke "8 active" over two lines.
+  test('the title and counts fit on a small tablet, with History and Add reminder in the menu', async ({ page }) => {
+    for (const width of [768, 800, 960, 1024]) {
+      await page.setViewportSize({ width, height: 720 });
+      if (width === 768) await page.goto('/chores');
+      const header = page.locator('[data-subpage-header]');
+      await expect(header.getByText(/^\d+ active$/)).toBeVisible({ timeout: 60_000 });
+      await expect(page.locator('[data-chores-add-reminder]')).toHaveCount(width < 1024 ? 0 : 1);
+      const m = await header.evaluate((el) => {
+        const title = el.querySelector('h1')!;
+        const active = [...el.querySelectorAll('h1 ~ span > *')].map((b) => b.getClientRects().length && b.getBoundingClientRect().height);
+        return { cut: title.scrollWidth - title.clientWidth, over: el.scrollWidth - el.clientWidth, tallest: Math.max(...active) };
+      });
+      expect(m.cut, `title cut at ${width}`).toBeLessThanOrEqual(0);
+      expect(m.over, `header overflows at ${width}`).toBeLessThanOrEqual(0);
+      expect(m.tallest, `counts on one line at ${width}`).toBeLessThan(32);
+    }
+    await page.setViewportSize({ width: 800, height: 720 });
+    await page.getByRole('button', { name: 'More options' }).click();
+    await expect(page.getByRole('menuitem', { name: 'History' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: 'Add reminder' })).toBeVisible();
+  });
+
   // #1109: a reminder is added with the chore form in its reminder mode, is
   // saved with no points or approval, shows its time and is Late once that
   // has passed; a tick takes it off the list.
