@@ -49,6 +49,11 @@ on:
 permissions:
   contents: read
 
+# About a quarter of GitHub's machines run a proxy of their own on 443.
+env:
+  HTTP_PORT: '8080'
+  HTTPS_PORT: '8443'
+
 jobs:
   ha-pg-upgrade:
     # The Home Assistant add-on's bundled database opens after a Postgres
@@ -120,7 +125,7 @@ jobs:
 
       - name: Nginx is up on https, and its certificate is kept
         run: |
-          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost:8443/api/health
           [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
           before=$(sha256sum config/certs/*)
           bash scripts/make-certificate.sh
@@ -187,7 +192,7 @@ jobs:
 
       - name: Nginx is up on https, and its certificate is kept
         run: |
-          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost/api/health
+          curl -skf --retry 10 --retry-delay 2 --retry-all-errors https://localhost:8443/api/health
           [ "$(docker inspect prism-nginx --format '{{.RestartCount}}')" = "0" ]
           before=$(sha256sum config/certs/*)
           bash scripts/make-certificate.sh
@@ -209,7 +214,7 @@ jobs:
         if: failure()
         run: |
           docker ps -a
-          sudo ss -ltnp  # port 443 was once taken on a runner
+          sudo ss -ltnp
           docker logs prism-app --tail 100
           docker logs prism-db --tail 50
           docker logs prism-nginx --tail 20
