@@ -147,6 +147,16 @@ docker run --rm -v "$PWD/data":/d alpine chown -R 1001:1001 /d
 
 You do not need to restart the container, because the permissions are checked each time a file is written.
 
+### Settings cannot create or delete a backup
+
+Docker Compose installs from before 1.40.1 kept the app out of the `backups/` folder. The nightly backup was not affected. `scripts/update.sh` fixes it, or run this in the prism folder:
+
+```bash
+bash scripts/share-backups-folder.sh
+```
+
+The folder still belongs to you. Prism only gets permission to write there.
+
 ### Locked out: forgot a PIN
 
 Each member picks their own 4- or 6-digit PIN in the setup wizard or under

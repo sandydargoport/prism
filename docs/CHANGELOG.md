@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **Settings can create and delete backups on Docker Compose.** The app had no permission to write to the `backups` folder. New installs and `scripts/update.sh` now give it access and the folder still belongs to you. The nightly backup was not affected.
+
 ## [1.40.0] – 2026-12-25
 
 ### Added

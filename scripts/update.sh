@@ -23,6 +23,9 @@ main() {
   echo "Pulling prebuilt images..."
   compose pull --ignore-buildable --quiet || compose pull --quiet || true
 
+  # Installs from before 1.40.1 kept the app out of its backups folder.
+  bash scripts/share-backups-folder.sh
+
   echo "Rebuilding and restarting containers..."
   compose up -d --build
 
