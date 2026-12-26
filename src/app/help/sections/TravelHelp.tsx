@@ -10,6 +10,7 @@ export function TravelHelp() {
         <Li><strong>Search</strong>: Type a place name to look it up and drop a pin at the right spot</Li>
         <Li><strong>Trips</strong>: Group multiple stops into a trip</Li>
       </Ul>
+      <P>The globe needs a browser that can show 3D graphics (WebGL). In one that can&apos;t, Travel opens on the Places list and everything except the map works.</P>
       <P>For satellite-quality globe imagery you can add a Mapbox token in Settings; the globe still works without one.</P>
     </>
   );

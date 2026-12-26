@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **Travel opens in a browser without 3D graphics.** It showed "Something went wrong" in place of the page. It now opens on your list of places and says why there is no map. (#1668)
+
 ## [1.40.1] – 2026-12-26
 
 ### Fixed

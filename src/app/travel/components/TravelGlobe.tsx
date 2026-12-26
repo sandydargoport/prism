@@ -23,11 +23,13 @@ interface TravelGlobeProps {
   onPinClick: (pin: TravelPin) => void;
   onTripStopClick: (pin: TravelPin, trip: TravelTrip) => void;
   onMapClick: (lat: number, lng: number) => void;
+  /** The browser cannot draw the map (no WebGL2), so there will be none. */
+  onUnavailable: () => void;
 }
 
 export function TravelGlobe({
   pins, trips, selectedPinId, selectedTripId, darkMode, overlayOpen,
-  onPinClick, onTripStopClick, onMapClick,
+  onPinClick, onTripStopClick, onMapClick, onUnavailable,
 }: TravelGlobeProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<maplibregl.Map | null>(null);
@@ -53,11 +55,20 @@ export function TravelGlobe({
   // Initialize map once
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
-    const map = new maplibregl.Map({
-      container: containerRef.current,
-      style: MAP_STYLE_URL,
-      zoom: DEFAULT_ZOOM, center: [0, 20], pitchWithRotate: false, attributionControl: false,
-    });
+    let map: maplibregl.Map;
+    try {
+      map = new maplibregl.Map({
+        container: containerRef.current,
+        style: MAP_STYLE_URL,
+        zoom: DEFAULT_ZOOM, center: [0, 20], pitchWithRotate: false, attributionControl: false,
+      });
+    } catch (err) {
+      // MapLibre throws when the browser cannot draw 3D graphics. Uncaught, it
+      // took the whole Travel page with it (#1668).
+      console.warn('[travel] the map could not start', err);
+      onUnavailable();
+      return;
+    }
 
     // Keep the whole globe inside the container. At the fixed zoom the globe's
     // size follows the container height, so a tall, narrow portrait container
