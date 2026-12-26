@@ -105,7 +105,7 @@
     "node-ical": "^0.27.7",
     "parse5": "^8.1.1",
     "postgres": "^4.2.0",
-    "puppeteer-core": "^25.19.0",
+    "puppeteer-core": "^26.0.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-qr-code": "^2.2.0",
