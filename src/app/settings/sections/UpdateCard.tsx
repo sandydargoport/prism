@@ -8,17 +8,22 @@ import { reloadFresh } from '@/lib/utils/reloadFresh';
 
 type UpdateInfo = {
   version: string;
-  mode: 'ha' | 'watcher' | 'manual';
+  mode: 'ha' | 'container' | 'watcher' | 'manual';
   status: { state: 'idle' | 'requested' | 'running' | 'done' | 'failed'; finishedAt?: string };
 };
 
 /** How often the card checks on an update under way. The app restarts during it. */
 export const UPDATE_POLL_MS = 5000;
 
+const UPDATE_CONTAINER = `docker pull ghcr.io/sandydargoport/prism:all-in-one
+docker stop prism
+docker rm prism`;
+
 /**
  * Settings > About: update this install (#1584). A Docker install with the
  * host watcher gets Update now; one without it gets the command to run; a
- * Home Assistant add-on is sent to Home Assistant's own Update button.
+ * Home Assistant add-on is sent to Home Assistant's own Update button, and
+ * the one-container install gets the commands that replace it.
  */
 export function UpdateCard() {
   const [info, setInfo] = React.useState<UpdateInfo | null>(null);
@@ -78,6 +83,17 @@ export function UpdateCard() {
             Prism updates through Home Assistant: <strong>Settings &gt; Add-ons &gt; Prism &gt; Update</strong>. Turn on{' '}
             <strong>Auto update</strong> on that page and Prism updates on its own.
           </p>
+        )}
+
+        {info.mode === 'container' && (
+          <div className="space-y-2" data-update-container>
+            <p>Run this on the computer Prism runs on, then the same command you installed Prism with:</p>
+            <pre className="overflow-x-auto rounded-md bg-muted px-3 py-2 font-mono text-xs">{UPDATE_CONTAINER}</pre>
+            <p className="text-muted-foreground">
+              Your data stays, because it is in the volume and not in the container. If a hosting service runs Prism for
+              you, it updates Prism itself.
+            </p>
+          </div>
         )}
 
         {info.mode === 'manual' && (

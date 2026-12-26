@@ -88,6 +88,8 @@ A screen in the kitchen shows what is on today and turns into a photo frame when
 
 ## Quick start
 
+Each of these gets every release, so pick the one that suits you.
+
 <details id="home-assistant-add-on">
 <summary><b>Home Assistant add-on</b> (no terminal)</summary>
 
@@ -101,8 +103,21 @@ Find **Prism** in the store, click **Install**, then click **Start** on the Info
 
 </details>
 
+<details open>
+<summary><b>One command with Docker</b> (any computer, NAS or Raspberry Pi)</summary>
+
+```bash
+docker run -d --name prism --restart unless-stopped \
+  -p 3000:3000 -p 3443:443 -v prism-data:/data \
+  ghcr.io/sandydargoport/prism:all-in-one
+```
+
+This starts Prism with its database, nightly backups and https in one container. Your data stays in the `prism-data` volume when you [update](https://sandydargoport.github.io/prism/getting-started/updating/).
+
+</details>
+
 <details>
-<summary><b>Pre-built Docker image</b> (any Linux machine, NAS or Raspberry Pi)</summary>
+<summary><b>Docker Compose</b> (the database and web server in their own containers)</summary>
 
 ```bash
 git clone --depth 1 https://github.com/sandydargoport/prism.git
@@ -125,7 +140,7 @@ bash scripts/install.sh
 
 </details>
 
-Then open **<http://localhost:3000>** (on Home Assistant, use the port 3000 link in the add-on panel). The setup wizard walks you through adding your family, giving each person a PIN, adding a calendar and picking a look. If you would like to try it with a made-up family first, put `PRISM_DEMO_SEED=true` in front of the install command, as in `PRISM_DEMO_SEED=true bash scripts/install.sh`. It only works on a new install. Every demo account uses the PIN `1234`.
+Then open **<http://localhost:3000>** (on Home Assistant, use the port 3000 link in the add-on panel). The setup wizard walks you through adding your family, giving each person a PIN, adding a calendar and picking a look. If you would like to try it with a made-up family first, put `PRISM_DEMO_SEED=true` in front of the install command, as in `PRISM_DEMO_SEED=true bash scripts/install.sh`, or add `-e PRISM_DEMO_SEED=true` after `docker run`. It only works on a new install. Every demo account uses the PIN `1234`.
 
 The [install guide](https://sandydargoport.github.io/prism/getting-started/install/) covers HTTPS, the Raspberry Pi and troubleshooting.
 

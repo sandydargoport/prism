@@ -19,6 +19,12 @@ ENV NEXT_TELEMETRY_DISABLED=1
 
 RUN npm run build && npm run db:bundle
 
+FROM node:24-alpine AS browser
+
+RUN apk add --no-cache chromium nss freetype harfbuzz ttf-freefont
+COPY docker/pack-browser.sh /pack-browser.sh
+RUN sh /pack-browser.sh
+
 FROM node:24-alpine AS runner
 
 WORKDIR /app
@@ -41,7 +47,8 @@ ENV PRISM_TELEMETRY_URL=${PRISM_TELEMETRY_URL}
 ARG PRISM_GIT_SHA=""
 ENV PRISM_GIT_SHA=${PRISM_GIT_SHA}
 
-RUN apk add --no-cache postgresql-client chromium nss freetype harfbuzz ca-certificates ttf-freefont
+RUN apk add --no-cache postgresql-client ca-certificates tzdata
+COPY --from=browser /browser /
 
 RUN addgroup --system --gid 1001 nodejs
 RUN adduser --system --uid 1001 nextjs
@@ -96,3 +103,40 @@ HEALTHCHECK --interval=30s --timeout=10s --start-period=60s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000/api/health', (r) => process.exit(r.statusCode === 200 ? 0 : 1))"
 
 CMD ["/bin/sh", "./entrypoint.sh"]
+
+# Everything in one container, for `docker run` and app hosts: the image above
+# plus Postgres, Redis and https. Built only when asked for by name
+# (--target all-in-one).
+#
+# The Postgres major is named, never the unversioned `postgresql`, so an Alpine
+# update cannot strand the databases people already have (#1570).
+FROM runner AS all-in-one
+
+USER root
+RUN apk add --no-cache postgresql19 postgresql19-client postgresql19-contrib redis nginx openssl tini && \
+    pg_versions set-default 19
+
+COPY --from=builder /app/src/lib/db/init ./db-init
+COPY docker/nginx.conf /etc/nginx/http.d/default.conf
+# Alpine's own nginx.conf already has an SSL cache called SSL, and logs every
+# request to a file that nothing trims.
+RUN sed -i -e 's#http://prism-app:3000#http://127.0.0.1:3000#' -e 's#/etc/nginx/certs/#/data/certs/#' \
+        -e 's#shared:SSL:#shared:prism:#' /etc/nginx/http.d/default.conf && \
+    ln -sf /dev/null /var/log/nginx/access.log && ln -sf /dev/stderr /var/log/nginx/error.log
+COPY docker/all-in-one/prism.mjs ./prism.mjs
+RUN chmod +x prism.mjs && ln -s /app/prism.mjs /usr/local/bin/prism
+
+# PRISM_DEPLOYMENT is only a label in the anonymous install count; a host such
+# as PikaPods sets its own.
+ENV PRISM_ALL_IN_ONE=1 PRISM_DEPLOYMENT=all-in-one NODE_OPTIONS=--dns-result-order=ipv4first
+
+VOLUME /data
+EXPOSE 443
+HEALTHCHECK --interval=30s --timeout=10s --start-period=90s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:3000/api/health/ready',(r)=>process.exit(r.statusCode===200?0:1)).on('error',()=>process.exit(1))"
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["prism"]
+
+# The image `docker build` makes when no target is named, and Docker Compose uses.
+FROM runner

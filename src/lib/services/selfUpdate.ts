@@ -9,8 +9,11 @@ import fs from 'fs/promises';
 import path from 'path';
 import { getDataRoot, isHaMode } from '@/lib/config/runtime';
 
-/** ha: update in Home Assistant. watcher: Update now works. manual: show the command. */
-export type UpdateMode = 'ha' | 'watcher' | 'manual';
+/**
+ * ha: update in Home Assistant. container: replace the one container.
+ * watcher: Update now works. manual: show the command.
+ */
+export type UpdateMode = 'ha' | 'container' | 'watcher' | 'manual';
 export type UpdateState = {
   state: 'idle' | 'requested' | 'running' | 'done' | 'failed';
   startedAt?: string;
@@ -35,6 +38,7 @@ async function exists(p: string): Promise<boolean> {
 
 export async function getUpdateMode(): Promise<UpdateMode> {
   if (isHaMode()) return 'ha';
+  if (process.env.PRISM_ALL_IN_ONE === '1') return 'container';
   return (await exists(path.join(updateDir(), 'watcher'))) ? 'watcher' : 'manual';
 }
 

@@ -37,6 +37,14 @@ describe('UpdateCard', () => {
     expect(screen.queryByRole('button', { name: 'Update now' })).toBeNull();
   });
 
+  it('in one container, shows the commands that replace it', async () => {
+    info = { version: '1.34.0', mode: 'container', status: { state: 'idle' } };
+    render(<UpdateCard />);
+    expect(await screen.findByText(/docker pull ghcr\.io\/sandydargoport\/prism:all-in-one/)).toBeTruthy();
+    expect(screen.getByText(/Your data stays/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Update now' })).toBeNull();
+  });
+
   it('with the watcher, Update now asks first, then starts the update', async () => {
     info = { version: '1.34.0', mode: 'watcher', status: { state: 'idle' } };
     render(<UpdateCard />);

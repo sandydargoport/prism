@@ -23,6 +23,7 @@ afterEach(() => {
   fs.rmSync(root, { recursive: true, force: true });
   delete process.env.PRISM_DATA_ROOT;
   delete process.env.PRISM_HA_MODE;
+  delete process.env.PRISM_ALL_IN_ONE;
 });
 const installWatcher = () => { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(path.join(dir, 'watcher'), ''); };
 
@@ -33,6 +34,13 @@ describe('how this install updates', () => {
     expect(await getUpdateMode()).toBe('ha');
     expect(await requestUpdate()).toBe('unavailable');
     expect(fs.existsSync(path.join(dir, 'request'))).toBe(false);
+  });
+
+  it('one container is replaced, even with a watcher file', async () => {
+    installWatcher();
+    process.env.PRISM_ALL_IN_ONE = '1';
+    expect(await getUpdateMode()).toBe('container');
+    expect(await requestUpdate()).toBe('unavailable');
   });
 
   it('without the host watcher, it shows the command and asks for nothing', async () => {

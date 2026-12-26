@@ -51,6 +51,14 @@ describe('publish-image-tags.sh', () => {
     expect(create).toBe('buildx imagetools create -t img:1.34.0 img@sha256:a img@sha256:b');
   });
 
+  it('tags the one-container image apart, and never as latest', () => {
+    const newest = publish({ VERSION: '1.40.0', NEWEST: 'true', VARIANT: 'all-in-one' });
+    expect(newest.status).toBe(0);
+    expect(newest.create).toBe('buildx imagetools create -t img:1.40.0-all-in-one -t img:all-in-one img@sha256:a img@sha256:b');
+    const older = publish({ VERSION: '1.39.0', NEWEST: 'false', VARIANT: 'all-in-one' });
+    expect(older.create).toBe('buildx imagetools create -t img:1.39.0-all-in-one img@sha256:a img@sha256:b');
+  });
+
   it('fails when one half is missing from the published image', () => {
     const { status, output } = publish({ VERSION: '1.37.0' }, ['amd64']);
     expect(status).not.toBe(0);
