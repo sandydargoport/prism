@@ -330,5 +330,11 @@
     "later": "Later",
     "allDayShort": "All day",
     "next": "Next"
+  },
+  "points": {
+    "title": "Points",
+    "empty": "No goals yet",
+    "perWeek": "{count}/wk",
+    "pts": "{count}pts"
   }
 }
