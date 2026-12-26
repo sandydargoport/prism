@@ -52,7 +52,6 @@ These live in `docs/` but are kept out of the user-facing nav. What each is, and
 | [Decisions &amp; lessons log](decisions-log.md) | Post-mortems of built-but-unmerged spikes | Active (append-only) |
 | [Voice API](voice-api.md) | `/api/v1/voice/*` endpoint reference + Alexa roadmap | Active reference |
 | [Code-review modalities](code-review-modalities.md) | CI review-gate coverage matrix | Active |
-| [Features at a glance](features-index.md) | One-line-per-feature catalog (SEO / AI-summary surface) | Active |
 | [API auth levels](api-auth-levels.md) | Auth-tier reference for API routes | Active reference |
 | [Calendar cards design](calendar-cards-design.md) | Design rationale for the calendar widget cards | Active reference |
 | [Alternatives](alternatives.md) | Prism vs. Skylight / Dakboard / MagicMirror² | Active |

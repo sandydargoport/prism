@@ -1,108 +1,152 @@
-# Prism Features at a Glance
-
-Every feature, what it does, who it's for. Designed to be quotable in one sentence so search engines and AI assistants can summarize Prism accurately.
-
+---
+title: Features
+description: Everything Prism does for a family. Calendar, chores, points, shopping, meals, recipes, photos, travel and more on a self-hosted wall screen and your phone.
+hide:
+  - navigation
+  - toc
 ---
 
-## Calendar
+# Features
 
-A unified family calendar that reads from Google Calendar, Apple iCloud (CalDAV), and any iCal/webcal URL: events from every source merged into one view. Day, week, multi-week, month, and 3-month views. Per-member color coding. Touch-friendly for tapping a day to see details.
+Prism is a free self-hosted family dashboard for a screen on your wall. This is everything it does. Pick a name to read more.
 
-→ Full docs: [Calendar](features/CALENDAR.md)
+<div class="feat feat--green" markdown>
 
-## Chores
+## See the day
 
-Recurring chore tracking with per-child assignments, completion approval by a parent, and points earned per chore. Includes a redemption flow (kids spend points on goals). The whole "weekly allowance / responsibility" pattern, built-in.
+<div class="feat-tiles" markdown>
+<div markdown>
+[![](demos/front/split.jpg){ .off-glb loading=lazy }](features/CALENDAR.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-→ Full docs: [Goals & Chores](features/GOALS.md)
+### [Calendar](features/CALENDAR.md)
 
-## Tasks
+Google, iCloud and any calendar link in one place with a color for each person. There are seven views and you can drag an event to a new day.
+</div>
+<div markdown>
+[![](demos/front/wall.jpg){ .off-glb loading=lazy }](features/DASHBOARD.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-Family task list, optionally synced with Microsoft To Do (bidirectional). Tap to complete, assign to specific household members, mark recurring.
+### [The wall screen](features/DASHBOARD.md)
 
-→ Full docs: [Tasks](features/TASKS.md)
+Start from a ready-made layout or arrange your own. Every screen in the house can have a different one.
+</div>
+<div markdown>
+[![](demos/front/phone.jpg){ .off-glb loading=lazy }](features/MOBILE.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-## Shopping lists
+### [On your phone](features/MOBILE.md)
 
-Multiple lists per family (groceries, hardware, target run, etc.). Microsoft To Do sync. One-click cart push to **Kroger / Mariano's** so the list you built on the dashboard becomes a checked-out order in their app.
+Install it like an app for the lists and the calendar when you are out.
+</div>
+</div>
 
-→ Full docs: [Shopping](features/SHOPPING.md) · [Kroger integration](features/KROGER.md)
+- **[Birthdays](features/BIRTHDAYS.md)** come from the calendars and contacts you already keep.
+- **[Messages](features/MESSAGES.md)** are notes the whole family sees on the way past.
+- **[School bus](features/BUS.md)** shows the bus on a map with the time it reaches your stop. It takes some setup.
+- **[Weather](getting-started/first-time-setup.md)** is built in and needs no account.
 
-## Meal planner
+</div>
 
-Weekly meal grid. Drag-and-drop meals to days. Recipe library with Paprika import + OCR text recognition. Generated shopping lists pull ingredients straight from planned meals.
+<div class="feat feat--blue" markdown>
 
-→ Full docs: [Meals](features/RECIPES.md)
+## Run the house
 
-## Photos
+<div class="feat-tiles" markdown>
+<div markdown>
+[![](demos/front/chores.jpg){ .off-glb loading=lazy }](features/CHORES.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-Family photo display: OneDrive sync, manual upload, or both. Screensaver slideshow. Pin specific photos to specific dashboards. Auto-orientation matching for portrait vs. landscape displays.
+### [Chores](features/CHORES.md)
 
-→ Full docs: [Photos](features/PHOTOS.md)
+Jobs that come round again with a person and points for each. A parent can approve them before the points count.
+</div>
+<div markdown>
+[![](demos/front/recipe.jpg){ .off-glb loading=lazy }](features/RECIPES.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-## Weather
+### [Recipes](features/RECIPES.md)
 
-Current conditions + 7-day forecast + 24-hour hourly + precipitation chart + sun/moon altitudes (rise/set/phase). OpenWeatherMap or Open-Meteo backend (free APIs, no key required for Open-Meteo).
+Import one from a web page or Paprika and send its ingredients to the shopping list.
+</div>
+<div markdown>
+[![](demos/widget-shopping.png){ .off-glb loading=lazy }](features/SHOPPING.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-## Messages
+### [Shopping](features/SHOPPING.md)
 
-A shared family message board on the dashboard. Like a kitchen-counter sticky-note system that everyone can see at a glance, without paper.
+Shared lists sorted by category. Type an item or scan its barcode.
+</div>
+</div>
 
-→ Full docs: [Messages](features/MESSAGES.md)
+- **[Meals](HELP.md#meals)** plans the week and links each dinner to its recipe.
+- **[To-dos](features/TASKS.md)** sync with Microsoft To Do or Google Tasks.
+- **[Grocery cart](features/KROGER.md)** sends the list to your cart at Kroger and its stores.
+- **[Maintenance](features/MAINTENANCE.md)** remembers the furnace filter and the oil change.
 
-## Travel map
+</div>
 
-Mark places your family has been on an interactive globe. Tag trips. Drop pins. Group photos by destination.
+<div class="feat feat--amber" markdown>
 
-→ Full docs: [Travel Map](features/TRAVEL.md)
+## Look forward to something
 
-## Bus tracking
+<div class="feat-tiles" markdown>
+<div markdown>
+[![](demos/goals.png){ .off-glb .feat-near loading=lazy }](features/GOALS.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-Shows the school bus moving on a map, with the time it will reach your stop. The positions come from a small program you run. Districts that use FirstView can use its arrival emails in Gmail instead, without the map.
+### [Points and rewards](features/GOALS.md)
 
-→ Full docs: [Bus Tracking](features/BUS.md)
+Kids spend their chore points on rewards they chose.
+</div>
+<div markdown>
+[![](demos/photos.png){ .off-glb .feat-near loading=lazy }](features/PHOTOS.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-## Display modes
+### [Photos](features/PHOTOS.md)
 
-- **Screensaver**: full-screen photo slideshow when idle
-- **Away Mode**: privacy screen when nobody's home
-- **Babysitter Mode**: caregiver-friendly overlay with emergency info, house rules, and Wi-Fi password
+Your own pictures fill the wall when nobody is using it. Upload them or connect OneDrive or Immich.
+</div>
+<div markdown>
+[![](demos/travel-globe.png){ .off-glb loading=lazy }](features/TRAVEL.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-→ Full docs: [Display Modes](features/DISPLAY-MODES.md)
+### [Travel map](features/TRAVEL.md)
 
-## Multi-user PIN authentication
+Pin the places you have been and the ones you want to see.
+</div>
+</div>
 
-Each family member has a PIN. Touch your avatar, tap your PIN, you're logged in. No usernames, no passwords, designed for shared family devices. Parents have admin rights for sensitive actions (chore approval, settings, goal redemption).
+- **[Wish lists](features/WISHES.md)** let others mark a gift as taken in secret.
+- **[Weekend ideas](features/WEEKEND.md)** keeps local places for the next free Saturday.
 
-## Multiple dashboards per household
+</div>
 
-Run one dashboard on the kitchen 27" display, a different layout on a 22" hallway tablet, and a third on the kids' iPad, all from the same Prism instance, each with its own widget arrangement and text size.
+<div class="feat feat--pink" markdown>
 
-→ Full docs: [Display settings + multiple dashboards](features/DISPLAY-MODES.md)
+## Make it yours
 
-## Mobile (PWA)
+<div class="feat-tiles" markdown>
+<div markdown>
+[![](demos/front/stars.jpg){ .off-glb loading=lazy }](features/DISPLAY-MODES.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-Install Prism as a Progressive Web App on any phone. Adds chores, ticks tasks, snaps a barcode to add to the shopping list, captures a quick photo.
+### [Idle, away and sitter screens](features/DISPLAY-MODES.md)
 
-→ Full docs: [Mobile (PWA)](features/MOBILE.md)
+A quiet wall can show tonight's real stars, the season or your photos. Away mode hides the family's plans and sitter mode shows what a babysitter needs.
+</div>
+<div markdown>
+[![](demos/look-paper.png){ .off-glb loading=lazy }](features/THEMES.md){ .feat-shot tabindex=-1 aria-hidden=true }
 
-## Voice control (Alexa)
+### [Looks and colours](features/THEMES.md)
 
-Voice API foundation (v1.8). Ask Alexa "what's on the family calendar today" or "remind dad to take out trash". Alexa hits Prism's voice API to read or write.
+Seven palettes that each come in light and dark.
+</div>
+</div>
 
-→ Full docs: [Voice API](voice-api.md)
+- **[Languages](features/LANGUAGES.md)** are English and German so far. The German is partly done.
+- **[Home Assistant](home-assistant.md)** can run Prism as an add-on and show it in the sidebar.
+- **[Voice and automation API](voice-api.md)** lets a voice assistant or a script read the day and add to the list.
+- **[Update check](features/TELEMETRY.md)** runs once a week. It is anonymous and you can turn it off.
 
-## Integrations
+</div>
 
-Reads from / writes to: **Google Calendar**, **Apple iCloud (CalDAV + CardDAV)**, **Microsoft To Do**, **OneDrive**, **Gmail (bus emails)**, **OpenWeatherMap** / **Open-Meteo**, **Paprika** recipes, **Kroger / Mariano's**, and **Home Assistant** (embed as a panel, REST sensors, or run Prism as an HA add-on).
+<div class="feat feat--coral" markdown>
 
-→ Full docs: [Integrations index](features/KROGER.md)
+## Keep what you already use
 
----
+Your calendars stay in Google or [iCloud](features/ICLOUD.md) and your to-dos stay in Microsoft To Do or Google Tasks. Recipes can come from Tandoor or Mealie. See [every service Prism works with](integrations.md).
 
-## What Prism explicitly is NOT
+[Try it in your browser](https://sandydargoport.github.io/prism/demo/){ .md-button .md-button--primary } [Get Prism](getting-started/install.md){ .md-button }
 
-- Not a CMS: it doesn't try to be your family's blog, photo storage, or document archive
-- Not a home automation controller: Home Assistant is better at that (we integrate, we don't compete)
-- Not a smart-mirror display: MagicMirror² is better for that specific form factor
-- Not cloud-hosted: your data stays in your house. If that's a feature you'd rather not have, see [Skylight or Dakboard](alternatives.md) instead
+</div>

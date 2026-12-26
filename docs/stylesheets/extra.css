@@ -67,13 +67,14 @@
   --md-code-bg-color: #211e28;
   --md-hue: 260;
 }
-/* Sections in the order of the menu: Screenshots, Get Started, User Guide,
-   Integrations, Releases. A page outside the menu gets the first. */
+/* Sections in the order of the menu: Features and Screenshots share the first
+   color, then Get Started, User Guide, Integrations, Releases. A page outside
+   the menu gets the first. */
 body { --site-color: #ff7d68; --md-text-font: Figtree; --md-code-font: ui-monospace, SFMono-Regular, Menlo, Consolas; }
-body:has(.md-tabs__item--active:nth-child(3)) { --site-color: #1fc793; }
-body:has(.md-tabs__item--active:nth-child(4)) { --site-color: #5b9bff; }
-body:has(.md-tabs__item--active:nth-child(5)) { --site-color: #ffb224; }
-body:has(.md-tabs__item--active:nth-child(6)) { --site-color: #ff6fb5; }
+body:has(.md-tabs__item--active:nth-child(4)) { --site-color: #1fc793; }
+body:has(.md-tabs__item--active:nth-child(5)) { --site-color: #5b9bff; }
+body:has(.md-tabs__item--active:nth-child(6)) { --site-color: #ffb224; }
+body:has(.md-tabs__item--active:nth-child(7)) { --site-color: #ff6fb5; }
 
 .md-header, .md-tabs { background: var(--md-default-bg-color); color: var(--md-default-fg-color); }
 .md-header, .md-header--shadow { box-shadow: none; }
@@ -159,4 +160,33 @@ body:has(.md-tabs__item--active:nth-child(6)) { --site-color: #ff6fb5; }
 @media screen and (max-width: 44.9375em) {
   .shot-picks { gap: 0.4rem; }
   .md-typeset .shot-picks img { height: 2rem; }
+}
+
+/* Features page: one color per group. Each picture is a real screenshot cut to
+   its top left corner so the words in it can be read. */
+.md-typeset .feat { margin: 2.6rem 0 0; }
+.feat--green { --site-color: #1fc793; }
+.feat--blue { --site-color: #5b9bff; }
+.feat--amber { --site-color: #ffb224; }
+.feat--pink { --site-color: #ff6fb5; }
+.feat--coral { --site-color: #ff7d68; }
+.md-typeset .feat > h2 { margin: 0 0 1rem; font-size: clamp(1.7rem, 3vw, 2.3rem); line-height: 1; }
+.feat-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.4rem 1rem; }
+.feat-tiles > div { grid-column: span 2; }
+.feat-tiles > div:first-child:nth-last-child(2), .feat-tiles > div:last-child:nth-child(2) { grid-column: span 3; }
+.md-typeset .feat-tiles p { margin: 0; }
+.md-typeset .feat-tiles h3 { margin: 0.7rem 0 0.25rem; }
+.md-typeset .feat .feat-shot {
+  display: block; height: 11.5rem; padding: 1rem 0 0 1rem; overflow: hidden; border-radius: 0.6rem; background: var(--site-color);
+}
+.md-typeset .feat-shot img { display: block; width: 100%; max-width: none; height: 100%; object-fit: cover; object-position: 0 0; border-radius: 0.4rem 0 0; }
+.md-typeset .feat-shot .feat-near { width: 190%; height: auto; }
+.md-typeset .feat > ul { list-style: none; margin: 1.6rem 0 0; padding: 0; columns: 2; column-gap: 2rem; }
+.md-typeset .feat > ul > li { margin: 0 0 0.6rem; break-inside: avoid; }
+.md-typeset .feat .md-button--primary, .md-typeset .feat .md-button:hover { color: var(--md-default-bg-color); }
+.md-typeset .feat .md-button { margin: 0.4rem 0.4rem 0 0; border-radius: 0.6rem; }
+@media screen and (max-width: 59.9375em) {
+  .feat-tiles { display: block; }
+  .feat-tiles > div + div { margin-top: 1.6rem; }
+  .md-typeset .feat > ul { columns: 1; }
 }

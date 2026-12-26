@@ -76,6 +76,13 @@ describe('docs voice', () => {
     }
   });
 
+  it('links every guide and integration page from the Features page', () => {
+    const features = fs.readFileSync(path.join(DOCS, 'features-index.md'), 'utf8');
+    const listed = pages.map(([, f]) => f).filter((f) => f.startsWith('features/') || ['integrations.md', 'home-assistant.md', 'voice-api.md'].includes(f));
+    expect(listed.length).toBeGreaterThan(20);
+    expect(listed.filter((f) => !features.includes(`](${f})`))).toEqual([]);
+  });
+
   it('lists every integration on the services page (#1145)', () => {
     // Each integration file and the service name its row on the page carries.
     const listed: Record<string, string> = {
