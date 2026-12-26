@@ -1,12 +1,12 @@
 /**
- * The /assign bot (.github/scripts/assign.cjs), against a stand-in for the
+ * The /assign bot (scripts/assign-bot.js), against a stand-in for the
  * GitHub API: who gets an issue, who does not, and when a quiet one is freed.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const bot = require('../../../.github/scripts/assign.cjs') as {
+const bot = require('../../../scripts/assign-bot.js') as {
   onComment: (a: unknown) => Promise<unknown>;
   sweep: (a: unknown) => Promise<void>;
 };

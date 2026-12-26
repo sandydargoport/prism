@@ -8,7 +8,7 @@
 #   - the script comes from master, never from a pull request;
 #   - the comment is compared with the two commands and used for nothing else.
 #
-# The rules and replies are in .github/scripts/assign.cjs, tested by
+# The rules and replies are in scripts/assign-bot.js, tested by
 # src/lib/__tests__/assignBot.test.ts.
 name: Assign
 
@@ -38,11 +38,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
           ref: ${{ github.event.repository.default_branch }}
-          sparse-checkout: .github/scripts
+          sparse-checkout: scripts
           persist-credentials: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
-          script: await require('./.github/scripts/assign.cjs').onComment({ github, context });
+          script: await require('./scripts/assign-bot.js').onComment({ github, context });
 
   daily:
     # A schedule carries no `repository` payload, so a fork is told apart by name.
@@ -52,8 +52,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
         with:
-          sparse-checkout: .github/scripts
+          sparse-checkout: scripts
           persist-credentials: false
       - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
         with:
-          script: await require('./.github/scripts/assign.cjs').sweep({ github, context });
+          script: await require('./scripts/assign-bot.js').sweep({ github, context });
