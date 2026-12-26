@@ -560,6 +560,80 @@ test.describe('3 Months folds a busy day', () => {
 });
 
 /**
+ * Month with cards (#1690). Chores, tasks and meals always draw at the foot of
+ * a day, and the events above them were squeezed to whatever was left: four
+ * slivers and no "+N more". Every event drawn is a whole row clear of that
+ * group, and the rest fold.
+ */
+test.describe('Month with cards folds a day full of tasks', () => {
+  test('events above the tasks are whole rows or in "+N more"', async ({ playwright }, info) => {
+    test.skip(!HAS_TEST_DB, 'Set E2E_HAS_TEST_DB=1 against a fresh-seeded DB');
+    test.setTimeout(180_000);
+    const parentId = getSeededParentId();
+    const { browser, page } = await pointerPage(playwright, info, 1, { width: 1920, height: 1080 });
+    const login = await page.request.post('/api/auth/login', { data: { userId: parentId, pin: PIN } });
+    expect(login.ok(), 'precondition: login must succeed').toBe(true);
+    // A five-week month whichever day the week starts on. In a six-week one a
+    // wall day is about a pixel too short for one task, one event and "+N more".
+    const T = new Date(Date.UTC(2031, 3, 15, 12));
+    const now = new Date(T.getUTCFullYear(), T.getUTCMonth(), 15, 12);
+    const dom = await quietDay(page, now);
+    const busyDate = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(dom).padStart(2, '0')}`;
+    const tag = `Full day e2e ${info.project.name}`;
+    const created: string[] = [];
+    try {
+      for (let i = 0; i < 4; i++) {
+        // 06:00-09:30 UTC on a day is that day in every zone CI uses.
+        const start = new Date(Date.UTC(now.getFullYear(), now.getMonth(), dom, 6 + i));
+        const res = await postEvent(page, { title: `${tag} ${i + 1}`, startTime: start.toISOString(), endTime: new Date(start.getTime() + 30 * 60_000).toISOString(), allDay: false, createdBy: parentId });
+        expect(res.status()).toBe(201);
+        created.push(`/api/events/${(await res.json()).id}`);
+      }
+      await page.clock.install({ time: T });
+      await page.addInitScript(() => localStorage.setItem('prism-calendar-display-mode', 'cards'));
+      // On a wall, one task leaves room for some of the events, three for none.
+      for (const tasks of [1, 3]) {
+        while (created.length < 4 + tasks) {
+          const res = await page.request.post('/api/tasks', { data: { title: `${tag} task ${created.length - 3}`, dueDate: busyDate, createdBy: parentId } });
+          expect(res.status()).toBe(201);
+          created.push(`/api/tasks/${(await res.json()).id}`);
+        }
+        await openCalendarView(page, 'month');
+        const day = page.locator(`[data-month-day="${busyDate}"]`);
+        await expect(day.locator('[data-day-overlay] [data-variant="task"]').filter({ hasText: tag }), 'premise: the tasks are drawn').toHaveCount(tasks);
+        const trigger = day.locator('[data-day-overflow]');
+        await expect(trigger, `${tasks} tasks: the day folds`).toBeVisible();
+        const box = await day.evaluate((cell) => {
+          const overlay = cell.querySelector('[data-day-overlay]')!;
+          const fold = cell.querySelector<HTMLElement>('[data-day-overflow]')!;
+          const rows = [...cell.querySelectorAll('button')].filter(
+            (b) => !b.closest('[data-spanning-events]') && !overlay.contains(b) && b !== fold);
+          const floor = overlay.getBoundingClientRect().top;
+          return {
+            shown: rows.length,
+            folded: Number(fold.textContent!.match(/\d+/)![0]),
+            cut: [...rows, fold].filter((b) => b.scrollHeight > b.clientHeight + 1).length,
+            overlap: [...rows, fold].filter((b) => b.getBoundingClientRect().bottom > floor + 0.5).length,
+            free: floor - fold.getBoundingClientRect().bottom,
+            rowHeight: overlay.querySelector('[data-variant="task"]')!.getBoundingClientRect().height,
+          };
+        });
+        expect(box.cut, `${tasks} tasks: no row is squeezed`).toBe(0);
+        expect(box.overlap, `${tasks} tasks: no row runs into the tasks`).toBe(0);
+        expect(box.shown + box.folded, `${tasks} tasks: every event is shown or counted`).toBeGreaterThanOrEqual(4);
+        if (tasks === 1) expect(box.shown, '1 task: an event that fits is shown').toBeGreaterThan(0);
+        else expect(box.shown, '3 tasks: no room for an event').toBe(0);
+        // The gaps either side of one more row are 2px each.
+        expect(box.free, `${tasks} tasks: folded with room to spare`).toBeLessThan(box.rowHeight + 4);
+      }
+    } finally {
+      for (const path of created) await page.request.delete(path);
+      await browser.close();
+    }
+  });
+});
+
+/**
  * Busy days page on the wall (#801). On a dashboard calendar widget at wall
  * width, a day with more events than fit shows a page of them with a "1/N"
  * label and turns the page every 8 seconds, so every event gets on screen
