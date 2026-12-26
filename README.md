@@ -11,8 +11,8 @@
 A family wall calendar and dashboard you host yourself for calendars, chores, meals and shopping. No subscription and no account. Your data stays in your house.</p>
 
 <p align="center">
-  <a href="https://sandydargoport.github.io/prism/"><img src="docs/assets/readme/button-website.svg" width="260" alt="See the website"></a>
-  <a href="https://sandydargoport.github.io/prism/demo/"><img src="docs/assets/readme/button-demo.svg" width="260" alt="Try it in a browser"></a>
+  <a href="https://sandydargoport.github.io/prism/"><img src="docs/assets/readme/button-website.svg" width="270" alt="See the website"></a>
+  <a href="https://sandydargoport.github.io/prism/demo/"><img src="docs/assets/readme/button-demo.svg" width="270" alt="Try it in a browser"></a>
 </p>
 
 <p align="center">
