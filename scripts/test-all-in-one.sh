@@ -94,8 +94,14 @@ sign_in "$T"
 ok "a restore puts everything back"
 
 # 7. The commands, and the nightly backup's code.
-docker exec "$T" prism backup | grep -q 'Backup written' || fail "prism backup"
-docker exec "$T" prism reset-pin --list | grep -q 'Family members' || fail "prism reset-pin"
+# Not piped into grep -q: it stops reading at the match, and the command is then
+# cut off and counts as failed.
+kept=$(docker exec "$T" stat -c %i /data/secrets.env)
+said=$(docker exec "$T" prism backup) || fail "prism backup"
+[[ "$said" == *"Backup written"* ]] || fail "prism backup said: $said"
+said=$(docker exec "$T" prism reset-pin --list) || fail "prism reset-pin"
+[[ "$said" == *"Family members"* ]] || fail "prism reset-pin said: $said"
+[ "$kept" = "$(docker exec "$T" stat -c %i /data/secrets.env)" ] || fail "a command rewrote the passwords file"
 ok "prism backup and prism reset-pin work"
 
 # 8. If one part dies, the container stops, so Docker can restart it whole.

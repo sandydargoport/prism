@@ -48,18 +48,21 @@ function folder(dir, owner, mode = 0o755) {
  * the database that is already there.
  */
 function loadSecrets() {
-  const saved = fs.existsSync(SECRETS)
-    ? Object.fromEntries(fs.readFileSync(SECRETS, 'utf8').split('\n').filter((l) => l.includes('='))
-      .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]))
-    : {};
+  const before = fs.existsSync(SECRETS) ? fs.readFileSync(SECRETS, 'utf8') : '';
+  const saved = Object.fromEntries(before.split('\n').filter((l) => l.includes('='))
+    .map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
   const secrets = {};
   for (const name of ['DB_PASSWORD', 'SESSION_SECRET', 'PIN_ENCRYPTION_KEY', 'ENCRYPTION_KEY']) {
     const given = name === 'DB_PASSWORD' ? undefined : process.env[name];
     secrets[name] = given || saved[name] || randomBytes(32).toString('hex');
   }
   const text = Object.entries(secrets).map(([k, v]) => `${k}=${v}\n`).join('');
-  fs.writeFileSync(`${SECRETS}.new`, text, { mode: 0o600 });
-  fs.renameSync(`${SECRETS}.new`, SECRETS);
+  // `prism backup` and `prism reset-pin` come through here too, beside the
+  // running Prism, so the file is only written when something changed.
+  if (text !== before) {
+    fs.writeFileSync(`${SECRETS}.new`, text, { mode: 0o600 });
+    fs.renameSync(`${SECRETS}.new`, SECRETS);
+  }
   return secrets;
 }
 
