@@ -4,6 +4,21 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.40.0] – 2026-12-25
+
+### Added
+- **Install Prism with one command.** If you have Docker, one `docker run` starts everything, with nightly backups and https included. Docker Compose and the Home Assistant add-on stay and get every release at the same time, and you can move between the Docker installs with a backup. See [Install](https://sandydargoport.github.io/prism/getting-started/install/#one-command).
+- **The Points widget is in German** when the language is set to Deutsch. Thanks @AryanPatelx for the translation. (#1656)
+
+### Changed
+- **The Docker image is a third smaller to download**, about 340 MB instead of 500 MB. It no longer brings graphics and video libraries that Prism never used.
+
+### Fixed
+- **Restoring a backup puts everything back.** **Settings > Backups > Restore** said it worked, but on a Prism that already had data it left most changes in place. It now replaces everything with the backup. A damaged or half-finished backup is refused and nothing changes. You sign in again after a restore.
+- **Home Assistant: pictures and backups survive an update.** Profile pictures, recipe pictures and backups were saved inside the add-on and lost each time it updated. They are now kept in `/data`. Pictures added before this update need adding once more.
+- **Home Assistant: the backup buttons work.** Create, restore and clear looked for a database the add-on does not have.
+- **Home Assistant: `anonymous_stats: false` is respected.** Turning it off had no effect. It now stops the weekly anonymous update check.
+
 ## [1.39.0] – 2026-12-25
 
 ### Added

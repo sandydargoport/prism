@@ -4,8 +4,11 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+## [1.40.0] – 2026-12-25
+
 ### Added
-- **Install Prism with one command.** If you have Docker, one `docker run` starts everything, with nightly backups and https included. Docker Compose and the Home Assistant add-on stay and get every release at the same time, and you can move between the Docker installs with a backup. See [Install](getting-started/install.md#one-command).
+- **Install Prism with one command.** If you have Docker, one `docker run` starts everything, with nightly backups and https included. Docker Compose and the Home Assistant add-on stay and get every release at the same time, and you can move between the Docker installs with a backup. See [Install](https://sandydargoport.github.io/prism/getting-started/install/#one-command).
+- **The Points widget is in German** when the language is set to Deutsch. Thanks @AryanPatelx for the translation. (#1656)
 
 ### Changed
 - **The Docker image is a third smaller to download**, about 340 MB instead of 500 MB. It no longer brings graphics and video libraries that Prism never used.

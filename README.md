@@ -11,8 +11,11 @@
 A free self-hosted wall calendar and dashboard for your family's calendars, chores, meals and shopping. No subscription and no account. It runs on a computer in your house and works with the Google and iCloud calendars you already use.</p>
 
 <p align="center">
-  <a href="https://sandydargoport.github.io/prism/demo/"><b>Try it in your browser</b></a> ·
-  <a href="https://sandydargoport.github.io/prism/">Website</a> ·
+  <a href="https://sandydargoport.github.io/prism/"><img src="docs/assets/readme/button-website.svg" width="270" alt="See the website"></a>
+  <a href="https://sandydargoport.github.io/prism/demo/"><img src="docs/assets/readme/button-demo.svg" width="270" alt="Try it in a browser"></a>
+</p>
+
+<p align="center">
   <a href="https://sandydargoport.github.io/prism/getting-started/install/">Install</a> ·
   <a href="https://sandydargoport.github.io/prism/screenshots/">Screenshots</a> ·
   <a href="https://sandydargoport.github.io/prism/CHANGELOG/">Changelog</a> ·
