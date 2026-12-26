@@ -98,6 +98,7 @@ extra:
 
 nav:
   - Home: index.md
+  - Features: features-index.md
   - Screenshots: screenshots.md
   - Get Started:
       - Install: getting-started/install.md
@@ -139,7 +140,7 @@ nav:
 # Two reasons something might be here:
 #   - Engineering reference (the *-review*, code-review-modalities, etc.)
 #   - SEO-only landing pages we want indexed by Google/LLM crawlers but
-#     not surfaced to users browsing the docs (alternatives, features-index).
+#     not surfaced to users browsing the docs (alternatives).
 #     They stay in the build → sitemap.xml → are crawlable, but don't
 #     appear in the side nav.
 not_in_nav: |
@@ -154,6 +155,5 @@ not_in_nav: |
   /decisions-log.md
   /api-auth-levels.md
   /alternatives.md
-  /features-index.md
   /features/global-input-system.md
   /demo-deployment.md
