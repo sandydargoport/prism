@@ -2,12 +2,12 @@ import sharp from 'sharp';
 import { promises as fs } from 'fs';
 import path from 'path';
 import { assertSafePathId } from '@/lib/utils/safePathId';
+import { getRecipeImagesRoot } from '@/lib/config/runtime';
 
-const RECIPE_IMAGES_DIR = path.join(process.cwd(), 'data', 'recipe-images');
 const MAX_WIDTH = 1200;
 
 async function ensureDir() {
-  await fs.mkdir(RECIPE_IMAGES_DIR, { recursive: true });
+  await fs.mkdir(getRecipeImagesRoot(), { recursive: true });
 }
 
 export async function saveRecipeImage(buffer: Buffer, recipeId: string): Promise<string> {
@@ -15,7 +15,7 @@ export async function saveRecipeImage(buffer: Buffer, recipeId: string): Promise
   await ensureDir();
 
   const filename = `${recipeId}.jpg`;
-  const filePath = path.join(RECIPE_IMAGES_DIR, filename);
+  const filePath = path.join(getRecipeImagesRoot(), filename);
 
   await sharp(buffer)
     .rotate()
@@ -28,7 +28,7 @@ export async function saveRecipeImage(buffer: Buffer, recipeId: string): Promise
 
 export async function deleteRecipeImage(recipeId: string): Promise<void> {
   assertSafePathId(recipeId);
-  const filePath = path.join(RECIPE_IMAGES_DIR, `${recipeId}.jpg`);
+  const filePath = path.join(getRecipeImagesRoot(), `${recipeId}.jpg`);
   try {
     await fs.unlink(filePath);
   } catch {
@@ -38,5 +38,5 @@ export async function deleteRecipeImage(recipeId: string): Promise<void> {
 
 export function getRecipeImagePath(recipeId: string): string {
   assertSafePathId(recipeId);
-  return path.join(RECIPE_IMAGES_DIR, `${recipeId}.jpg`);
+  return path.join(getRecipeImagesRoot(), `${recipeId}.jpg`);
 }

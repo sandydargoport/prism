@@ -4,6 +4,12 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **Restoring a backup puts everything back.** **Settings > Backups > Restore** said it worked, but on a Prism that already had data it left most changes in place. It now replaces everything with the backup. A damaged or half-finished backup is refused and nothing changes. You sign in again after a restore.
+- **Home Assistant: pictures and backups survive an update.** Profile pictures, recipe pictures and backups were saved inside the add-on and lost each time it updated. They are now kept in `/data`. Pictures added before this update need adding once more.
+- **Home Assistant: the backup buttons work.** Create, restore and clear looked for a database the add-on does not have.
+- **Home Assistant: `anonymous_stats: false` is respected.** Turning it off had no effect. It now stops the weekly anonymous update check.
+
 ## [1.39.0] – 2026-12-25
 
 ### Added

@@ -178,6 +178,21 @@ jobs:
       - name: Run migration replay script
         run: bash scripts/test-migration-replay.sh
 
+      # Settings > Backups against the Postgres that Docker Compose runs. Here
+      # and not beside the other database tests: their container has pg_dump
+      # 14, which refuses a newer server.
+      - name: Back up and restore a real database
+        env:
+          E2E_HAS_TEST_DB: '1'
+          TEST_DATABASE_URL: postgresql://prism@localhost:5599/prism_restore
+        run: |
+          pg_dump --version
+          docker run -d --name restore-db -p 127.0.0.1:5599:5432 -e POSTGRES_USER=prism -e POSTGRES_DB=prism_restore \
+            -e POSTGRES_HOST_AUTH_METHOD=trust -v "$PWD/src/lib/db/init:/docker-entrypoint-initdb.d:ro" postgres:15-alpine
+          for _ in $(seq 1 60); do psql "$TEST_DATABASE_URL" -c 'SELECT 1 FROM users' >/dev/null 2>&1 && break; sleep 1; done
+          DATABASE_URL="$TEST_DATABASE_URL" node scripts/migrate.js
+          npx jest src/lib/db/__tests__/backupRestore.integration.test.ts --ci
+
   playwright-image:
     name: Resolve Playwright image tag
     needs: same-tree
