@@ -5,7 +5,8 @@
  * changed, and a backup that cannot be restored leaves the database alone.
  *
  * It replaces the whole database, so it needs one of its own, already migrated,
- * in TEST_DATABASE_URL, with E2E_HAS_TEST_DB=1. CI runs it in e2e-modality.
+ * in TEST_DATABASE_URL, with E2E_HAS_TEST_DB=1. CI runs it in the
+ * migration-replay job. pg_dump must be at least as new as the server.
  */
 
 import fs from 'node:fs';
