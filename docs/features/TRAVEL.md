@@ -145,6 +145,10 @@ The 50 km radius (`photoRadiusKm`) is a fixed default set in the API and databas
 - **Globe vs. flat projection**: the default is the 3D globe, MapLibre's `projection: globe` setting. When you zoom in close, MapLibre may slide over to a flat Mercator map.
 - **Sub-locations toggle** (top left): when on, every pin's stops and national parks show on the globe at once. When off, they show only for the pin you have selected.
 
+#### No globe in this browser
+
+The globe needs a browser that can show 3D graphics (WebGL2). In one that can't, Travel opens on the **Places** tab and says why there is no map. You can still add, edit and open places and trips. Turning on hardware acceleration in the browser's settings often brings the globe back.
+
 #### Initial zoom
 
 The starting zoom makes the Earth nearly fill the screen. To start closer or further out, change `zoom` in the initial view options.

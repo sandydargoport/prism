@@ -43,6 +43,14 @@ function freshOverlay(overlay: Overlay, pins: TravelPin[], trips: TravelTrip[]):
   return overlay;
 }
 
+function NoMapNote({ className }: { className?: string }) {
+  return (
+    <p className={cn('rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground', className)}>
+      There is no map here because this browser can&apos;t show 3D graphics (WebGL). Your places and trips still work.
+    </p>
+  );
+}
+
 export function TravelView() {
   const { pins, trips, loading, addPin, updatePin, deletePin, addTrip, updateTrip, deleteTrip } = useTravelData();
   const { toast } = useToast();
@@ -64,6 +72,13 @@ export function TravelView() {
   const [overlayState, setOverlay] = useState<Overlay>({ mode: 'none' });
   const [showAllChildren, setShowAllChildren] = useState(false);
   const [globeDarkMode, setGlobeDarkMode] = useState(false);
+  const [noMap, setNoMap] = useState(false);
+
+  // Without a map the list of places is the page, so open on it.
+  const handleMapUnavailable = useCallback(() => {
+    setNoMap(true);
+    setActiveTab('places');
+  }, []);
 
   const photoCounts: Record<string, number> = {};
 
@@ -356,7 +371,7 @@ export function TravelView() {
           {/* Globe tab */}
           <div className={cn('absolute inset-0 flex', activeTab !== 'globe' && 'invisible pointer-events-none')}>
             <div className="flex-1 p-4 flex relative">
-              <TravelGlobe
+              {noMap ? <NoMapNote className="self-start" /> : <TravelGlobe
                 pins={visiblePins}
                 trips={trips}
                 selectedPinId={selectedPinId}
@@ -366,9 +381,10 @@ export function TravelView() {
                 onPinClick={handlePinClick}
                 onTripStopClick={handleTripStopClick}
                 onMapClick={handleMapClick}
-              />
+                onUnavailable={handleMapUnavailable}
+              />}
               {/* Globe controls */}
-              <div className="absolute top-7 left-7 z-10 flex items-center gap-1.5">
+              {!noMap && <div className="absolute top-7 left-7 z-10 flex items-center gap-1.5">
                 <button
                   onClick={() => setShowAllChildren((v) => !v)}
                   title={showAllChildren ? 'Hide all sub-locations' : 'Show all sub-locations on map'}
@@ -386,7 +402,7 @@ export function TravelView() {
                 >
                   {globeDarkMode ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
                 </button>
-              </div>
+              </div>}
             </div>
 
             {/* Overlay panel */}
@@ -487,6 +503,7 @@ export function TravelView() {
 
           {/* Places tab */}
           <div className={cn('absolute inset-0 overflow-y-auto', activeTab !== 'places' && 'invisible pointer-events-none')}>
+            {noMap && <NoMapNote className="mx-4 mt-4" />}
             {loading ? (
               <div className="flex items-center justify-center h-32">
                 <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
