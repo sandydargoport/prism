@@ -165,12 +165,16 @@ jobs:
           [ "$before" = "$(sha256sum config/certs/*)" ]
 
       # Settings > Backups needs the folder the installer made, and it still
-      # has to belong to the person who installed Prism.
+      # has to belong to the person who installed Prism. This runner's account
+      # happens to have the app's own uid (1001), which most people's does not,
+      # so the folder is handed to another uid before asking the app.
       - name: The app can write to the backups folder
         run: |
           stat -c 'owner %u group %g %A' backups
-          docker exec prism-app test -w /app/backups
           [ "$(stat -c %u backups)" = "$(id -u)" ]
+          sudo chown 4321 backups
+          docker exec prism-app test -w /app/backups
+          sudo chown "$(id -u)" backups
 
       - name: Test page loads
         run: |
