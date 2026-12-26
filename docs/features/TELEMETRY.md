@@ -13,14 +13,14 @@ Prism sends these fields once a week (`schema` only says which version of this l
   "schema": 1,
   "id": "9f2c7b3e-…",     // a random id this install made up for itself
   "version": "1.14.2",     // which Prism version you're running
-  "deployment": "docker",  // how you installed: "docker", "ha", "pikapods", …
+  "deployment": "docker",  // how you installed: "docker", "all-in-one", "ha", …
   "arch": "arm64"          // CPU architecture
 }
 ```
 
 The `deployment` field shows the maintainer how installs split between Home
-Assistant, one-click hosts such as PikaPods, and plain self-hosted Docker. It
-says which channel you installed through and nothing more specific.
+Assistant, one-click hosts such as PikaPods, the one-container install and Docker
+Compose. It says which channel you installed through and nothing more specific.
 
 You can see exactly what your own install sends at any time under
 **Settings → About → Anonymous update check → "Show exactly what's sent."**

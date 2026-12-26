@@ -15,7 +15,9 @@ on:
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/make-certificate.sh'
-      - 'docker/nginx.conf'
+      - 'docker/**'
+      - 'scripts/test-all-in-one.sh'
+      - 'scripts/test-browser.sh'
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
@@ -33,7 +35,9 @@ on:
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/make-certificate.sh'
-      - 'docker/nginx.conf'
+      - 'docker/**'
+      - 'scripts/test-all-in-one.sh'
+      - 'scripts/test-browser.sh'
       - 'scripts/migrate.js'
       - 'drizzle/**'
       - '.github/workflows/test-install.yml'
@@ -69,6 +73,33 @@ jobs:
         run: bash scripts/check-ha-pg-majors.sh
       - name: Upgrade an older-major bundled database
         run: bash scripts/test-ha-pg-upgrade.sh
+
+  all-in-one:
+    # The one-container install, used the way a family would, on both kinds of
+    # machine it is published for.
+    name: One container (${{ matrix.arch }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-latest
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+      - name: Build both images
+        run: |
+          docker build -q -t prism:app .
+          docker build -q --target all-in-one -t prism:one .
+          docker images prism
+      - name: The browser for recipe pages works
+        run: bash scripts/test-browser.sh prism:app
+      - name: Install, use, update, restore and move it
+        run: bash scripts/test-all-in-one.sh prism:one prism:app
 
   test-install:
     runs-on: ubuntu-latest

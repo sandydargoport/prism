@@ -35,6 +35,7 @@ describe('README', () => {
 
   it('lists the Home Assistant add-on first in Quick start', () => {
     const quick = readme.slice(readme.indexOf('## Quick start'));
-    expect(quick.indexOf('Home Assistant add-on')).toBeLessThan(quick.indexOf('Docker image'));
+    expect(quick.indexOf('Home Assistant add-on')).toBeGreaterThan(-1);
+    expect(quick.indexOf('Home Assistant add-on')).toBeLessThan(quick.indexOf('docker run'));
   });
 });

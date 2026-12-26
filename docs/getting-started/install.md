@@ -1,12 +1,52 @@
 # Install
 
-Install Prism on a computer that stays on at home. There are three ways to do it, and each takes a few minutes:
+Install Prism on a computer that stays on at home. There are four ways to do it, and each takes a few minutes. They run the same Prism and get every release together, and you can [move from one to another](updating.md#moving-to-another-kind-of-install) later.
 
+- If you have Docker, use the [one command](#one-command) below.
 - If you already run Home Assistant, use the add-on (Option 3). You will not need a terminal or any certificates.
-- If you have Docker and git on an amd64 or ARM64 machine (such as a Raspberry Pi), use the pre-built image (Option 2).
-- On any machine with Docker and git, clone the code and build it (Option 1).
+- If you want the database, the cache and the web server in containers of their own, or backups copied off-site, use Docker Compose with the pre-built image (Option 2).
+- To change the code or build it yourself, clone it (Option 1).
 
 When it is running, open **<http://localhost:3000>**. A fresh install opens the **setup wizard** (Welcome → Family → Household → Calendars → Look → Done), where you add each family member and choose their PIN. To look around with a made-up family first, put `PRISM_DEMO_SEED=true` in front of the install command, as in `PRISM_DEMO_SEED=true bash scripts/install.sh`. That skips the wizard, and every demo account uses the PIN `1234`.
+
+---
+
+## One command
+
+Prism, its database and everything else it needs in one container. It works on a Raspberry Pi, a NAS or any amd64 or ARM64 computer with Docker.
+
+```bash
+docker run -d --name prism --restart unless-stopped \
+  -p 3000:3000 -p 3443:443 -v prism-data:/data \
+  ghcr.io/sandydargoport/prism:all-in-one
+```
+
+Open **<http://localhost:3000>**. The first start takes a few seconds longer because it creates the database.
+
+- **Your data** is all in the `prism-data` volume (Docker's own storage area), so the container can be replaced without losing anything. Add `-v /path/to/folder:/data` in place of `-v prism-data:/data` to keep it in a folder you choose.
+- **Backups** run every night at 3:00 and the last 7 days are kept. They are listed in **Settings > Backups & Data**, where you can download one to keep somewhere else.
+- **https** is on port 3443, with a certificate Prism makes. Browsers show a warning for it, as explained under [The https:// address](#the-https-address).
+- **To look around with a made-up family**, add `-e PRISM_DEMO_SEED=true` before the last line. It only works on a new install.
+
+Settings go before the last line as `-e NAME=value`. `TZ` sets the time zone, as in `-e TZ=America/Chicago`, `BACKUP_HOUR` the hour of the nightly backup and `RETENTION_DAYS` how many days are kept. The keys for calendars and photos in [`.env.example`](https://github.com/sandydargoport/prism/blob/master/.env.example) work the same way. Leave out the database and Redis addresses and the three secrets, because Prism makes its own.
+
+If you prefer a Compose file, save this as `docker-compose.yml` in an empty folder and run `docker compose up -d`:
+
+```yaml
+services:
+  prism:
+    image: ghcr.io/sandydargoport/prism:all-in-one
+    container_name: prism
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+      - "3443:443"
+    volumes:
+      - prism-data:/data
+volumes:
+  prism-data:
+    name: prism-data
+```
 
 ---
 
@@ -119,6 +159,13 @@ docker compose exec app node scripts/reset-pin.js --list
 
 # Reset a member's PIN (must match that member's own PIN length):
 docker compose exec app node scripts/reset-pin.js "Jordan" 1234
+```
+
+With the one-command install:
+
+```bash
+docker exec prism prism reset-pin --list
+docker exec prism prism reset-pin "Jordan" 1234
 ```
 
 The script stores the new PIN the same way the app does and changes only that

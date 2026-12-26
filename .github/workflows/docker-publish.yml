@@ -17,7 +17,7 @@ on:
     paths:
       - 'Dockerfile'
       - '.dockerignore'
-      - 'docker/entrypoint.sh'
+      - 'docker/**'
       - '.github/workflows/docker-publish.yml'
   workflow_dispatch:
     inputs:
@@ -57,6 +57,8 @@ jobs:
     outputs:
       amd64: ${{ steps.digest.outputs.amd64 }}
       arm64: ${{ steps.digest.outputs.arm64 }}
+      one_amd64: ${{ steps.digest.outputs.one_amd64 }}
+      one_arm64: ${{ steps.digest.outputs.one_arm64 }}
 
     steps:
       - name: Check the version asked for
@@ -112,15 +114,33 @@ jobs:
             NEXT_TELEMETRY_DISABLED=1
             PRISM_TELEMETRY_URL=https://prism-telemetry.sandydargoport.workers.dev
 
+      # Everything in one container (`docker run`): the image above with the
+      # database, Redis and https added, so nothing is compiled again.
+      - name: Build the one-container image
+        id: one
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc  # v7.4.0
+        with:
+          context: .
+          target: all-in-one
+          platforms: linux/${{ matrix.arch }}
+          outputs: ${{ env.OUTPUT }}
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
+          build-args: |
+            NEXT_TELEMETRY_DISABLED=1
+            PRISM_TELEMETRY_URL=https://prism-telemetry.sandydargoport.workers.dev
+
       - name: Pass the digest on
         id: digest
         if: github.event_name != 'pull_request'
         env:
           ARCH: ${{ matrix.arch }}
           DIGEST: ${{ steps.second.outputs.digest || steps.first.outputs.digest }}
+          ONE: ${{ steps.one.outputs.digest }}
         run: |
           [[ "$DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest from the build"; exit 1; }
+          [[ "$ONE" =~ ^sha256:[0-9a-f]{64}$ ]] || { echo "::error::no digest from the one-container build"; exit 1; }
           echo "$ARCH=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "one_$ARCH=$ONE" >> "$GITHUB_OUTPUT"
 
   publish:
     name: Publish under its version
@@ -152,4 +172,13 @@ jobs:
           NEWEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || inputs.latest }}
           AMD64: ${{ needs.build.outputs.amd64 }}
           ARM64: ${{ needs.build.outputs.arm64 }}
+        run: bash scripts/publish-image-tags.sh
+
+      - name: The same for the one-container image
+        env:
+          VARIANT: all-in-one
+          VERSION: ${{ inputs.version || github.event.release.tag_name }}
+          NEWEST: ${{ github.event_name == 'release' && !github.event.release.prerelease || inputs.latest }}
+          AMD64: ${{ needs.build.outputs.one_amd64 }}
+          ARM64: ${{ needs.build.outputs.one_arm64 }}
         run: bash scripts/publish-image-tags.sh
