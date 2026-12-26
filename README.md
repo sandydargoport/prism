@@ -8,7 +8,7 @@
 <h1 align="center">Prism</h1>
 
 <p align="center"><b>Your family's day on the wall.</b><br>
-A family wall calendar and dashboard you host yourself for calendars, chores, meals and shopping. No subscription and no account. Your data stays in your house.</p>
+A free self-hosted wall calendar and dashboard for your family's calendars, chores, meals and shopping. No subscription and no account. It runs on a computer in your house and works with the Google and iCloud calendars you already use.</p>
 
 <p align="center">
   <a href="https://sandydargoport.github.io/prism/demo/"><b>Try it in your browser</b></a> ·

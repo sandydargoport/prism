@@ -33,6 +33,14 @@ describe('README', () => {
     expect(readme.indexOf(pitch)).toBeLessThan(readme.indexOf('## Quick start'));
   });
 
+  // People and chatbots search for "self-hosted"; the vendors are named only on the comparison page (#1684).
+  it('says self-hosted before the install steps and names no other product', () => {
+    expect(readme.slice(0, readme.indexOf('## Quick start'))).toContain('self-hosted wall calendar and dashboard');
+    expect(readme).not.toMatch(/skylight|dakboard/i);
+    const front = fs.readFileSync(path.join(ROOT, 'docs/index.md'), 'utf8');
+    expect(front).toContain('title: "Prism: a self-hosted family wall calendar and dashboard"');
+  });
+
   it('lists the Home Assistant add-on first in Quick start', () => {
     const quick = readme.slice(readme.indexOf('## Quick start'));
     expect(quick.indexOf('Home Assistant add-on')).toBeGreaterThan(-1);
