@@ -1,0 +1,59 @@
+# The /assign bot. Commenting `/assign` on an open issue labelled
+# `good first issue` or `help wanted` assigns it to the commenter, and
+# `/unassign` gives it back. Once a day it asks about an issue with no pull
+# request after 14 days, and frees it 7 days after that.
+#
+# Anyone on GitHub can start this by commenting, so:
+#   - the token can change issues and nothing else;
+#   - the script comes from master, never from a pull request;
+#   - the comment is compared with the two commands and used for nothing else.
+#
+# The rules and replies are in scripts/assign-bot.js, tested by
+# src/lib/__tests__/assignBot.test.ts.
+name: Assign
+
+on:
+  issue_comment:
+    types: [created]
+  schedule:
+    - cron: '15 15 * * *'  # daily at 15:15 UTC
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  comment:
+    if: >-
+      github.event_name == 'issue_comment' && !github.event.repository.fork
+      && !github.event.issue.pull_request
+      && (startsWith(github.event.comment.body, '/assign') || startsWith(github.event.comment.body, '/unassign'))
+    # Two people asking for one issue are answered one after the other. On the
+    # job, so an ordinary comment, which skips it, never joins the queue.
+    concurrency:
+      group: assign-${{ github.event.issue.number }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: await require('./scripts/assign-bot.js').onComment({ github, context });
+
+  daily:
+    # A schedule carries no `repository` payload, so a fork is told apart by name.
+    if: github.event_name == 'schedule' && github.repository == 'sandydargoport/prism'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+      - uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3  # v9.0.0
+        with:
+          script: await require('./scripts/assign-bot.js').sweep({ github, context });

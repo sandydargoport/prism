@@ -5,6 +5,8 @@ name: needs-reply triage
 # Rules:
 #   - A comment from anyone OTHER than the repo owner (sandydargoport) or a bot
 #     adds the `needs-reply` label.
+#   - Except `/assign` and `/unassign`, which the assign bot answers (assign.yml).
+#     It adds the label itself when the maintainer has to step in.
 #   - A comment from the repo owner removes the `needs-reply` label.
 #   - An issue/PR opened by anyone other than the owner gets `needs-reply` on
 #     creation. (Self-opened issues stay clean until someone else weighs in.)
@@ -34,6 +36,7 @@ permissions:
 
 jobs:
   triage:
+    if: github.event_name != 'issue_comment' || !contains(fromJSON('["/assign", "/unassign"]'), github.event.comment.body)
     runs-on: ubuntu-latest
     steps:
       # The runner prints every step-level env value into the log, and Actions
