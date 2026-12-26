@@ -13,7 +13,7 @@ distributed artifact rather than to the source repository.
 --------------------------------------------------------------------------
 Twemoji  —  graphics: CC-BY 4.0  |  code: MIT
 --------------------------------------------------------------------------
-Package:   @discordapp/twemoji 16.0.1
+Package:   @discordapp/twemoji 17.0.3
 Source:    https://github.com/discord/twemoji
 Licence:   third-party/twemoji/LICENSE (MIT, covering the code)
            Graphics: Creative Commons Attribution 4.0 International
