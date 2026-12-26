@@ -175,6 +175,8 @@ if ! docker run --rm -v "$PWD/data":/d -v "$PWD/uploads":/u alpine \
     warn "  docker run --rm -v \"\$PWD/data\":/d alpine chown -R 1001:1001 /d"
 fi
 
+bash scripts/share-backups-folder.sh
+
 # nginx serves https:// on port 443 and cannot start without a certificate.
 if ! bash scripts/make-certificate.sh; then
     warn "No certificate, so https:// will not work and prism-nginx will keep restarting."

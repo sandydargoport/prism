@@ -15,6 +15,7 @@ on:
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/make-certificate.sh'
+      - 'scripts/share-backups-folder.sh'
       - 'docker/**'
       - 'scripts/test-all-in-one.sh'
       - 'scripts/test-browser.sh'
@@ -35,6 +36,7 @@ on:
       - 'package*.json'
       - 'scripts/install.sh'
       - 'scripts/make-certificate.sh'
+      - 'scripts/share-backups-folder.sh'
       - 'docker/**'
       - 'scripts/test-all-in-one.sh'
       - 'scripts/test-browser.sh'
@@ -161,6 +163,14 @@ jobs:
           before=$(sha256sum config/certs/*)
           bash scripts/make-certificate.sh
           [ "$before" = "$(sha256sum config/certs/*)" ]
+
+      # Settings > Backups needs the folder the installer made, and it still
+      # has to belong to the person who installed Prism.
+      - name: The app can write to the backups folder
+        run: |
+          stat -c 'owner %u group %g %A' backups
+          docker exec prism-app test -w /app/backups
+          [ "$(stat -c %u backups)" = "$(id -u)" ]
 
       - name: Test page loads
         run: |
