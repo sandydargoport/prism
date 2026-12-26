@@ -77,7 +77,11 @@ describeIf('backup and restore', () => {
 
   it('restores a backup from a newer Postgres, and one from before the last migration', async () => {
     const { text } = await newestBackup();
-    put('newer.sql', text.replace('SET lock_timeout = 0;', 'SET lock_timeout = 0;\nSET transaction_timeout = 0;'));
+    // pg_dump 17 and newer already wrote this line.
+    const newer = text.includes('SET transaction_timeout')
+      ? text
+      : text.replace('SET lock_timeout = 0;', 'SET lock_timeout = 0;\nSET transaction_timeout = 0;');
+    put('newer.sql', newer);
     expect(await restoreBackup('newer.sql')).toEqual({ success: true });
 
     const [last] = await sql`SELECT name FROM __prism_migrations ORDER BY name DESC LIMIT 1`;
