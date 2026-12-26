@@ -1,4 +1,4 @@
-# Services Prism works with
+# Works with Prism
 
 Prism shows what your family already keeps in other places. Your calendars stay in Google or iCloud, your to-do and shopping lists stay in Microsoft To Do or Google Tasks, and your recipes stay in Tandoor or Mealie. Prism brings them onto one screen, and where a service allows it, a change you make in Prism goes back to that service.
 

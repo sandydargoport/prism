@@ -1,7 +1,7 @@
 {
   "name": "prism",
   "version": "1.40.0",
-  "description": "Prism - Your family's digital home. An open-source family dashboard for calendars, tasks, chores, and more.",
+  "description": "Prism - Your family's digital home. A self-hosted family dashboard for calendars, tasks, chores and more.",
   "private": true,
   "license": "PolyForm-Noncommercial-1.0.0",
   "author": {
