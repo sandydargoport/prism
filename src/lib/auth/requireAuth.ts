@@ -57,6 +57,9 @@ export interface RequireAuthOptions {
  *
  * Checks Bearer token first, then falls back to cookie auth. A narrow token
  * gets a 403 unless the endpoint names one of its scopes in `tokenScope`.
+ *
+ * A guest session is answered as a signed-out screen is: a guest reads what
+ * the screens show (getDisplayAuth) and changes nothing.
  */
 export async function requireAuth(
   options?: RequireAuthOptions
@@ -97,6 +100,13 @@ export async function requireAuth(
     }
     return NextResponse.json(
       { error: 'Invalid or expired session' },
+      { status: 401 }
+    );
+  }
+
+  if (result.session.role === 'guest') {
+    return NextResponse.json(
+      { error: 'Authentication required' },
       { status: 401 }
     );
   }

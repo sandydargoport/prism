@@ -43,7 +43,7 @@ A parent can keep a phone they use every day signed in for longer. In **Settings
 | Delete others' messages | Yes | No |
 | Generate API tokens | Yes | No |
 
-There is also a third role, guest, for shared displays and kiosks. A guest can look at the dashboard and pages and cannot change anything.
+There is also a third role, guest, for shared displays and kiosks. A guest can look at the dashboard and pages and cannot change anything. A guest without a PIN can sign in only where the screens are open to everyone. With **Settings > Security > Authentication wall** on that means a trusted screen.
 
 ---
 

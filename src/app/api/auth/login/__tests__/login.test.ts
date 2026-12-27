@@ -66,6 +66,12 @@ jest.mock('@/lib/householdTimezone', () => ({
   saveHouseholdTimezoneIfMissing: (...a: unknown[]) => mockSaveHouseholdTimezone(...a),
 }));
 
+let mockImplicitAllowed = true;
+jest.mock('@/lib/auth/authWall', () => ({
+  ...jest.requireActual('@/lib/auth/authWall'),
+  implicitIdentityAllowed: async () => mockImplicitAllowed,
+}));
+
 import { POST } from '../route';
 
 const SESSION_MOCK = { token: 'tok123', expiresAt: new Date(Date.now() + 3600_000) };
@@ -98,6 +104,21 @@ describe('POST /api/auth/login', () => {
     mockCreateSession.mockResolvedValue(SESSION_MOCK);
     mockBcryptCompare.mockResolvedValue(true);
     mockCookieStore.set.mockReturnValue(undefined);
+  });
+
+  it('signs in a guest without a PIN only where the screens are open', async () => {
+    const guest = { ...PARENT_USER, id: 'guest-1', role: 'guest', pin: null };
+    setupUserQuery(guest);
+    try {
+      mockImplicitAllowed = false;
+      const refused = await POST(makeRequest({ memberIndex: 0 }));
+      expect(refused.status).toBe(403);
+      expect(mockCreateSession).not.toHaveBeenCalled();
+      mockImplicitAllowed = true;
+      expect((await POST(makeRequest({ memberIndex: 0 }))).status).toBe(200);
+    } finally {
+      mockImplicitAllowed = true;
+    }
   });
 
   // --- userId path ---

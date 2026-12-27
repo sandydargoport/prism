@@ -70,6 +70,20 @@ describe('requireAuth', () => {
     expect(mockValidateApiToken).toHaveBeenCalledWith('valid-token-123');
   });
 
+  it('answers a guest session as it answers a signed-out screen', async () => {
+    mockCookies['prism_session'] = 'guest-session';
+    mockValidateSession.mockResolvedValue({
+      ok: true,
+      session: { userId: 'guest-1', role: 'guest', createdAt: Date.now(), expiresAt: Date.now() + 60000 },
+    });
+
+    const result = await requireAuth();
+    expect(result).toBeInstanceOf(NextResponse);
+    expect((result as NextResponse).status).toBe(401);
+    // What the screens show is still theirs to read.
+    expect(await getDisplayAuth()).toEqual({ userId: 'guest-1', role: 'guest' });
+  });
+
   it('falls back to cookie session when no Bearer token', async () => {
     mockCookies['prism_session'] = 'session-token-abc';
     mockValidateSession.mockResolvedValue({
