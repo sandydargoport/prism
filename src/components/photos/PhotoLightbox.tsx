@@ -111,7 +111,7 @@ export function PhotoLightbox({
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={`/api/photos/${photo.id}/file`}
-        alt={photo.originalFilename}
+        alt={photo.originalFilename ?? 'Photo'}
         className="max-w-full max-h-[calc(100vh-100px)] object-contain"
       />
 

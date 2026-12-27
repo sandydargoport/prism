@@ -13,6 +13,7 @@ import { invalidateEntities } from '@/lib/cache/cacheKeys';
 import { parseDisplayRules } from '@/lib/calendar/displayRules';
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAuth, requireRole } from '@/lib/auth';
+import { withoutErrorText } from '@/lib/auth/redact';
 import { db } from '@/lib/db/client';
 import { calendarSources, events } from '@/lib/db/schema';
 import { eq } from 'drizzle-orm';
@@ -56,16 +57,18 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
       return NextResponse.json({ error: 'Calendar not found' }, { status: 404 });
     }
 
+    // The same split as the calendar list (#809).
+    const parent = requireRole(auth, 'canModifySettings') === null;
     return NextResponse.json({
       id: calendar.id,
       provider: calendar.provider,
-      sourceCalendarId: calendar.sourceCalendarId,
+      ...(parent && { sourceCalendarId: calendar.sourceCalendarId }),
       dashboardCalendarName: calendar.dashboardCalendarName,
       displayName: calendar.displayName,
       color: calendar.color,
       enabled: calendar.enabled,
       lastSynced: calendar.lastSynced?.toISOString() || null,
-      syncErrors: calendar.syncErrors,
+      syncErrors: parent ? calendar.syncErrors : withoutErrorText(calendar.syncErrors),
       createdAt: calendar.createdAt.toISOString(),
       user: calendar.user,
     });

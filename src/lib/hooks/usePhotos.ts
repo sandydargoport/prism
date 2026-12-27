@@ -12,13 +12,14 @@ export interface Photo {
   id: string;
   sourceId: string;
   filename: string;
-  originalFilename: string;
+  /** Only for a signed-in member, like externalId. */
+  originalFilename?: string;
   mimeType: string;
   width: number | null;
   height: number | null;
   sizeBytes: number | null;
   takenAt: string | null;
-  externalId: string | null;
+  externalId?: string | null;
   thumbnailPath: string | null;
   favorite: boolean;
   orientation: PhotoOrientation | null;

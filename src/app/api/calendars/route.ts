@@ -135,7 +135,8 @@ export async function GET() {
     const formattedSources = sources.map((source) => ({
       id: source.id,
       provider: source.provider,
-      sourceCalendarId: source.sourceCalendarId,
+      // The provider's own id is often an account address, so parents only.
+      ...(parent && { sourceCalendarId: source.sourceCalendarId }),
       dashboardCalendarName: source.dashboardCalendarName,
       displayName: source.displayName,
       color: source.color || source.userColor,

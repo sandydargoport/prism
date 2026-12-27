@@ -15,3 +15,12 @@ export function lifeEventsOnly(v: unknown): Record<string, unknown> | null {
   const cfg = v as { lifeEventsCalendar?: unknown } | null;
   return cfg && typeof cfg === 'object' && 'lifeEventsCalendar' in cfg ? { lifeEventsCalendar: cfg.lifeEventsCalendar } : null;
 }
+
+/** Where a photo was taken and what its file was called: for a signed-in member. */
+const PHOTO_ORIGIN = ['latitude', 'longitude', 'placeName', 'placeLookedUp', 'originalFilename', 'externalId'] as const;
+
+/** A photo as the signed-out screens get it: what is needed to show it. */
+export function withoutPhotoOrigin<T extends object>(photo: T): Omit<T, (typeof PHOTO_ORIGIN)[number]> {
+  const kept = Object.entries(photo).filter(([key]) => !(PHOTO_ORIGIN as readonly string[]).includes(key));
+  return Object.fromEntries(kept) as Omit<T, (typeof PHOTO_ORIGIN)[number]>;
+}

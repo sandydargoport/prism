@@ -4,6 +4,7 @@ export function BusHelp() {
   return (
     <>
       <P>See the school bus move on a map, with the time it will reach your stop.</P>
+      <P>The bus shows to a signed-in member and on a screen named under <Go>Settings &gt; Screens</Go>. Any other browser shows no bus until someone signs in.</P>
       <Ul>
         <Li><strong>Bus Tracker widget</strong>: Add the Bus Tracker widget to a dashboard to see predicted arrival times</Li>
         <Li><strong>When to leave</strong>: Give a route its <strong>Minutes to walk to the stop</strong> in <Go>Settings &gt; Bus Tracking</Go>, and the Now &amp; Next widget adds a <strong>Leave</strong> line with how long until you should go (&quot;in 5 min&quot;, or &quot;now&quot;)</Li>

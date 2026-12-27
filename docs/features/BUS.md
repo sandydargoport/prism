@@ -2,6 +2,8 @@
 
 See the school bus move on a map on the wall with the time it will reach your stop.
 
+The bus shows to a signed-in member and on a screen named under **Settings > Screens**. Any other browser shows no bus until someone signs in.
+
 There are two ways to feed it:
 
 - **Live tracking** shows the bus on a map, moving along its route, with an arrival time that updates as it drives. It needs a *position provider*: a small program you run that reads positions from your bus service and posts them to Prism. Prism doesn't come with one for any particular service, but it has an example to start from.

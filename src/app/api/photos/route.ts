@@ -19,11 +19,15 @@ async function extractGps(buffer: Buffer): Promise<{ latitude: string; longitude
   }
   return null;
 }
+import { withoutPhotoOrigin } from '@/lib/auth/redact';
 import { getCached } from '@/lib/cache/redis';
 import { invalidateEntity } from '@/lib/cache/cacheKeys';
 import { rateLimitGuard } from '@/lib/cache/rateLimit';
 import { logError } from '@/lib/utils/logError';
 import { orientationFromDimensions } from '@/lib/utils/photoOrientation';
+
+/** The most photos one request returns. */
+const MAX_PAGE = 200;
 
 export async function GET(request: NextRequest) {
   const auth = await getDisplayAuth();
@@ -50,8 +54,8 @@ export async function GET(request: NextRequest) {
     const onThisDay = Number.isInteger(otdMonth) && otdMonth >= 1 && otdMonth <= 12
       && Number.isInteger(otdDay) && otdDay >= 1 && otdDay <= 31
       && Number.isInteger(otdYear) && otdYear > 1900;
-    const limit = parseInt(searchParams.get('limit') || '50', 10);
-    const offset = parseInt(searchParams.get('offset') || '0', 10);
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '50', 10) || 50, 1), MAX_PAGE);
+    const offset = Math.max(parseInt(searchParams.get('offset') || '0', 10) || 0, 0);
 
     const runQuery = async () => {
       const conditions = [];
@@ -134,6 +138,10 @@ export async function GET(request: NextRequest) {
           300
         );
 
+    // The cache holds whole rows, so the screens' copy is trimmed here.
+    if (auth.role === 'guest' && result.photos) {
+      return NextResponse.json({ ...result, photos: result.photos.map(withoutPhotoOrigin) });
+    }
     return NextResponse.json(result);
   } catch (error) {
     logError('Error fetching photos:', error);
