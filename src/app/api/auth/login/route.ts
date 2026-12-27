@@ -39,6 +39,7 @@ import {
   recordFailedLogin,
   clearLoginAttempts,
 } from '@/lib/auth/session';
+import { implicitIdentityAllowed } from '@/lib/auth/authWall';
 import { loginCaller, attemptStoreDown, logFailedPin } from '@/lib/auth/loginCaller';
 import { logActivity } from '@/lib/services/auditLog';
 
@@ -178,6 +179,15 @@ export async function POST(request: NextRequest) {
             error: 'PIN not set. Please contact a parent to set your PIN.',
             pinRequired: true,
           },
+          { status: 403 }
+        );
+      }
+
+      // With the authentication wall on, a sign-in without a PIN works only on
+      // a trusted device, like everything else the screens show (#339).
+      if (!(await implicitIdentityAllowed())) {
+        return NextResponse.json(
+          { error: 'A guest needs a PIN to sign in on this device.', pinRequired: true },
           { status: 403 }
         );
       }

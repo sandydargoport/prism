@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Fixed
+- **A guest member sees what the screens show and changes nothing**, as Help says. With the authentication wall on, a guest without a PIN can sign in only on a trusted screen.
+
 ## [1.40.3] – 2026-12-26
 
 ### Fixed
