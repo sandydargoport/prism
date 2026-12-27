@@ -64,7 +64,7 @@ async function onComment({ github, context }) {
     return say('GitHub did not let me assign this to you, so the maintainer will do it by hand.');
   }
   return say([
-    'Assigned, thanks! Mention this issue in your pull request so the two are linked.',
+    'Assigned, thanks! Prism is a volunteer project so this work is unpaid. Mention this issue in your pull request so the two are linked.',
     '',
     `If plans change, comment \`/unassign\`. After ${REMIND_DAYS} days with no pull request, I will ask whether you are still on it.`,
   ].join('\n'));

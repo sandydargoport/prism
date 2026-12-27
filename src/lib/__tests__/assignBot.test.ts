@@ -45,6 +45,7 @@ describe('/assign', () => {
     await t.comment(' /assign\n');
     expect(t.issues.addAssignees).toHaveBeenCalledWith(expect.objectContaining({ issue_number: 7, assignees: ['robin'] }));
     expect(t.said[0]).toMatch(/^Assigned, thanks!/);
+    expect(t.said[0]).toMatch(/volunteer project so this work is unpaid/);
   });
 
   it('ignores a comment that only mentions the command, and pull requests', async () => {

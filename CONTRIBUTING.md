@@ -10,6 +10,8 @@ You need Node 24, git and Docker.
 
 **Not sure what to work on?** Try a [good first issue](https://github.com/sandydargoport/prism/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22). To take one, comment `/assign` on it, and `/unassign` gives it back. You can hold one at a time. After 14 days with no pull request a bot asks whether you are still on it, and it frees the issue a week later. Open issues are ranked `P1` (do next) to `P4` (parked). For anything big, comment on the issue before you start, so you do not build something that will not be merged.
 
+Prism is a volunteer project and doesn't pay for contributions. Work offered with a price or payment terms won't be merged. Please don't post payment details in issues or pull requests.
+
 Want to help look after Prism? See [MAINTAINING.md](MAINTAINING.md#becoming-a-maintainer).
 
 ## Development Workflow
