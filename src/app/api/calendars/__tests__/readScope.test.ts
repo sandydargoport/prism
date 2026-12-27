@@ -51,6 +51,7 @@ describe('GET /api/calendars read scope (#809)', () => {
   it('gives the wall the flags, not the server details', async () => {
     parent = false;
     const cal = await list();
+    expect(cal).not.toHaveProperty('sourceCalendarId');
     expect(cal.providerConfig).toEqual({ lifeEventsCalendar: true });
     expect(cal.syncErrors).toEqual({ consecutiveFailures: 2, needsReauth: true });
   });
@@ -58,6 +59,7 @@ describe('GET /api/calendars read scope (#809)', () => {
   it('gives a parent everything', async () => {
     parent = true;
     const cal = await list();
+    expect(cal.sourceCalendarId).toBe('x');
     expect(cal.providerConfig).toEqual(row.providerConfig);
     expect(cal.syncErrors).toEqual(row.syncErrors);
   });

@@ -66,7 +66,7 @@ export function SlideshowCore({
         <img
           key={currentPhoto.id}
           src={`/api/photos/${currentPhoto.id}/file`}
-          alt={currentPhoto.originalFilename}
+          alt={currentPhoto.originalFilename ?? 'Photo'}
           className={cn(
             'absolute inset-0 w-full h-full object-contain transition-all duration-700',
             transitionClasses[transition]

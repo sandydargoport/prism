@@ -110,8 +110,11 @@ export async function GET(
         id: p.id,
         thumbnailPath: p.thumbnailPath,
         takenAt: p.takenAt?.toISOString() ?? null,
-        latitude: parseFloat(p.latitude as unknown as string),
-        longitude: parseFloat(p.longitude as unknown as string),
+        // The exact spot is for a signed-in member, as in the photo list.
+        ...(auth.role !== 'guest' && {
+          latitude: parseFloat(p.latitude as unknown as string),
+          longitude: parseFloat(p.longitude as unknown as string),
+        }),
         width: p.width,
         height: p.height,
       }));

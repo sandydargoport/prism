@@ -21,8 +21,9 @@ interface NearbyPhoto {
   id: string;
   thumbnailPath: string | null;
   takenAt: string | null;
-  latitude: number;
-  longitude: number;
+  /** Only for a signed-in member. */
+  latitude?: number;
+  longitude?: number;
   width: number | null;
   height: number | null;
 }
@@ -143,8 +144,8 @@ export function PinPhotoGrid({ pinId, radiusKm }: PinPhotoGridProps) {
             />
             <div className="text-white/80 text-xs text-center">
               {lightbox.takenAt && format(takenDate(lightbox.takenAt), 'MMMM d, yyyy')}
-              {' · '}
-              {lightbox.latitude.toFixed(4)}, {lightbox.longitude.toFixed(4)}
+              {lightbox.latitude !== undefined && lightbox.longitude !== undefined
+                && ` · ${lightbox.latitude.toFixed(4)}, ${lightbox.longitude.toFixed(4)}`}
             </div>
           </div>
         </div>

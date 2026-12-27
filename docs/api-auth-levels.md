@@ -97,7 +97,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/bus-tracking/routes/[id]` | PATCH | Parent (canModifySettings) |
 | `/api/bus-tracking/routes/[id]` | DELETE | Parent (canModifySettings) |
 | `/api/bus-tracking/routes/reorder` | POST | Parent (canModifySettings) |
-| `/api/bus-tracking/status` | GET | Display |
+| `/api/bus-tracking/status` | GET | Screen |
 | `/api/bus-tracking/sync` | POST | Parent (canModifySettings) |
 | `/api/caldav/connect` | POST | Parent (canModifySettings) |
 | `/api/caldav/discover` | POST | Parent (canModifySettings) |
@@ -115,7 +115,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/calendar-sources` | POST | Parent (canManageIntegrations) |
 | `/api/calendars` | GET | Parent (canModifySettings), Display |
 | `/api/calendars` | POST | Auth |
-| `/api/calendars/[id]` | GET | Auth |
+| `/api/calendars/[id]` | GET | Parent (canModifySettings) |
 | `/api/calendars/[id]` | PATCH | Parent (canManageIntegrations) |
 | `/api/calendars/[id]` | DELETE | Parent (canManageIntegrations) |
 | `/api/calendars/pending-deletions` | GET | Display |

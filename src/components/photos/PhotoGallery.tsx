@@ -107,7 +107,7 @@ export function PhotoGallery({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={`/api/photos/${photo.id}/file?thumb=true`}
-              alt={photo.originalFilename}
+              alt={photo.originalFilename ?? 'Photo'}
               className={cn(
                 'h-full w-full object-cover transition-transform group-hover:scale-105',
                 selectMode && selected && 'opacity-80',

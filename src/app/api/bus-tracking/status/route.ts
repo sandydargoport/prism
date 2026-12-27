@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getDisplayAuth } from '@/lib/auth';
+import { screenOrPerson } from '@/lib/auth/everydayAuth';
 import { eq } from 'drizzle-orm';
 import { db } from '@/lib/db/client';
 import { busRoutes } from '@/lib/db/schema';
@@ -36,7 +36,9 @@ async function triggerSyncIfNeeded() {
 }
 
 export async function GET() {
-  const auth = await getDisplayAuth();
+  // Like the live bus: a signed-in person or one of this install's screens,
+  // not any browser (#1222).
+  const auth = await screenOrPerson();
   if (!auth) {
     return NextResponse.json({ routes: [], connected: false });
   }
