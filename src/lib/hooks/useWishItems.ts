@@ -26,7 +26,7 @@ interface UseWishItemsResult {
 /**
  * Hook for fetching and managing wish items.
  * @param memberId - Whose wish list to load (null = all members)
- * @param viewerId - Who is viewing (for secret claims — if same as memberId, claims hidden)
+ * @param viewerId - Who is signed in. The server reads the viewer from the session; this only refetches when it changes.
  */
 export function useWishItems(
   memberId: string | null | 'all',

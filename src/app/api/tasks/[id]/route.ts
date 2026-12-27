@@ -218,17 +218,13 @@ export async function PATCH(
       );
     }
 
-    // AUTHORIZATION CHECK - Children can only toggle their own tasks
-    if ('completed' in body) {
-      const isChild = auth.role === 'child';
-      const isOwner = existingTask.createdBy === auth.userId || existingTask.assignedTo === auth.userId;
-
-      if (isChild && !isOwner) {
-        return NextResponse.json(
-          { error: 'You can only complete tasks assigned to you' },
-          { status: 403 }
-        );
-      }
+    // AUTHORIZATION CHECK - Children can only change their own tasks
+    const isOwner = existingTask.createdBy === auth.userId || existingTask.assignedTo === auth.userId;
+    if (auth.role === 'child' && !isOwner) {
+      return NextResponse.json(
+        { error: 'You can only change tasks you added or that are assigned to you' },
+        { status: 403 }
+      );
     }
 
     // Build update object with only provided fields
@@ -304,8 +300,9 @@ export async function PATCH(
       // Set completedAt timestamp when marking complete
       if (body.completed) {
         updateData.completedAt = new Date();
-        if (body.completedBy) {
-          updateData.completedBy = body.completedBy;
+        const completedBy = auth.role === 'child' ? auth.userId : body.completedBy;
+        if (completedBy) {
+          updateData.completedBy = completedBy;
         }
       } else {
         // Clear completion data when marking incomplete
@@ -435,8 +432,7 @@ export async function DELETE(
     }
 
     // AUTHORIZATION CHECK
-    const isOwner = existingTask.createdBy === auth.userId || existingTask.assignedTo === auth.userId;
-    if (!isOwner) {
+    if (existingTask.createdBy !== auth.userId) {
       const forbidden = requireRole(auth, 'canDeleteTasks');
       if (forbidden) return forbidden;
     }

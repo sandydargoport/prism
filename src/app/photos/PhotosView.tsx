@@ -111,6 +111,10 @@ export function PhotosView() {
   const handleDelete = useCallback(async (photoId: string) => {
     try {
       const res = await fetch(`/api/photos/${photoId}`, { method: 'DELETE' });
+      if (res.status === 403) {
+        toast({ title: 'Only a parent can delete photos', variant: 'destructive' });
+        return;
+      }
       if (!res.ok) throw new Error('Request failed');
       refresh();
     } catch (err) {
@@ -156,6 +160,10 @@ export function PhotosView() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ids }),
       });
+      if (res.status === 403) {
+        toast({ title: 'Only a parent can delete photos', variant: 'destructive' });
+        return;
+      }
       if (!res.ok) throw new Error('Request failed');
       const data = await res.json();
       toast({

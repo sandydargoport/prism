@@ -195,6 +195,10 @@ export function GlobalInputProvider({ children }: { children: React.ReactNode })
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ barcode }),
       });
+      if (res.status === 401) {
+        toast({ title: 'Sign in to add by scan', description: 'This screen asks for a PIN before every change.' });
+        return;
+      }
       const data = await res.json() as {
         found: boolean;
         item?: { name: string };

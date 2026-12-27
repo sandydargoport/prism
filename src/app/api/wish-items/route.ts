@@ -6,7 +6,6 @@
  *
  * QUERY PARAMETERS (GET):
  * - memberId: Whose wish list to fetch (required)
- * - viewerId: Who is viewing — if same as memberId, claim info is hidden (secret claims)
  *
  */
 
@@ -28,17 +27,17 @@ const addedByUser = alias(users, 'addedByUser');
 
 /**
  * GET /api/wish-items
- * Lists wish items for a family member. Secret claims: if viewerId === memberId,
- * claim info is stripped from the response.
+ * Lists wish items for a family member. Claims are secret: they are left out for
+ * the list's owner, read from the session, and on a signed-out screen.
  */
 export async function GET(request: NextRequest) {
   // Allow unauthenticated reads (dashboard/screensaver display)
   const auth = await getDisplayAuth();
+  if (!auth) return NextResponse.json({ items: [] });
 
   try {
     const { searchParams } = new URL(request.url);
     const memberId = searchParams.get('memberId');
-    const viewerId = searchParams.get('viewerId');
 
     const baseQuery = db
       .select({
@@ -68,8 +67,9 @@ export async function GET(request: NextRequest) {
       : await baseQuery;
 
     const formattedItems = results.map(item => {
-      const isOwnerViewing = viewerId === item.memberId;
-      return formatWishItemRow(item, isOwnerViewing);
+      // Anyone can stand at a signed-out screen, the owner included.
+      const ownerMaySee = auth.role === 'guest' || auth.userId === item.memberId;
+      return formatWishItemRow(item, ownerMaySee);
     });
 
     return NextResponse.json({ items: formattedItems });

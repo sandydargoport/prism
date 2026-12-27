@@ -94,7 +94,8 @@ export async function PATCH(
       url: updated.url,
       notes: updated.notes,
       sortOrder: updated.sortOrder,
-      claimed: updated.claimed,
+      // The owner is not told that someone else claimed it.
+      claimed: updated.memberId === auth.userId && updated.claimedBy !== auth.userId ? false : updated.claimed,
       createdAt: updated.createdAt.toISOString(),
       updatedAt: updated.updatedAt.toISOString(),
     });

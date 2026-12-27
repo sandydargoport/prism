@@ -95,7 +95,7 @@ The Photos page is a grid split into pages, and thumbnails load as you scroll. C
 - the full-resolution photo
 - arrow keys (or swipe on a phone) for next and previous
 - the **Tag for:** toggles to add or remove the photo from Wallpaper, Gallery and Photo frame (see [Usage tags](#usage-tags))
-- **Delete**, which removes the photo from Prism
+- **Delete**, which removes the photo from Prism (parents only)
 - a resolution dot with the photo's dimensions and orientation.
 
 #### Pages
@@ -118,7 +118,7 @@ On a computer, tap **Select** to pick several photos at once. The button is hidd
 - **Select page** selects every photo on this page (tap it again to unselect them). **Select all** selects every photo that matches the filters on every page. **Clear** unselects everything.
 - The selection stays as you move between pages.
 - **Show in:** adds or removes the Wallpaper, Gallery and Photo frame tags on all the selected photos in one go.
-- **Remove from Prism**: deletes the selected photos from Prism. The source files, OneDrive included, are left alone. A photo you remove from a synced source stays removed and isn't downloaded again on the next sync.
+- **Remove from Prism** (parents only): deletes the selected photos from Prism. The source files, OneDrive included, are left alone. A photo you remove from a synced source stays removed and isn't downloaded again on the next sync.
 
 #### Resolution indicator
 

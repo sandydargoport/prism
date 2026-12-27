@@ -53,6 +53,7 @@ export const PERMISSIONS: Record<UserRole, RolePermissions> = {
     canPostMessages: true,
     canDeleteAnyMessage: true,
     canToggleAwayMode: true,
+    canDeletePhotos: true,
   },
 
   child: {
@@ -80,6 +81,7 @@ export const PERMISSIONS: Record<UserRole, RolePermissions> = {
     canPostMessages: true,
     canDeleteAnyMessage: false,
     canToggleAwayMode: false,
+    canDeletePhotos: false,
   },
 
   guest: {
@@ -107,6 +109,7 @@ export const PERMISSIONS: Record<UserRole, RolePermissions> = {
     canPostMessages: false,
     canDeleteAnyMessage: false,
     canToggleAwayMode: false,
+    canDeletePhotos: false,
   },
 };
 
@@ -135,6 +138,7 @@ export interface RolePermissions {
   canPostMessages: boolean;
   canDeleteAnyMessage: boolean;
   canToggleAwayMode: boolean;
+  canDeletePhotos: boolean;
 }
 
 export function hasPermission(
