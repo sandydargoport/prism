@@ -146,7 +146,7 @@ Sometimes you buy yourself something that is on your own wish list. Cross it off
 
 Two privacy rules must always hold:
 
-1. The owner of a wish list never sees claims on their own list.
+1. The owner of a wish list never sees claims on their own list. A screen where nobody is signed in doesn't show claims either.
 2. Gift Ideas never leave the account of the person who wrote them.
 
 ### Troubleshooting

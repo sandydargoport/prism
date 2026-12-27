@@ -6,7 +6,7 @@ const mockInvalidate = jest.fn();
 const mockReturning = jest.fn();
 const photo = { id: 'p1', filename: 'p1.jpg', thumbnailPath: 'p1-thumb.jpg', favorite: false };
 
-jest.mock('@/lib/auth', () => ({ requireAuth: () => Promise.resolve({ userId: 'u1', role: 'parent' }) }));
+jest.mock('@/lib/auth', () => ({ requireAuth: () => Promise.resolve({ userId: 'u1', role: 'parent' }), requireRole: () => null }));
 jest.mock('@/lib/cache/cacheKeys', () => ({ invalidateEntity: (e: unknown) => mockInvalidate(e) }));
 jest.mock('@/lib/utils/logError', () => ({ logError: jest.fn() }));
 jest.mock('@/lib/services/photo-storage', () => ({ deletePhoto: jest.fn() }));

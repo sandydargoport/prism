@@ -41,6 +41,8 @@ A parent can keep a phone they use every day signed in for longer. In **Settings
 | Exit Away / Babysitter Mode | Yes (parent PIN required) | No |
 | Add tasks, messages, wishes | Yes | Yes |
 | Delete others' messages | Yes | No |
+| Change others' tasks | Yes | No |
+| Delete photos | Yes | No |
 | Generate API tokens | Yes | No |
 
 There is also a third role, guest, for shared displays and kiosks. A guest can look at the dashboard and pages and cannot change anything.

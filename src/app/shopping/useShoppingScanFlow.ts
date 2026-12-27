@@ -32,6 +32,11 @@ export function useShoppingScanFlow() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ barcode, dryRun: true }),
       });
+      if (r.status === 401) {
+        toast({ title: 'Sign in to add by scan', variant: 'destructive' });
+        setScan(null);
+        return;
+      }
       const data = await r.json() as {
         found: boolean;
         product?: ScanProduct;

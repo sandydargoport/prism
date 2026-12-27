@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
-import { getDisplayAuth } from '@/lib/auth';
+import { z } from 'zod';
+import { requireEverydayAuth, logWallChange } from '@/lib/auth/everydayAuth';
 import { db } from '@/lib/db/client';
 import { shoppingItems, shoppingLists } from '@/lib/db/schema';
 import { eq, and, ilike, isNull, or, asc } from 'drizzle-orm';
@@ -28,17 +29,22 @@ async function resolveTargetList(defaultListId: string | null): Promise<string |
   return groceries?.id ?? all[0]?.id ?? null;
 }
 
+const scanSchema = z.object({
+  barcode: z.string().optional(),
+  listId: z.string().uuid().optional(),
+  category: z.string().max(50).optional(),
+  dryRun: z.boolean().optional(),
+});
+
 export async function POST(req: Request) {
-  const auth = await getDisplayAuth();
-  if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  // Adding by scan follows the same rule as adding by hand (#835).
+  const auth = await requireEverydayAuth('shopping-scan');
+  if (auth instanceof NextResponse) return auth;
 
   try {
-    const body = await req.json() as {
-      barcode?: string;
-      listId?: string;
-      category?: string;
-      dryRun?: boolean;
-    };
+    const parsed = scanSchema.safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: 'invalid scan' }, { status: 400 });
+    const body = parsed.data;
     const barcode = body.barcode?.trim();
     const requestedListId = body.listId?.trim() || null;
 
@@ -123,6 +129,7 @@ export async function POST(req: Request) {
       notes: product.brand ?? null,
     }).returning({ id: shoppingItems.id });
 
+    if (auth.wall) await logWallChange('shopping-scan', 'shopping_item', newItem!.id, 'Added an item by scan on the wall without a PIN');
     await invalidateEntity('shopping-lists');
     return NextResponse.json({
       found: true,

@@ -215,7 +215,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/meals/[id]` | PATCH | Auth |
 | `/api/meals/[id]` | DELETE | Auth |
 | `/api/messages` | GET | Display |
-| `/api/messages` | POST | Auth |
+| `/api/messages` | POST | Parent (canPostMessages) |
 | `/api/messages/[id]` | GET | Auth |
 | `/api/messages/[id]` | PATCH | Parent (canDeleteAnyMessage) |
 | `/api/messages/[id]` | DELETE | Parent (canDeleteAnyMessage) |
@@ -227,18 +227,18 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/photo-sources` | POST | Parent (canManageIntegrations) |
 | `/api/photo-sources/[id]` | PATCH | Parent (canManageIntegrations) |
 | `/api/photo-sources/[id]` | DELETE | Parent (canManageIntegrations) |
-| `/api/photo-sources/[id]/folders` | GET | Auth |
+| `/api/photo-sources/[id]/folders` | GET | Parent (canManageIntegrations) |
 | `/api/photo-sources/[id]/sync` | POST | Auth |
 | `/api/photos` | GET | Display |
 | `/api/photos` | POST | Auth |
 | `/api/photos/[id]` | GET | Auth |
 | `/api/photos/[id]` | PATCH | Auth |
-| `/api/photos/[id]` | DELETE | Auth |
+| `/api/photos/[id]` | DELETE | Parent (canDeletePhotos) |
 | `/api/photos/[id]/file` | GET | Display |
 | `/api/photos/[id]/focal` | PUT | Everyday |
 | `/api/photos/[id]/place` | GET | Display |
 | `/api/photos/backfill-gps` | POST | Auth |
-| `/api/photos/bulk-delete` | POST | Auth |
+| `/api/photos/bulk-delete` | POST | Parent (canDeletePhotos) |
 | `/api/photos/bulk-usage` | POST | Auth |
 | `/api/points` | GET | Display |
 | `/api/recipe-sources` | GET | Parent (canManageIntegrations) |
@@ -287,7 +287,7 @@ A handler that lists more than one level calls each guard on a different branch.
 | `/api/shopping-lists/[id]` | GET | Auth |
 | `/api/shopping-lists/[id]` | PATCH | Auth |
 | `/api/shopping-lists/[id]` | DELETE | Auth |
-| `/api/shopping/scan` | POST | Display |
+| `/api/shopping/scan` | POST | Everyday |
 | `/api/task-lists` | GET | Auth |
 | `/api/task-lists` | POST | Parent (canManageTasks) |
 | `/api/task-lists/[id]` | GET | Auth |

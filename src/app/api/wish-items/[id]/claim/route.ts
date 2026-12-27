@@ -4,7 +4,7 @@
  * - POST: Claim or unclaim a wish item
  *
  * REQUEST BODY:
- * { claimedBy: string }  → claim the item
+ * { claimedBy: string }  → claim the item, as the signed-in member
  * { claimedBy: null }    → unclaim the item
  *
  */
@@ -35,7 +35,8 @@ export async function POST(
   try {
     const { id } = await params;
     const body = await request.json();
-    const { claimedBy } = body;
+    // A claim is always the caller's own.
+    const claimedBy = body.claimedBy ? auth.userId : null;
 
     const [existing] = await db
       .select({

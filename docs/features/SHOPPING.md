@@ -102,6 +102,8 @@ If the scanned item is already on a list, Prism asks which list to add it to, or
 
 A USB barcode scanner works on a desktop as soon as you plug it in. The computer treats it as a keyboard (HID, the standard for keyboards and mice), so the scanner "types" the barcode into whatever has focus. Prism listens for key presses across the page, and when a run of keys looks like a barcode it treats it as a scan. You need no drivers and no settings.
 
+On a screen where nobody is signed in, a scan adds the item only when **Settings > Security > Require the PIN for every change** is off and the screen is named or trusted. Otherwise Prism asks you to sign in first.
+
 It has been tested with scanners from Honeywell, Eyoyo, Symcode and NADAMOO.
 
 ### Send to Kroger / Mariano's

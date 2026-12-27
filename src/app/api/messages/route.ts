@@ -166,9 +166,11 @@ export async function GET(request: NextRequest) {
  * }
  */
 export async function POST(request: NextRequest) {
-  return withAuth(async () => {
+  return withAuth(async (auth) => {
     try {
     const body = await request.json();
+    // A child posts as themselves; a parent may post for someone else.
+    if (auth.role !== 'parent') body.authorId = auth.userId;
 
     // Validate required fields
     if (!body.message || typeof body.message !== 'string') {
@@ -253,7 +255,7 @@ export async function POST(request: NextRequest) {
     await invalidateEntity('messages');
 
     logActivity({
-      userId: body.authorId,
+      userId: auth.userId,
       action: 'create',
       entityType: 'message',
       entityId: newMessage.id,
@@ -268,5 +270,5 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-  }, { rateLimit: { feature: 'messages', limit: 30, windowSeconds: 60 } });
+  }, { permission: 'canPostMessages', rateLimit: { feature: 'messages', limit: 30, windowSeconds: 60 } });
 }
