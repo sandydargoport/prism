@@ -6,6 +6,8 @@ All notable changes to Prism are documented in this file.
 
 ### Fixed
 - **A guest member sees what the screens show and changes nothing**, as Help says. With the authentication wall on, a guest without a PIN can sign in only on a trusted screen.
+- **Signed-out screens get only what they show.** Photos come without their location and file name and calendars without their account id. The bus shows to a signed-in member and on a named or trusted screen. (#1702)
+- **Changes are checked against who is signed in.** Only a parent deletes photos. A child changes the tasks they added or were given and posts messages as themselves. Wish list claims stay hidden on a screen where nobody is signed in. A barcode scan asks for a sign-in when adding an item by hand would. (#1703)
 
 ## [1.40.3] – 2026-12-26
 
