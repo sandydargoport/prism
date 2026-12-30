@@ -1,4 +1,5 @@
 import { test, expect, type Page } from './helpers/test';
+import { waitForQuiet } from './helpers/network';
 
 /**
  * A screen's Full screen setting (#1709): the first tap after a page loads
@@ -7,7 +8,7 @@ import { test, expect, type Page } from './helpers/test';
 async function open(page: Page, setting: string | null) {
   if (setting !== null) await page.addInitScript((v) => window.localStorage.setItem('prism-full-screen', v), setting);
   await page.goto('/login');
-  await page.waitForLoadState('networkidle');
+  await waitForQuiet(page);
 }
 const isFull = (page: Page) => page.evaluate(() => document.fullscreenElement === document.documentElement);
 
@@ -18,7 +19,7 @@ test('on: a tap goes full screen, and again after a reload', async ({ page }) =>
   await expect.poll(() => isFull(page)).toBe(true);
 
   await page.reload();
-  await page.waitForLoadState('networkidle');
+  await waitForQuiet(page);
   await page.mouse.click(5, 5);
   await expect.poll(() => isFull(page)).toBe(true);
 });
