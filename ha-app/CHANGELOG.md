@@ -4,6 +4,14 @@ The add-on ships the same Prism release as the standalone Docker image, so these
 notes are the release notes for the whole app. Earlier releases are on the
 [full changelog](https://sandydargoport.github.io/prism/CHANGELOG/).
 
+## [1.41.0] – 2026-12-30
+
+### Added
+- **A screen reconnects by itself when the server restarts.** It shows "Reconnecting to Prism" in place of the browser's error page and opens the page when the server is back. On a plain http address, **More > Reload** and pulling down to refresh wait for the server. (#1708)
+- **Full screen for each screen.** In **More > Edit layout > Screen > Advanced**, it hides a tablet's status bar and navigation bar from the first tap after Prism loads. (#1709)
+- **Keep the screen on for each screen.** In **More > Edit layout > Screen > Advanced**, it stops a tablet from turning its screen off while Prism is showing. It needs an https address. (#1712)
+- **The home-screen icon returns to the open window.** With Prism already open as an installed app, tapping its icon brings it back as you left it and does not load it again. The icon's shortcuts still open their page. (#1714)
+
 ## [1.40.4] – 2026-12-30
 
 ### Fixed
