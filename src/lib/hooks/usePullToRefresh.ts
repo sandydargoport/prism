@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { serverBack } from '@/lib/utils/serverState';
 
 const THRESHOLD = 72;
 const MAX_PULL = 100;
@@ -32,7 +33,7 @@ export function usePullToRefresh() {
       setPullDistance((d) => {
         if (d >= THRESHOLD) {
           setRefreshing(true);
-          setTimeout(() => window.location.reload(), 300);
+          setTimeout(() => void serverBack().then(() => window.location.reload()), 300);
         }
         return 0;
       });

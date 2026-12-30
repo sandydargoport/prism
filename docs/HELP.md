@@ -241,6 +241,10 @@ Since v1.8, these messages include the reason the server gave. If you see "rate 
 
 Use **More > Reload**. It drops the browser's saved copy of Prism and loads the version the server has now; settings and sign-in are kept. While Prism is offline the saved copy stays.
 
+### "Reconnecting to Prism"
+
+The server isn't answering, usually because it is restarting after an update. Leave the screen alone: the page opens by itself when the server is back. If it stays for more than a few minutes, check that the server is running. A screen that opens Prism at a plain `http://` address can still show the browser's own error page if it is started while the server is down. [An https address](getting-started/https.md) avoids that.
+
 ---
 
 ## Support

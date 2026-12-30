@@ -166,7 +166,7 @@ HEADER = """/*
  *   never registered under a platform font's own family name, so it cannot
  *   shadow a working platform font.
  * - A bare kiosk with no emoji font fetches only the pieces for the emoji on
- *   screen. next.config.js keeps them out of the service-worker precache.
+ *   screen.
  *
  * The bundle is the COLRv1 build of Noto Color Emoji, which Chromium draws.
  * The OT-SVG build painted blank emoji in Chromium.

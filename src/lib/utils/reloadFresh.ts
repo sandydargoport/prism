@@ -1,25 +1,17 @@
-/** How long to wait for the server before settling for a plain reload. */
-const ANSWER_MS = 3_000;
-
-async function serverAnswers(): Promise<boolean> {
-  try {
-    const res = await fetch('/api/health', { cache: 'no-store', signal: AbortSignal.timeout(ANSWER_MS) });
-    return res.ok;
-  } catch {
-    return false;
-  }
-}
+import { serverBack } from './serverState';
 
 /**
  * What Reload does: drops the browser's saved copy of the app, so the reload
  * brings the version the server has now. Settings and sign-in are kept.
  *
- * With no healthy answer from the server nothing is dropped: the saved copy
- * may be all a wall screen has until Prism is back.
+ * With no answer from the server it waits for one before reloading. When the
+ * server is not healthy nothing is dropped: the saved copy may be all a wall
+ * screen has until Prism is well again.
  */
 export async function reloadFresh(reload: () => void = () => window.location.reload()): Promise<void> {
+  const state = await serverBack();
   try {
-    if (await serverAnswers()) {
+    if (state === 'healthy') {
       if ('serviceWorker' in navigator) {
         const registrations = await navigator.serviceWorker.getRegistrations();
         await Promise.all(registrations.map((r) => r.unregister()));
