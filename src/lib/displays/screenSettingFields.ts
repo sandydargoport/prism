@@ -74,6 +74,12 @@ export const SCREEN_SETTING_FIELDS: ScreenSettingField[] = [
     fallback: 'false',
   },
   {
+    key: 'prism-full-screen',
+    label: 'Full screen',
+    options: trueFalse,
+    fallback: 'false',
+  },
+  {
     key: 'prism-idle-logout-minutes',
     label: 'Sign out after',
     options: IDLE_LOGOUT_OPTIONS.map((o) => ({ raw: String(o.value), label: o.value === 0 ? 'Never' : `${o.label} untouched` })),

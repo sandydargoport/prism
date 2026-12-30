@@ -2,8 +2,8 @@
 
 /**
  * The screen's hardware options and notices (#1153), under the Screen tab's
- * Advanced fold (#1349): orientation, performance, keyboard, auto-hide, sign
- * out, notices. The edited screen's, sent on Done, or with no screen this
+ * Advanced fold (#1349): orientation, performance, keyboard, auto-hide, full
+ * screen, sign out, notices. The edited screen's, sent on Done, or with no screen this
  * device's own, written to it on Done (#1341).
  */
 import * as React from 'react';
@@ -17,7 +17,7 @@ import { ScreenAttentionPanel } from '@/app/settings/sections/ScreenAttentionPan
 import { field } from './sheetRows';
 
 /** The order the Advanced fold names them in. */
-const ORDER = ['prism-orientation-override', 'prism-perf-mode', 'prism:keyboard-on-this-device', 'prism:auto-hide-ui', 'prism-idle-logout-minutes'];
+const ORDER = ['prism-orientation-override', 'prism-perf-mode', 'prism:keyboard-on-this-device', 'prism:auto-hide-ui', 'prism-full-screen', 'prism-idle-logout-minutes'];
 
 function ScreenOption({ option }: { option: ScreenSettingField }) {
   const stored = useStoredString(option.key);

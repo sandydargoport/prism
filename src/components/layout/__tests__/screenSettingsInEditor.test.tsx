@@ -52,6 +52,7 @@ const CONTROLS: Record<ScreenSettingKey, { label: RegExp } | { none: string }> =
   'prism:keyboard-on-this-device': { label: /^On-screen keyboard$/ },
   'prism-orientation-override': { label: /^Orientation$/ },
   'prism:auto-hide-ui': { label: /^Auto-hide navigation$/ },
+  'prism-full-screen': { label: /^Full screen$/ },
   'prism-idle-logout-minutes': { label: /^Sign out after$/ },
   'prism-screen-attention': { label: /^An event starts within/ },
   'prism-theme': { label: /^Light or dark$/ },

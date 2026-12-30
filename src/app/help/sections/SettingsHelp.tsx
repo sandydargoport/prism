@@ -32,6 +32,7 @@ export function SettingsHelp() {
         <Li><strong>On-screen keyboard</strong>: Use household setting, Always or Never</Li>
         <Li><strong>Orientation</strong>: Detect, Landscape or Portrait</Li>
         <Li><strong>Auto-hide navigation</strong>: whether the bar on a dashboard is out of sight until a tap brings up the Menu tab</Li>
+        <Li><strong>Full screen</strong>: whether a tap hides the device&apos;s status bar and navigation bar</Li>
         <Li><strong>Sign out after</strong>: how long it stays signed in untouched</Li>
         <Li><strong>Notices</strong>: small cards at the side of the screen when something is close</Li>
       </Ul>
