@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **A screen reconnects by itself when the server restarts.** It shows "Reconnecting to Prism" in place of the browser's error page and opens the page when the server is back. On a plain http address, **More > Reload** and pulling down to refresh wait for the server. (#1708)
+
 ## [1.40.4] – 2026-12-30
 
 ### Fixed

@@ -6,10 +6,8 @@
  * running through a working session grew until it was killed (measured with
  * forced GC before each reading; Turbopack stayed flat over the same edits).
  *
- * Build stays on webpack: next-pwa is a webpack plugin, and a Turbopack build
- * would stop generating the service worker the displays rely on. CI builds
- * with webpack on every pull request, so anything that only breaks there is
- * still caught.
+ * Build stays on webpack. CI builds with it on every pull request, so anything
+ * that only breaks there is still caught.
  */
 import { readFileSync } from 'fs';
 import { resolve } from 'path';
@@ -25,7 +23,7 @@ describe('bundler per script', () => {
     expect(scripts.dev).not.toContain('--webpack');
   });
 
-  it('builds with webpack, for the service worker', () => {
+  it('builds with webpack', () => {
     expect(scripts.build).toMatch(/^next build\b/);
     expect(scripts.build).toContain('--webpack');
   });

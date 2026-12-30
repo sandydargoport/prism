@@ -31,6 +31,9 @@ export default defineConfig({
   use: {
     baseURL,
     trace: 'on-first-retry',
+    // With the service worker running, page.route no longer sees page loads.
+    // reconnecting.spec.ts turns it on for itself.
+    serviceWorkers: 'block',
   },
   projects: [
     {

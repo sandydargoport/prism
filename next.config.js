@@ -4,55 +4,6 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'true',
 });
 
-const withPWA = require('next-pwa')({
-  dest: 'public',
-  disable: process.env.NODE_ENV === 'development',
-  register: true,
-  skipWaiting: true,
-  // No runtime caching of /api responses. The previous NetworkFirst rule on
-  // /^https:\/\/.*\/api\/.*/i persisted every authenticated API GET (messages,
-  // family, tokens, mapboxToken, audit-logs, …) into Cache Storage on disk,
-  // with no cacheableResponse filter and no clearing on logout — on a shared
-  // kiosk that data outlived the session. Static assets are still handled by
-  // next-pwa's precache; dynamic API data is intentionally never cached.
-  runtimeCaching: [],
-  // Keep the colour-emoji font OUT of the precache manifest.
-  //
-  // next-pwa builds that manifest from everything in the build, which swept in
-  // every bundled emoji font piece, ~2 MB downloaded on service-worker install,
-  // on every client, unconditionally. That would undo the design in
-  // src/styles/emoji-font.css: the font is split by unicode-range so a display
-  // with no emoji font of its own fetches only the pieces for emoji it
-  // renders, and a display that has one fetches none.
-  //
-  // Excluded here rather than removed: the emoji still resolve, they are just
-  // fetched on demand the way the stylesheet already intended. Scoped to the
-  // emoji font by name so ordinary text fonts keep their precache.
-  buildExcludes: [/prism-emoji-.*\.woff2$/],
-  // Same reasoning for MapLibre's worker chunks (public/maplibre, written by
-  // scripts/copy-maplibre-worker.mjs). They are ~500 kB and are only ever
-  // fetched by the travel globe; precaching them would download the pair onto
-  // every display on service-worker install, including ones that never open
-  // Travel. MapLibre requests the worker itself when a map is created.
-  //
-  // These live in public/, which next-pwa globs separately from the webpack
-  // build, so they need publicExcludes rather than buildExcludes. The default
-  // value is ['!noprecache/**/*'] and is repeated here so it is not dropped.
-  // Twemoji is the same story again, and the biggest instance of it. The set is
-  // 3846 SVGs totalling 18MB, and it was 91% of the precache manifest: every
-  // service-worker install had the display fetch all of it, as 3846 separate
-  // requests, before settling. A deploy invalidates the worker, so a thin
-  // client paid that on every deploy, which reads as "the machine is slow".
-  //
-  // A page renders a few dozen emoji, not 3846. They are <img> tags
-  // (components/ui/Emoji.tsx) and the browser caches them normally on first
-  // use, which is the same on-demand behaviour the Noto font exclusion above
-  // restored. The trade is that emoji not yet seen will not render with no
-  // network at all; the displays are always-on and wired, and 18MB on every
-  // install is the worse end of that bargain.
-  publicExcludes: ['!noprecache/**/*', '!maplibre/**/*', '!twemoji/**/*'],
-});
-
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   // Next 16 writes AGENTS.md and CLAUDE.md into the repo root on dev/build.
@@ -106,8 +57,10 @@ const nextConfig = {
 
   env: {
     NEXT_PUBLIC_APP_NAME: 'Prism',
+    // The browser demo runs its own service worker (browser-demo/worker.ts).
+    NEXT_PUBLIC_BROWSER_DEMO: process.env.DEMO_BASE_PATH ? '1' : '',
     NEXT_PUBLIC_APP_VERSION: require('./package.json').version,
   },
 };
 
-module.exports = withBundleAnalyzer(withPWA(nextConfig));
+module.exports = withBundleAnalyzer(nextConfig);

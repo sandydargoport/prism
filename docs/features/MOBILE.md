@@ -141,12 +141,11 @@ Each of you installs the PWA on your own device. You can have different shopping
 
 ### Service worker + offline support
 
-The service worker (`public/sw.js`, a script the browser runs in the background to cache files) stores static files ahead of time:
+The service worker (`public/sw.js`, a script the browser runs in the background) has one job. It shows **Reconnecting to Prism** when the server is down, in place of the browser's error page. That page keeps trying and opens Prism by itself when the server is back, for example after an update.
 
-- The app shell (the `_next` static files: CSS and JS chunks) is cached when the app is installed.
-- The start URL (`/`) is fetched from the network first, and the cached copy is used when the device is offline.
+It saves no part of the app and no API responses. It doesn't queue changes made offline. Prism is built to be used online, so expect changes made while offline to be lost.
 
-That is all it does. It doesn't cache API responses, queue changes made offline or retry them in the background. Prism is built to be used online. If the device goes offline, plan to refresh by hand once you are back online and expect changes made while offline to be lost.
+Browsers only run a service worker on an [https address](../getting-started/https.md). On a plain `http://` address, **More > Reload** and pulling down to refresh wait for the server and show **Reconnecting to Prism** until it answers. Opening Prism there while the server is down still shows the browser's own error page.
 
 ### Responsive font sizes
 
@@ -184,13 +183,7 @@ iOS Safari never shows an install prompt. You always install through Share > Add
 
 #### Updates not showing after a deploy
 
-The service worker caches heavily. After a deploy, try one of these:
-
-- Use **More > Reload**, which drops the saved copy of the app and loads the current version. Pulling down to refresh is a plain reload and keeps the saved copy.
-- Uninstall the PWA and install it again.
-- In DevTools > Application > Service Workers, use Update or Unregister.
-
-The service worker is set to take over as soon as a new version arrives, so a reload usually picks up the update within seconds. Now and then a cached page sticks anyway.
+Use **More > Reload**, which drops anything the browser saved and loads the current version. If that doesn't help, uninstall the PWA and install it again.
 
 #### The dock covers content
 
@@ -210,4 +203,4 @@ Check whether someone changed the order in **More > This phone > Reorder**. The 
 
 #### Service worker registration fails
 
-This is usually a problem with the service worker file's path. Look in DevTools > Console for `Failed to register a ServiceWorker` errors. `public/sw.js` has to be served from the root scope (`/sw.js`). If you moved it, the registration in the app's entry point needs updating too.
+This is usually a problem with the service worker file's path. Look in DevTools > Console for `Failed to register a ServiceWorker` errors. `public/sw.js` has to be served from the root scope (`/sw.js`). It is registered in `src/components/providers/ServiceWorker.tsx`.

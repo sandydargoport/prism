@@ -20,6 +20,7 @@ import { FamilyProvider } from './FamilyProvider';
 import { GlobalInputProvider } from '@/lib/hooks/useGlobalInput';
 import { TimeFormatProvider } from './TimeFormatProvider';
 import { DisplayHeartbeat } from '@/components/displays/DisplayHeartbeat';
+import { ServiceWorker } from './ServiceWorker';
 
 // simple-keyboard accesses browser globals at module load — must be client-only
 const VirtualKeyboard = dynamic(
@@ -62,6 +63,7 @@ export function Providers({ children, defaultMode = 'system' }: ProvidersProps) 
                 <VirtualKeyboard />
                 <KeyboardToggleButton />
                 <DisplayHeartbeat />
+                <ServiceWorker />
               </GlobalInputProvider>
             </TimeFormatProvider>
           </AuthProvider>

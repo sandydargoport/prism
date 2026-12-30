@@ -100,7 +100,6 @@
     "maplibre-gl": "^6.22.0",
     "next": "^16.5.1",
     "next-intl": "^4.17.2",
-    "next-pwa": "^5.6.0",
     "node-ical": "^0.27.7",
     "parse5": "^8.1.1",
     "postgres": "^4.3.0",

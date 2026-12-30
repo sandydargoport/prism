@@ -72,11 +72,8 @@ const eslintConfig = [
       'drizzle/**',
       // mkdocs writes the built docs site here, bundled lunr/glightbox and all.
       'site/**',
-      // Build output that lands in public/: the next-pwa service worker and its
-      // workbox runtime, and the MapLibre worker copied in by
+      // Build output that lands in public/: the MapLibre worker copied in by
       // scripts/copy-maplibre-worker.mjs.
-      'public/sw.js',
-      'public/workbox-*.js',
       'public/maplibre/**',
       // Test and coverage artefacts.
       'coverage/**',

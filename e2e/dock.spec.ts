@@ -209,25 +209,27 @@ test.describe('the dock on the wall', () => {
     });
   }
 
-  test('Reload in More drops the saved copy of the app, but keeps it when the server does not answer', async ({ page }) => {
+  test('Reload in More drops the saved copy of the app, and waits for a server that does not answer', async ({ page }) => {
     await page.setViewportSize({ width: 1920, height: 1080 });
     const layout = await openToday(page);
     const saved = () => page.evaluate(() => caches.has('an-old-version'));
-    const reload = async () => {
-      await openDock(page);
-      await page.locator('[data-dock-more]').click();
-      await Promise.all([
-        page.waitForEvent('load'),
-        page.locator('[data-dock-more-panel] [data-screen-job="reload"]').click(),
-      ]);
-    };
+    const reconnecting = page.locator('[data-reconnecting]');
+    let loads = 0;
+    page.on('load', () => { loads += 1; });
     try {
       await page.evaluate(async () => { await caches.open('an-old-version'); });
       await page.route('**/api/health', (route) => route.abort());
-      await reload();
+      await openDock(page);
+      await page.locator('[data-dock-more]').click();
+      await page.locator('[data-dock-more-panel] [data-screen-job="reload"]').click();
+      await expect(reconnecting).toContainText('Reconnecting to Prism');
       expect(await saved(), 'kept with no answer').toBe(true);
+      expect(loads, 'not reloaded with no answer').toBe(0);
+
+      const loaded = page.waitForEvent('load');
       await page.unroute('**/api/health');
-      await reload();
+      await loaded;
+      await expect(reconnecting).toHaveCount(0);
       expect(await saved(), 'dropped').toBe(false);
     } finally {
       await deleteLayout(page, layout.id);
