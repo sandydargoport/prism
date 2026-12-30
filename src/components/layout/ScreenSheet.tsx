@@ -15,7 +15,7 @@
  *    much darker at night. When night is and the photo frame's motion are
  *    under Advanced.
  *  - This screen: light or dark, and the photos behind the dashboard.
- *    Advanced: orientation, performance, keyboard, auto-hide, full screen, sign out,
+ *    Advanced: orientation, performance, keyboard, auto-hide, full screen, keep on, sign out,
  *    notices. Which screen is edited, and its name, are in the header (#1350).
  *
  * Everything here belongs to the screen, not the dashboard: two screens can
@@ -737,7 +737,7 @@ export function ScreenSheet({
       )}
 
       {ownsDay && (
-        <Disclosure label="Advanced: orientation, performance, keyboard, auto-hide, full screen, sign out, notices" data-screen-advanced>
+        <Disclosure label="Advanced: orientation, performance, keyboard, auto-hide, full screen, keep on, sign out, notices" data-screen-advanced>
           <ScreenOptions />
         </Disclosure>
       )}

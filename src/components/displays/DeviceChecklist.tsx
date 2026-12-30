@@ -15,7 +15,7 @@ export function openDeviceChecklist(): void {
 }
 
 const STEPS: Array<{ do: string; how: string }> = [
-  { do: 'Keep the screen awake', how: 'Set its display sleep to Never. Prism darkens the screen itself when idle.' },
+  { do: 'Keep the screen awake', how: 'Set its display sleep to Never, or on https turn on Keep the screen on in the editor. Prism darkens the screen itself when idle.' },
   { do: 'Pin Prism', how: 'Use kiosk mode, app pinning or Guided Access, so a stray tap cannot leave it.' },
   { do: 'Use a charger that keeps up', how: 'Plugged in and showing Prism, the battery should not go down.' },
   { do: 'Set brightness to about half', how: 'Easier on the eyes and on the panel.' },
