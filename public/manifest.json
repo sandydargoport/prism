@@ -4,6 +4,7 @@
   "description": "Your family's digital home - manage calendars, tasks, shopping lists, and more",
   "start_url": "/",
   "display": "standalone",
+  "launch_handler": { "client_mode": "focus-existing" },
   "background_color": "#1a1a2e",
   "theme_color": "#3B82F6",
   "orientation": "any",

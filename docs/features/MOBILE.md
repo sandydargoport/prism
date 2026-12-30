@@ -35,6 +35,10 @@ The app then opens on its own, full screen.
 
 On a computer that only runs the dashboard, you can pin the app to the taskbar and set it to open at startup.
 
+### Opening the app again
+
+On Android and in Chrome or Edge on a computer, opening the app while it is already open brings it back as you left it and does not load it again. The browser reads this from the app's manifest. An installed app usually picks up a new manifest within a few days. Some tablets install Prism as a plain shortcut, and there it has to be installed again.
+
 ### App icon shortcuts (Android + desktop Chromium)
 
 Long-press the app icon, or right-click it on a desktop, for shortcuts that jump straight to a page:

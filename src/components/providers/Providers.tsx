@@ -22,6 +22,7 @@ import { TimeFormatProvider } from './TimeFormatProvider';
 import { DisplayHeartbeat } from '@/components/displays/DisplayHeartbeat';
 import { FullScreen } from '@/components/displays/FullScreen';
 import { KeepScreenOn } from '@/components/displays/KeepScreenOn';
+import { AppLaunch } from './AppLaunch';
 import { ServiceWorker } from './ServiceWorker';
 
 // simple-keyboard accesses browser globals at module load — must be client-only
@@ -66,6 +67,7 @@ export function Providers({ children, defaultMode = 'system' }: ProvidersProps) 
                 <KeyboardToggleButton />
                 <DisplayHeartbeat />
                 <ServiceWorker />
+                <AppLaunch />
                 <FullScreen />
                 <KeepScreenOn />
               </GlobalInputProvider>
