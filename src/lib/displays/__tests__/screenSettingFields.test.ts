@@ -14,7 +14,7 @@ describe('SCREEN_SETTING_FIELDS', () => {
     // The screensaver's own settings are edited in its panel and on the Screen
     // sheet (see screenSettingsInEditor.test.tsx), not from this table.
     expect(SCREEN_SETTING_FIELDS.map((f) => f.key).sort()).toEqual([
-      'prism-full-screen', 'prism-idle-logout-minutes', 'prism-orientation-override', 'prism-perf-mode',
+      'prism-full-screen', 'prism-idle-logout-minutes', 'prism-keep-screen-on', 'prism-orientation-override', 'prism-perf-mode',
       'prism:auto-hide-ui', 'prism:keyboard-on-this-device',
     ]);
     for (const f of SCREEN_SETTING_FIELDS) expect(SCREEN_SETTING_KEYS).toContain(f.key);

@@ -25,6 +25,8 @@ export type ScreenSettingField = {
   fallback: string;
   /** The option the screen is using now, when it is not simply the stored string. */
   read?: (settings: ScreenSettings) => string;
+  /** Shown under the row while it is on: what it needs to work. */
+  noteWhenOn?: string;
 };
 
 const trueFalse: ScreenSettingOption[] = [
@@ -78,6 +80,14 @@ export const SCREEN_SETTING_FIELDS: ScreenSettingField[] = [
     label: 'Full screen',
     options: trueFalse,
     fallback: 'false',
+  },
+  {
+    key: 'prism-keep-screen-on',
+    label: 'Keep the screen on',
+    options: trueFalse,
+    fallback: 'false',
+    // Said whichever device is editing: it cannot see how the screen opens Prism.
+    noteWhenOn: 'Works only if the screen opens Prism at an https address. On http, set the device\'s own display sleep to Never.',
   },
   {
     key: 'prism-idle-logout-minutes',

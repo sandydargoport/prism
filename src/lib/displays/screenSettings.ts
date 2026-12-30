@@ -57,6 +57,7 @@ export const SCREEN_SETTING_KEYS = [
   'prism:screen-safe-zones',
   'prism:auto-hide-ui',
   'prism-full-screen',
+  'prism-keep-screen-on',
   // How long until the screen stops being signed in as whoever used it.
   'prism-idle-logout-minutes',
   // Which notices it shows in the attention panel (#692).
@@ -76,6 +77,9 @@ export const SCREEN_SETTING_KEYS = [
 
 /** Whether the screen hides the browser's and the device's own bars (#1709). */
 export const FULL_SCREEN_KEY = 'prism-full-screen' satisfies (typeof SCREEN_SETTING_KEYS)[number];
+
+/** Whether the screen asks the device not to turn it off while Prism is showing (#1712). */
+export const KEEP_SCREEN_ON_KEY = 'prism-keep-screen-on' satisfies (typeof SCREEN_SETTING_KEYS)[number];
 
 export type ScreenSettingKey = (typeof SCREEN_SETTING_KEYS)[number];
 

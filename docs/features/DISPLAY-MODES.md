@@ -103,6 +103,7 @@ Under When idle > **Advanced**, after when night is, the photo frame's motion:
 In More > Edit layout > Screen > **Advanced** are the screen's **Orientation**, **Performance**, **On-screen keyboard**, **Auto-hide navigation** and **Notices**, and:
 
 - **Full screen**: hides the status bar and navigation bar of a tablet used as a wall screen, off by default. A browser goes full screen only when someone touches the page, so it starts on the first tap after Prism loads or reloads. The tap still does what it was for. An iPhone's browser can't go full screen, and a browser started in kiosk mode already is.
+- **Keep the screen on**: stops a tablet from turning its screen off while Prism is showing, off by default. The screen still goes idle and darkens at night as set under When idle. Browsers allow it only when the screen opens Prism at an https address (or localhost). On a plain http address, set the device's own display sleep to Never. A device may still turn its screen off when its battery is low.
 - **Sign out after**: how long the display can sit untouched before it stops being signed in as whoever used it last. The choices run from 5 minutes up to 4 hours, or Never, and the default is 30 minutes. Like the other settings here, it belongs to this screen.
 
   Signing out leaves the screen showing everything. `getDisplayAuth` keeps serving the dashboard as the configured display user, so anyone who walks up can still read the calendar, tasks and messages. What returns is the PIN prompt on anything that changes something.
