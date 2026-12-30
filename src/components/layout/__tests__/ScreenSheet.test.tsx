@@ -170,7 +170,7 @@ describe('the Screen tab (#1326, #1349)', () => {
       .map((n) => n.getAttribute('data-screen-scope') !== null ? 'scope' : n.hasAttribute('data-screen-sentence') ? 'sentence'
         : n.hasAttribute('data-day-strip') ? 'strip' : n.textContent);
     expect(parts).toEqual(['scope', 'sentence', 'strip', 'Shows', 'When idle', 'Advanced: when night is, photo frame motion and timing',
-      'This screen: light or dark, photos behind the dashboard', 'Advanced: orientation, performance, keyboard, auto-hide, sign out, notices']);
+      'This screen: light or dark, photos behind the dashboard', 'Advanced: orientation, performance, keyboard, auto-hide, full screen, sign out, notices']);
     expect(sheet.querySelector('[data-screen-scope]')!.textContent).toBe('Kitchen · This screen');
     expect(sentence()).toBe('Kitchen shows Bus. Mon to Fri, 16:00 to 18:00 it shows Home. Idle for 2 minutes, it becomes a photo frame. At night nothing changes.');
     // Normally first, then the switch, each with its swatch, name, words and Edit.
@@ -311,12 +311,12 @@ describe('the Screen tab (#1326, #1349)', () => {
     expect(document.querySelector('[data-screen-mode-night]')!.textContent).toContain('When idle > Advanced > Night is');
   });
 
-  it('its Advanced holds orientation, performance, keyboard, auto-hide, sign out', async () => {
+  it('its Advanced holds orientation, performance, keyboard, auto-hide, full screen, sign out', async () => {
     await show();
-    press('Advanced: orientation, performance, keyboard, auto-hide, sign out, notices');
+    press('Advanced: orientation, performance, keyboard, auto-hide, full screen, sign out, notices');
     const options = document.querySelector('[data-screen-options]')!;
     expect(Array.from(options.querySelectorAll('[data-screen-option] > span')).map((n) => n.textContent))
-      .toEqual(['Orientation', 'Performance', 'On-screen keyboard', 'Auto-hide navigation', 'Sign out after']);
+      .toEqual(['Orientation', 'Performance', 'On-screen keyboard', 'Auto-hide navigation', 'Full screen', 'Sign out after']);
     pick('Performance', 'reduced');
     expect(localStorage.getItem('prism-perf-mode')).toBe('reduced');
   });

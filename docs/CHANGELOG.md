@@ -6,6 +6,7 @@ All notable changes to Prism are documented in this file.
 
 ### Added
 - **A screen reconnects by itself when the server restarts.** It shows "Reconnecting to Prism" in place of the browser's error page and opens the page when the server is back. On a plain http address, **More > Reload** and pulling down to refresh wait for the server. (#1708)
+- **Full screen for each screen.** In **More > Edit layout > Screen > Advanced**, it hides a tablet's status bar and navigation bar from the first tap after Prism loads. (#1709)
 
 ## [1.40.4] – 2026-12-30
 
