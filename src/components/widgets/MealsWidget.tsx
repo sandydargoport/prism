@@ -137,7 +137,8 @@ export const MealsWidget = React.memo(function MealsWidget({
         error={error}
         actions={
           <div className="flex items-center gap-2">
-            <span className="text-xs font-normal text-muted-foreground">
+            {/* The dates go first on a narrow widget, so the title keeps its whole word (#1667). */}
+            <span className="hidden text-xs font-normal text-muted-foreground @xl:inline">
               {format(currentWeek, 'MMM d')} - {format(addDays(currentWeek, 6), 'MMM d')}
             </span>
             <Button size="icon" variant="ghost" onClick={(e) => { e.stopPropagation(); goToPreviousWeek(); }} className="h-8 w-8" aria-label="Previous week">
@@ -156,7 +157,7 @@ export const MealsWidget = React.memo(function MealsWidget({
             </Button>
           </div>
         }
-        className={className}
+        className={cn('@container', className)}
       >
         {weekMeals.length === 0 ? (
           <WidgetEmpty
