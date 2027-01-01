@@ -49,7 +49,7 @@ jobs:
       # TypeScript support, so nothing from the dependencies executes first.
       # The labels are read live, not from the event, so a re-run sees a
       # label added after the run started.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         if: github.event_name == 'pull_request'
         with:
           node-version: 24
@@ -77,7 +77,7 @@ jobs:
       # calls (#1532). Fails when the committed file is stale, or when a
       # handler has no guard and is not on the script's public allowlist.
       # Node built-ins only, so it needs no npm install.
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1  # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         if: github.event_name != 'pull_request'
         with:
           node-version: 24
