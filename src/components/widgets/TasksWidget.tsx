@@ -12,8 +12,8 @@
  * - Filter by person
  *
  * INTERACTION:
- * - Tap checkbox to mark complete
- * - Tap task to see details (future)
+ * - Tap a task to mark it complete, or, with the household's setting off,
+ *   tap its checkbox to complete it and the rest of it to open it (#1705)
  * - Swipe to delete (future)
  *
  * USAGE:
@@ -45,6 +45,8 @@ import type { Task } from '@/types';
 import { addDaysToKey } from '@/lib/utils/zonedDate';
 import { useDisplayToday } from '@/components/providers';
 import { withSubtasks } from '@/lib/tasks/subtasks';
+import { TaskCheckbox } from '@/components/tasks/TaskCheckbox';
+import { useTapCompletesTask } from '@/lib/hooks/useTapCompletesTask';
 export type { Task };
 
 
@@ -188,6 +190,7 @@ export const TasksWidget = React.memo(function TasksWidget({
                 nested={nested}
                 completed={task.completed || false}
                 onToggle={() => handleToggle(task.id, task.completed || false)}
+                canToggle={!!onTaskToggle}
                 onEdit={onTaskClick ? () => onTaskClick(task) : undefined}
               />
             ))}
@@ -208,18 +211,23 @@ export const TasksWidget = React.memo(function TasksWidget({
 
 /**
  * TASK ITEM
- * A single task row: tap anywhere on it to cross it off, pencil to edit.
+ * A single task row: tap anywhere on it to cross it off, pencil to edit. With
+ * the household's setting off (#1705), a checkbox crosses it off and a tap
+ * anywhere else opens it.
  */
 function TaskItem({
   task,
   completed,
   onToggle,
+  canToggle,
   onEdit,
   nested = false,
 }: {
   task: Task;
   completed: boolean;
   onToggle: () => void;
+  /** False where nothing can be ticked, such as the photo frame. */
+  canToggle: boolean;
   onEdit?: () => void;
   /** A subtask, drawn indented under its parent (#1200). */
   nested?: boolean;
@@ -228,23 +236,29 @@ function TaskItem({
   // Re-renders at the display zone's midnight, so "Today" and "Tomorrow" move
   // on with the date.
   const { today, timeZone } = useDisplayToday();
+  const { tapCompletes } = useTapCompletesTask();
   const dueDateDisplay = task.dueDate ? formatDueDate(task.dueDate, today) : null;
 
   // Check if overdue
   const isOverdue = isTaskOverdue(task, new Date(), timeZone) && !completed;
 
   // The whole row is the tap target and a tap crosses the task off, as the
-  // Tasks page and recipe ingredients do. Editing is the pencil.
+  // Tasks page and recipe ingredients do. Editing is the pencil. With the
+  // setting off the checkbox and the pencil are the controls, for a keyboard
+  // too, and the row is only a larger target for opening the task.
   return (
     <div
-      role="button"
-      tabIndex={0}
-      aria-pressed={completed}
-      onClick={onToggle}
-      onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onToggle(); } }}
+      {...(tapCompletes ? {
+        role: 'button',
+        tabIndex: 0,
+        'aria-pressed': completed,
+        onClick: onToggle,
+        onKeyDown: (e: React.KeyboardEvent) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); onToggle(); } },
+      } : { onClick: onEdit })}
       data-subtask={nested || undefined}
       className={cn(
-        'flex items-start gap-3 p-2 rounded-lg cursor-pointer select-none',
+        'flex items-start gap-3 p-2 rounded-lg select-none',
+        (tapCompletes || onEdit) && 'cursor-pointer',
         nested && 'ml-5',
         'hover:bg-accent/50 transition-colors',
         'touch-action-manipulation',
@@ -252,12 +266,14 @@ function TaskItem({
       )}
     >
       {/* Who it is for, in their colour, where the checkbox border used to show it. */}
-      <span
-        aria-hidden
-        data-keep-bg
-        className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-muted-foreground/50"
-        style={task.assignedTo ? { backgroundColor: task.assignedTo.color } : undefined}
-      />
+      {!tapCompletes && canToggle ? <TaskCheckbox task={task} onToggle={onToggle} /> : (
+        <span
+          aria-hidden
+          data-keep-bg
+          className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-muted-foreground/50"
+          style={task.assignedTo ? { backgroundColor: task.assignedTo.color } : undefined}
+        />
+      )}
 
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2">
@@ -315,7 +331,7 @@ function TaskItem({
           size="icon"
           variant="ghost"
           className="h-7 w-7 shrink-0 text-muted-foreground opacity-60 hover:opacity-100"
-          // The row crosses the task off, so the pencil must not also do that.
+          // The row crosses the task off or opens it, so the pencil must not also do that.
           onClick={(e) => { e.stopPropagation(); onEdit(); }}
           onKeyDown={(e) => e.stopPropagation()}
           aria-label="Edit task"

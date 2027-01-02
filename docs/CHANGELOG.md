@@ -4,6 +4,9 @@ All notable changes to Prism are documented in this file.
 
 ## Unreleased
 
+### Added
+- **Tapping a task no longer has to complete it.** Turn off **Tap a task to complete it** in **Settings > Input**, and each task gets a checkbox that completes it. A tap anywhere else opens the task. (#1705)
+
 ## [1.41.0] – 2026-12-30
 
 ### Added

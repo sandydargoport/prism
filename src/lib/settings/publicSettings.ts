@@ -1,6 +1,7 @@
 import { PHOTO_DATE_SETTING, PHOTO_ON_THIS_DAY_SETTING, PHOTO_PLACE_SETTING } from '@/lib/photos/caption';
 import { SCENERY_SETTING_KEY } from '@/lib/scenery';
 import { HOUSEHOLD_DAY_SETTING } from '@/lib/screenDay';
+import { TAP_COMPLETES_TASK_SETTING } from '@/lib/tasks/tapCompletes';
 
 /**
  * The settings a caller who may not change settings gets to read (#809, #1224).
@@ -30,6 +31,7 @@ const PUBLIC_KEYS = new Set<string>([
   PHOTO_PLACE_SETTING, // usePhotoSettings: photo caption
   PHOTO_ON_THIS_DAY_SETTING, // usePhotoSettings: wallpaper photo pick
   'input.virtualKeyboardEnabled', // useGlobalInput: the on-screen keyboard
+  TAP_COMPLETES_TASK_SETTING, // useTapCompletesTask: task lists (#1705)
   'scanner.soundEnabled', // useGlobalInput: scan beep
   'scanner.soundStyle', // useGlobalInput: scan beep
 ]);

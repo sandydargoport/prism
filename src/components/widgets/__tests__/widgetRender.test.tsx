@@ -60,6 +60,7 @@ jest.mock('@/components/providers', () => {
 
 import { ChoresWidget } from '../ChoresWidget';
 import { TasksWidget } from '../TasksWidget';
+import { writeStored } from '@/lib/hooks/useStoredValue';
 import { ShoppingWidget } from '../ShoppingWidget';
 import { MaintenanceWidget } from '../MaintenanceWidget';
 
@@ -197,6 +198,9 @@ describe('ChoresWidget', () => {
   });
 });
 
+// The rows read the household's tap setting (#1705); leave it unanswered here.
+beforeAll(() => { global.fetch = jest.fn(() => new Promise(() => {})) as unknown as typeof fetch; });
+
 // ---- TasksWidget ----
 describe('TasksWidget', () => {
   it('renders without throwing', () => {
@@ -239,6 +243,31 @@ describe('TasksWidget', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit task' }));
     expect(onTaskClick).toHaveBeenCalledTimes(1);
     expect(onTaskToggle).toHaveBeenCalledTimes(1);
+  });
+
+  // #1705: the household can keep a tap on the row from completing it.
+  describe('with Tap a task to complete it off', () => {
+    beforeEach(() => writeStored('prism:tap-completes-task', 'false'));
+    afterEach(() => writeStored('prism:tap-completes-task', null));
+
+    it('completes only from the checkbox, and a tap on the row opens the task', () => {
+      const onTaskToggle = jest.fn();
+      const onTaskClick = jest.fn();
+      render(<TasksWidget tasks={[mockTask]} onTaskToggle={onTaskToggle} onTaskClick={onTaskClick} />);
+
+      fireEvent.click(screen.getByText('Buy milk'));
+      expect(onTaskToggle).not.toHaveBeenCalled();
+      expect(onTaskClick).toHaveBeenCalledTimes(1);
+
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Complete Buy milk' }));
+      expect(onTaskToggle).toHaveBeenCalledWith('t1', true);
+      expect(onTaskClick).toHaveBeenCalledTimes(1);
+    });
+
+    it('has no checkbox where nothing can be ticked', () => {
+      render(<TasksWidget tasks={[mockTask]} />);
+      expect(screen.queryAllByRole('checkbox')).toHaveLength(0);
+    });
   });
 
   // #1445: the widget caps its list, so the order decides what is seen.

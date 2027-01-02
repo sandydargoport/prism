@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useCallback } from 'react';
-import { Keyboard, ScanBarcode } from 'lucide-react';
+import { CheckSquare, Keyboard, ScanBarcode } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from '@/components/ui/use-toast';
+import { useTapCompletesTask } from '@/lib/hooks/useTapCompletesTask';
 
 interface ShoppingListOption {
   id: string;
@@ -20,6 +21,7 @@ interface ShoppingListOption {
 }
 
 export function InputSection() {
+  const { tapCompletes, setTapCompletes } = useTapCompletesTask();
   const [keyboardEnabled, setKeyboardEnabled] = useState(true);
   const [scannerEnabled, setScannerEnabled] = useState(true);
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -83,7 +85,7 @@ export function InputSection() {
       <div>
         <h2 className="text-2xl font-bold">Input</h2>
         <p className="text-muted-foreground">
-          On-screen keyboard, voice input, and barcode scanner settings.
+          On-screen keyboard, voice input, tapping a task, and barcode scanner settings.
         </p>
       </div>
 
@@ -118,6 +120,30 @@ export function InputSection() {
               keyboard, use On-screen keyboard in its editor: More &gt; Edit layout &gt; Screen &gt; Advanced.
             </p>
           </div>
+        </CardContent>
+      </Card>
+
+      {/* Tapping a task (#1705) */}
+      <Card>
+        <CardHeader>
+          <div className="flex items-center gap-3">
+            <CheckSquare className="h-5 w-5 text-muted-foreground" />
+            <div>
+              <CardTitle className="text-lg">Tasks</CardTitle>
+              <CardDescription>
+                What a tap on a task does, on the Tasks page and in the Tasks widget. All screens.
+              </CardDescription>
+            </div>
+          </div>
+        </CardHeader>
+        <CardContent className="space-y-1">
+          <div className="flex items-center justify-between">
+            <Label htmlFor="tap-completes-task">Tap a task to complete it</Label>
+            <Switch id="tap-completes-task" checked={tapCompletes} onCheckedChange={setTapCompletes} />
+          </div>
+          <p className="text-2xs text-muted-foreground">
+            When off, each task has a checkbox that completes it, and a tap anywhere else opens the task.
+          </p>
         </CardContent>
       </Card>
 

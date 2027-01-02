@@ -7,6 +7,7 @@ export function InputHelp() {
       <Ul>
         <Li><strong>On-screen keyboard</strong>: A touch keyboard appears automatically when you tap a text field</Li>
         <Li><strong>Voice-to-text</strong>: Tap the mic key on the keyboard to dictate instead of typing. It needs an https:// address and a browser with a speech service, such as Google Chrome; speech is sent to the browser maker to be turned into text. A wall display on an http:// address can be set up as described in the https guide, under <strong>Voice typing on a wall display</strong></Li>
+        <Li><strong>Tap a task to complete it</strong>: when off, only a task&apos;s checkbox completes it, and a tap anywhere else opens the task</Li>
         <Li><strong>Barcode scanning</strong>: Add shopping items with a USB barcode scanner, or use the camera scanner on the Shopping page</Li>
       </Ul>
     </>

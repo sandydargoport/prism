@@ -41,6 +41,9 @@ const base = {
   taskLists: [{ id: 'l1', name: 'House' }], isMobile: false, refreshTasks: jest.fn(), handleAddWithAuth: jest.fn(),
 };
 
+// The rows read the household's tap setting (#1705); leave it unanswered here.
+beforeAll(() => { global.fetch = jest.fn(() => new Promise(() => {})) as unknown as typeof fetch; });
+
 describe.each(['none', 'person', 'list', 'person_then_list'] as const)('the To-dos page grouped by %s', (groupMode) => {
   it('draws the subtasks indented under their parent', () => {
     render(<TaskContentArea {...base} groupMode={groupMode} />);
