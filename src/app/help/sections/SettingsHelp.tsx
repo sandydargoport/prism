@@ -42,7 +42,7 @@ export function SettingsHelp() {
       <H3>Bus Tracking</H3>
       <P>Connect Gmail and discover bus routes for the Bus Tracker widget, and set each route&apos;s <strong>Minutes to walk to the stop</strong> (see the Bus Tracking help section).</P>
       <H3>Input</H3>
-      <P>The household&apos;s on-screen keyboard (<strong>Enable on-screen keyboard</strong>), voice-to-text, and USB / camera barcode scanning options. Each screen can override the keyboard in <Go>More &gt; Edit layout &gt; Screen &gt; Advanced</Go>.</P>
+      <P>The household&apos;s on-screen keyboard (<strong>Enable on-screen keyboard</strong>), voice-to-text, <strong>Tap a task to complete it</strong>, and USB / camera barcode scanning options. Each screen can override the keyboard in <Go>More &gt; Edit layout &gt; Screen &gt; Advanced</Go>.</P>
       <H3>Features</H3>
       <P>Turn pages on or off, and choose which pages sit on the bar (<strong>On the dock</strong>): Home and up to five more. <strong>Dock order</strong> below lists them left to right; the up and down arrows move a page. The rest are in More. Dashboard and Settings are always visible, and a hidden page can still be reached by its address.</P>
       <H3>Babysitter Info</H3>

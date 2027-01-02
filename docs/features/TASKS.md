@@ -88,6 +88,8 @@ Both need someone logged in, parent or child. The text box records the logged-in
 
 Tap a task's row to mark it done. The row gets a line through it and fades. The **Undo** button in the page header can reverse it for 30 seconds. To edit a task instead, use the small gear at the end of its row.
 
+If scrolling on a touchscreen completes tasks by accident, turn off **Tap a task to complete it** in *Settings > Input*. Each task then has a checkbox that completes it, and a tap anywhere else on the task opens it. The setting is for all screens, and covers the Tasks page and the Tasks widget.
+
 If the task syncs with Microsoft To Do or Google Tasks, the completed state goes to that service on the next sync.
 
 ### Repeating tasks

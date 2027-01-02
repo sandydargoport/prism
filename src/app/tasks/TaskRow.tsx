@@ -11,6 +11,8 @@ import type { Task } from '@/types';
 import { dueLocalDate, isTaskOverdue } from '@/lib/utils/taskDue';
 import { calendarDaysBetween } from '@/lib/utils/zonedDate';
 import { useDisplayToday } from '@/components/providers';
+import { TaskCheckbox } from '@/components/tasks/TaskCheckbox';
+import { useTapCompletesTask } from '@/lib/hooks/useTapCompletesTask';
 
 export function TaskRow({
   task,
@@ -34,6 +36,7 @@ export function TaskRow({
   nested?: boolean;
 }) {
   const { today, timeZone } = useDisplayToday();
+  const { tapCompletes } = useTapCompletesTask();
   const dueDate = task.dueDate ? dueLocalDate(task.dueDate, task.dueTime) : null;
   const isOverdue = !task.completed && isTaskOverdue(task, new Date(), timeZone);
   // Calendar days, not 24-hour spans: a task due tomorrow morning is "tomorrow".
@@ -48,11 +51,12 @@ export function TaskRow({
         task.completed ? 'opacity-60 bg-success/10 border-success/30' : '',
         isOverdue ? 'border-destructive/50 bg-destructive/10' : !task.completed ? 'border-border' : ''
       )}
-      onClick={onToggle}
+      onClick={tapCompletes ? onToggle : onEdit}
       data-subtask={nested || undefined}
     >
       <div className="flex items-start justify-between gap-2">
         <div className="flex items-start gap-2 flex-1 min-w-0">
+          {!tapCompletes && <TaskCheckbox task={task} onToggle={onToggle} />}
           {showAvatar && task.assignedTo && (
             <UserAvatar name={task.assignedTo.name} color={task.assignedTo.color} size="sm" className="h-5 w-5 shrink-0 mt-0.5" />
           )}
@@ -114,8 +118,8 @@ export function TaskRow({
               size="sm"
               className="h-6 w-6 p-0 opacity-50 hover:opacity-100 hover:text-destructive"
               onClick={(e) => {
-                // The row itself toggles completion, so a delete tap must not
-                // also mark the task done on its way out.
+                // The row itself completes or opens the task, so a delete tap
+                // must not also do that on its way out.
                 e.stopPropagation();
                 onDelete();
               }}
